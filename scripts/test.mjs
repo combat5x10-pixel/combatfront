@@ -1,5 +1,5 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -26,10 +26,18 @@ const entries = (await readdir(testsDirectory))
   .map(name => join(testsDirectory, name))
 if (!entries.length) throw new Error('No tests matched TEST_FILTER')
 
-// Interleave files so slow suites sharing a prefix (academy-*) are spread over
-// batches instead of forming one long sequential tail.
-const batchCount = Math.ceil(entries.length / batchSize)
-const batches = Array.from({ length: batchCount }, (_, index) => entries.filter((_, position) => position % batchCount === index))
+// A batch lasts as long as its slowest file, so files run slowest first: the
+// long simulation suites share the first batch and run side by side instead of
+// each holding up a different batch. Durations (seconds per file) come from
+// scripts/test-durations.json; refresh it with TEST_RECORD_DURATIONS=1 npm test.
+// Unknown files count as one second. Ties keep alphabetical order.
+const durationsFile = join(projectRoot, 'scripts', 'test-durations.json')
+let knownDurations = {}
+try { knownDurations = JSON.parse(readFileSync(durationsFile, 'utf8')) } catch {}
+const expected = entry => knownDurations[basename(entry)] ?? 1
+entries.sort((a, b) => expected(b) - expected(a))
+const batches = Array.from({ length: Math.ceil(entries.length / batchSize) }, (_, index) => entries.slice(index * batchSize, (index + 1) * batchSize))
+const measured = {}
 
 const plugins = legacy ? [{ name: 'archived-lesson-screen-regressions', setup(b) { b.onLoad({ filter: /src\/game\/tactics\/domain\.ts$/ }, async ({ path }) => ({ contents: (await readFile(path, 'utf8')).replace('export const LESSONS_ENABLED=false', 'export const LESSONS_ENABLED=true'), loader: 'ts' })) } }] : []
 const totals = { tests: 0, pass: 0, fail: 0, cancelled: 0, skipped: 0, todo: 0 }
@@ -47,8 +55,10 @@ for (const [index, batch] of batches.entries()) {
     await stop()
     const outputs = batch.map(entry => join(outputDirectory, basename(entry).replace(/\.ts$/, '.js')))
     const tap = join(outputDirectory, 'results.tap')
+    const timing = join(outputDirectory, 'durations.json')
     const tests = spawnSync(process.execPath, ['--import', noNetwork, '--test', '--test-timeout=120000',
-      '--test-reporter=spec', '--test-reporter-destination=stdout', '--test-reporter=tap', `--test-reporter-destination=${tap}`, ...outputs], {
+      '--test-reporter=spec', '--test-reporter-destination=stdout', '--test-reporter=tap', `--test-reporter-destination=${tap}`,
+      `--test-reporter=${pathToFileURL(join(projectRoot, 'scripts', 'test-file-durations.mjs')).href}`, `--test-reporter-destination=${timing}`, ...outputs], {
       cwd: projectRoot,
       stdio: 'inherit',
     })
@@ -58,6 +68,7 @@ for (const [index, batch] of batches.entries()) {
       const match = summary.match(new RegExp(`^# ${key} (\\d+)$`, 'm'))
       if (match) totals[key] += Number(match[1])
     }
+    try { for (const [file, ms] of Object.entries(JSON.parse(readFileSync(timing, 'utf8')))) measured[basename(file).replace(/\.js$/, '.ts')] = Math.round(ms / 100) / 10 } catch {}
     if (tests.status !== 0) failedBatches.push(`${label}: exit ${tests.status ?? tests.signal}`)
   } catch (error) {
     failedBatches.push(`${label}: ${error.message}`)
@@ -70,4 +81,9 @@ for (const [index, batch] of batches.entries()) {
 const seconds = ((performance.now() - started) / 1000).toFixed(1)
 console.log(`\n=== ${entries.length} files in ${batches.length} batches, ${seconds} s: ${totals.tests} tests, ${totals.pass} pass, ${totals.fail} fail, ${totals.cancelled} cancelled, ${totals.skipped} skipped ===`)
 for (const failure of failedBatches) console.log(`FAILED ${failure}`)
+if (process.env.TEST_RECORD_DURATIONS === '1') {
+  const merged = { ...knownDurations, ...measured }
+  writeFileSync(durationsFile, JSON.stringify(Object.fromEntries(Object.keys(merged).sort().map(name => [name, merged[name]])), null, 1) + '\n')
+  console.log(`Recorded durations of ${Object.keys(measured).length} files in scripts/test-durations.json`)
+}
 process.exitCode = failedBatches.length ? 1 : 0
