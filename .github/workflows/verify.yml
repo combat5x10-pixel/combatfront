@@ -1,0 +1,23 @@
+name: Verify public source snapshot
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check migration integrity against this snapshot
+        run: node scripts/verify-migration-integrity.mjs
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/verify-built-worker.mjs
+      - run: node scripts/verify-performance-build.mjs
+      - run: npm run build:portable
+      # Source verification only. The full verify:release gate additionally runs
+      # verify:runtime against a historical commit absent from this snapshot.
