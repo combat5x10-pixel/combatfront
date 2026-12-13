@@ -3,14 +3,10 @@ import { auth } from '../firebase/config'
 import { escapeHtml, formatBattleDate, formatDuration, pluralRu } from './commandUi'
 import { withRequestDeadline } from '../game/requestDeadline'
 import { fetchApiResponse, readApiJson } from '../game/apiRequest'
-import { readEnemyReport } from '../game/enemy/reports'
-import { syncCommanderExperience } from '../game/enemy/experience-sync'
-import { readStaffReport } from '../game/brigade/report-access'
-import { saveStaffReport } from '../game/brigade/reports'
 import { pendingReportCount } from '../game/reportDelivery'
 import {pendingReportEntries,type PendingReport} from '../game/reportOutbox'
-import { runServiceReviewSync, serviceReportKey, serviceRequestError, type ServiceReviewState } from './serviceReviewSync'
-import { SERVICE_CASE_STATUS_LABELS, serviceReviewSubjects, type ServiceCase, type ServiceCaseEvidence, type ServiceCaseFinding, type ServiceReviewSubject } from '../../shared/service-investigations.mjs'
+import { serviceReportKey, serviceRequestError, type ServiceReviewState } from './serviceReviewSync'
+import { SERVICE_CASE_STATUS_LABELS, type ServiceCase, type ServiceCaseEvidence, type ServiceCaseFinding, type ServiceReviewSubject } from '../../shared/service-investigations.mjs'
 import { serviceCaseSelection } from './serviceCaseRoute'
 import { commanderName } from '../game/academy/domain'
 import './serviceInvestigations.css'
@@ -90,7 +86,6 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
   const ownerUid = auth.currentUser?.uid
   let state: CaseList = { cases: [], reports: [] }, busy = false, loaded = false, error = ''
   let loadingMore: 'cases' | 'reports' | null = null
-  let reviewing = false, reviewStopped = false, deliverySyncing = false, reviewProgress = '', deliveryWarning = '', reviewController: AbortController | null = null
   const reviewStates = new Map<string, { reviewState: ServiceReviewState; reviewError?: string }>()
   const reportState = (report: ReportOption): ReportOption => report.reviewReady ? report : { ...report, ...(report.unavailable ? { reviewState: 'unavailable' as const } : {}), ...reviewStates.get(serviceReportKey(report)) }
   const applyReportStates = () => { state.reports = state.reports.map(reportState) }
@@ -105,7 +100,6 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
     if (!drafts.has(id)) { try { drafts.set(id, sessionStorage.getItem(draftKey(id)) ?? '') } catch { drafts.set(id, '') } }
     return drafts.get(id) ?? ''
   }
-  const saveDraft = (id: string, text: string) => { drafts.set(id, text); try { if (text) sessionStorage.setItem(draftKey(id), text); else sessionStorage.removeItem(draftKey(id)) } catch { /* In-memory draft remains available. */ } }
   const reportFor = (item: CaseView) => state.reports.find(report => report.id === item.battleId && report.mode === (item.mode === 'brigade' ? 'brigade' : 'battalion'))
   const caseTitle = (item: CaseView) => item.subject?.title || reportFor(item)?.title || item.title || 'Материалы прежнего формата'
   const shortDate = (at: number) => new Date(at).toLocaleDateString(localeTag(), { day: 'numeric', month: 'short' })
@@ -123,7 +117,8 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
   }
   const caseMarkup = (item: CaseView) => {
     const subject = item.subject, legacy = isLegacy(item), detailsKey = `materials:${item.id}`
-    const canExplain = !legacy && (item.status === 'review_open' || item.status === 'awaiting_explanation')
+    // ВСП упразднена: дела только для чтения, новые пояснения не принимаются.
+    const canExplain = false
     const report = reportFor(item)
     const content = subject && !legacy ? `
       <p class="service-dossier-summary">${escapeHtml(subject.summary)}</p>
@@ -144,15 +139,15 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
     const closed = state.closedCount ?? state.cases.filter(isClosed).length, open = state.openCount ?? state.cases.filter(item => !isClosed(item)).length
     const cases = state.cases.filter(item => filter === 'closed' ? isClosed(item) : !isClosed(item))
     const moreOutsideWindow = (filter === 'closed' ? closed : open) > cases.length
-    return `<div class="service-section-intro"><span class="service-insignia" aria-hidden="true"><svg viewBox="0 0 32 36"><path d="M16 2 29 7v10c0 8-6 13-13 17C9 30 3 25 3 17V7Z"/><path d="M10 14h12M10 19h8"/></svg></span><p>Служба правопорядка автоматически проверяет записи боёв. Если обнаружен конкретный эпизод, она запрашивает ответ конкретного ИИ-комбата, сопоставляет его с журналом и вашим пояснением, затем назначает проверяемое исправление. Проверка навыка продолжается в Академии до подтверждённого результата.</p></div>
+    return `<div class="service-section-intro"><span class="service-insignia" aria-hidden="true"><svg viewBox="0 0 32 36"><path d="M16 2 29 7v10c0 8-6 13-13 17C9 30 3 25 3 17V7Z"/><path d="M10 14h12M10 19h8"/></svg></span><p>ВСП упразднена. Здесь сохранены прежние дела и пояснения — только для чтения. Вопросы по боям задавайте главе Академии в разделе «Разбор боя».</p></div>
       <button type="button" class="service-primary service-open-chooser" data-service-choose ${busy ? 'disabled' : ''}><span>Материалы боёв</span><span aria-hidden="true">›</span></button>
       <div class="profile-mode-chips service-filter" role="group" aria-label="Состояние проверок"><button type="button" data-service-filter="open" class="${filter === 'open' ? 'active' : ''}" aria-pressed="${filter === 'open'}">В работе <span>${open}</span></button><button type="button" data-service-filter="closed" class="${filter === 'closed' ? 'active' : ''}" aria-pressed="${filter === 'closed'}">Архив <span>${closed}</span></button></div>
-      <div class="service-case-list">${cases.length ? cases.map(item => `<button type="button" class="service-case-row" data-service-case="${escapeHtml(item.id)}"><span class="service-case-status ${isLegacy(item) ? 'legacy' : isClosed(item) ? 'closed' : ''}">${statusName(item)}</span><time>${shortDate(item.updatedAt)}</time><strong>${escapeHtml(caseTitle(item))}</strong>${item.subject ? `<span class="service-case-question">${escapeHtml(item.subject.question)}</span>` : ''}<span class="service-case-row-meta">${modeName(item.mode)} · ${item.explanations.length} ${pluralRu(item.explanations.length, 'пояснение', 'пояснения', 'пояснений')}</span><span class="service-case-arrow" aria-hidden="true">›</span></button>`).join('') : error && !loaded ? '' : loaded ? `<div class="profile-panel-empty"><span class="profile-empty-icon" aria-hidden="true">${filter === 'closed' ? '◇' : '—'}</span><h3>${moreOutsideWindow ? 'Среди последних дел не найдено' : filter === 'closed' ? 'Архив пуст' : pendingCount() || state.syncPending || state.reportNextOffset != null || pendingReportCount(ownerUid ?? '') || deliverySyncing || deliveryWarning ? 'Материалы ещё проверяются' : 'Открытых проверок нет'}</h3><p>${moreOutsideWindow ? `В списке показаны последние ${state.cases.length} проверок. Загрузите более ранние дела, чтобы продолжить.` : filter === 'closed' ? 'Здесь сохраняются завершённые проверки и материалы прежнего формата.' : pendingCount() || state.syncPending || state.reportNextOffset != null || pendingReportCount(ownerUid ?? '') || deliverySyncing || deliveryWarning ? 'Часть записей ещё не получена или не разобрана. Откройте материалы боёв, чтобы увидеть ход обработки и ошибки.' : 'В показанных полученных материалах открытых дел нет. Служба открывает дело по конкретному эпизоду; поражение само по себе не доказывает нарушение.'}</p></div>` : '<div class="registry-skeleton" aria-hidden="true"></div>'.repeat(3)}</div>
+      <div class="service-case-list">${cases.length ? cases.map(item => `<button type="button" class="service-case-row" data-service-case="${escapeHtml(item.id)}"><span class="service-case-status ${isLegacy(item) ? 'legacy' : isClosed(item) ? 'closed' : ''}">${statusName(item)}</span><time>${shortDate(item.updatedAt)}</time><strong>${escapeHtml(caseTitle(item))}</strong>${item.subject ? `<span class="service-case-question">${escapeHtml(item.subject.question)}</span>` : ''}<span class="service-case-row-meta">${modeName(item.mode)} · ${item.explanations.length} ${pluralRu(item.explanations.length, 'пояснение', 'пояснения', 'пояснений')}</span><span class="service-case-arrow" aria-hidden="true">›</span></button>`).join('') : error && !loaded ? '' : loaded ? `<div class="profile-panel-empty"><span class="profile-empty-icon" aria-hidden="true">${filter === 'closed' ? '◇' : '—'}</span><h3>${moreOutsideWindow ? 'Среди последних дел не найдено' : filter === 'closed' ? 'Архив пуст' : pendingCount() || state.syncPending || state.reportNextOffset != null || pendingReportCount(ownerUid ?? '') ? 'Материалы ещё проверяются' : 'Открытых проверок нет'}</h3><p>${moreOutsideWindow ? `В списке показаны последние ${state.cases.length} проверок. Загрузите более ранние дела, чтобы продолжить.` : filter === 'closed' ? 'Здесь сохраняются завершённые проверки и материалы прежнего формата.' : pendingCount() || state.syncPending || state.reportNextOffset != null || pendingReportCount(ownerUid ?? '') ? 'Часть записей ещё не получена или не разобрана. Откройте материалы боёв, чтобы увидеть ход обработки и ошибки.' : 'В показанных полученных материалах открытых дел нет. Служба открывает дело по конкретному эпизоду; поражение само по себе не доказывает нарушение.'}</p></div>` : '<div class="registry-skeleton" aria-hidden="true"></div>'.repeat(3)}</div>
       ${state.nextOffset != null ? `<button type="button" class="profile-text-button" data-service-more-cases ${busy ? 'disabled' : ''}>${loadingMore === 'cases' ? 'Загружаем…' : 'Показать ещё проверки'}</button>` : ''}
       <div class="service-list-footer"><span>${(state.total ?? 0) > state.cases.length ? `Показано ${state.cases.length} из ${state.total} проверок` : 'Личные материалы'}</span><button type="button" class="profile-text-button" data-service-refresh ${busy ? 'disabled' : ''}>Обновить</button></div>`
   }
-  const reviewStatusMarkup = () => `<div class="service-review-status" role="status" aria-live="polite">${reviewing ? `<p>${escapeHtml(reviewProgress || 'Служба проверяет последние записи…')}</p><button type="button" class="profile-text-button" data-service-stop-review>Остановить обработку</button>` : pendingCount() || state.syncPending ? `<p>${pendingCount() ? `Ожидают заключения: ${pendingCount()}.` : 'Проверка более ранних материалов ещё продолжается.'}</p><button type="button" class="profile-text-button" data-service-retry-review ${busy ? 'disabled' : ''}>Продолжить анализ / повторить загрузку</button>` : ''}${deliverySyncing ? '<p>Получаем последние завершённые бои и повторяем отправку сохранённых отчётов…</p>' : ''}${pendingReportDeliveryMarkup(pendingReportEntries(ownerUid??''))}${deliveryWarning ? `<p class="service-review-error">${escapeHtml(deliveryWarning)}</p><button type="button" class="profile-text-button" data-service-refresh ${busy || reviewing ? 'disabled' : ''}>Обновить материалы</button>` : ''}</div>`
-  const chooserContent = () => `<div class="profile-sheet-handle" aria-hidden="true"></div><button type="button" class="profile-icon-button profile-sheet-close" data-service-dismiss aria-label="Закрыть">×</button><span class="profile-eyebrow">Военная служба правопорядка</span><h3 id="service-report-title">Материалы боёв</h3><p class="service-muted">Служба открывает дела автоматически. Здесь видны полученные записи, ход анализа и выявленные эпизоды.</p>${reviewStatusMarkup()}${serviceReportOptionsMarkup(state.reports, busy || reviewing)}${error ? `<p class="service-request-status is-error" role="alert">${escapeHtml(error)}</p><button type="button" class="profile-text-button" data-service-refresh ${busy || reviewing ? 'disabled' : ''}>Повторить загрузку</button>` : ''}${state.reportNextOffset != null ? `<button type="button" class="profile-text-button" data-service-more-reports ${busy || reviewing ? 'disabled' : ''}>${loadingMore === 'reports' ? 'Загружаем…' : 'Показать ещё бои'}</button>` : ''}${(state.reportTotal ?? 0) > state.reports.length ? `<p class="service-muted">Показано ${state.reports.length} из ${state.reportTotal} отчётов. Выводы выше относятся к показанным боям.</p>` : ''}`
+  const reviewStatusMarkup = () => `<div class="service-review-status" role="status"><p>ВСП упразднена: новые записи боёв больше не проверяются. Показаны сохранённые материалы.</p>${pendingReportDeliveryMarkup(pendingReportEntries(ownerUid??''))}</div>`
+  const chooserContent = () => `<div class="profile-sheet-handle" aria-hidden="true"></div><button type="button" class="profile-icon-button profile-sheet-close" data-service-dismiss aria-label="Закрыть">×</button><span class="profile-eyebrow">Военная служба правопорядка</span><h3 id="service-report-title">Материалы боёв</h3><p class="service-muted">Архив: сохранённые записи боёв и эпизоды, выявленные до упразднения службы.</p>${reviewStatusMarkup()}${serviceReportOptionsMarkup(state.reports, busy)}${error ? `<p class="service-request-status is-error" role="alert">${escapeHtml(error)}</p><button type="button" class="profile-text-button" data-service-refresh ${busy ? 'disabled' : ''}>Повторить загрузку</button>` : ''}${state.reportNextOffset != null ? `<button type="button" class="profile-text-button" data-service-more-reports ${busy ? 'disabled' : ''}>${loadingMore === 'reports' ? 'Загружаем…' : 'Показать ещё бои'}</button>` : ''}${(state.reportTotal ?? 0) > state.reports.length ? `<p class="service-muted">Показано ${state.reports.length} из ${state.reportTotal} отчётов. Выводы выше относятся к показанным боям.</p>` : ''}`
   const chooserMarkup = () => `<dialog class="profile-sheet service-report-sheet" aria-labelledby="service-report-title">${chooserContent()}</dialog>`
   function releaseChooserScroll(): void {
     if (!chooserScroll) return
@@ -211,87 +206,9 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
     if (selected && !state.cases.some(item => item.id === selected.id)) state.cases.push(selected)
     applyReportStates(); loaded = true; exactCaseOnly = false
   }
-  async function reviewReports(retry = false): Promise<void> {
-    if (busy || reviewing || reviewStopped || !alive()) return
-    reviewing = true; reviewController = new AbortController(); error = ''
-    const controller = reviewController
-    const cancel = () => controller.abort()
-    signal.addEventListener('abort', cancel, { once: true })
-    if (retry) {
-      for (const [key, value] of reviewStates) if (value.reviewState === 'error') reviewStates.delete(key)
-      state.reports.forEach(report => { if (report.reviewState === 'error') { delete report.reviewState; delete report.reviewError } })
-    }
-    const candidates = state.reports.filter(report => !report.reviewReady && !report.unavailable && !reviewStates.has(serviceReportKey(report)))
-    render()
-    try {
-      await runServiceReviewSync(candidates, {
-        signal: controller.signal,
-        process: async report => {
-          if (!alive() || controller.signal.aborted) return false
-          const fresh = report.source === 'enemy' || (!report.source && report.mode === 'battalion')
-            ? await readEnemyReport('battalion', report.id)
-            : await readStaffReport(ownerUid!, report.id)
-          if (!alive() || controller.signal.aborted) return false
-          // Readers can return a local archive; persist it before asking the
-          // service to reconcile cases so a failed upload never looks reviewed.
-          if (report.source === 'staff' || report.mode === 'brigade') await saveStaffReport(fresh)
-          const analysis = fresh as typeof fresh & { syncWarning?: string; reviewSubjectsRevision?: number; tactical?: { reviewSubjectsRevision?: number } }
-          if (analysis.syncWarning) throw new Error(analysis.syncWarning)
-          const ready = analysis.reviewSubjectsRevision === 2 || analysis.tactical?.reviewSubjectsRevision === 2
-          const local = state.reports.find(item => serviceReportKey(item) === serviceReportKey(report))
-          if (ready && local) { local.reviewReady = true; local.subjects = serviceReviewSubjects(fresh); local.hasAnalysis = true; delete local.reviewState; delete local.reviewError }
-          return ready
-        },
-        onProgress: progress => {
-          if (!alive()) return
-          reviewProgress = `Разбор последних записей: ${progress.completed} из ${progress.total}. ${progress.state === 'processing' ? progress.report.title || 'Завершённый бой' : ''}`
-          const key = serviceReportKey(progress.report)
-          if (progress.state === 'ready') {
-            reviewStates.delete(key)
-            const completed = state.reports.find(report => serviceReportKey(report) === key)
-            if (completed) { delete completed.reviewState; delete completed.reviewError }
-          }
-          else reviewStates.set(key, { reviewState: progress.state, reviewError: progress.error })
-          applyReportStates(); render()
-        },
-      })
-      if (!alive()) return
-      // GET reconciles service-initiated cases, including previously saved
-      // analyses. Each response carries its own backlog marker.
-      for (let page = 0; page < 4; page++) {
-        const result = await serviceApi<CaseList>(undefined, signal)
-        if (!alive()) return
-        applyList(result, true); render()
-        if (!result.syncPending || controller.signal.aborted) break
-        reviewProgress = 'Служба сопоставляет более ранние материалы с делами…'; render()
-      }
-    } catch (e) { if (alive()) error = serviceRequestError(e) }
-    finally {
-      signal.removeEventListener('abort', cancel)
-      for (const [key, value] of reviewStates) if (value.reviewState === 'processing') reviewStates.delete(key)
-      state.reports.forEach(report => { if (report.reviewState === 'processing') { delete report.reviewState; delete report.reviewError } })
-      reviewing = false; reviewController = null; reviewProgress = ''; applyReportStates(); render()
-      // Continue automatically in bounded batches. Failed or unavailable
-      // records keep their status and never cause an automatic retry loop.
-      if (alive() && !reviewStopped && !controller.signal.aborted && !error && (state.syncPending || state.reports.some(report => !report.reviewReady && !report.unavailable && !reviewStates.has(serviceReportKey(report))))) queueMicrotask(() => { void reviewReports() })
-    }
-  }
-  async function catchUpReports(): Promise<void> {
-    if (deliverySyncing || !alive()) return
-    deliverySyncing = true; deliveryWarning = ''; render()
-    try {
-      await syncCommanderExperience({ maxReports: 2, signal })
-      if (!alive()) return
-      const result = await serviceApi<CaseList>(undefined, signal)
-      if (alive()) applyList(result, true)
-    } catch (e) { if (alive()) deliveryWarning = `Не все записи боёв удалось получить. ${serviceRequestError(e)}` }
-    finally { deliverySyncing = false; render() }
-    if (alive() && !reviewStopped) void reviewReports()
-  }
   async function load(): Promise<void> {
-    if (busy || reviewing || !alive()) return
-    busy = true; error = ''; reviewStopped = false; render()
-    let success = false
+    if (busy || !alive()) return
+    busy = true; error = ''; render()
     try {
       // Existing cases are shown immediately; archive recovery must not block
       // the whole section behind several independent network deadlines.
@@ -305,19 +222,17 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
         exactCaseOnly = true
         selectedId = id; filter = selection.filter; requestedCaseId = undefined; loaded = true
         render(); focusCase()
-        // Opening a message reads the saved dossier. Returning to the list or
-        // explicitly refreshing uses the existing reconciliation workflow.
+        // Opening a message reads the saved dossier; the archive never starts a review.
         return
       }
       const result = await serviceApi<CaseList>(undefined, signal)
-      if (alive()) { applyList(result); success = true }
+      if (alive()) applyList(result)
     }
     catch (e) { if (alive()) error = serviceRequestError(e) }
     finally { busy = false; render() }
-    if (success && alive()) { void catchUpReports(); void reviewReports(true) }
   }
   async function loadMore(kind: 'cases' | 'reports'): Promise<void> {
-    if (busy || reviewing || !alive()) return
+    if (busy || !alive()) return
     const cursor = kind === 'cases' ? state.nextOffset : state.reportNextOffset
     if (cursor == null) return
     const offset = kind === 'cases' ? cursor : state.offset ?? 0
@@ -336,32 +251,10 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
       }
     } catch (e) { if (alive()) error = serviceRequestError(e) }
     finally { busy = false; loadingMore = null; applyReportStates(); render() }
-    if (kind === 'reports' && alive()) void reviewReports()
-  }
-  async function mutate(body: unknown, draftId?: string): Promise<void> {
-    if (busy || !alive()) return
-    const reopenChooserOnError = chooser
-    busy = true; error = ''; chooser = false; root.querySelector<HTMLDialogElement>('dialog')?.close(); releaseChooserScroll(); render()
-    let saved = false
-    try {
-      const result = await serviceApi<{ case: CaseView }>(body, signal)
-      if (!alive()) return
-      if (draftId) saveDraft(draftId, '')
-      selectedId = result.case.id; composer = false; saved = true
-      const index = state.cases.findIndex(item => item.id === result.case.id)
-      if (index >= 0) state.cases[index] = result.case
-      else { state.cases.unshift(result.case); state.openCount = (state.openCount ?? state.cases.length - 1) + 1 }
-      // Keep the successful response visible even if the subsequent list refresh fails.
-      try { const resultList = await serviceApi<CaseList>(undefined, signal); if (alive()) { applyList(resultList, true); if (!state.cases.some(item => item.id === result.case.id)) state.cases.push(result.case) } } catch { /* The saved case remains authoritative. */ }
-      scrollTop()
-    } catch (e) { if (alive()) { error = serviceRequestError(e); chooser = reopenChooserOnError } }
-    finally { busy = false; render(); if (saved && alive()) focusCase() }
   }
   root.addEventListener('click', event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button')
     if (!button || !root.contains(button)) return
-    if (button.hasAttribute('data-service-stop-review')) { reviewStopped = true; reviewController?.abort(); reviewProgress = 'Завершаем текущую загрузку…'; render(); return }
-    if (button.hasAttribute('data-service-retry-review')) { reviewStopped = false; void reviewReports(true); return }
     if (button.hasAttribute('data-service-more-cases')) { void loadMore('cases'); return }
     if (button.hasAttribute('data-service-more-reports')) { void loadMore('reports'); return }
     if (button.hasAttribute('data-service-refresh')) { void load(); return }
@@ -370,7 +263,6 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
     if (button.dataset.serviceFilter) { filter = button.dataset.serviceFilter as 'open' | 'closed'; render(); return }
     if (button.dataset.serviceCase) { selectedId = button.dataset.serviceCase; composer = false; render(); focusCase(); return }
     if (button.hasAttribute('data-service-list')) { selectedId = null; composer = false; render(); scrollTop(); if (exactCaseOnly) void load(); return }
-    if (button.hasAttribute('data-service-compose')) { composer = true; render(); root.querySelector<HTMLTextAreaElement>('textarea')?.focus(); return }
     if (button.dataset.serviceReport !== undefined && !busy) {
       const selection = serviceSubjectSelection(state.reports, Number(button.dataset.serviceReport), button.dataset.serviceSubject ?? '')
       if (!selection) return
@@ -386,26 +278,12 @@ export function mountServiceInvestigations(root: HTMLElement, signal: AbortSigna
       })()
     }
   }, { signal })
-  root.addEventListener('input', event => {
-    const input = event.target as HTMLTextAreaElement, form = input.closest<HTMLFormElement>('[data-service-explain]')
-    if (input.name !== 'explanation' || !form) return
-    saveDraft(form.dataset.serviceExplain!, input.value)
-    const note = form.querySelector<HTMLElement>('[data-service-draft-status]')
-    if (note) note.textContent = input.value ? 'Черновик сохранён на устройстве' : 'До 4 000 символов'
-  }, { signal })
-  root.addEventListener('submit', event => {
-    const form = event.target as HTMLFormElement
-    if (!form.matches('[data-service-explain]')) return
-    event.preventDefault()
-    const item = state.cases.find(entry => entry.id === form.dataset.serviceExplain), text = new FormData(form).get('explanation')
-    if (item && typeof text === 'string' && text.trim()) void mutate({ action: 'explain', id: item.id, version: item.version, text }, item.id)
-  }, { signal })
   root.addEventListener('toggle', event => {
     const details = event.target as HTMLDetailsElement, key = details.dataset.serviceExpand
     if (key) { if (details.open) expanded.add(key); else expanded.delete(key) }
   }, { signal, capture: true })
   const workspace = root.closest('.profile-section-view')
   workspace?.classList.add('service-workspace')
-  signal.addEventListener('abort', () => { reviewController?.abort(); root.querySelector<HTMLDialogElement>('dialog')?.close(); releaseChooserScroll(); workspace?.classList.remove('service-workspace') }, { once: true })
+  signal.addEventListener('abort', () => { root.querySelector<HTMLDialogElement>('dialog')?.close(); releaseChooserScroll(); workspace?.classList.remove('service-workspace') }, { once: true })
   void load()
 }

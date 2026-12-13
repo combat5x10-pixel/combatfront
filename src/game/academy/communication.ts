@@ -1,11 +1,11 @@
 import {institutionSessions,sessionOf} from './conversations'
-import type {AcademyState,Institution,InstitutionMessage} from './domain'
+import type {AcademyState,Institution,InstitutionMessage,StoredInstitution} from './domain'
 import {institutionPreferences} from './preferences'
 
 export type InstitutionDelivery={kind:'direct'|'important'|'decision'|'event'|'internal';key?:string}
 const technical=/^(?:Проверка (?:не завершена|остановлена)|Доступный вариант не меняет поведение|Профиль измен[её]н во время испытания|Поручение сохранено, но не исполнено|Материалы боя \S+ переданы Академии|Разбор боя передан в Академию\.)/u
 const automatic=/^(?:championship-(?:start|task|result):|verification-result:|assignment-(?:result|retry):|academy-(?:service-)?handoff:|staff-(?:task|battle):|maximum-curriculum:|service-(?:progress|case):)/u
-export function institutionMessageVisible(state:AcademyState,role:Institution,m:InstitutionMessage):boolean{
+export function institutionMessageVisible(state:AcademyState,role:StoredInstitution,m:InstitutionMessage):boolean{
  if(m.role==='user')return true
  if(m.delivery?.kind==='internal')return false
  if(m.delivery?.kind==='direct'||m.id.endsWith('-response'))return true
@@ -14,7 +14,7 @@ export function institutionMessageVisible(state:AcademyState,role:Institution,m:
  // Old automated records remain in audit storage but no longer surface as chat or unread badges.
  return !automatic.test(m.id)&&!/-program-\d+$/u.test(m.id)
 }
-export function visibleInstitutionMessages(state:AcademyState,role:Institution,messages:InstitutionMessage[]):InstitutionMessage[]{
+export function visibleInstitutionMessages(state:AcademyState,role:StoredInstitution,messages:InstitutionMessage[]):InstitutionMessage[]{
  return messages.filter(m=>institutionMessageVisible(state,role,m))
 }
 /** A whitelist at the write boundary: unclassified background output is internal.

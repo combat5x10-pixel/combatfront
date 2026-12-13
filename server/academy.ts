@@ -40,13 +40,13 @@ import {institutionReply} from '../src/game/academy/replies'
 import {handleAcademyPlayer} from './academy-player'
 import {ALL_LESSON_KINDS,CURRICULUM,curriculumSkill} from '../src/game/academy/curriculum'
 import {readAcademyVisual} from './academy-visual'
-import {presentInstitutionMessages,readInstitutionBattle,appendInstitutionMessage,verificationMessage,serviceCaseMessage,lessonName} from './institution-messages'
-import {readAcademyState,readAcademyHistory,archiveAcademyState,hasAcademyAction} from './academy-history.mjs'
+import {presentInstitutionMessages,readInstitutionBattle,appendInstitutionMessage,verificationMessage,lessonName} from './institution-messages'
+import {readAcademyHistory,archiveAcademyState,hasAcademyAction} from './academy-history.mjs'
 import {readAcademyWorkState,readAcademyOperationalFields,readAcademyReadinessFields,readAcademySchedulerFields} from './academy-read.mjs'
 import {academyHasForegroundWork} from '../src/game/academy/work-readiness'
 import {hydrateTournamentEvidence,retainTournamentEvidence} from './academy-tournament-history'
 import {institutionReports} from './institution-reports.mjs'
-import {ACADEMY_RULES,ACADEMY_DIFFICULTY,COMMANDERS,INSTITUTIONS,emptyAcademy,validCommander,commanderName,proposeLesson,operationalAcademy,acceptVerification,academyTuning,activeBehavior,currentBehavior,tuningFingerprint,tacticalContextFingerprint,type AcademyState,type AcademyJob,type Institution,type LessonKind,type CommanderId} from '../src/game/academy/domain'
+import {ACADEMY_RULES,ACADEMY_DIFFICULTY,COMMANDERS,INSTITUTIONS,LEGACY_INSTITUTIONS,isInstitution,isStoredInstitution,emptyAcademy,validCommander,commanderName,proposeLesson,operationalAcademy,acceptVerification,academyTuning,activeBehavior,currentBehavior,tuningFingerprint,tacticalContextFingerprint,type AcademyState,type AcademyJob,type Institution,type StoredInstitution,type LessonKind,type CommanderId} from '../src/game/academy/domain'
 import {startVerification,advanceVerification,finalizeVerification} from '../src/game/academy/training'
 import {enqueueTournamentDirectives,createBenchmark,advanceBenchmark,createCurrentTournament as createTournament,advanceTournament,mentoringCandidates,continueUnlearnedTournament,validateTournamentCheckpoint,tournamentFixtures} from '../src/game/academy/benchmarks'
 import {previousPlainCombatRules,tournamentRulesCompatible,tournamentCompatibilityDiagnostics} from '../src/game/academy/tournament-compatibility'
@@ -57,13 +57,12 @@ import type {TrainingDifficulty} from '../src/core/training'
 import {DEFAULT_DECISION_MS} from '../shared/operations.mjs'
 import {applyDoctrineTuning,explicitEnemyFields} from '../shared/commander-settings.mjs'
 import {institutionalDialogue} from './institutional-dialogue.mjs'
-import {advanceServiceInvestigations,acknowledgeServiceCorrectiveTask,reconcileServiceAccountability} from './service-investigations.mjs'
-import {assignmentFor,assignmentReceipt,academyHandoffMessage,institutionEnabled,nextTrainingJob,selectTrainingCandidate,rejectedTrainingPolicies,markTrainingTurn} from './institution-assignments'
+import {assignmentFor,assignmentReceipt,institutionEnabled,nextTrainingJob,selectTrainingCandidate,rejectedTrainingPolicies,markTrainingTurn} from './institution-assignments'
 
 import {parseInstitutionProgram,institutionMessageTargets,institutionProgramClarification,registerInstitutionProgram,dispatchInstitutionPrograms,institutionProgramMessage,programSummary} from '../src/game/academy/programs'
 import {recordTournamentCareer,recordBattleCareer,bootstrapCareerHistory,commanderCareer,academyOpponentRecommendation} from '../src/game/academy/career'
 
-const fail=(status:number,message:string):never=>{throw Object.assign(new Error(message),{status})}
+function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status})}
 const difficulties=['basic','tactical','adaptive','exam']
 type Db=any
 type Context={env?:any;fetcher?:typeof fetch;db:Db;uid:string;body:any;request:Request;now:number;waitUntil?:(job:Promise<unknown>)=>void}
@@ -122,15 +121,17 @@ async function presentedState(db:Db,uid:string,state:AcademyState,currentBase?:R
  await hydrateTournamentEvidence(db,uid,state)
  const known=currentBase&&currentLocks?{values:currentBase,locked:currentLocks,tacticalPlans:currentPlans}:await baselines(db,uid,state)
  const projected={...withCurrentBaselines(state,known.values,known.locked,known.tacticalPlans),chats:{...state.chats}}
- for(const institution of ['staff','service','academy'] as Institution[])projected.chats[institution]=(await presentInstitutionMessages(db,uid,projected,institution,visibleInstitutionMessages(state,institution,state.chats[institution]))).sort((a,b)=>a.at-b.at)
+ projected.chats.academy=(await presentInstitutionMessages(db,uid,projected,'academy',visibleInstitutionMessages(state,'academy',state.chats.academy))).sort((a,b)=>a.at-b.at)
+ // Retired institutions stay readable as archives; nothing new is written there.
+ for(const legacy of LEGACY_INSTITUTIONS){const saved=state.chats[legacy];if(saved)projected.chats[legacy]=(await presentInstitutionMessages(db,uid,projected,legacy,visibleInstitutionMessages(state,legacy,saved))).sort((a,b)=>a.at-b.at)}
  return projected
 }
 async function view(db:Db,uid:string,state:AcademyState){const base=await baselines(db,uid,state),operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans);operational.lessonsEnabled=LESSONS_ENABLED;operational.internalLearningEnabled=INTERNAL_LEARNING_ENABLED;operational.tacticalPlans=base.tacticalPlans;return {state:await presentedState(db,uid,state,base.values,base.locked,base.tacticalPlans),operational,rulesVersion:ACADEMY_RULES,tacticalPending:await tacticalPendingCounts(db,uid)}}
 export async function readOperationalAcademy(db:Db,uid:string){const state={...emptyAcademy(),...await readAcademyOperationalFields(db,uid)},base=await baselines(db,uid,state);const operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans);operational.lessonsEnabled=LESSONS_ENABLED;operational.internalLearningEnabled=INTERNAL_LEARNING_ENABLED;operational.tacticalPlans=base.tacticalPlans;return operational}
 export async function readAcademyEnemyProfile(db:Db,uid:string){const row=await db.prepare('SELECT payload FROM enemy_profiles WHERE uid=?').bind(uid).first();return {...(row?JSON.parse(row.payload):defaultEnemyProfile()),academy:await readOperationalAcademy(db,uid)}}
 function operationalAcademayWithBaselines(state:AcademyState,base:Record<string,Record<string,EnemyTuning>>,locked:Record<string,Record<string,string[]>>,plans?:import('../src/game/tactics/domain').TacticalPlan[]){const operational=operationalAcademy(withCurrentBaselines(state,base,locked,plans));operational.tacticalPlans=plans;operational.trainingAuthority=academyTrainingAuthority(state);operational.trainingBaselines=base;operational.protectedFields=locked;operational.friendlyBaselines=Object.fromEntries(difficulties.map(d=>[d,Object.fromEntries(COMMANDERS.filter(c=>c.faction==='friendly').map(c=>[c.officer,base[c.id][d]]))]));return operational}
-function message(state:AcademyState,institution:Institution,text:string,now:number,role:'user'|'assistant'='assistant',id=crypto.randomUUID(),direct=false,generated=true):void{recordInstitutionMessage(state,institution,{id,at:now,role,text,...(role==='assistant'&&generated?{presentation:'generated' as const}:{}),delivery:{kind:role==='user'||direct?'direct':'internal'}})}
-function action(state:AcademyState,institution:Institution,type:string,status:'executed'|'rejected',detail:string,now:number,id=crypto.randomUUID(),announce=true,direct=false):void{state.actions.push({id,at:now,institution,type,status,detail});if(announce)message(state,institution,detail,now,'assistant',`${id}-receipt`,direct)}
+function message(state:AcademyState,institution:Institution,text:string,now:number,role:'user'|'assistant'='assistant',id:string=crypto.randomUUID(),direct=false,generated=true):void{recordInstitutionMessage(state,institution,{id,at:now,role,text,...(role==='assistant'&&generated?{presentation:'generated' as const}:{}),delivery:{kind:role==='user'||direct?'direct':'internal'}})}
+function action(state:AcademyState,institution:Institution,type:string,status:'executed'|'rejected',detail:string,now:number,id:string=crypto.randomUUID(),announce=true,direct=false):void{state.actions.push({id,at:now,institution,type,status,detail});if(announce)message(state,institution,detail,now,'assistant',`${id}-receipt`,direct)}
 const queueHasRoom=(state:AcademyState)=>state.jobs.filter(j=>j.state==='pending'||j.state==='running').length<200
 function queue(state:AcademyState,commander:CommanderId,difficulty:TrainingDifficulty,lessonId:string,now:number):AcademyJob{
  difficulty=ACADEMY_DIFFICULTY
@@ -162,7 +163,7 @@ function assignTraining(state:AcademyState,input:Parameters<typeof proposeLesson
 /** A tactical review creates a concrete, idempotent internal drill. The receipt
  * means queued work, never a learned skill or permission to publish a draft plan. */
 export async function ingestTacticalTrainingRequest(db:Db,uid:string,input:{id:string;commander:CommanderId;kind:LessonKind;issuer:Institution;objective:string;requiredAction:string;successCriterion:string;evidenceIds:string[];at:number;mode?:'battalion'|'brigade';requestedByPlayer?:boolean}){
- if(!validCommander(input.commander)||!ALL_LESSON_KINDS.includes(input.kind)||!INSTITUTIONS[input.issuer]||!input.id||!Number.isFinite(input.at))fail(400,'Некорректное адресное тактическое задание')
+ if(!validCommander(input.commander)||!ALL_LESSON_KINDS.includes(input.kind)||!isInstitution(input.issuer)||!input.id||!Number.isFinite(input.at))fail(400,'Некорректное адресное тактическое задание')
  const receipt=`tactical-task:${input.id}`
  for(let attempt=0;attempt<3;attempt++){
   const state=await read(db,uid)
@@ -236,7 +237,7 @@ export function academyInstitutionState(state:AcademyState,now:number){
    return {commander:j.commander,state:j.state,kind:cp.kind,metricVersion:cp.metricVersion??4,brigadePolicyRevision:cp.brigadePolicyRevision??0,defenseRules:cp.defenseRules??0,mechanismEvidence:j.mechanismEvidence??null,base:cp.base,candidate:cp.candidate,seeds:cp.seeds,rows:cp.rows.map((r,i)=>({index:i,holdout:r.holdout,before:metric(r.before),after:metric(r.after)})),fullBattles:cp.fullBattleRows.length,active:cp.active?{phase:cp.active.phase,side:cp.active.side,ticks:cp.active.scenario?.ticks??cp.active.battle?.ticks}:null}
   }),
   externalEvaluations:(state.externalEvaluations??[]).map(externalEvaluationSummary),workStatus:state.workStatus??null,workDiagnostics:state.workDiagnostics??null,programs:(state.programs??[]).map(p=>({id:p.id,institution:p.institution,commanders:p.commanders.length,tasks:p.children.length,assigned:p.children.filter(c=>c.jobId).length})),
-  policies:Object.fromEntries((['staff','academy','service'] as Institution[]).map(i=>[i,institutionPreferences(state,i)])),trainingAuthority:academyTrainingAuthority(state),
+  policies:{academy:institutionPreferences(state,'academy')},trainingAuthority:academyTrainingAuthority(state),
   interruptedJobs:state.jobs.filter(j=>j.state==='failed'&&(!j.checkpoint||j.checkpoint.rulesVersion===ACADEMY_RULES)).slice(-6).map(j=>({commander:j.commander,difficulty:j.difficulty,error:j.error??null,at:j.finishedAt??j.at})),
   recentJobs:[...new Map([nextTrainingJob(state,now,teachingAllowance(state,now)>0),...state.jobs.slice(-6)].filter((j):j is AcademyJob=>!!j).map(j=>[j.id,j])).values()].map(j=>{const lesson=state.lessons.find(l=>l.id===j.lessonId);return {commander:j.commander,difficulty:j.difficulty,state:j.state,pairs:j.checkpoint?.rows.length??0,work:j.checkpoint?{startedScenarios:j.checkpoint.startedScenarios,completedScenarios:j.checkpoint.completedScenarios,phase:j.checkpoint.active?.phase??null,side:j.checkpoint.active?.side??null,ticks:j.checkpoint.active?.scenario?.ticks??j.checkpoint.active?.battle?.ticks??null}:null,error:j.error??null,objective:lesson?.assignment?.objective??lessonName(lesson?.kind??'rear'),requiredAction:lesson?.assignment?.requiredAction,successCriterion:lesson?.assignment?.successCriterion}})}
 }
@@ -315,7 +316,6 @@ export async function runAcademyQueue(db:Db,uid:string,now=Date.now(),dependenci
     live.state='done';live.finishedAt=Date.now();state.cycles++
     action(state,'academy','train','executed',`${commanderName(job.commander)}: ${verification.reason} Отложенная проверка: ${verification.holdout.before.score.toFixed(1)} → ${verification.holdout.after.score.toFixed(1)}; ${verification.pairs} пар, ${verification.pairs*2} симуляций.`,Date.now(),job.id,false)
     appendInstitutionMessage(state,'academy',verificationMessage(state,live,verification,live.finishedAt!))
-    if(lesson.assignment&&lesson.assignment.issuer!=='academy'){const receipt=verificationMessage(state,live,verification,live.finishedAt!);appendInstitutionMessage(state,lesson.assignment.issuer,{...receipt,delivery:{kind:'internal'},id:`assignment-result:${job.id}`,text:`Академия представила отчёт об отработке. ${lesson.assignment.issuer==='service'?(verification.accepted?'Проверяю выполнение условия ответственности по подтверждённому результату.':'Условие исправления пока не выполнено; отработка остаётся под контролем ВСП.'):'Сопоставлю проверенное изменение с результатом следующего боя.'}\n${receipt.text}`,card:{...receipt.card,title:lesson.assignment.issuer==='service'?'Доклад Академии для ВСП':'Проверка персонального задания'}})}
     const nextCandidate=selectTrainingCandidate(lesson.kind,advanced.base,currentBases.locked[job.commander][job.difficulty],(job.candidateIndex??0)+1,verificationPlan(job.commander,job.difficulty,lesson.kind,advanced.base).key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,advanced.base))
     if(!verification.accepted&&!verification.baselineFinding&&state.background&&queueHasRoom(state)&&nextCandidate){
      const retry=queue(state,job.commander,job.difficulty,lesson.id,Date.now());retry.candidateIndex=nextCandidate.index;retry.requestedByPlayer=job.requestedByPlayer
@@ -407,79 +407,6 @@ export async function runAcademyEvaluation(db:Db,uid:string,now=Date.now(),budge
   }
  }catch(error){state=await read(db,uid);if(state.evaluationLeaseToken===token){state.lastBackgroundKind=benchmark?'benchmark':'tournament';state.evaluationLeaseUntil=0;delete state.evaluationLeaseToken;const season=state.tournaments?.find(t=>t.id===tournament?.id);if(season)delete season.activeMatch;await save(db,uid,state,now)}throw error}
 }
-/** VSP hands off evidence and a duty to test, never an unverified behavior patch. */
-async function ingestServiceTraining(db:Db,uid:string,now:number,force=false):Promise<void>{
- const policy=await read(db,uid)
- const progress=await advanceServiceInvestigations(db,uid,{now,force,enabled:institutionEnabled(policy,'service')})
- if(!INTERNAL_LEARNING_ENABLED||!progress.pendingTasks.length)return
- for(let attempt=0;attempt<3;attempt++){
-  const state=await read(db,uid),currentBases=await baselines(db,uid),receipts:Array<{caseId:string;taskId:string;lessonIds:string[];jobIds:string[]}>=[];let changed=false
-  for(const task of progress.pendingTasks.slice(0,8)){
-   const target=task.commanderTarget,people=target?COMMANDERS.filter(c=>c.id===`${target.faction}:${target.officer}`):COMMANDERS
-   const levels:TrainingDifficulty[]=[ACADEMY_DIFFICULTY]
-   const lessonIds:string[]=[];let complete=people.length>0
-   for(const person of people){
-    const generation=typeof task.revalidationKey==='string'?`:retry:${encodeURIComponent(task.revalidationKey)}:settings:${encodeURIComponent(tuningFingerprint(currentBases.values[person.id][ACADEMY_DIFFICULTY]))}:protected:${encodeURIComponent([...currentBases.locked[person.id][ACADEMY_DIFFICULTY]].sort().join(','))}`:''
-    const id=`service:${task.caseId}:${task.id}:${person.id}${generation}`;lessonIds.push(id)
-    if(!state.lessons.some(l=>l.id===id)){
-     const lesson=proposeLesson(state,{id,kind:task.kind,summary:`${target?'Корректирующая подготовка по материалам ВСП':'Общее учебное упражнение без установления персональной вины'}: ${task.summary}`.slice(0,500),source:{type:target?'battle':'exercise',id:task.battleId,mode:task.mode,commander:person.id},evidenceIds:task.evidenceIds.slice(0,20),at:now})
-     lesson.serviceTask={caseId:task.caseId,taskId:task.id,difficulties:levels};lesson.assignment=assignmentFor('service',task.kind,now);if(task.obligation?.instruction)lesson.assignment.requiredAction=task.obligation.instruction;changed=true
-    }
-    for(const difficulty of levels)if(!state.jobs.some(j=>j.commander===person.id&&j.difficulty===difficulty&&j.lessonId===id)){
-     if(queueHasRoom(state)){queue(state,person.id,difficulty,id,now);changed=true}else complete=false
-    }
-   }
-   for(const lesson of state.lessons.filter(l=>lessonIds.includes(l.id))){const job=state.jobs.find(j=>j.lessonId===lesson.id&&j.difficulty===ACADEMY_DIFFICULTY&&['pending','running'].includes(j.state));if(appendInstitutionMessage(state,'academy',academyHandoffMessage(lesson,job,now,`academy-service-handoff:${lesson.id}`)))changed=true}
-   if(complete)receipts.push({caseId:task.caseId,taskId:task.id,lessonIds,jobIds:state.jobs.filter(j=>lessonIds.includes(j.lessonId)&&j.difficulty===ACADEMY_DIFFICULTY&&['pending','running'].includes(j.state)).map(j=>j.id)})
-  }
-  try{
-   if(changed)await save(db,uid,state,now)
-   for(const receipt of receipts)await acknowledgeServiceCorrectiveTask(db,uid,receipt.caseId,receipt.taskId,{lessonIds:receipt.lessonIds,now,status:'queued',trainingDifficulty:ACADEMY_DIFFICULTY,revalidation:{rulesVersion:ACADEMY_RULES,jobIds:receipt.jobIds}})
-   return
-  }catch(error){if((error as any)?.status!==409||attempt===2)throw error}
- }
-}
-async function syncServiceTrainingReceipts(db:Db,uid:string,now:number):Promise<void>{
- if(!INTERNAL_LEARNING_ENABLED)return
- const state=await read(db,uid),groups=new Map<string,typeof state.lessons>()
- for(const lesson of state.lessons)if(lesson.serviceTask){const key=`${lesson.serviceTask.caseId}/${lesson.serviceTask.taskId}`,group=groups.get(key)??[];group.push(lesson);groups.set(key,group)}
- for(const allLessons of groups.values()){
-  // Only the most recent accepted handoff generation may update a duty.
-  const reference=allLessons[0].serviceTask!,caseRow=await db.prepare('SELECT payload FROM service_investigations WHERE uid=? AND id=?').bind(uid,reference.caseId).first()
-  const currentTask=caseRow?JSON.parse(caseRow.payload).correctiveTasks?.find((t:any)=>t.id===reference.taskId):undefined
-  if(currentTask?.revalidationKey)continue
-  const latestAt=Math.max(...allLessons.map(l=>l.at)),lessons=currentTask?.activeLessonIds?.length?allLessons.filter(l=>currentTask.activeLessonIds.includes(l.id)):allLessons.filter(l=>l.at===latestAt)
-  if(!lessons.length)continue
-  const jobs=lessons.flatMap(l=>l.serviceTask!.difficulties.map(difficulty=>state.jobs.filter(j=>j.lessonId===l.id&&j.commander===l.source.commander&&j.difficulty===difficulty).at(-1)))
-  if(jobs.some(j=>!j||!['done','failed'].includes(j.state))){
-   const task=lessons[0].serviceTask!
-   if(jobs.every((j):j is AcademyJob=>!!j&&['pending','running'].includes(j.state)&&(!j.checkpoint||j.checkpoint.rulesVersion===ACADEMY_RULES)))await acknowledgeServiceCorrectiveTask(db,uid,task.caseId,task.taskId,{lessonIds:lessons.map(l=>l.id),now,status:'queued',trainingDifficulty:ACADEMY_DIFFICULTY,revalidation:{rulesVersion:ACADEMY_RULES,jobIds:jobs.map(j=>j.id)},reason:'Академия приняла комбата на поруки: отработка и проверка идут на максимальной сложности. ВСП контролирует выполнение условия; прежние результаты сохранены.'})
-   continue
-  }
-  const accepted=jobs.every(j=>j?.state==='done'&&j.checkpoint?.result?.accepted&&j.checkpoint.result.rulesVersion===ACADEMY_RULES),task=lessons[0].serviceTask!
-  await acknowledgeServiceCorrectiveTask(db,uid,task.caseId,task.taskId,{lessonIds:lessons.map(l=>l.id),now,status:accepted?'verified':'rejected',reason:accepted?'Академия представила результат 20 парных испытаний на максимальной сложности для каждого назначенного комбата. ВСП проверяет применимость результата и исполнение условия в следующих реальных боях; один отчёт об испытаниях не закрывает ответственность.':'Академия сообщила: устойчивое улучшение не подтверждено для всех назначенных комбатов. ВСП не считает условие исправления выполненным; неподтверждённое поведение не применено.'})
- }
-}
-/** Publish one receipt for each actual case/training stage. The archive check
- * prevents a routine maintenance tick resurrecting an old notification. */
-export async function publishServiceProgress(db:Db,uid:string,now:number):Promise<void>{
- const rows=(await db.prepare("SELECT payload FROM service_investigations WHERE uid=? AND json_extract(payload,'$.status') IN ('closed_training_required','closed_no_violation') ORDER BY updated_at DESC LIMIT 8").bind(uid).all()).results??[]
- for(let attempt=0;attempt<3;attempt++){
-  const state=await read(db,uid);let changed=false
-  for(const row of rows){
-   const item=JSON.parse(row.payload)
-   const tasks=[...(item.correctiveTasks??[])].sort((a:any,b:any)=>String(a.id).localeCompare(String(b.id)))
-   for(const task of tasks)if(INTERNAL_LEARNING_ENABLED&&task.obligation?.instruction)for(const lesson of state.lessons.filter(l=>l.serviceTask?.caseId===item.id&&l.serviceTask.taskId===task.id))if(lesson.assignment?.requiredAction!==task.obligation.instruction){lesson.assignment={...(lesson.assignment??assignmentFor('service',lesson.kind,now)),requiredAction:task.obligation.instruction};changed=true}
-   const id=`service-progress:${item.id}:${item.status}:${tasks.map((t:any)=>`${t.kind}:${t.status}:${t.validation?.at??''}:${t.academyReport?.version??''}:${t.monitoring?.observations?.length??0}:${t.monitoring?.recurrenceEventId??''}`).join('|')}:${item.commanderInquiry?.answeredAt??''}:${item.supplementalReview?.at??''}`
-   if(state.chats.service.some(m=>m.id===id)||await db.prepare("SELECT id FROM academy_history WHERE uid=? AND kind='chat:service' AND id=?").bind(uid,id).first())continue
-   const at=Number.isFinite(item.updatedAt)?item.updatedAt:now
-   const entry=serviceCaseMessage(item,at,await readInstitutionBattle(db,uid,item.battleId,item.mode==='brigade'?'reports':'enemy-reports'))
-   appendInstitutionMessage(state,'service',{...entry,id});changed=true
-  }
-  if(!changed)return
-  try{await save(db,uid,state,now);return}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
- }
-}
 /** Curriculum changes are new experiments, never retroactive wins or score edits.
  * A live worker keeps its lease; its frozen evidence is migrated after it ends. */
 export function migrateAcademyCurriculum(state:AcademyState,now:number):boolean{
@@ -488,10 +415,11 @@ export function migrateAcademyCurriculum(state:AcademyState,now:number):boolean{
  if(state.communicationRevision!==1){
   if(state.trainingAuthority===undefined)applyInstitutionSettings(state,'academy',{scope:'current',settings:{trainingAuthority:'all'}},now)
   // Replay actual old player requests chronologically only for preferences not yet configured.
-  const roles=['staff','academy','service'] as Institution[],unconfigured=new Set(roles.filter(role=>state.institutionPolicies?.[role]?.notifications===undefined))
-  for(const {role,m} of roles.flatMap(role=>state.chats[role].filter(m=>m.role==='user').map(m=>({role,m}))).sort((a,b)=>a.m.at-b.m.at)){
+  // Old requests addressed to the Academy, or to every service, still configure it.
+  const roles:StoredInstitution[]=['academy',...LEGACY_INSTITUTIONS],unconfigured=state.institutionPolicies?.academy?.notifications===undefined
+  for(const {role,m} of roles.flatMap(role=>(state.chats[role]??[]).filter(m=>m.role==='user').map(m=>({role,m}))).sort((a,b)=>a.m.at-b.m.at)){
    const request=parseInstitutionSettings(m.text)
-   if(request){const {notifications,responseStyle}=request.settings;const settings={...(notifications?{notifications}:{}),...(responseStyle?{responseStyle}:{})};if(Object.keys(settings).length)for(const target of request.scope==='all'?roles:[role])if(unconfigured.has(target))applyInstitutionSettings(state,target,{scope:'current',settings},now)}
+   if(request&&unconfigured&&(role==='academy'||request.scope==='all')){const {notifications,responseStyle}=request.settings;const settings={...(notifications?{notifications}:{}),...(responseStyle?{responseStyle}:{})};if(Object.keys(settings).length)applyInstitutionSettings(state,'academy',{scope:'current',settings},now)}
   }
   state.communicationRevision=1;changed=true
  }
@@ -583,7 +511,7 @@ async function migrateAcademyRules(db:Db,uid:string,now:number):Promise<void>{
   // Migration and career backfill are the rare consumers of historical proofs.
   await hydrateTournamentEvidence(db,uid,state,(season,bout)=>!tournamentRulesCompatible(season)||bout.fixture.index>=(state.careerBackfill?.[season.id]??0))
   let changed=await recoverArchivedTournament(db,uid,state,now);changed=migrateAcademyCurriculum(state,now)||changed;changed=migrateTournamentCompatibility(state,now)||changed;changed=bootstrapCareerHistory(state)||changed
-  for(const lesson of state.lessons)if(!lesson.assignment){lesson.assignment=assignmentFor(lesson.serviceTask?'service':lesson.source.type==='battle'?'staff':'academy',lesson.kind,now);changed=true}
+  for(const lesson of state.lessons)if(!lesson.assignment){lesson.assignment=assignmentFor('academy',lesson.kind,now);changed=true}
   for(const run of state.tournaments??[])if(['queued','running'].includes(run.status)&&!tournamentRulesCompatible(run)){
    if(run.completed===0&&!run.checkpoint){run.rulesVersion=ACADEMY_RULES;run.matchRules='objective-v1';run.horizonSeconds=0;delete run.policies;delete run.policyFingerprints;delete run.activeMatch;run.nextMatchAt=now}
    else{run.status='failed';run.error=RULES_SEASON_RESET;const next=createTournament(ACADEMY_DIFFICULTY,now>>>0,4);next.previousSeasonId=run.id;next.startedAt=now;next.nextMatchAt=now;state.tournaments!.push(next)}
@@ -728,11 +656,7 @@ async function runClaimedAcademyWork(db:Db,uid:string,now:number,options:Academy
  if(remaining()>100)await stage('report-projections',()=>runReportProjectionMaintenance(db,uid,{now,limit:3,readModels:true}))
  if(remaining()>100)await stage('championship-reviews',()=>syncTacticalChampionships(db,uid))
  if(remaining()>100)await stage('tactical-reviews',()=>processTacticalReviews(db,uid,tacticalOnly?{...options.env,OPENAI_API_KEY:undefined}:options.env,deadline,{requireBackground:options.nativeScheduler}))
- if(remaining()>100)await ingestServiceTraining(db,uid,now)
  if(remaining()>100)await ingestAcademyReports(db,uid,now,2,deadline)
- if(remaining()>100)await syncServiceTrainingReceipts(db,uid,now)
- if(remaining()>100){const latest=await read(db,uid),base=await baselines(db,uid);await reconcileServiceAccountability(db,uid,{academy:withCurrentBaselines(latest,base.values,base.locked,base.tacticalPlans),rulesVersion:ACADEMY_RULES,now})}
- if(remaining()>100)await publishServiceProgress(db,uid,now)
  if(remaining()>100)await prepareAcademyAssignments(db,uid,now,false)
  for(let attempt=0;attempt<3;attempt++){
   state=await read(db,uid)
@@ -771,7 +695,8 @@ async function prepareAcademyAssignments(db:Db,uid:string,now:number,coverage=tr
   const projected=currentBase?withCurrentBaselines(state,currentBase.values,currentBase.locked,currentBase.tacticalPlans):state
   for(const program of state.programs??[]){
    const notice=institutionProgramMessage(projected,program,now)
-   if(notice){appendInstitutionMessage(state,program.institution,notice);changed=true}
+   // Programs saved by a retired service report back to the Academy.
+   if(notice){appendInstitutionMessage(state,'academy',notice);changed=true}
    const receipt=state.actions.find(a=>a.id===program.id)
    if(receipt?.status==='pending'&&program.children.every(c=>!!c.jobId)){receipt.status='executed';receipt.detail='Программа сохранена; все индивидуальные задания переданы Академии. Результат обучения ещё проверяется.';changed=true}
   }
@@ -786,7 +711,8 @@ export async function drainPendingChatActions(db:Db,uid:string,now:number,deadli
  for(const item of (state.pendingChatActions??[]).filter(a=>a.state==='pending').slice(0,2)){
   if(Date.now()>=deadline-100)return
   let failure:string|undefined,transient=false
-  try{await handleAcademy({db,uid,now,request:new Request('https://game.invalid/api/brigade/academy',{method:'POST'}),body:{institution:item.institution,action:item.action,requestId:item.id,commander:item.commander,kind:item.kind,lessonId:item.lessonId,text:item.text,...(item.reportId?{reportId:item.reportId,reportSource:item.reportSource}:{})}})}catch(error){const status=Number((error as any)?.status);transient=!status||status===409||status===429||status>=500;failure=error instanceof Error?error.message:'Не удалось исполнить сохранённое действие.'}
+  // An order saved by a retired service before the merge is executed by the Academy.
+  try{await handleAcademy({db,uid,now,request:new Request('https://game.invalid/api/brigade/academy',{method:'POST'}),body:{institution:'academy',action:item.action,requestId:item.id,commander:item.commander,kind:item.kind,lessonId:item.lessonId,text:item.text,...(item.reportId?{reportId:item.reportId,reportSource:item.reportSource}:{})}})}catch(error){const status=Number((error as any)?.status);transient=!status||status===409||status===429||status>=500;failure=error instanceof Error?error.message:'Не удалось исполнить сохранённое действие.'}
   for(let attempt=0;attempt<3;attempt++){
    const latest=await read(db,uid),pending=latest.pendingChatActions?.find(a=>a.id===item.id)
    if(!pending||pending.state!=='pending')break
@@ -798,7 +724,7 @@ export async function drainPendingChatActions(db:Db,uid:string,now:number,deadli
    pending.state=failure?'failed':'done';pending.error=failure
    const parent=latest.actions.find(a=>a.id===item.parentId)
    if(parent?.status==='pending'){parent.status=failure?'rejected':'executed';if(failure)parent.detail=failure}
-   if(failure)message(latest,item.institution,`Поручение сохранено, но не исполнено: ${failure}`,now,'assistant',`${item.id}-failure`)
+   if(failure)message(latest,'academy',`Поручение сохранено, но не исполнено: ${failure}`,now,'assistant',`${item.id}-failure`)
    try{await save(db,uid,latest,now);break}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
   }
  }
@@ -831,7 +757,7 @@ export async function readAcademySchedulerProgress(db:Db,uid:string,now=Date.now
  const jobs=state.jobs??[],tournament=state.tournaments?.find(t=>t.suiteVersion>=3&&['queued','running'].includes(t.status))??state.tournaments?.filter(t=>t.suiteVersion>=3).at(-1)
  const next=tournament?tournamentFixtures(tournament.seedOffset,tournament.suiteVersion,tournament.calendarVersion)[tournament.completed]:undefined
  return {background:state.background===true,savedVersionsOnly:true,currentBaselineChecked:false,coaching:coachingCounts?{scope:'account_snapshot',...coachingCounts}:null,
-  policies:Object.fromEntries((['staff','academy','service'] as Institution[]).map(role=>[role,{enabled:institutionPreferences(state,role).enabled}])),
+  policies:{academy:{enabled:institutionPreferences(state,'academy').enabled}},
   training:{pending:jobs.filter(job=>job.state==='pending').length,running:jobs.filter(job=>job.state==='running'&&job.leaseUntil>now).length,simulations:state.simulations??0,completedTrials:state.cycles??0,dailyUsed:state.computeBudget?.day===Math.floor(now/86400000)?state.computeBudget.used:0,dailyLimit:teachingDailyLimit(state),teachingAvailable:teachingAllowance(state,now)},
   tournament:tournament?{id:tournament.id,status:tournament.status,completed:tournament.completed,total:tournament.total,ongoing:projection?.ongoingTournamentIds.includes(tournament.id)??false,awaitingPlayer:['queued','running'].includes(tournament.status)&&!!next&&(next.blue==='player'||next.red==='player')&&(tournament.nextMatchAt??0)<=now}:null,
   commanders:COMMANDERS.map(commander=>({id:commander.id,verified:Object.entries(state.commanders?.[commander.id]?.versions??{}).map(([difficulty,versions])=>{const version=currentBehavior(versions);return {difficulty,version:version?.version??0,lessons:version?.lessonIds.length??0}})})),
@@ -875,21 +801,20 @@ export async function ingestAcademyReports(db:Db,uid:string,now=Date.now(),limit
   const reportSource=row.mode==='brigade'?'reports' as const:'enemy-reports' as const,battle=await readInstitutionBattle(db,uid,row.id,reportSource)
   recordBattleCareer(state,{...episode,id:row.id,mode:row.mode},battle)
   // Old battalion reports without a permanent identity cannot be assigned to a random officer.
-  for(const c of institutionEnabled(state,'staff')?COMMANDERS:[]){const p=episode.sides?.[c.faction]?.[String(c.officer)];if(!p?.known)continue
+  // Battle review is a section of the Academy; the retired General Staff no longer issues tasks.
+  for(const c of institutionEnabled(state,'academy')?COMMANDERS:[]){const p=episode.sides?.[c.faction]?.[String(c.officer)];if(!p?.known)continue
    for(const kind of (['rear','flank','concentration','recon'] as const).filter(k=>p.pressure?.[k]>0).slice(0,2)){
     const id=`battle:${key}:${c.id}:${kind}`,at=Date.now(),difficulty=ACADEMY_DIFFICULTY
     const factual=(p.lessons??[]).find((l:any)=>l.fact)?.fact
     const observed=kind==='rear'?'В записи зафиксирована потеря орудия.':kind==='concentration'?'В записи отмечены неблагоприятные потери подразделений.':kind==='flank'?'В записи отмечена уязвимость при манёвре.':'В записи отмечено неудачное продвижение.'
-    const {lesson,job}=assignTraining(state,{id,kind,summary:`${observed}${factual?' Эпизод: '+String(factual).slice(0,240):''} Причину проверяем; сам исход не доказывает вину.`,source:{type:'battle',mode:row.mode,...(typeof episode.rulesVersion==='string'?{rulesVersion:episode.rulesVersion}:{}),id:row.id,commander:c.id},evidenceIds:p.causes?.flatMap((h:any)=>h.evidenceIds??[]).slice(0,20)??[],at},'staff',difficulty,at,state.background)
+    const {lesson,job}=assignTraining(state,{id,kind,summary:`${observed}${factual?' Эпизод: '+String(factual).slice(0,240):''} Причину проверяем; сам исход не доказывает вину.`,source:{type:'battle',mode:row.mode,...(typeof episode.rulesVersion==='string'?{rulesVersion:episode.rulesVersion}:{}),id:row.id,commander:c.id},evidenceIds:p.causes?.flatMap((h:any)=>h.evidenceIds??[]).slice(0,20)??[],at},'academy',difficulty,at,state.background)
     assigned++
-    appendInstitutionMessage(state,'staff',{id:`staff-task:${key}:${c.id}:${kind}`,at,role:'assistant',presentation:'generated',presentationOriginals:[lesson.summary],text:assignmentReceipt(lesson,job),reportId:row.id,reportSource,card:{title:`Разбор: ${c.name}`,battle,action:'academy',actionLabel:'Задание и результат отработки',section:'learning',commander:c.id,difficulty,lessonId:lesson.id}})
+    appendInstitutionMessage(state,'academy',{id:`battle-review-task:${key}:${c.id}:${kind}`,at,role:'assistant',presentation:'generated',presentationOriginals:[lesson.summary],text:assignmentReceipt(lesson,job),reportId:row.id,reportSource,card:{title:`Разбор боя: ${c.name}`,battle,action:'academy',actionLabel:'Задание и результат отработки',section:'learning',commander:c.id,difficulty,lessonId:lesson.id}})
    }
   }
 
     state.processedBattles.push(key);state.processedBattles=state.processedBattles.slice(-500)
-    if(!assigned&&institutionEnabled(state,'staff'))appendInstitutionMessage(state,'staff',{id:`staff-battle:${key}`,at:now,role:'assistant',presentation:'generated',text:'В записи нет достаточно точного эпизода, чтобы назначить персональное исправление. Выберите момент в отчёте для сопоставления приказа, действия и последствий.',reportId:row.id,reportSource,card:{title:'Разбор Генштаба',battle,action:'report',actionLabel:'Открыть бой'}})
-    const cases=(await db.prepare('SELECT payload FROM service_investigations WHERE uid=? AND battle_id=? AND mode=? ORDER BY updated_at DESC LIMIT 3').bind(uid,row.id,row.mode).all()).results??[]
-    for(const item of cases){const c=JSON.parse(item.payload);appendInstitutionMessage(state,'service',serviceCaseMessage({...c,battleId:row.id,mode:row.mode},now,battle))}
+    if(!assigned&&institutionEnabled(state,'academy'))appendInstitutionMessage(state,'academy',{id:`battle-review:${key}`,at:now,role:'assistant',presentation:'generated',text:'В записи нет достаточно точного эпизода, чтобы назначить персональное исправление. Выберите момент в отчёте для сопоставления приказа, действия и последствий.',reportId:row.id,reportSource,card:{title:'Разбор боя',battle,action:'report',actionLabel:'Открыть бой'}})
     try{await save(db,uid,state,now)}catch(error){if((error as any)?.status===409&&attempt<2)continue;throw error}
    }
    await db.prepare('INSERT OR IGNORE INTO academy_report_receipts(uid,mode,battle_id,processed_at,status,error) VALUES(?,?,?,?,?,?)').bind(uid,row.mode,row.id,now,'processed',null).run()
@@ -917,7 +842,7 @@ export async function handleAcademy(context:Context){
   if(body.action==='edit_lesson'||body.action==='player-start'&&body.mode==='lesson')fail(410,'Экран прежних уроков закрыт. Внутреннюю отработку тактических задач ведёт Академия.')
  }
 
- if(request.method==='POST'&&body.requestId&&['staff','service','academy'].includes(body.institution)){
+ if(request.method==='POST'&&body.requestId&&isInstitution(body.institution)){
   const existing=await read(db,uid)
   if(existing.actions.some(a=>a.id===body.requestId)||await hasAcademyAction(db,uid,body.requestId)){
    if(INTERNAL_LEARNING_ENABLED&&existing.pendingChatActions?.some(a=>a.parentId===body.requestId&&a.state==='pending')){await drainPendingChatActions(db,uid,now);return view(db,uid,await read(db,uid))}
@@ -926,7 +851,7 @@ export async function handleAcademy(context:Context){
  }
  if(request.method==='POST'&&['session-new','session-resume'].includes(body.action)){
   const role=body.institution as Institution,id=String(body.requestId??'')
-  if(!INSTITUTIONS[role]||!/^[A-Za-z0-9_-]{8,100}$/.test(id))fail(400,'Выберите службу и идентификатор запроса')
+  if(!isInstitution(role)||!/^[A-Za-z0-9_-]{8,100}$/.test(id))fail(400,'Выберите службу и идентификатор запроса')
   for(let retry=0;retry<3;retry++){
    const current=await read(db,uid)
    if(current.actions.some(a=>a.id===id)||await hasAcademyAction(db,uid,id))return view(db,uid,current)
@@ -940,7 +865,7 @@ export async function handleAcademy(context:Context){
   const change=body.action==='configure'?readInstitutionSettings(body.settings??{enabled:body.enabled},body.scope??'current'):parseInstitutionSettings(body.text)
   if(change){
    const role=body.institution as Institution,id=String(body.requestId??'')
-   if(!['staff','service','academy'].includes(role)||!/^[A-Za-z0-9_-]{8,100}$/.test(id))fail(400,'Проверьте получателя и идентификатор сообщения.')
+   if(!isInstitution(role)||!/^[A-Za-z0-9_-]{8,100}$/.test(id))fail(400,'Проверьте получателя и идентификатор сообщения.')
    for(let attempt=0;attempt<4;attempt++){
     const current=await read(db,uid)
     if(current.actions.some(a=>a.id===id)||await hasAcademyAction(db,uid,id))return view(db,uid,current)
@@ -979,7 +904,6 @@ export async function handleAcademy(context:Context){
   await runAcademyWork(db,uid,now,{foreground:true,tacticalOnly:!academyHasForegroundWork(state,now),env:context.env})
   return view(db,uid,await read(db,uid))
  }
- if(request.method!=='GET'&&body.institution==='service'&&['review','chat'].includes(body.action)){await ingestServiceTraining(db,uid,now,body.action==='review');await syncServiceTrainingReceipts(db,uid,now);await publishServiceProgress(db,uid,now)}
  if(request.method==='GET'&&new URL(request.url).searchParams.get('inbox')==='1'){
   // Notification-only CAS: no training, simulation, or match progression on polling.
   for(let attempt=0;attempt<3;attempt++){
@@ -1000,9 +924,10 @@ export async function handleAcademy(context:Context){
  }
  if(request.method!=='GET')await migrateAcademyRules(db,uid,now)
  const state=request.method==='GET'&&new URL(request.url).searchParams.get('observe')==='1'?await read(db,uid):await reconcileInterruptedChats(db,uid,now,request.method==='GET')
- if(request.method==='GET'){const url=new URL(request.url),kind=url.searchParams.get('history');if(url.searchParams.has('message')){const role=url.searchParams.get('institution') as Institution;if(!['staff','service','academy'].includes(role))fail(400,'Выберите переписку');const original=await readInstitutionMessage(db,uid,state,role,url.searchParams.get('message'));return (await presentInstitutionMessages(db,uid,state,role,[original]))[0]};if(kind){const page=await readAcademyHistory(db,uid,{kind,before:url.searchParams.get('before')??undefined,limit:Number(url.searchParams.get('limit')??30)});if(['staff','service','academy'].includes(kind)){const messages=await presentInstitutionMessages(db,uid,state,kind as Institution,page.entries.map((entry:any)=>entry.payload));const visible=new Set(visibleInstitutionMessages(state,kind as Institution,page.entries.map((entry:any)=>entry.payload)).map(m=>m.id));page.entries=page.entries.map((entry:any,index:number)=>({...entry,payload:messages[index]})).filter((entry:any)=>visible.has(entry.id))}return page};if(url.searchParams.get('observe')!=='1')waitUntil?.(runAcademyWork(db,uid,now,{env:context.env}));return view(db,uid,state)}
+ if(request.method==='GET'){const url=new URL(request.url),kind=url.searchParams.get('history');if(url.searchParams.has('message')){const role=url.searchParams.get('institution');if(!isStoredInstitution(role))fail(400,'Выберите переписку');const original=await readInstitutionMessage(db,uid,state,role,url.searchParams.get('message'));return (await presentInstitutionMessages(db,uid,state,role,[original]))[0]};if(kind){const page=await readAcademyHistory(db,uid,{kind,before:url.searchParams.get('before')??undefined,limit:Number(url.searchParams.get('limit')??30)});if(isStoredInstitution(kind)){const messages=await presentInstitutionMessages(db,uid,state,kind,page.entries.map((entry:any)=>entry.payload));const visible=new Set(visibleInstitutionMessages(state,kind,page.entries.map((entry:any)=>entry.payload)).map(m=>m.id));page.entries=page.entries.map((entry:any,index:number)=>({...entry,payload:messages[index]})).filter((entry:any)=>visible.has(entry.id))}return page};if(url.searchParams.get('observe')!=='1')waitUntil?.(runAcademyWork(db,uid,now,{env:context.env}));return view(db,uid,state)}
  const institution=body.institution as Institution,type=String(body.action??'review'),requestId=String(body.requestId??'')
- if(!INSTITUTIONS[institution])fail(400,'Выберите институцию')
+ // The retired General Staff and Military Police accept no new requests.
+ if(!isInstitution(institution))fail(400,'Выберите институцию')
  if(!/^[A-Za-z0-9_-]{8,100}$/.test(requestId))fail(400,'Нужен идентификатор действия')
  if(state.actions.some(a=>a.id===requestId)||await hasAcademyAction(db,uid,requestId)){if((state.pendingChatActions??[]).some(p=>p.parentId===requestId&&p.state==='pending')){await drainPendingChatActions(db,uid,now);return view(db,uid,await read(db,uid))};return view(db,uid,state)}
  if(!INSTITUTIONS[institution].allowed.includes(type)){action(state,institution,type,'rejected','У этой институции нет полномочия на выбранное действие.',now,requestId,true,true);await save(db,uid,state,now);return view(db,uid,state)}
@@ -1065,7 +990,7 @@ export async function handleAcademy(context:Context){
    }
    // The tactical editor is a specialized conversation. Normal replies,
    // attached reports, configuration and group drills keep the common contract.
-   const tacticalChat=!LESSONS_ENABLED&&['academy','staff'].includes(institution)&&!replyTo&&!body.reportId&&!archiveContext
+   const tacticalChat=!LESSONS_ENABLED&&!replyTo&&!body.reportId&&!archiveContext
     &&/(?:тактик|схем|досье|условн.{0,12}ветв|план.{0,20}бо)/iu.test(body.text)
    if(tacticalChat){
     const targets=institutionMessageTargets(body.text)
@@ -1076,7 +1001,7 @@ export async function handleAcademy(context:Context){
     }
     const tacticalCommander=targets.commanders[0]??commander,session=institutionSessions(state,institution).current
     const canCommit=async()=>{const current=await read(db,uid);return current.actions.find(a=>a.id===requestId)?.status==='pending'&&institutionSessions(current,institution).current===session}
-    const dossier=await handleTactics({...context,body:{...body,commander:tacticalCommander,mode:institution==='staff'?'brigade':'battalion'},canCommit})
+    const dossier=await handleTactics({...context,body:{...body,commander:tacticalCommander,mode:'battalion'},canCommit})
     if(dossier.canceled)return view(db,uid,await read(db,uid))
     const answer=dossier.history.find((item:any)=>item.id===requestId+':answer')
     if(!answer)fail(503,'Ответ по тактической схеме не сохранён. Повторите запрос.')
@@ -1090,15 +1015,13 @@ export async function handleAcademy(context:Context){
      try{await save(db,uid,current,Date.now());return view(db,uid,current)}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
     }
    }
-   const reports=body.reportId!==undefined||institution==='staff'?await institutionReports(db,uid,{reportId:body.reportId,reportSource:body.reportSource}):[]
-   const attached=reports[0] as any,attachedMode=body.reportSource==='enemy-reports'||attached?.battleMode!=='brigade'&&attached?.count===1?'battalion':'brigade'
-   const cases=institution==='service'?((await db.prepare(`SELECT payload FROM service_investigations WHERE uid=?${replyTo?.card?.caseId?' AND id=?':body.reportId?' AND battle_id=? AND mode=?':''} ORDER BY updated_at DESC LIMIT 6`).bind(uid,...(replyTo?.card?.caseId?[replyTo.card.caseId]:body.reportId?[body.reportId,attachedMode]:[])).all()).results??[]).map((r:any)=>JSON.parse(r.payload)):[]
+   const reports=body.reportId!==undefined?await institutionReports(db,uid,{reportId:body.reportId,reportSource:body.reportSource}):[]
    const history=await presentInstitutionMessages(db,uid,state,institution,visibleInstitutionMessages(state,institution,currentInstitutionMessages(state,institution)).filter(m=>m.id!==`${requestId}-user`).slice(-200))
    const reportLabels=await Promise.all(reports.map(async(report:any)=>({id:report.id,...await readInstitutionBattle(db,uid,report.id,body.reportId===report.id?body.reportSource:undefined)})))
    const dialogueBase=await baselines(db,uid),dialogueState=withCurrentBaselines(state,dialogueBase.values,dialogueBase.locked,dialogueBase.tacticalPlans)
    const lessonContext=state.lessons.filter(l=>state.commanders[commander].received.includes(l.id)).slice(-10),quotedLesson=state.lessons.find(l=>l.id===replyTo?.card?.lessonId)
    if(quotedLesson&&!lessonContext.some(l=>l.id===quotedLesson.id))lessonContext.unshift(quotedLesson)
-   const response=await institutionalDialogue({archiveInspect:archiveReader?.inspect,archiveSelection:archiveContext,env:{...context.env,DB:db},uid,institution,text:body.text,history,replyTo,context:{lessonsIsolated:!INTERNAL_LEARNING_ENABLED,curriculum:(INTERNAL_LEARNING_ENABLED?CURRICULUM:[]).map(s=>({id:s.id,...lessonContract(s.id,state.lessonEditions?.[s.id])})),playerAttempts:LESSONS_ENABLED?state.playerGames?.filter(g=>g.mode==='lesson').slice(-6).map(g=>({kind:g.kind,opponent:g.opponentLabel,status:g.status,at:g.at,result:g.result?{title:g.result.title,reason:g.result.reason,checks:g.result.checks,facts:g.result.metric?.task?.skill?.facts}:null})):[],preferences:institutionPreferences(dialogueState,institution),institutionState:academyInstitutionState(dialogueState,now),programs:(dialogueState.programs??[]).slice(-8).map(p=>programSummary(dialogueState,p)),recommendation:academyOpponentRecommendation(dialogueState),commanderCareer:commanderCareer(dialogueState,commander),selectedCommander:commander,difficulty,commanders:COMMANDERS,profile:dialogueState.commanders[commander],lessons:INTERNAL_LEARNING_ENABLED?lessonContext:[],reports,reportLabels,cases,attachedReportId:body.reportId??null,completedActions:state.actions.filter(a=>a.institution===institution&&a.status==='executed').slice(-8)},now,fetcher:context.fetcher})
+   const response=await institutionalDialogue({archiveInspect:archiveReader?.inspect,archiveSelection:archiveContext,env:{...context.env,DB:db},uid,institution,text:body.text,history,replyTo,context:{lessonsIsolated:!INTERNAL_LEARNING_ENABLED,curriculum:(INTERNAL_LEARNING_ENABLED?CURRICULUM:[]).map(s=>({id:s.id,...lessonContract(s.id,state.lessonEditions?.[s.id])})),playerAttempts:LESSONS_ENABLED?state.playerGames?.filter(g=>g.mode==='lesson').slice(-6).map(g=>({kind:g.kind,opponent:g.opponentLabel,status:g.status,at:g.at,result:g.result?{title:g.result.title,reason:g.result.reason,checks:g.result.checks,facts:g.result.metric?.task?.skill?.facts}:null})):[],preferences:institutionPreferences(dialogueState,institution),institutionState:academyInstitutionState(dialogueState,now),programs:(dialogueState.programs??[]).slice(-8).map(p=>programSummary(dialogueState,p)),recommendation:academyOpponentRecommendation(dialogueState),commanderCareer:commanderCareer(dialogueState,commander),selectedCommander:commander,difficulty,commanders:COMMANDERS,profile:dialogueState.commanders[commander],lessons:INTERNAL_LEARNING_ENABLED?lessonContext:[],reports,reportLabels,attachedReportId:body.reportId??null,completedActions:state.actions.filter(a=>a.institution===institution&&a.status==='executed').slice(-8)},now,fetcher:context.fetcher})
    if(!INTERNAL_LEARNING_ENABLED&&response.proposedAction&&['propose','train','assign','refer','benchmark','edit_lesson','rollback','program'].includes(response.proposedAction.type)){response.proposedAction=null;response.text+='\nПрежние уроки и учебные задания исключены из этой версии; новое задание обучения не создано.'}
    let updated=await read(db,uid)
    for(let attempt=0;attempt<3;attempt++){
@@ -1124,13 +1047,12 @@ export async function handleAcademy(context:Context){
   }catch(error){const updated=await read(db,uid),entry=updated.actions.find(a=>a.id===requestId);if(entry?.status==='pending'&&!updated.pendingChatActions?.some(p=>p.parentId===requestId&&p.state==='pending')){entry.status='rejected';entry.detail=(error as Error).message;await save(db,uid,updated,Date.now())}throw error}
  }
  if(type==='select'){state.selected=commander;detail=`${commanderName(commander)} выбран для следующего учебного боя. В бой попадёт назначенная ему редакция тактики.`}
- if(type==='edit_lesson'){if(institution!=='academy')fail(403,'Уроки редактирует Академия');detail=editLesson(state,body.kind,body.lessonEdit,now)}
+ if(type==='edit_lesson'){detail=editLesson(state,body.kind,body.lessonEdit,now)}
  if(type==='assign'){
   const kind=body.kind as LessonKind;if(!ALL_LESSON_KINDS.includes(kind))fail(400,'Выберите отрабатываемый навык')
   const {lesson,job}=assignTraining(state,{id:`assignment:${requestId}`,kind,summary:String(body.text||'Персональное задание игрока.').slice(0,500),source:{type:'chat',id:requestId,commander},evidenceIds:[],at:now},institution,difficulty,now)
   detail=assignmentReceipt(lesson,job)
-  appendInstitutionMessage(state,institution,{id:`assignment-receipt:${requestId}`,at:now,role:'assistant',presentation:'generated',presentationOriginals:[lesson.summary],delivery:{kind:'direct'},text:detail,card:{title:`${institution==='service'?'Условия передачи Академии':'Задание'}: ${commanderName(commander)}`,action:'academy',actionLabel:'Открыть задание и прогресс',section:'learning',commander,difficulty,lessonId:lesson.id}})
-  if(institution!=='academy')appendInstitutionMessage(state,'academy',academyHandoffMessage(lesson,job,now,`academy-handoff:${requestId}`))
+  appendInstitutionMessage(state,institution,{id:`assignment-receipt:${requestId}`,at:now,role:'assistant',presentation:'generated',presentationOriginals:[lesson.summary],delivery:{kind:'direct'},text:detail,card:{title:`Задание: ${commanderName(commander)}`,action:'academy',actionLabel:'Открыть задание и прогресс',section:'learning',commander,difficulty,lessonId:lesson.id}})
  }
  if(type==='benchmark'){state.benchmarks??=[];if(!state.benchmarks.some(j=>j.commander===commander&&j.difficulty===difficulty&&['queued','running'].includes(j.status)))state.benchmarks.push(createBenchmark(requestId,commander,difficulty));detail=`Для ${commanderName(commander)} поставлена серия из 100 разных контрольных сценариев на максимальной сложности. Прогресс сохраняется после каждой малой партии.`}
  if(type==='tournament'){
@@ -1142,7 +1064,7 @@ export async function handleAcademy(context:Context){
   detail='Личный чемпионат на максимальной сложности. 20 участников: вы, 18 ИИ-комбатов и ИИ-комбриг. Каждый с каждым один на один, два матча со сменой сторон. 380 матчей, 38 на участника. Перед вашим матчем чемпионат ждёт; закрытие игры сохраняет его для продолжения. Новые матчи начинаются не чаще одного раза в час; текущий бой продолжается до штатного завершения, а матч игрока ждёт его участия. После каждого матча сохраняются результат и личный рейтинг; по полным отчётам и повторам готовятся опытные редакции тактик.'
  }
  if(type==='background'){state.background=body.enabled===true;detail=state.background?'Включены ограниченные проверки после новых боёв: уроки и контрольные серии используют отдельный дневной запас проверок, чемпионат запускается ежечасно, без автоматических вызовов моделей. Очередь сохраняется; прерванная работа возобновляется при следующем обращении к игре.':'Автоматическое добавление проверок выключено. Уже запущенный ограниченный цикл завершится.'}
- if(!LESSONS_ENABLED&&type==='background')detail=state.background?'Внутреннее обучение и чемпионат включены. Тактические разборы учитывают отдельные настройки Академии и Генштаба.':'Внутреннее обучение и чемпионат приостановлены. Пауза разборов задаётся отдельно для каждой службы.'
+ if(!LESSONS_ENABLED&&type==='background')detail=state.background?'Внутреннее обучение и чемпионат включены. Тактические разборы учитывают настройки Академии.':'Внутреннее обучение и чемпионат приостановлены. Пауза разборов задаётся в настройках Академии.'
  if(type==='rollback'){const versions=state.commanders[commander].versions[difficulty];const active=activeBehavior(versions);if(active){active.revokedAt=now;detail=`${commanderName(commander)}: восстановлена предыдущая проверенная версия для сложности ${difficulty}.`}else detail='Подтверждённых изменений для отката пока нет.'}
  if(type==='propose'){
   const kind=body.kind as LessonKind;if(!ALL_LESSON_KINDS.includes(kind))fail(400,'Выберите проверяемый навык')
@@ -1181,10 +1103,8 @@ export async function handleAcademy(context:Context){
   if(body.text&&!/(последн|обзор|статус|состояни|проверк|отч[её]т|разбор|урок|прогресс|истори|покажи|материал)/iu.test(body.text)){
    action(state,institution,type,'rejected','Кнопка обзора показывает только сохранённые материалы, состояние проверок или прогресс выбранного командира. Для свободного вопроса нажмите «Отправить»; для учебной гипотезы выберите навык и «Проверить совет».',now,requestId,true,true);await save(db,uid,state,now);return view(db,uid,state)
   }
-  if(institution==='service'){
-   const rows=(await db.prepare('SELECT payload FROM service_investigations WHERE uid=? ORDER BY updated_at DESC LIMIT 5').bind(uid).all()).results??[]
-   detail=rows.length?(await Promise.all(rows.map(async(r:any)=>{const c=JSON.parse(r.payload),battle=await readInstitutionBattle(db,uid,c.battleId,c.mode==='brigade'?'reports':'enemy-reports');return `${battle?.title??'Завершённый бой'}${battle?.finishedAt?' · '+new Date(battle.finishedAt).toLocaleString('ru-RU',{timeZone:'Europe/Kyiv'}):''}: ${serviceCaseMessage(c,now).text}`}))).join('\n\n'):'В реестре нет проверок. Поражения проверяются автоматически; само поражение не доказывает вину. Полные дела — в личном деле.'
-  }else if(institution==='staff'){
+  if(body.reportId!==undefined){
+   // «Разбор боя»: the saved conclusion of the attached battle, without a model call.
    const rows=await institutionReports(db,uid,{reportId:body.reportId,reportSource:body.reportSource})
    detail=rows.length?(await Promise.all(rows.map(async(p:any)=>{const label=await readInstitutionBattle(db,uid,p.id,body.reportId===p.id?body.reportSource:undefined);return `${label?.title??'Завершённый бой'}${label?.finishedAt?' · '+new Date(label.finishedAt).toLocaleString('ru-RU',{timeZone:'Europe/Kyiv'}):''}. ${typeof p.conclusion==='string'?p.conclusion:p.tactical?.investigation?.conclusion?.summary??'Выберите решающий эпизод в отчёте, чтобы сопоставить приказ, действие и последствия.'}`}))).join('\n'):'Завершённых боёв с доступными материалами пока нет. Прикрепите сохранённый бой кнопкой «Отчёты».'
   }else if(!LESSONS_ENABLED){const dossier=await handleTactics({...context,body:{commander,mode:'battalion'},request:new Request('https://internal/tactics')});detail=`Тактическое бюро: у ${commanderName(commander)} ${dossier.plans.length} планов по картам. Последняя редакция ${Math.max(...dossier.plans.map((p:any)=>p.version))}. Разборов в очереди: ${dossier.pending.length}. Приказы, карты и обсуждения доступны в досье. Учебные испытания работают внутри системы; принимаются только проверенные улучшения.`

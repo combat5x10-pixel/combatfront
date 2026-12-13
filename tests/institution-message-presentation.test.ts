@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {handleAcademy,publishServiceProgress} from '../server/academy'
+import {handleAcademy} from '../server/academy'
+import * as academyServer from '../server/academy'
 import {archiveAcademyState} from '../server/academy-history.mjs'
 import {encodeStoredReport} from '../server/report-storage.mjs'
-import {appendInstitutionMessage,championshipMessage,presentInstitutionMessages,readInstitutionBattle,verificationMessage} from '../server/institution-messages'
+import {appendInstitutionMessage,championshipMessage,presentInstitutionMessages,readInstitutionBattle,serviceCaseMessage,verificationMessage} from '../server/institution-messages'
 import {ACADEMY_RULES,emptyAcademy,proposeLesson,type AcademyJob,type TrialMetric,type Verification} from '../src/game/academy/domain'
 import {createTournament,tournamentFixtures,type TournamentBout} from '../src/game/academy/benchmarks'
 
@@ -54,7 +55,7 @@ test('current view, read-only inbox and archive suppress legacy technical notice
  const state=emptyAcademy();state.chats.staff=[oldStaff];await archiveAcademyState(f.db,'owner',state,finishedAt+2)
  f.sql.prepare('INSERT INTO academy_history(uid,kind,id,payload,created_at,archived_at) VALUES(?,?,?,?,?,?)').run('owner','chat:staff','archived-old',JSON.stringify({...oldStaff,id:'archived-old'}),finishedAt,finishedAt+2)
  const before=f.stored(),current=await f.get(),inbox=await f.get('?inbox=1'),history=await f.get('?history=staff')
- assert.equal(current.state.chats.staff.length,0);assert.equal(inbox.threads.find((t:any)=>t.institution==='staff').messages.length,0);assert.equal(history.entries.length,0)
+ assert.equal(current.state.chats.staff.length,0);assert.deepEqual(inbox.threads.map((t:any)=>t.institution),['academy']);assert.deepEqual(inbox.threads[0].archive,[]);assert.equal(history.entries.length,0)
  assert.deepEqual(f.stored(),before)
  const raw:any=f.sql.prepare('SELECT payload FROM academy_history WHERE id=?').get('archived-old');assert.match(JSON.parse(raw.payload).text,/br-235/)
  }finally{f.sql.close()}})
@@ -84,48 +85,28 @@ test('a passed but inactive or outdated verification never claims a currently ma
  const old=verificationMessage(state,job,{...proof,rulesVersion:'old'},2);assert.notEqual(old.card?.title,'Урок освоен');assert.match(old.text,/нужна новая проверка/)
 })
 
-test('VSP stage receipts are factual and idempotent even after their message is archived',async()=>{const f=fixture();try{
+test('the retired VSP publishes no new stage receipts; its saved receipts stay factual and readable in the archive',async()=>{const f=fixture();try{
+ assert.equal('publishServiceProgress' in academyServer,false)
  f.sql.prepare('INSERT INTO brigade_reports VALUES(?,?,?)').run('owner',battleId,JSON.stringify(report))
  f.sql.prepare('INSERT INTO service_investigations VALUES(?,?,?,?,?,?)').run('owner',caseId,battleId,'brigade',JSON.stringify(serviceCase),serviceCase.updatedAt)
- await publishServiceProgress(f.db,'owner',finishedAt+100);const state=f.stored(),entry=state.chats.service[0]
- assert.match(entry.auditText,/В записи нет причин решений комбата/);assert.match(entry.auditText,/результат ещё проверяется/);assert.match(entry.text,/Данных недостаточно/);assert.equal(entry.delivery.kind,'important');assert.doesNotMatch(entry.text,/улучшение подтверждено|виновен|уклонился/);assert.equal(entry.card.caseId,caseId)
- await publishServiceProgress(f.db,'owner',finishedAt+200);assert.equal(f.stored().chats.service.length,1)
- f.sql.prepare('INSERT INTO academy_history(uid,kind,id,payload,created_at,archived_at) VALUES(?,?,?,?,?,?)').run('owner','chat:service',entry.id,JSON.stringify(entry),entry.at,finishedAt+200)
- state.chats.service=[];await archiveAcademyState(f.db,'owner',state,finishedAt+200)
- await publishServiceProgress(f.db,'owner',finishedAt+300);assert.equal(f.stored().chats.service.length,0)
- const updated={...serviceCase,updatedAt:finishedAt+400,correctiveTasks:[{...serviceCase.correctiveTasks[0],status:'rejected'}]}
- f.sql.prepare('UPDATE service_investigations SET payload=?,updated_at=? WHERE uid=?').run(JSON.stringify(updated),updated.updatedAt,'owner')
- await publishServiceProgress(f.db,'owner',finishedAt+400);assert.match(f.stored().chats.service[0].auditText,/устойчивое улучшение не подтверждено/);assert.equal(f.stored().chats.service[0].delivery.kind,'internal','routine follow-ups stay out of chat')
- }finally{f.sql.close()}})
-
-test('an answered commander inquiry publishes its factual assessment once and stays deduplicated after archival',async()=>{const f=fixture();try{
- f.sql.prepare('INSERT INTO brigade_reports VALUES(?,?,?)').run('owner',battleId,JSON.stringify(report))
- f.sql.prepare('INSERT INTO service_investigations VALUES(?,?,?,?,?,?)').run('owner',caseId,battleId,'brigade',JSON.stringify(serviceCase),serviceCase.updatedAt)
- await publishServiceProgress(f.db,'owner',finishedAt+100)
- const original=f.stored().chats.service[0]
+ const battle=await readInstitutionBattle(f.db,'owner',battleId,'reports')
+ // Receipts saved before the merge are presented with the same factual wording.
+ const entry=serviceCaseMessage(serviceCase,finishedAt+100,battle)
+ assert.match(entry.auditText!,/В записи нет причин решений комбата/);assert.match(entry.auditText!,/результат ещё проверяется/);assert.match(entry.text,/Данных недостаточно/);assert.equal(entry.delivery?.kind,'important');assert.doesNotMatch(entry.text,/улучшение подтверждено|виновен|уклонился/);assert.equal(entry.card?.caseId,caseId)
+ const rejected=serviceCaseMessage({...serviceCase,updatedAt:finishedAt+400,correctiveTasks:[{...serviceCase.correctiveTasks[0],status:'rejected'}]},finishedAt+400,battle)
+ assert.match(rejected.auditText!,/устойчивое улучшение не подтверждено/)
  const summary='Комбат выполнил команду смены позиции: движок принял отход. Потерю нельзя объяснять полным бездействием.'
- const updated={...serviceCase,updatedAt:finishedAt+400,commanderInquiry:{commanderId:'friendly:2',state:'answered',answeredAt:finishedAt+400},
+ const answered=serviceCaseMessage({...serviceCase,updatedAt:finishedAt+400,commanderInquiry:{commanderId:'friendly:2',state:'answered',answeredAt:finishedAt+400},
   supplementalReview:{at:finishedAt+400,controllerAssessment:{summary,findings:[{kind:'evacuation_started',claim:summary,evidenceIds:['recorded-move']}],unresolved:[]}},
-  correctiveTasks:[{...serviceCase.correctiveTasks[0],obligation:{instruction:'Отработать выход из обнаруженной позиции с сохранением огневой поддержки.'}}]}
- f.sql.prepare('UPDATE service_investigations SET payload=?,updated_at=? WHERE uid=?').run(JSON.stringify(updated),updated.updatedAt,'owner')
- await publishServiceProgress(f.db,'owner',finishedAt+400)
- const state=f.stored(),received=state.chats.service.find((m:any)=>m.id!==original.id)
- assert.equal(state.chats.service.length,2);assert.deepEqual(state.chats.service[0],original)
- assert.ok(received.text.includes(summary));assert.match(received.auditText,/Лис: ответ по журналу получен/);assert.equal(received.delivery.kind,'internal')
- assert.match(received.auditText,/Условие отработки для Академии: Отработать выход/)
- assert.doesNotMatch(received.text,/В записи нет причин|улучшение подтверждено испытаниями/)
- assert.equal(received.at,updated.updatedAt);assert.equal(received.card.caseId,caseId)
- await publishServiceProgress(f.db,'owner',finishedAt+500);assert.equal(f.stored().chats.service.length,2)
- f.sql.prepare('INSERT INTO academy_history(uid,kind,id,payload,created_at,archived_at) VALUES(?,?,?,?,?,?)').run('owner','chat:service',received.id,JSON.stringify(received),received.at,finishedAt+600)
- state.chats.service=state.chats.service.filter((m:any)=>m.id!==received.id);await archiveAcademyState(f.db,'owner',state,finishedAt+600)
- await publishServiceProgress(f.db,'owner',finishedAt+700);assert.deepEqual(f.stored().chats.service,[original])
- // A later, actually saved revalidation is a new event even when task status
- // remains queued; maintenance itself does not create additional receipts.
- updated.updatedAt=finishedAt+800
- updated.correctiveTasks[0]={...updated.correctiveTasks[0],validation:{at:finishedAt+800}} as any
- f.sql.prepare('UPDATE service_investigations SET payload=?,updated_at=? WHERE uid=?').run(JSON.stringify(updated),updated.updatedAt,'owner')
- await publishServiceProgress(f.db,'owner',finishedAt+800);assert.equal(f.stored().chats.service.length,2)
- await publishServiceProgress(f.db,'owner',finishedAt+900);assert.equal(f.stored().chats.service.length,2)
+  correctiveTasks:[{...serviceCase.correctiveTasks[0],obligation:{instruction:'Отработать выход из обнаруженной позиции с сохранением огневой поддержки.'}}]},finishedAt+400,battle)
+ assert.ok(answered.text.includes(summary));assert.match(answered.auditText!,/Лис: ответ по журналу получен/)
+ assert.match(answered.auditText!,/Условие отработки для Академии: Отработать выход/);assert.doesNotMatch(answered.text,/В записи нет причин|улучшение подтверждено испытаниями/)
+ // A saved archive is read without new receipts; the case row is not touched.
+ const saved={...entry,id:'service-progress:saved'},state=emptyAcademy();state.chats.service=[saved];await archiveAcademyState(f.db,'owner',state,finishedAt+200)
+ const before=f.stored(),view=await f.get(),history=await f.get('?history=service')
+ assert.deepEqual(view.state.chats.service.map((m:any)=>m.id),['service-progress:saved']);assert.equal(history.entries.length,0)
+ assert.deepEqual(f.stored(),before)
+ assert.deepEqual(JSON.parse(String((f.sql.prepare('SELECT payload FROM service_investigations WHERE uid=?').get('owner') as any).payload)),serviceCase)
  }finally{f.sql.close()}})
 
 test('legacy opening notification cannot borrow a later commander reply or verdict',async()=>{const f=fixture();try{

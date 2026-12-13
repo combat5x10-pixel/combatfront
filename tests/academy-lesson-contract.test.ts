@@ -42,9 +42,9 @@ test('lesson edits change new briefing content, never grade, old attempts or lea
  assert.equal(playerObjective(run),objective);assert.deepEqual(state.commanders,before)
  assert.throws(()=>editLesson(state,'skill-01',{fulfilled:true},3));assert.throws(()=>editLesson(state,'skill-99',{title:'bad'},3))
 })
-test('each institution has independent durable conversations; new chat retains history and late reply stays with its parent',()=>{
+test('the Academy keeps durable conversations; new chat retains history and late reply stays with its parent',()=>{
  const state=emptyAcademy()
- for(const role of ['staff','service','academy'] as const){
+ for(const role of ['academy'] as const){
   recordInstitutionMessage(state,role,{id:`${role}-old-user`,at:1,role:'user',text:'Old question'})
   changeInstitutionSession(state,role,`${role}-new-session`,2,true)
   recordInstitutionMessage(state,role,{id:`${role}-new-user`,at:3,role:'user',text:'New question'})

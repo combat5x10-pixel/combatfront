@@ -14,8 +14,14 @@ function fixture(){
  return {sql,call}
 }
 
-test('each institution can persist a personal executable assignment and repeat the same receipt without duplicate jobs',async()=>{
- for(const institution of ['staff','academy','service']){
+test('the Academy persists a personal executable assignment and repeats the same receipt without duplicate jobs; retired services cannot assign',async()=>{
+ for(const institution of ['staff','service']){
+  const f=fixture();try{
+   await assert.rejects(f.call({institution,action:'assign',commander:'friendly:2',difficulty:'exam',kind:'rear',requestId:'retired-duty-0001'}),(e:any)=>e.status===400)
+   const saved:any=f.sql.prepare('SELECT payload FROM academy_accounts').get();assert.ok(!saved||JSON.parse(saved.payload).jobs.length===0)
+  }finally{f.sql.close()}
+ }
+ for(const institution of ['academy']){
   const f=fixture();try{
    const body={institution,action:'assign',commander:'friendly:2',difficulty:'exam',kind:'rear',text:'Лис, отработай смену позиции под обстрелом',requestId:'personal-duty-0001'}
    const first=await f.call(body),again=await f.call(body)
@@ -35,8 +41,8 @@ test('each institution can persist a personal executable assignment and repeat t
 test('institution autonomy is individually persisted while explicit assignments and history remain available',async()=>{
  const f=fixture();try{
   const paused=await f.call({institution:'academy',action:'configure',enabled:false,requestId:'pause-academy-0001'})
-  assert.equal(institutionEnabled(paused.state,'academy'),false);assert.equal(institutionEnabled(paused.state,'staff'),true)
-  const assignment=await f.call({institution:'staff',action:'assign',commander:'enemy:1',difficulty:'basic',kind:'flank',requestId:'personal-duty-0003'})
+  assert.equal(institutionEnabled(paused.state,'academy'),false)
+  const assignment=await f.call({institution:'academy',action:'assign',commander:'enemy:1',difficulty:'basic',kind:'flank',requestId:'personal-duty-0003'})
   assert.equal(assignment.state.jobs.length,1);assert.equal(assignment.state.jobs[0].state,'pending')
   assert.equal(institutionEnabled(assignment.state,'academy'),false)
   const resumed=await f.call({institution:'academy',action:'configure',enabled:true,requestId:'resume-academy-0001'})

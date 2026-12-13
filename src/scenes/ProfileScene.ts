@@ -10,7 +10,7 @@ import { auth } from '../firebase/config'
 import { mountPlayerRegistry, playerRegistryMarkup } from '../ui/playerRegistry'
 import { mountServiceInvestigations } from '../ui/serviceInvestigations'
 import { serviceCaseRoute } from '../ui/serviceCaseRoute'
-import { mountCommandMessenger, institutionEntryMarkup, bindInstitutionEntries } from '../ui/commandContacts'
+import { mountCommandMessenger } from '../ui/commandContacts'
 
 const workshopTitle = 'Конструктор карт и сценариев'
 
@@ -27,7 +27,7 @@ function profileSectionsMarkup(): string {
     <button type="button" class="profile-section-link" data-open-academy><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v15M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z"/></svg></span><strong>Академия</strong><span aria-hidden="true">›</span><small>Тактики, командиры, чемпионат</small></button>
     <button type="button" class="profile-section-link" data-profile-section="workshop"><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3ZM8 3v15M16 6v15"/></svg></span><strong>${workshopTitle}</strong><span aria-hidden="true">›</span><small>Карты, расстановка сил и условия победы</small></button>
     <button type="button" class="profile-section-link" data-profile-section="registry"><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21v-8h6v8M9 21V4h6v17M15 21V9h6v12M1 21h22"/></svg></span><strong>Рейтинг командиров</strong><span aria-hidden="true">›</span><small>Результаты всех игроков</small></button>
-    <button type="button" class="profile-section-link" data-profile-section="investigations"><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>Служебные проверки</strong><span aria-hidden="true">›</span><small>ВСП · дела и ваши пояснения</small></button>
+    <button type="button" class="profile-section-link" data-profile-section="investigations"><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>Архив проверок ВСП</strong><span aria-hidden="true">›</span><small>Прежние дела, только чтение</small></button>
     <button type="button" class="profile-section-link" data-profile-section="performance"><span class="profile-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 16h4l3-10 4 14 3-8h6"/></svg></span><strong>Плавность боя</strong><span aria-hidden="true">›</span><small>Замер на вашем устройстве</small></button>
   </nav>`
 }
@@ -187,12 +187,11 @@ export class ProfileScene implements Scene {
           scroll.scrollTop = 0; title.focus({ preventScroll: true })
           return
         }
-        title.textContent = registry ? 'Рейтинг командиров' : 'Служебные проверки'
-        shell.querySelector<HTMLElement>('#profile-section-description')!.textContent = registry ? 'Результаты игроков по выбранному режиму' : 'Военная служба правопорядка'
-        content.innerHTML = registry ? playerRegistryMarkup() : `${institutionEntryMarkup('service', 'Обсудить проверку и основания выводов')}<section id="profile-investigations"></section>`
+        title.textContent = registry ? 'Рейтинг командиров' : 'Архив проверок ВСП'
+        shell.querySelector<HTMLElement>('#profile-section-description')!.textContent = registry ? 'Результаты игроков по выбранному режиму' : 'Служба упразднена; сохранённые дела доступны для чтения'
+        content.innerHTML = registry ? playerRegistryMarkup() : '<section id="profile-investigations"></section>'
         if (registry) mountPlayerRegistry(content, localAbort.signal)
         else {
-          bindInstitutionEntries(content, localAbort.signal)
           mountServiceInvestigations(content.querySelector<HTMLElement>('#profile-investigations')!, localAbort.signal, {caseId:requestedCaseId})
           requestedCaseId = undefined
         }

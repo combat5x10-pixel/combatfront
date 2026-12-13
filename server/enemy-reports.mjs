@@ -18,7 +18,7 @@ export async function handleEnemyReports({request,db,uid,body,url}){
   const p=body.report;
   const {report:saved}=await saveStoredReport(db,uid,p,'enemy');
   // Primary commit is final even when a projection is temporarily unavailable.
-  try{const projection=await runReportProjectionMaintenance(db,uid,{reportId:saved.id,kind:'enemy'});return {saved:true,projection,serviceReview:projection.serviceReview,...(projection.pending?{serviceReviewPending:true}:{})}}
+  try{const projection=await runReportProjectionMaintenance(db,uid,{reportId:saved.id,kind:'enemy'});return {saved:true,projection,...(projection.pending?{serviceReviewPending:true}:{})}}
   catch{return {saved:true,serviceReviewPending:true}}
  }
  const id=url.searchParams.get('id');if(id){const r=await db.prepare('SELECT payload FROM enemy_battle_reports WHERE uid=? AND id=?').bind(uid,id).first();if(!r)enemyReportFail(404,'Отчёт не найден');return {report:await decodeStoredReport(r.payload)}}

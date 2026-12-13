@@ -130,7 +130,8 @@ export async function saveStoredReport(db, uid, report, kind, now = Date.now()) 
    ? db.prepare("INSERT INTO brigade_reports(uid,id,payload,notes,updated_at) VALUES (?,?,?,'[]',?) ON CONFLICT(uid,id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at WHERE brigade_reports.payload=?")
    : db.prepare('INSERT INTO enemy_battle_reports(uid,id,payload,finished_at) VALUES (?,?,?,?) ON CONFLICT(uid,id) DO UPDATE SET payload=excluded.payload,finished_at=excluded.finished_at WHERE enemy_battle_reports.payload=?');
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(payload))),b=>b.toString(16).padStart(2,'0')).join('');
-  const consumers=['memory','registry','service'];
+  // The retired Military Police service no longer opens cases from reports.
+  const consumers=['memory','registry'];
   // The intent to update every projection commits with the report. A crash
   // after this transaction cannot permanently strand a secondary consumer.
   const results=await writeWithAcademyStorageRecovery(db,uid,()=>db.batch([

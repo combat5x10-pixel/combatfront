@@ -5,10 +5,10 @@ import type {AcademyLesson,Institution,InstitutionAction,TrialMetric,Verificatio
 import {LegacyAcademyScene as AcademyScene} from '../src/scenes/LegacyAcademyScene'
 import {emptyAcademy,proposeLesson} from '../src/game/academy/domain'
 
-test('every institution addresses a specific commander while Academy preparation stays at maximum',()=>{
- for(const role of ['staff','academy','service'] as Institution[]){
+test('the Academy addresses a specific commander while preparation stays at maximum',()=>{
+ for(const role of ['academy'] as Institution[]){
   const html=institutionWorkMarkup(role)
-  assert.match(html,role==='service'?/Условия исправления/:/Работа с комбатом/)
+  assert.match(html,/Работа с комбатом/)
   assert.match(html,/<select data-commander>/)
   assert.equal((html.match(/value="(?:friendly|enemy):\d"/g)??[]).length,18)
   assert.match(html,/4 · Максимальная/)
@@ -22,13 +22,14 @@ test('every institution addresses a specific commander while Academy preparation
 })
 
 test('operation confirmation cannot be inferred from another institution, a chat, or a same-text request',()=>{
- const receipt:InstitutionAction={id:'ordered-once',at:1,institution:'staff',type:'assign',status:'executed',detail:'Задание поставлено в очередь.'}
- assert.equal(institutionWorkReceipt('staff','new-request',[receipt]),undefined)
- assert.equal(institutionWorkReceipt('service',receipt.id,[receipt]),undefined)
- assert.equal(institutionWorkReceipt('staff',receipt.id,[{...receipt,type:'chat'}]),undefined)
- assert.equal(institutionWorkReceipt('staff',receipt.id,[receipt]),receipt)
- assert.equal(institutionWorkReceipt('staff',receipt.id,[{...receipt,status:'rejected'}])?.status,'rejected')
- assert.equal(institutionWorkReceipt('staff',receipt.id,[{...receipt,status:'pending'}])?.status,'pending')
+ const receipt:InstitutionAction={id:'ordered-once',at:1,institution:'academy',type:'assign',status:'executed',detail:'Задание поставлено в очередь.'}
+ assert.equal(institutionWorkReceipt('academy','new-request',[receipt]),undefined)
+ // A receipt saved by a retired service never confirms an Academy operation.
+ assert.equal(institutionWorkReceipt('academy',receipt.id,[{...receipt,institution:'staff'}]),undefined)
+ assert.equal(institutionWorkReceipt('academy',receipt.id,[{...receipt,type:'chat'}]),undefined)
+ assert.equal(institutionWorkReceipt('academy',receipt.id,[receipt]),receipt)
+ assert.equal(institutionWorkReceipt('academy',receipt.id,[{...receipt,status:'rejected'}])?.status,'rejected')
+ assert.equal(institutionWorkReceipt('academy',receipt.id,[{...receipt,status:'pending'}])?.status,'pending')
 })
 
 test('an assigned lesson exposes the requested behavior and acceptance criterion without fabricating acceptance',()=>{
@@ -59,11 +60,8 @@ test('a rejected mixed-mode trial shows the actual target and the failed brigade
 })
 
 
-test('VSP imposes conditions and refers to Academy instead of presenting itself as trainer',()=>{
- const html=institutionWorkMarkup('service')
- assert.match(html,/Условия исправления/)
- assert.match(html,/Передать Академии/)
- assert.match(html,/Академия обучает комбата/)
- assert.match(html,/ВСП устанавливает условие исправления/)
- assert.doesNotMatch(html,/>Назначить отработку<|Сложность<select/)
+test('the single Academy work panel trains itself; no VSP conditions or handoff remain',()=>{
+ const html=institutionWorkMarkup('academy')
+ assert.match(html,/Назначить отработку/)
+ assert.doesNotMatch(html,/Условия исправления|Передать Академии|ВСП|Генштаб|Сложность<select/)
 })

@@ -12,6 +12,8 @@ export function messengerUnread(thread?:string):number {
  if(owner!==auth.currentUser?.uid)return 0
  return Object.entries(counts).reduce((n,[key,value])=>n+(!thread||key===thread||thread==='enemy:'&&key.startsWith(thread)?value.unread:0),0)
 }
+/** The single Academy contact, including unread replies in retired archives. */
+export const institutionUnread=():number=>['academy','staff','service'].reduce((n,key)=>n+messengerUnread(key),0)
 let digestVisit='',deliveredVisit=''
 let syncedOwner='',syncedReceipts=''
 const publish=()=>window.dispatchEvent(new CustomEvent(INBOX_COUNTS))
@@ -40,7 +42,7 @@ export async function refreshMessengerUnread():Promise<void>{
   const receipts=JSON.stringify(readInboxReceipts(requestedOwner)),query=new URLSearchParams({inbox:'1',receipts})
   const [ordinary,institutions]=await Promise.allSettled([
    brigadeApi<{receipts?:InboxReceipts;threads:Array<{thread:string;unread:number;lastAt:number;lastId:string}>}>('chat-archive?'+query),
-   brigadeApi<{threads:Array<InstitutionInboxEntry&{unread:number;lastUnread?:InboxReceipt}>}>('academy?'+query+(visit&&visit!==deliveredVisit?'&digestVisit='+visit:'')),
+   brigadeApi<{threads:Array<InstitutionInboxEntry&{unread:number;lastUnread?:InboxReceipt;archive?:Array<{institution:string;unread:number;lastUnread?:InboxReceipt}>}>}>('academy?'+query+(visit&&visit!==deliveredVisit?'&digestVisit='+visit:'')),
   ])
   if(requestedOwner!==auth.currentUser?.uid)return
   if(receipts!==JSON.stringify(readInboxReceipts(requestedOwner))){queued=true;return}
@@ -50,7 +52,16 @@ export async function refreshMessengerUnread():Promise<void>{
    for(const t of ordinary.value.threads)counts[t.thread]={unread:t.unread,latest:{at:t.lastAt,id:t.lastId}}
   }
   if(institutions.status==='fulfilled'){entries=institutions.value.threads;if(visit)deliveredVisit=visit}
-  if(institutions.status==='fulfilled')for(const t of institutions.value.threads)counts[t.institution]={unread:t.unread,latest:t.lastUnread}
+  if(institutions.status==='fulfilled'){
+   // The Academy counter includes unread replies kept in retired institution
+   // archives; each archive keeps its own read position until it is opened.
+   for(const key of ['staff','service'])delete counts[key]
+   for(const t of institutions.value.threads){
+    const archived=t.archive??[]
+    counts[t.institution]={unread:Math.max(0,t.unread-archived.reduce((sum,item)=>sum+item.unread,0)),latest:t.lastUnread}
+    for(const item of archived)counts[item.institution]={unread:item.unread,latest:item.lastUnread}
+   }
+  }
   publish()
  }finally{loading=false;if(queued){queued=false;void refreshMessengerUnread()}}
 }

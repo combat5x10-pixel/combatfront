@@ -56,10 +56,6 @@ export function installServiceReviewNotice(): void {
     scene = (event as CustomEvent<{ scene: string | null }>).detail.scene
     render()
   })
-  window.addEventListener('combat:service-review-created', event => {
-    const detail = (event as CustomEvent<{ uid?: string }>).detail
-    if (detail?.uid === auth.currentUser?.uid) void refresh()
-  })
   window.addEventListener(INBOX_ACTIVITY, event => {
     const detail = (event as CustomEvent<{ owner: string; institution: InstitutionInboxEntry['institution']; read: { at: number; id: string } }>).detail
     if (detail?.owner === owner && detail.institution && detail.read) memoryReceipts = advanceInboxReceipt(memoryReceipts, detail.institution, detail.read)

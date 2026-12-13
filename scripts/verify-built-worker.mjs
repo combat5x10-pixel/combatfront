@@ -67,8 +67,8 @@ for(const limit of [0,2]){
 // Exercise the composed service route, including helpers exported from its
 // separately scoped domain module. Source-module tests cannot catch a missing
 // binding in the single-file production Worker.
-const composed=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(resolve(dirname(entry),'game-api.js'),'utf8')+'\nexport {handleServiceInvestigations,maintainServiceReadModels,AcademyServer,InstitutionScheduler,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot};').toString('base64'));
-const {handleServiceInvestigations,maintainServiceReadModels,handleBrigadeRequest,AcademyServer,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot}=composed;
+const composed=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(resolve(dirname(entry),'game-api.js'),'utf8')+'\nexport {handleServiceInvestigations,AcademyServer,InstitutionScheduler,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot};').toString('base64'));
+const {handleServiceInvestigations,handleBrigadeRequest,AcademyServer,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot}=composed;
 await verifyReportAttachments(composed);
 await verifyEmittedReportStorageRecovery(composed);
 await verifyAiAccountWorker(composed);
@@ -98,21 +98,21 @@ try{
  const subject={id:'gun-loss',kind:'artillery_loss',title:'Потеря орудия',summary:'Повторный обстрел',action:'Позиция не менялась',consequence:'Орудие уничтожено',opportunity:'Можно было переместить',question:'Почему остались?',startSeconds:10,endSeconds:30,evidence:[{id:'hit',kind:'artillery_hit',seconds:10,endSeconds:30,entityIds:['gun-blue'],eventIds:['impact'],description:'Повторные попадания',scope:'artillery'}],checks:['Уточнить огневую задачу']};
  const report={id:'worker-battle',count:1,battleMode:'battalion',title:'Бой',finishedAt:500,tactical:{reviewSubjectsRevision:2,reviewSubjects:[subject]}};
  sqlite.prepare('INSERT INTO enemy_battle_reports(uid,id,payload,finished_at) VALUES(?,?,?,?)').run('worker-check',report.id,JSON.stringify(report),500);
- await maintainServiceReadModels(env.DB,'worker-check',{now:1000});
+ // The retired VSP is a read-only archive: a saved case is listed, a report
+ // save opens nothing, and any new request is refused without a write.
+ const saved={id:'battalion:worker-battle:gun-loss',battleId:report.id,mode:'battalion',initiator:'service',status:'awaiting_explanation',subject,explanations:[{text:'Старое пояснение',at:100}]};
+ sqlite.prepare('INSERT INTO service_investigations(uid,id,battle_id,mode,payload,version,updated_at) VALUES(?,?,?,?,?,1,?)').run('worker-check',saved.id,report.id,'battalion',JSON.stringify(saved),500);
  const changes=()=>sqlite.prepare('SELECT total_changes() AS n').get().n;
  const beforeRead=changes();
  let response=await call();assert.equal(response.status,200);
- assert.equal(changes(),beforeRead,'viewing the service does not initiate work');
+ assert.equal(changes(),beforeRead,'viewing the archive does not initiate work');
  let data=await response.json();assert.equal(data.reports[0].subjects[0].id,subject.id);
- assert.equal(data.cases.length,1);assert.equal(data.cases[0].initiator,'service');assert.equal(data.cases[0].status,'awaiting_explanation');
- response=await call({action:'open',mode:'battalion',battleId:report.id,subjectId:subject.id});assert.equal(response.status,200);
- data=await response.json();assert.equal(data.case.subject.id,subject.id);
- const legacy={...data.case,id:'battalion:old-battle',revision:1,subject:undefined,explanations:[{text:'Старое пояснение',at:100}]};
- sqlite.prepare('INSERT INTO service_investigations(uid,id,battle_id,mode,payload,version,updated_at) VALUES(?,?,?,?,?,1,?)').run('worker-check',legacy.id,'old-battle','battalion',JSON.stringify(legacy),500);
- await maintainServiceReadModels(env.DB,'worker-check',{now:1010});
- response=await call();assert.equal(response.status,200);data=await response.json();
- const archived=data.cases.find(item=>item.id===legacy.id);
- assert.equal(archived.status,'archived_legacy');assert.deepEqual(archived.explanations,legacy.explanations);
+ assert.equal(data.cases.length,1);assert.deepEqual(data.cases[0].explanations,saved.explanations);
+ response=await handleServiceInvestigations(new Request('https://fixture.test/api/service-investigations?caseId='+encodeURIComponent(saved.id)),env,deps);assert.equal(response.status,200);
+ assert.equal((await response.json()).case.id,saved.id);
+ for(const body of [{action:'open',mode:'battalion',battleId:report.id,subjectId:subject.id},{action:'explain',id:saved.id,version:1,text:'Новое пояснение'}]){
+  const before=changes();response=await call(body);assert.equal(response.status,410);assert.equal(changes(),before,'a retired service writes nothing');
+ }
 }finally{sqlite.close()}
-const result={files,bytes,workerBytes:Buffer.byteLength(source),byteIdentical:true,syntheticAuthAbsent:true,missingDatabaseStatus:api.status,serviceSubjectsAndArchive:true,developmentOwnerIsolation:true,campaignOwnerIsolation:true,brigadeCheckpointCodec:true,reportAttachments:true,accountBudgetAcrossBundles:true,brigadeCloudPlayback:true,photorealismMcpMockPipeline};
+const result={files,bytes,workerBytes:Buffer.byteLength(source),byteIdentical:true,syntheticAuthAbsent:true,missingDatabaseStatus:api.status,serviceArchiveReadOnly:true,developmentOwnerIsolation:true,campaignOwnerIsolation:true,brigadeCheckpointCodec:true,reportAttachments:true,accountBudgetAcrossBundles:true,brigadeCloudPlayback:true,photorealismMcpMockPipeline};
 console.log(JSON.stringify(result));if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(result,null,2));

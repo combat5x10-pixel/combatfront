@@ -20,9 +20,9 @@ async function deliverQueuedReport(destination:ReportDestination,report:StaffRep
   checkOwner(owner)
   const previous=token?JSON.parse(token):null
   if(previous?.failure?.retryable===false)throw Object.assign(new Error(previous.failure.message),previous.failure)
-  const result=await brigadeApi<{serviceReview?:{created:number};serviceReviewPending?:boolean}>(destination,{report:clean},30000,undefined,signal);checkOwner(owner)
-  if(result.serviceReview?.created&&typeof window!=='undefined')window.dispatchEvent(new CustomEvent('combat:service-review-created',{detail:{uid:owner,created:result.serviceReview.created}}))
-  if(result.serviceReviewPending)throw Object.assign(new Error('Отчёт сохранён. Служебная проверка ожидает повторной синхронизации.'),{status:503})
+  // serviceReviewPending keeps its wire name: it now reports any pending report projection.
+  const result=await brigadeApi<{serviceReviewPending?:boolean}>(destination,{report:clean},30000,undefined,signal);checkOwner(owner)
+  if(result.serviceReviewPending)throw Object.assign(new Error('Отчёт сохранён. Обработка отчёта ожидает повторной синхронизации.'),{status:503})
   if(token)await acknowledgeDurableReport(owner,destination,report.id,token)
   announce(owner,report.id,false)
   if(typeof document!=='undefined')void syncPendingCommanderReplays(owner).catch(()=>{})

@@ -197,11 +197,6 @@ export async function handleServiceInvestigations(request,env,deps={}){
    if(item.id!==caseId)serviceFail(404,'Проверка из сообщения не найдена в вашем личном деле');
    return serviceResponse({case:{...item,version:row.version}});
   }
-  let serviceEnabled=deps.serviceEnabled;
-  if(typeof serviceEnabled!=='boolean'){
-   try{const policy=await db.prepare("SELECT json_extract(payload,'$.institutionPolicies.service.enabled') AS enabled FROM academy_accounts WHERE uid=? AND json_valid(payload)").bind(uid).first();serviceEnabled=policy?.enabled!==0&&policy?.enabled!==false}
-   catch(error){if(!/no such table/i.test(String(error?.message)))throw error;serviceEnabled=true}
-  }
   if(request.method==='GET'){
    const offset=serviceOffset(url,'offset'),reportOffset=serviceOffset(url,'reportOffset');
    const reports=await readReportPage(db,uid,{offset:reportOffset});
@@ -214,54 +209,9 @@ export async function handleServiceInvestigations(request,env,deps={}){
     ...sync,total:Number(counts?.total??0),openCount:Number(counts?.total??0)-Number(counts?.closedCount??0),closedCount:Number(counts?.closedCount??0),reportTotal:Number(reportCount?.total??0),
     limit:50,reportLimit:30,offset,reportOffset,nextOffset:offset+50<Number(counts?.total??0)?offset+50:null,reportNextOffset:reportOffset+30<Number(reportCount?.total??0)?reportOffset+30:null});
   }
-  await ensureServiceInvestigations(db);
-  await migrateLegacyServiceCases(db,uid,now);
-  const text=await readServiceBody(request);if(text.length>10000)serviceFail(413,'Слишком длинное пояснение');
-  let body;try{body=JSON.parse(text);}catch{serviceFail(400,'Некорректный запрос');}
-  if(!body||Array.isArray(body)||typeof body!=='object'||typeof body.action!=='string')serviceFail(400,'Некорректный запрос');
-  const allowed={open:['action','mode','battleId','subjectId'],explain:['action','id','version','text']}[body.action];
-  if(!Array.isArray(allowed)||Object.keys(body).some(key=>!allowed.includes(key)))serviceFail(400,'Некорректное действие');
-  if(body.action==='open'){
-   if(!['battalion','brigade'].includes(body.mode)||!battleIdValid(body.battleId))serviceFail(400,'Выберите бой');
-   if(body.subjectId!==undefined&&!subjectIdValid(body.subjectId))serviceFail(400,'Выберите предмет проверки');
-   if(body.subjectId!==undefined){
-    const existing=await db.prepare('SELECT payload,version FROM service_investigations WHERE uid=? AND id=?').bind(uid,`${body.mode}:${body.battleId}:${body.subjectId}`).first();
-    if(existing)return serviceResponse({case:{...JSON.parse(existing.payload),version:existing.version}});
-   }
-   const table=body.mode==='battalion'?'enemy_battle_reports':'brigade_reports';
-   let saved=await db.prepare(`SELECT payload FROM ${table} WHERE uid=? AND id=?`).bind(uid,body.battleId).first();
-   if(!saved&&body.mode==='battalion')saved=await db.prepare("SELECT payload FROM brigade_reports WHERE uid=? AND id=? AND json_extract(payload,'$.count')=1").bind(uid,body.battleId).first();
-   if(!saved)serviceFail(404,'Сначала откройте и сохраните отчёт этого боя');
-   const report=await decodeStoredReport(saved.payload);
-   if(!report||report.id!==body.battleId||body.mode==='brigade'&&![3,5,7,9].includes(report.count)||body.mode==='battalion'&&(report.count!==1||report.battleMode==='brigade'))serviceFail(400,'Отчёт не соответствует выбранному бою и режиму');
-   const subjects=serviceReviewSubjects(report);
-   const subject=body.subjectId===undefined?subjects[0]:subjects.find(item=>item.id===body.subjectId);
-   if(!subject)serviceFail(409,body.subjectId===undefined?'В этом бою нет эпизодов с достаточными основаниями для служебной проверки.':'Выбранный предмет проверки отсутствует в сохранённом отчёте.');
-   const id=`${body.mode}:${body.battleId}:${subject.id}`;
-   await syncServiceInvestigations(db,uid,report,{now});
-   const row=await db.prepare('SELECT payload,version FROM service_investigations WHERE uid=? AND id=?').bind(uid,id).first();
-   return serviceResponse({case:{...JSON.parse(row.payload),version:row.version}});
-  }
-  if(!caseIdValid(body.id)||!Number.isSafeInteger(body.version)||body.version<1)serviceFail(400,'Некорректное действие');
-  if(body.action==='explain'&&(typeof body.text!=='string'||!body.text.trim()||body.text.length>4000))serviceFail(400,'Пояснение должно содержать от 1 до 4000 символов');
-  const row=await db.prepare('SELECT payload,version FROM service_investigations WHERE uid=? AND id=?').bind(uid,body.id).first();
-  if(!row)serviceFail(404,'Проверка не найдена');
-  if(row.version!==body.version)serviceFail(409,'Проверка обновилась в другой вкладке. Обновите список.');
-  const current=JSON.parse(row.payload);
-  if(['closed_no_violation','closed_training_required','archived_legacy'].includes(current.status))serviceFail(409,'Запись находится в архиве');
-  if(!['review_open','awaiting_explanation'].includes(current.status))serviceFail(409,'Для этой стадии требуется отдельная процедура рассмотрения');
-  if((current.explanations?.length??0)>=20)serviceFail(400,'Сохранено максимальное количество пояснений');
-  const prepared=await attachArchivedCommanderStatements(db,uid,current);
-  const explained=addServiceExplanation(prepared,body.text.trim(),{now});
-  const next=serviceEnabled===false?explained:advanceServiceCase(explained,{now});
-  const updated=await db.prepare('UPDATE service_investigations SET payload=?,version=version+1,updated_at=? WHERE uid=? AND id=? AND version=?').bind(JSON.stringify(next),now,uid,body.id,body.version).run();
-  if(!updated.meta?.changes)serviceFail(409,'Проверка обновилась в другой вкладке. Обновите список.');
-  if(serviceEnabled!==false&&next.commanderInquiry&&next.commanderInquiry.state!=='answered'){
-   await advanceServiceInvestigations(db,uid,{now});
-   const completed=await db.prepare('SELECT payload,version FROM service_investigations WHERE uid=? AND id=?').bind(uid,body.id).first();
-   if(completed)return serviceResponse({case:{...JSON.parse(completed.payload),version:completed.version}});
-  }
-  return serviceResponse({case:{...next,version:body.version+1}});
+  // ВСП упразднена: сохранённые дела читаются как архив, новые проверки и
+  // пояснения не принимаются, а таблицы больше не записываются.
+  serviceFail(410,'ВСП упразднена. Сохранённые дела доступны только для чтения; вопросы по боям задавайте главе Академии.');
  }catch(error){return serviceResponse({error:error.status?error.message:'Не удалось загрузить служебные проверки. Повторите попытку.'},error.status??503);}
 }
 

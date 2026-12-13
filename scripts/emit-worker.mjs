@@ -160,7 +160,7 @@ const admissionSource=scopedSource('server/admission.mjs',['handleAdmissionReque
 const brigadeArtillerySource=scopedSource('shared/brigade-artillery.mjs',['validBrigadeArtilleryState','validBrigadeArtilleryEvent']);
 // Bundle the complete investigation workflow so new domain transitions and
 // evidence helpers cannot silently disappear from the emitted Worker.
-const serviceSource=buildSync({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text+'\nconst {handleServiceInvestigations,syncServiceInvestigations,maintainServiceReadModels}=ServiceServer;';
+const serviceSource=buildSync({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text+'\nconst {handleServiceInvestigations}=ServiceServer;';
 const assetLoaders='{'+Object.entries(files).map(([path,name])=>JSON.stringify(path)+':()=>import('+JSON.stringify('./assets/'+name)+')').join(',')+'}'
 const withoutRegistryImport=s=>withoutStreamImport(s).replace(/^import .* from '\.\/(?:player-registry|service-investigations)\.mjs';\n/gm,'');
 const academySource=buildSync({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;

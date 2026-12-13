@@ -144,7 +144,7 @@ export async function handleBrigadeAdvisor({request,env,uid,body,code,url,now,co
   }
   const problem=staffReportProblem(body.report);if(problem)throw Object.assign(new Error('Проверьте отчёт: '+problem),{status:400,...reportProblemDetails(problem,body.report)});
   const {report:saved}=await saveStoredReport(db,uid,body.report,'staff',now);
-  try{const projection=await runReportProjectionMaintenance(db,uid,{now,reportId:saved.id,kind:'staff'});return {saved:true,projection,serviceReview:projection.serviceReview,...(projection.pending?{serviceReviewPending:true}:{})}}
+  try{const projection=await runReportProjectionMaintenance(db,uid,{now,reportId:saved.id,kind:'staff'});return {saved:true,projection,...(projection.pending?{serviceReviewPending:true}:{})}}
   catch{return {saved:true,serviceReviewPending:true}}
  }
  if(request.method==='GET')return {available:!!env.OPENAI_API_KEY};

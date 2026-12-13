@@ -33,9 +33,9 @@ test('current language overrides old conversation language without changing hist
  assert.deepEqual(requests[0].input.slice(0,-1),original)
 })
 
-test('all three institutions pass the selected language to the common model router',async t=>{
+test('the Academy passes the selected language to the common model router',async t=>{
  const {sql,env}=fixture();t.after(()=>sql.close())
- for(const [index,institution] of ['staff','service','academy'].entries()){
+ for(const [index,institution] of ['academy'].entries()){
   let calls=0
   const result=await institutionalDialogue({env:withGameLocale(env,'uk'),uid:'language-owner',institution,text:'Поясніть результат бою',now:1800000000000+index*2000,fetcher:async(_url:any,options:any)=>{calls++;const body=JSON.parse(options.body);assert.match(body.input.at(-1).content,/in Ukrainian/);assert.doesNotMatch(body.input[0].content,/Отвечай по-русски|обычными русскими словами/);return Response.json({status:'completed',usage:{input_tokens:100,output_tokens:20},output_text:JSON.stringify({text:'Потрібні дані завершеного бою.',proposedAction:null})})}})
   assert.equal(result.text,'Потрібні дані завершеного бою.');assert.equal(calls,1)

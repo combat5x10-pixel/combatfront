@@ -88,5 +88,125 @@
     "О — очки",
     "О — очки",
     "P — points"
+  ],
+  [
+    "Архив ВСП",
+    "Архів ВСП",
+    "Military Police archive"
+  ],
+  [
+    "Архив Генштаба",
+    "Архів Генштабу",
+    "General Staff archive"
+  ],
+  [
+    "Архив проверок ВСП",
+    "Архів перевірок ВСП",
+    "Military Police case archive"
+  ],
+  [
+    "Задайте вопрос по прикреплённому бою: замысел, решающий эпизод или выводы.",
+    "Поставте запитання щодо прикріпленого бою: задум, вирішальний епізод або висновки.",
+    "Ask about the attached battle: the plan, the decisive episode or the conclusions."
+  ],
+  [
+    "Обсудите последний бой, подготовку командира или предложите тактический приём.",
+    "Обговоріть останній бій, підготовку командира або запропонуйте тактичний прийом.",
+    "Discuss the latest battle, a commander’s training or suggest a tactical technique."
+  ],
+  [
+    "Отчёт сохранён. Обработка отчёта ожидает повторной синхронизации.",
+    "Звіт збережено. Обробка звіту очікує повторної синхронізації.",
+    "Report saved. Report processing awaits another synchronization attempt."
+  ],
+  [
+    "Прежняя переписка о проверках",
+    "Попереднє листування про перевірки",
+    "Previous correspondence about cases"
+  ],
+  [
+    "Прежняя переписка о разборе боёв",
+    "Попереднє листування про розбір боїв",
+    "Previous correspondence about battle reviews"
+  ],
+  [
+    "Разбирать новые бои, проводить назначенные испытания и применять изменения поведения только после подтверждённого улучшения.",
+    "Розбирати нові бої, проводити призначені випробування й застосовувати зміни поведінки лише після підтвердженого покращення.",
+    "Review new battles, run assigned trials and apply behavior changes only after a confirmed improvement."
+  ],
+  [
+    "Разбор боёв, обучение и развитие командиров",
+    "Розбір боїв, навчання й розвиток командирів",
+    "Battle reviews, training and commander development"
+  ],
+  [
+    "Раздел Академии: завершённые бои и выводы",
+    "Розділ Академії: завершені бої та висновки",
+    "Academy section: finished battles and conclusions"
+  ],
+  [
+    "Служба упразднена; сохранённые дела доступны для чтения",
+    "Службу скасовано; збережені справи доступні для читання",
+    "The service has been abolished; saved cases remain readable"
+  ],
+  [
+    "Сообщения: Академия и бригада",
+    "Повідомлення: Академія і бригада",
+    "Messages: Academy and brigade"
+  ],
+  [
+    "Сохранённых сообщений этой службы нет.",
+    "Збережених повідомлень цієї служби немає.",
+    "This service has no saved messages."
+  ],
+  [
+    "Прежние дела, только чтение",
+    "Попередні справи, лише читання",
+    "Previous cases, read-only"
+  ],
+  [
+    "ВСП упразднена. Здесь сохранены прежние дела и пояснения — только для чтения. Вопросы по боям задавайте главе Академии в разделе «Разбор боя».",
+    "ВСП скасовано. Тут збережено попередні справи й пояснення — лише для читання. Запитання щодо боїв ставте голові Академії в розділі «Розбір бою».",
+    "The Military Police has been abolished. Previous cases and explanations are kept here read-only. Ask the Academy head about battles in the “Battle review” section."
+  ],
+  [
+    "Глава Академии развивает тактики учебных боёв, чемпионата и режима комбрига. Новые матчи запускаются каждый час. Начатый бой продолжается до штатного завершения; ожидание игрока увеличивает срок. Чемпионат не расходует запас учебных проверок. Короткие упражнения прежнего формата сохранены отдельными архивными сезонами.",
+    "Голова Академії розвиває тактики навчальних боїв, чемпіонату й режиму комбрига. Нові матчі запускаються щогодини. Початий бій триває до штатного завершення; очікування гравця подовжує строк. Чемпіонат не витрачає запасу навчальних перевірок. Короткі вправи попереднього формату збережено окремими архівними сезонами.",
+    "The Academy head develops tactics for training battles, the championship and Brigade Commander mode. New matches start hourly. A started battle continues until its normal end; waiting for the player can delay the schedule. The championship does not consume training checks. Short exercises from the previous format remain in separate archived seasons."
+  ],
+  [
+    "Показать более ранние сообщения",
+    "Показати раніші повідомлення",
+    "Show earlier messages"
+  ],
+  [
+    "Служба упразднена. Переписка сохранена только для чтения; новые вопросы задавайте главе Академии.",
+    "Службу скасовано. Листування збережено лише для читання; нові запитання ставте голові Академії.",
+    "The service has been abolished. The correspondence is kept read-only; ask new questions to the Academy head."
+  ],
+  [
+    "Написать главе Академии",
+    "Написати голові Академії",
+    "Message the Academy head"
+  ],
+  [
+    "Обсудить с Академией",
+    "Обговорити з Академією",
+    "Discuss with the Academy"
+  ],
+  [
+    "Академия · режим Комбрига",
+    "Академія · режим Комбрига",
+    "Academy · Brigade Commander mode"
+  ],
+  [
+    "Архив: сохранённые записи боёв и эпизоды, выявленные до упразднения службы.",
+    "Архів: збережені записи боїв та епізоди, виявлені до скасування служби.",
+    "Archive: saved battle records and episodes identified before the service was abolished."
+  ],
+  [
+    "ВСП упразднена: новые записи боёв больше не проверяются. Показаны сохранённые материалы.",
+    "ВСП скасовано: нові записи боїв більше не перевіряються. Показано збережені матеріали.",
+    "The Military Police has been abolished: new battle records are no longer reviewed. Saved materials are shown."
   ]
 ]

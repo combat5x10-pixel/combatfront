@@ -70,9 +70,11 @@ test('enemy handler saves screenshot instruction using stable archived request I
  assert.match(result.replies[0].text,/текущем матче/);assert.equal((await f.read()).pendingBattleOrders[0].directive.id,'stable-archive-id:enemy:7');assert.equal(result.accepted.length,0)
  }finally{f.close()}})
 
-test('staff forwards an explicitly named instruction while a match computation holds its lease',async()=>{const f=fixture();try{
+test('the Academy forwards an explicitly named instruction while a match computation holds its lease; the retired General Staff cannot',async()=>{const f=fixture();try{
  const state=(await f.read());state.evaluationLeaseUntil=1800000010000;f.sql.prepare('UPDATE academy_accounts SET payload=? WHERE uid=?').run(JSON.stringify(state),'owner');
  const name=COMMANDERS.find(c=>c.id===f.battle.red)!.name;
- const result=await handleAcademy({db:f.db,uid:'owner',request:new Request('https://game.test/api/brigade/academy',{method:'POST'}),body:{institution:'staff',action:'chat',requestId:'staff-radio-test',text:`${name}, атакуй сейчас!`},now:1800000000000,fetcher:async()=>{throw Error('direct instruction must not call model')}});
- assert.equal((await f.read()).pendingBattleOrders[0].directive.commander,f.battle.red);assert.match(result.state.chats.staff.at(-1).text,/Передал указание в текущий бой/);
+ const result=await handleAcademy({db:f.db,uid:'owner',request:new Request('https://game.test/api/brigade/academy',{method:'POST'}),body:{institution:'academy',action:'chat',requestId:'academy-radio-test',text:`${name}, атакуй сейчас!`},now:1800000000000,fetcher:async()=>{throw Error('direct instruction must not call model')}});
+ assert.equal((await f.read()).pendingBattleOrders[0].directive.commander,f.battle.red);assert.match(result.state.chats.academy.at(-1).text,/Передал указание в текущий бой/);
+ await assert.rejects(handleAcademy({db:f.db,uid:'owner',request:new Request('https://game.test/api/brigade/academy',{method:'POST'}),body:{institution:'staff',action:'chat',requestId:'staff-radio-test',text:`${name}, атакуй сейчас!`},now:1800000000500,fetcher:async()=>{throw Error('retired role must not call model')}}),(e:any)=>e.status===400);
+ assert.equal((await f.read()).pendingBattleOrders.length,1);
  }finally{f.close()}})

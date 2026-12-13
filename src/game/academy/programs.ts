@@ -1,6 +1,6 @@
 import {ALL_LESSON_KINDS,extendLessons,namedSkills} from './curriculum'
 import {normalizeAcademyRequest} from './requestLanguage'
-import {ACADEMY_DIFFICULTY,ACADEMY_RULES,COMMANDERS,commanderName,currentBehavior,type AcademyState,type CommanderId,type Institution,type InstitutionMessage,type LessonKind} from './domain'
+import {ACADEMY_DIFFICULTY,ACADEMY_RULES,COMMANDERS,commanderName,currentBehavior,type AcademyState,type CommanderId,type Institution,type InstitutionMessage,type StoredInstitution,type LessonKind} from './domain'
 import {academyOpponentRecommendation,lessonFieldEvidence} from './career'
 
 const KINDS:LessonKind[]=[...ALL_LESSON_KINDS]
@@ -59,12 +59,12 @@ export interface InstitutionProgramIntent {
 export interface ProgramOutcome {jobId:string;state:'done'|'failed';rulesVersion?:string;accepted?:boolean;reason?:string;pairs:number;finishedAt:number}
 export interface InstitutionProgramChild {id:string;commander:CommanderId;kind:LessonKind;lessonId?:string;jobId?:string;dispatchedAt?:number;lastAttemptAt?:number;error?:string;lastOutcome?:ProgramOutcome}
 export interface InstitutionProgram extends InstitutionProgramIntent {
- id:string;institution:Institution;text:string;createdAt:number;children:InstitutionProgramChild[];lastNotice?:string;noticeRevision?:number
+ id:string;institution:StoredInstitution;text:string;createdAt:number;children:InstitutionProgramChild[];lastNotice?:string;noticeRevision?:number
 }
 /** Only an explicit bounded request can fan out. A mention in a question or a
  * quoted report cannot select the entire roster. No inferred hidden target. */
 export function parseInstitutionProgram(text:unknown,institution:Institution,selected?:CommanderId):InstitutionProgramIntent|undefined{
- if(typeof text!=='string'||text.length>4000||!['staff','academy','service'].includes(institution))return undefined
+ if(typeof text!=='string'||text.length>4000||institution!=='academy')return undefined
  const t=normalized(text)
  if(!requests.test(t)||noExecution.test(t))return undefined
  const recommendOpponent=/(?:подбер|подобра|предлож|рекоменд|підбери).{0,60}(?:соперник|противник|спарринг|опонент)/u.test(t)
@@ -93,14 +93,14 @@ export function institutionProgramClarification(text:unknown):string|undefined{
  return undefined
 }
 export const programScopeLabel=(intent:InstitutionProgramIntent)=>intent.scope==='all'?'Все 18 комбатов':intent.scope==='friendly'?'9 своих комбатов':intent.scope==='enemy'?'9 комбатов-соперников':intent.commanders.map(commanderName).join(', ')
-export function programIntentText(intent:InstitutionProgramIntent,institution:Institution):string{
+export function programIntentText(intent:InstitutionProgramIntent):string{
  const work=intent.kinds.map(k=>TITLES[k]).join(', ')
  if(!work)return `${programScopeLabel(intent)}. Подбор соперника опирается на сохранённые результаты и проверенные приёмы. Если сравнений ещё недостаточно, Академия предложит контрольный бой и прямо укажет, что сильнейший пока не установлен.`
- return `${programScopeLabel(intent)}.${work?` Вопросы для отработки: ${work}.`:''} ${institution==='service'?'ВСП передаёт условия Академии и контролирует их исполнение.':'Академия отвечает за индивидуальные испытания на максимальной сложности.'}${intent.recommendOpponent?' Подбор соперника опирается на сохранённые результаты и приёмы; он не означает, что обучение уже закончено.':''} Каждое изменение допускается только после проверки; результаты будут связаны с этим поручением.`
+ return `${programScopeLabel(intent)}.${work?` Вопросы для отработки: ${work}.`:''} Академия отвечает за индивидуальные испытания на максимальной сложности.${intent.recommendOpponent?' Подбор соперника опирается на сохранённые результаты и приёмы; он не означает, что обучение уже закончено.':''} Каждое изменение допускается только после проверки; результаты будут связаны с этим поручением.`
 }
 export function registerInstitutionProgram(state:AcademyState,input:{id:string;institution:Institution;text:string;intent:InstitutionProgramIntent;at:number}):InstitutionProgram{
  const {id,institution,text,intent,at}=input
- if(!/^[A-Za-z0-9_-]{8,100}$/.test(id)||!['staff','academy','service'].includes(institution)||!Number.isFinite(at)||typeof text!=='string'||text.length>4000||!['all','friendly','enemy','named'].includes(intent.scope)||typeof intent.recommendOpponent!=='boolean'||!intent.commanders.length||intent.commanders.length>18||intent.kinds.length>ALL_LESSON_KINDS.length||(!intent.kinds.length&&!intent.recommendOpponent)||!intent.commanders.every(c=>COMMANDERS.some(p=>p.id===c))||!intent.kinds.every(k=>KINDS.includes(k)))throw Object.assign(new Error('Некорректная программа подготовки'),{status:400})
+ if(!/^[A-Za-z0-9_-]{8,100}$/.test(id)||institution!=='academy'||!Number.isFinite(at)||typeof text!=='string'||text.length>4000||!['all','friendly','enemy','named'].includes(intent.scope)||typeof intent.recommendOpponent!=='boolean'||!intent.commanders.length||intent.commanders.length>18||intent.kinds.length>ALL_LESSON_KINDS.length||(!intent.kinds.length&&!intent.recommendOpponent)||!intent.commanders.every(c=>COMMANDERS.some(p=>p.id===c))||!intent.kinds.every(k=>KINDS.includes(k)))throw Object.assign(new Error('Некорректная программа подготовки'),{status:400})
  state.programs??=[]
  const existing=state.programs.find(p=>p.id===id)
  if(existing){if(existing.institution!==institution||existing.text!==text||existing.scope!==intent.scope||existing.recommendOpponent!==intent.recommendOpponent||JSON.stringify(existing.commanders)!==JSON.stringify([...new Set(intent.commanders)])||JSON.stringify(existing.kinds)!==JSON.stringify([...new Set(intent.kinds)]))throw Object.assign(new Error('Это поручение уже сохранено с другим содержанием'),{status:409});return existing}
@@ -130,7 +130,7 @@ export function dispatchInstitutionPrograms(state:AcademyState,now:number,assign
  for(const {program,child} of pending){
   if(attempts++>=Math.max(1,Math.min(72,maxChildren)))return changed
   child.lastAttemptAt=now;changed++
-  try{const result=assign({id:child.id,commander:child.commander,kind:child.kind,summary:program.text.slice(0,500),issuer:program.institution,at:now})
+  try{const result=assign({id:child.id,commander:child.commander,kind:child.kind,summary:program.text.slice(0,500),issuer:'academy',at:now})
    if(result.lessonId!==child.lessonId||result.jobId!==child.jobId||child.error){child.lessonId=result.lessonId;child.jobId=result.jobId;child.dispatchedAt=now;delete child.error;changed++}
   }catch(error){const reason=error instanceof Error?error.message:'Назначение пока не выполнено';if(child.error!==reason){child.error=reason.slice(0,240);changed++}}
  }
@@ -162,5 +162,5 @@ export function institutionProgramMessage(state:AcademyState,program:Institution
  const p=programSummary(state,program),signature=JSON.stringify([p.waiting,p.running,p.blocked,p.accepted,p.rejected,p.completed,p.recommendationReady])
  if(!initial&&signature===program.lastNotice)return undefined
  program.lastNotice=signature;program.noticeRevision=(program.noticeRevision??0)+1
- return {id:`${program.id}-program-${initial?'accepted':program.noticeRevision}`,at,role:'assistant',presentation:'generated',delivery:{kind:initial?'direct':'internal'},actionId:program.id,text:initial?`Поручение сохранено. ${programIntentText(program,program.institution)}\nАдресатов: ${program.commanders.length}; индивидуальных заданий: ${p.total}.`:`${p.scopeLabel}: ${p.label.toLocaleLowerCase('ru-RU')}.\nЗаданий: ${p.total}; ожидают ${p.waiting}, выполняются ${p.running}, прошли испытания ${p.tested}, непринятые варианты ${p.rejected}, препятствия ${p.blocked}.\n${p.nextAction}`,card:{title:initial?'Программа подготовки принята':'Ход программы подготовки',action:'academy',actionLabel:'Адресаты и результаты',section:'learning',difficulty:ACADEMY_DIFFICULTY,programId:program.id}}
+ return {id:`${program.id}-program-${initial?'accepted':program.noticeRevision}`,at,role:'assistant',presentation:'generated',delivery:{kind:initial?'direct':'internal'},actionId:program.id,text:initial?`Поручение сохранено. ${programIntentText(program)}\nАдресатов: ${program.commanders.length}; индивидуальных заданий: ${p.total}.`:`${p.scopeLabel}: ${p.label.toLocaleLowerCase('ru-RU')}.\nЗаданий: ${p.total}; ожидают ${p.waiting}, выполняются ${p.running}, прошли испытания ${p.tested}, непринятые варианты ${p.rejected}, препятствия ${p.blocked}.\n${p.nextAction}`,card:{title:initial?'Программа подготовки принята':'Ход программы подготовки',action:'academy',actionLabel:'Адресаты и результаты',section:'learning',difficulty:ACADEMY_DIFFICULTY,programId:program.id}}
 }

@@ -1,8 +1,8 @@
-import type {AcademyState,Institution} from './domain'
+import type {AcademyState,Institution,StoredInstitution} from './domain'
 
 export interface InstitutionPreferences {enabled:boolean;notifications:'important'|'off';responseStyle:'brief'|'detailed';instructions:string}
 export interface InstitutionSettingsChange {scope:'current'|'all';settings:Partial<InstitutionPreferences>&{trainingAuthority?:'all'|'respect_orders';background?:boolean}}
-export const institutionPreferences=(state:AcademyState,role:Institution):InstitutionPreferences=>({enabled:true,notifications:'important',responseStyle:'brief',instructions:'',...state.institutionPolicies?.[role]})
+export const institutionPreferences=(state:AcademyState,role:StoredInstitution):InstitutionPreferences=>({enabled:true,notifications:'important',responseStyle:'brief',instructions:'',...state.institutionPolicies?.[role]})
 /** Delegation affects numeric behaviour settings, never victory conditions or proof requirements. */
 export const academyTrainingAuthority=(state:AcademyState)=>state.trainingAuthority??'all'
 export function readInstitutionSettings(input:unknown,scope:unknown='current'):InstitutionSettingsChange{
@@ -41,9 +41,10 @@ export function parseInstitutionSettings(text:unknown):InstitutionSettingsChange
  return {scope:/(?:всем\s+службам|все\s+службы|для\s+всех\s+служб|во\s+всех\s+чатах|всех\s+институци)/u.test(t)?'all':'current',settings}
 }
 export function applyInstitutionSettings(state:AcademyState,role:Institution,change:InstitutionSettingsChange,now:number):string{
- const {trainingAuthority,background,...patch}=change.settings,roles:Institution[]=change.scope==='all'?['staff','academy','service']:[role]
+ // One institution remains; scope=all from older clients means the same role.
+ const {trainingAuthority,background,...patch}=change.settings
  state.institutionPolicies??={}
- for(const target of Object.keys(patch).length?roles:[])state.institutionPolicies[target]={...institutionPreferences(state,target),...patch}
+ if(Object.keys(patch).length)state.institutionPolicies[role]={...institutionPreferences(state,role),...patch}
  const previous=state.trainingAuthority
  if(trainingAuthority){state.trainingAuthority=trainingAuthority
   // Reconsider blocked attempts once after delegation; leave evidence and completed trials intact.
@@ -57,5 +58,5 @@ export function applyInstitutionSettings(state:AcademyState,role:Institution,cha
  if(patch.enabled!==undefined)parts.push(patch.enabled?'Самостоятельная работа включена.':'Самостоятельная работа приостановлена; результаты сохранены.')
  if(trainingAuthority)parts.push(trainingAuthority==='all'?'Академии разрешено менять все настройки поведения комбатов. В бой попадут изменения, прошедшие испытания.':'Академия будет сохранять настройки, закреплённые вашими приказами.')
  if(background!==undefined)parts.push(background?'Фоновая подготовка включена.':'Фоновая подготовка приостановлена.')
- return (change.scope==='all'?'Для всех трёх служб: ':'')+parts.join(' ')
+ return parts.join(' ')
 }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mergeInstitutionMessages,institutionHistoryMessages,institutionSubmissionReceipt} from '../src/ui/institutionConversation'
-import {INSTITUTION_CONTACTS,institutionIcon} from '../src/ui/institutionContact'
+import {BATTLE_REVIEW_SECTION,INSTITUTION_CONTACTS,LEGACY_INSTITUTION_CONTACTS,institutionIcon} from '../src/ui/institutionContact'
 import type {InstitutionMessage,InstitutionAction} from '../src/game/academy/domain'
 
 const message=(id:string,at:number,role:'user'|'assistant'='user',text=id):InstitutionMessage=>({id,at,role,text})
@@ -40,8 +40,10 @@ test('submission reconciliation requires exact stable receipt ID, including fail
  assert.equal(institutionSubmissionReceipt('retry-id',[],[action('other-id','executed')]),'unknown')
 })
 
-test('three stable service contacts use distinct vector role marks and exact requested titles',()=>{
- assert.deepEqual(Object.values(INSTITUTION_CONTACTS).map(contact=>contact.title),['Начальник Генштаба','Глава Академии','Руководитель ВСП'])
+test('one contact is shown; battle review is an Academy section and retired services keep distinct archive marks',()=>{
+ assert.deepEqual(Object.values(INSTITUTION_CONTACTS).map(contact=>contact.title),['Глава Академии'])
+ assert.equal(BATTLE_REVIEW_SECTION.title,'Разбор боя');assert.doesNotMatch(BATTLE_REVIEW_SECTION.title+BATTLE_REVIEW_SECTION.subtitle,/Генштаб|Начальник|ВСП/)
+ assert.deepEqual(Object.values(LEGACY_INSTITUTION_CONTACTS).map(contact=>contact.title),['Архив Генштаба','Архив ВСП'])
  const icons=(['staff','academy','service'] as const).map(role=>institutionIcon(role))
  assert.equal(new Set(icons).size,3)
  for(const icon of icons){assert.match(icon,/^<svg /);assert.match(icon,/aria-hidden="true"/);assert.doesNotMatch(icon,/<img|https?:\/\//)}

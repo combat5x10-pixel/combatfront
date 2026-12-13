@@ -66,17 +66,17 @@ test('an exact named recipient overrides the unrelated selected commander',async
 })
 test('head receives factual pending full-plan candidate state from the saved queue',async t=>{const {submitTacticalCandidate}=await import('../server/tactical-candidates'),f=fixture();t.after(()=>f.sql.close());const plan=defaultTactic('enemy:4','battalion');plan.branches[0].percent=61;await submitTacticalCandidate(f.db,UID,{requestId:'pending-scheme-001',commander:plan.commander,mode:plan.mode,plan,expected:1},NOW);let development:any;await f.request({institution:'academy',action:'chat',commander:'enemy:4',requestId:'pending-state-question',text:'Как идёт проверка тактической схемы этого комбата?'},NOW+1,async(_url,init)=>{const payload=JSON.parse(String(init?.body));development=JSON.parse(payload.input.find((m:any)=>m.role==='user').content).development;return reply()});assert.equal(development[0].id,'pending-scheme-001');assert.equal(development[0].status,'queued');assert.equal(development[0].appliedVersion,null);assert.equal(development[0].pairs,0)})
 
-test('explicit staff teaching reaches one addressed drill and a queued receipt, even when retried',async t=>{
+test('explicit Academy teaching reaches one addressed drill and a queued receipt, even when retried',async t=>{
  const f=fixture();t.after(()=>f.sql.close())
- const body={institution:'staff',action:'chat',commander:'enemy:4',requestId:'staff-teach-branch',text:'Научи Вектора новой тактической схеме'}
+ const body={institution:'academy',action:'chat',commander:'enemy:4',requestId:'academy-teach-branch',text:'Научи Вектора новой тактической схеме'}
  let calls=0
  const fetcher=async()=>{calls++;return reply({training:JSON.stringify({kind:'skill-13',reason:'Проверить сбор группы'})})}
  await f.request(body,NOW,fetcher);await f.request(body,NOW+1,fetcher)
  const state=f.read()
  assert.equal(calls,1);assert.equal(state.jobs.length,1);assert.equal(state.jobs[0].commander,'friendly:7')
  assert.equal(state.jobs[0].requestedByPlayer,true);assert.equal(state.jobs[0].state,'pending')
- assert.equal(state.lessons[0].assignment?.issuer,'staff');assert.equal(state.lessons[0].source.mode,'brigade')
- assert.match(state.chats.staff.at(-1)!.text,/Упражнение в очереди/)
+ assert.equal(state.lessons[0].assignment?.issuer,'academy');assert.equal(state.lessons[0].source.mode,'battalion')
+ assert.match(state.chats.academy.at(-1)!.text,/Упражнение в очереди/)
  assert.equal(state.cycles,0)
 })
 

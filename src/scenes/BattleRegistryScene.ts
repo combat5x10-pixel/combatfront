@@ -132,7 +132,7 @@ export class BattleRegistryScene implements Scene {
       <h1 class="command-title compact">Реестр боёв</h1>
       <div class="registry-meta"><span data-no-translate>${escapeHtml(displayName)}</span> · ${count} ${pluralRu(count, 'запись', 'записи', 'записей')}</div>
       ${source==='slow'&&count>0?'<p role="status">Обновление занимает больше времени. Уже загруженные бои доступны.</p>':''}
-      ${institutionEntryMarkup('staff', 'Обсудить завершённые бои и выводы')}
+      ${institutionEntryMarkup('academy', 'Обсудить завершённые бои и выводы', 'review')}
       <section class="command-card" id="registry-review-access" ${this.mode==='brigade'?'hidden':''} style="margin-top:12px;padding:12px 14px">
         <p id="registry-quota-label" style="margin:0;line-height:1.4" role="status">${escapeHtml(this.accessText())}</p>
       </section>

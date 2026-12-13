@@ -24,7 +24,7 @@ function fixture(){
   async all(){operations.push(sql);return {results:sqlite.prepare(sql).all(...args)}},
   async run(){operations.push(sql)
    if(interruptReceipt&&sql.startsWith('INSERT OR IGNORE INTO academy_report_receipts')){interruptReceipt=false;throw new Error('receipt interrupted')}
-   if(conflictOnce&&sql.startsWith('UPDATE academy_accounts')){conflictOnce=false;const current=await read();current.chats.service.push({id:'concurrent',at:NOW,role:'user',text:'Concurrent message'});sqlite.prepare('UPDATE academy_accounts SET payload=?,version=version+1 WHERE uid=?').run(JSON.stringify(current),UID);return {meta:{changes:0}}}
+   if(conflictOnce&&sql.startsWith('UPDATE academy_accounts')){conflictOnce=false;const current=await read();current.chats.academy.push({id:'concurrent',at:NOW,role:'user',text:'Concurrent message'});sqlite.prepare('UPDATE academy_accounts SET payload=?,version=version+1 WHERE uid=?').run(JSON.stringify(current),UID);return {meta:{changes:0}}}
    return {meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}}
  })
  const db={prepare:statement,async batch(statements:ReturnType<typeof statement>[]){sqlite.exec('BEGIN');try{const rows=[];for(const query of statements)rows.push(await query.run());sqlite.exec('COMMIT');return rows}catch(error){sqlite.exec('ROLLBACK');throw error}}}
@@ -65,7 +65,7 @@ test('durable report outbox recovers CAS and receipt interruption, including rep
  await assert.rejects(ingestAcademyReports(f.db,UID,NOW,2),/receipt interrupted/)
  assert.ok((await f.read()).processedBattles.includes('brigade:battle-00'))
  assert.equal((await f.read()).careerEvents?.length,1)
- assert.ok((await f.read()).chats.service.some(m=>m.id==='concurrent'))
+ assert.ok((await f.read()).chats.academy.some(m=>m.id==='concurrent'))
  for(let i=0;i<10;i++)await ingestAcademyReports(f.db,UID,NOW+i,2)
  const state=(await f.read())
  assert.equal(state.processedBattles.length,17);assert.equal(state.careerEvents?.length,17)
@@ -76,12 +76,12 @@ test('durable report outbox recovers CAS and receipt interruption, including rep
  const before=structuredClone(state);await ingestAcademyReports(f.db,UID,NOW+100,2);assert.deepEqual((await f.read()),before)
 })
 
-test('a disabled staff still records individual careers while malformed source is quarantined without blocking others',async t=>{
- const f=fixture();t.after(()=>f.sqlite.close());const state=emptyAcademy();state.institutionPolicies={staff:{enabled:false}};await f.save(state)
+test('a paused Academy battle review still records individual careers while malformed source is quarantined without blocking others',async t=>{
+ const f=fixture();t.after(()=>f.sqlite.close());const state=emptyAcademy();state.institutionPolicies={academy:{enabled:false}};await f.save(state)
  f.sqlite.prepare('INSERT INTO commander_experience(uid,id,mode,payload,finished_at) VALUES(?,?,?,?,?)').run(UID,'broken','brigade','{',NOW-1)
  f.report('valid-battle',NOW)
  await ingestAcademyReports(f.db,UID,NOW,2)
- assert.equal((await f.read()).careerEvents?.length,1);assert.equal((await f.read()).jobs.length,0);assert.equal((await f.read()).chats.staff.length,0)
+ assert.equal((await f.read()).careerEvents?.length,1);assert.equal((await f.read()).jobs.length,0);assert.equal((await f.read()).chats.academy.filter(m=>m.id.startsWith('battle-review')).length,0);assert.equal((await f.read()).chats.staff,undefined)
  assert.equal(f.sqlite.prepare("SELECT status FROM academy_report_receipts WHERE battle_id='broken'").get()!.status,'invalid')
 })
 
@@ -105,7 +105,7 @@ test('all eighteen commanders receive maximum-difficulty diagnostics and bounded
  assert.equal(state.simulations,0);assert.equal(state.cycles,0)
 })
 
-test('a persisted model action resumes once without a new model call or duplicate task',async t=>{
+test('a persisted model action saved by the retired General Staff resumes once in the Academy without a new model call or duplicate task',async t=>{
  const f=fixture();t.after(()=>f.sqlite.close());const state=emptyAcademy()
  state.actions.push({id:'chat-parent-0001',at:NOW-500000,institution:'staff',type:'chat',status:'pending',detail:'Поручение принято'})
  state.pendingChatActions=[{id:'chat-parent-0001-action',parentId:'chat-parent-0001',institution:'staff',at:NOW-500000,state:'pending',action:'assign',commander:'friendly:3',kind:'rear',text:'Отработать сохранение орудия'}]
@@ -118,7 +118,7 @@ test('a persisted model action resumes once without a new model call or duplicat
 
 test('a simple all-commander message durably creates a bounded program and resumes remaining children',async t=>{
  const f=fixture();t.after(()=>f.sqlite.close())
- const input={db:f.db,uid:UID,now:NOW,request:new Request('https://game.test/api/brigade/academy',{method:'POST'}),body:{institution:'staff',action:'chat',requestId:'all-commanders-0001',text:'Отработай у всех 18 комбатов сохранение артиллерии'}}
+ const input={db:f.db,uid:UID,now:NOW,request:new Request('https://game.test/api/brigade/academy',{method:'POST'}),body:{institution:'academy',action:'chat',requestId:'all-commanders-0001',text:'Отработай у всех 18 комбатов сохранение артиллерии'}}
  await handleAcademy(input)
  let state=(await f.read());assert.equal(state.programs!.length,1);assert.equal(state.programs![0].children.length,18)
  assert.equal(state.jobs.length,12);assert.equal(state.actions[0].status,'pending');assert.equal(state.modelCalls,0)
@@ -185,7 +185,7 @@ test('visible-chat continuation has a durable minimum interval and never bypasse
 test('a single assignment saved at queue capacity is dispatched after a slot becomes available',async t=>{
  const f=fixture();t.after(()=>f.sqlite.close());const state=emptyAcademy();ensureAcademyCoverage(state,NOW);const seed=state.jobs.find(j=>j.commander==='friendly:0')!
  state.jobs=Array.from({length:200},(_,i)=>({...seed,id:`existing-${i}`}));state.background=false;state.computeBudget={day:Math.floor(NOW/86400000),used:320};await f.save(state)
- await handleAcademy({db:f.db,uid:UID,now:NOW,body:{institution:'staff',action:'assign',requestId:'queued-capacity-0001',commander:'enemy:8',kind:'flank'},request:new Request('https://game.test/api/brigade/academy',{method:'POST'})})
+ await handleAcademy({db:f.db,uid:UID,now:NOW,body:{institution:'academy',action:'assign',requestId:'queued-capacity-0001',commander:'enemy:8',kind:'flank'},request:new Request('https://game.test/api/brigade/academy',{method:'POST'})})
  let saved=(await f.read());const lesson=saved.lessons.find(l=>l.id==='assignment:queued-capacity-0001')!;assert.equal(lesson.queueRequested,true);assert.equal(saved.jobs.filter(j=>j.lessonId===lesson.id).length,0)
  saved.jobs[0].state='done';saved.jobs[0].finishedAt=NOW;await f.save(saved);await runAcademyWork(f.db,UID,NOW)
  saved=(await f.read());assert.equal(saved.jobs.filter(j=>j.lessonId===lesson.id).length,1);assert.equal(saved.jobs.find(j=>j.lessonId===lesson.id)!.difficulty,'exam');assert.equal(saved.lessons.find(l=>l.id===lesson.id)!.queueRequested,false)

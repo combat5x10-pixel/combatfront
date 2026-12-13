@@ -17,7 +17,7 @@ function fixture(){
   return report
  }}
 }
-test('staff receives actual compressed brigade and battalion reports, newest first, with owner isolation',async()=>{
+test('battle review receives actual compressed brigade and battalion reports, newest first, with owner isolation',async()=>{
  const f=fixture();try{
   await f.add('brigade-own',9,200);await f.add('battalion-own',1,100);await f.add('private-other',9,300,'other')
   const reports=await institutionReports(f.db,'owner')
@@ -31,14 +31,14 @@ test('explicit older attachment reaches the institution model and review action 
  const f=fixture();try{
   await f.add('chosen-old',9,10);await f.add('unselected-new',9,200)
   let sent:any
-  const body={institution:'staff',action:'chat',text:'Разбери приложенный бой',reportId:'chosen-old',reportSource:'reports',requestId:'staff-report-test'}
+  const body={institution:'academy',action:'chat',text:'Разбери приложенный бой',reportId:'chosen-old',reportSource:'reports',requestId:'review-report-test-1'}
   const response=await handleAcademy({db:f.db,uid:'owner',body,request:new Request('https://game.test/academy',{method:'POST'}),now:1800000000000,env:{OPENAI_API_KEY:'fake'},fetcher:async(_url:any,init:any)=>{
    sent=JSON.parse(init.body)
    return Response.json({status:'completed',usage:{input_tokens:120,output_tokens:50},output:[{content:[{type:'output_text',text:JSON.stringify({text:'В приложенном отчёте зафиксирован прорыв в РО-05.',proposedAction:null})}]}]})
   }} as any)
   const prompt=JSON.stringify(sent.input);assert.match(prompt,/chosen-old/);assert.match(prompt,/РО-05/);assert.doesNotMatch(prompt,/unselected-new/)
-  assert.match(response.state.chats.staff.at(-1).text,/прорыв/)
+  assert.match(response.state.chats.academy.at(-1).text,/прорыв/)
   const review=await handleAcademy({db:f.db,uid:'owner',body:{...body,action:'review',text:'Покажи отчёт',requestId:'review-report-test'},request:new Request('https://game.test/academy',{method:'POST'}),now:1800000002000} as any)
-  assert.match(review.state.chats.staff.at(-1).text,/chosen-old/)
+  assert.match(review.state.chats.academy.at(-1).text,/chosen-old/)
  }finally{f.sql.close()}
 })

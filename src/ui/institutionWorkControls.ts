@@ -4,9 +4,7 @@ import {verificationExplanation} from '../game/academy/trial-presentation'
 import {escapeHtml as esc} from './commandUi'
 
 export const INSTITUTION_WORK:Record<Institution,{label:string;description:string}>={
- staff:{label:'Самостоятельный разбор',description:'Разбирать новые бои, находить недостатки конкретных комбатов и назначать им отработку.'},
- academy:{label:'Самостоятельная подготовка',description:'Проводить назначенные испытания. Применять изменения поведения только после подтверждённого улучшения.'},
- service:{label:'Самостоятельные проверки',description:'Запрашивать пояснения, устанавливать нарушения и условия ответственности. Отработку поручать Академии; исполнение проверять по её отчёту.'},
+ academy:{label:'Самостоятельная подготовка',description:'Разбирать новые бои, проводить назначенные испытания и применять изменения поведения только после подтверждённого улучшения.'},
 }
 export const INSTITUTION_SKILLS:Record<LessonKind,{label:string;goal:string}>=extendLessons({
  rear:{label:'Сохранение артиллерии',goal:'Отработать сохранение орудия: своевременно реагировать на угрозу и сохранять огневую поддержку.'},
@@ -41,13 +39,13 @@ export function institutionVerificationMarkup(verification:Verification,rows?:Ar
 
 export function institutionWorkMarkup(role:Institution):string{
  const work=INSTITUTION_WORK[role]
- return `<details class="ic-context ic-work"><summary><span><strong>${role==='service'?'Условия исправления':'Работа с комбатом'}</strong><span data-context-title>Выберите командира</span></span><span class="ic-context-chevron" aria-hidden="true">⌄</span></summary>
+ return `<details class="ic-context ic-work"><summary><span><strong>Работа с комбатом</strong><span data-context-title>Выберите командира</span></span><span class="ic-context-chevron" aria-hidden="true">⌄</span></summary>
  <div class="ic-work-body"><div class="ic-context-fields"><label>Комбат<select data-commander>${COMMANDERS.map(c=>`<option value="${c.id}">${c.faction==='friendly'?'Свои':'Соперники'} · ${esc(c.name)}</option>`).join('')}</select></label><div class="ic-study-level"><span>Подготовка Академии</span><strong>4 · Максимальная</strong><small>Единый уровень для всех испытаний</small></div></div>
- <label class="ic-work-skill">${role==='service'?'Условие исправления':'Что отработать'}<select data-work-skill>${curriculumOptions()}</select></label>
+ <label class="ic-work-skill">Что отработать<select data-work-skill>${curriculumOptions()}</select></label>
  <p class="ic-work-goal" data-work-goal>${esc(INSTITUTION_SKILLS.rear.goal)}</p>
  <label class="ic-work-note">Уточнение задачи <span>необязательно</span><textarea data-work-note maxlength="500" rows="2" placeholder="Какого изменения вы ждёте от этого комбата?"></textarea></label>
- <div class="ic-work-actions"><button data-work-assign disabled>${role==='service'?'Передать Академии':'Назначить отработку'}</button><button data-academy-section="learning" disabled>Результаты комбата</button></div>
- <p class="ic-work-explanation">${role==='service'?'ВСП устанавливает условие исправления. Академия обучает комбата, сообщает результат игроку и передаёт отчёт ВСП. Одно назначение не означает исполнение взыскания.':'Академия проверит задание на максимальной сложности и покажет, что изменилось в поведении комбата. Совет и приём требуют проверки, а не автоматического принятия.'}</p>
+ <div class="ic-work-actions"><button data-work-assign disabled>Назначить отработку</button><button data-academy-section="learning" disabled>Результаты комбата</button></div>
+ <p class="ic-work-explanation">Академия проверит задание на максимальной сложности и покажет, что изменилось в поведении комбата. Совет и приём требуют проверки, а не автоматического принятия.</p>
  <div class="ic-work-policy"><label><input type="checkbox" data-work-enabled disabled><span>${esc(work.label)}<small data-work-policy-state>Загружаем настройку…</small></span></label><p>${esc(work.description)}</p></div>
  <p class="ic-work-status" data-work-status role="status"></p><button class="ic-work-retry" data-work-retry hidden>Проверить и повторить отправку</button>
  </div></details>`

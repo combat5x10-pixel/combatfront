@@ -139,7 +139,7 @@ export class SavedReportScene implements Scene {
     </article>`).join('')}</section>` : ''}
     ${recommendations.length ? `<section class="command-card saved-report-next"><h2>В следующем бою</h2><ol>${recommendations.map(value => `<li>${text(value)}</li>`).join('')}</ol></section>` : ''}
     <section class="command-card saved-report-controls"><div class="saved-report-actions">
-      <button class="command-button" type="button" data-report-discuss>Обсудить с Генштабом</button>
+      <button class="command-button" type="button" data-report-discuss>Разбор боя</button>
       <button class="command-button quiet" type="button" data-report-replay hidden>Смотреть повтор</button>
       <button class="command-button quiet" type="button" data-report-leave>В лобби</button>
     </div>${this.request?.replaySeconds!==undefined?`<p class="result-note">Эпизод: ${formatDuration(this.request.replaySeconds)}${this.request.replaySector!==undefined?` · РО ${String(this.request.replaySector+1+(9-report.count)/2).padStart(2,'0')}`:''}</p>`:''}<p class="result-note" data-report-action-status role="status"></p>
@@ -231,7 +231,7 @@ export class SavedReportScene implements Scene {
       if (this.request!.reportSource === 'enemy-reports') await saveStaffReport(report)
       if (!this.ownerActive(generation)) return
       this.closeOverlay?.()
-      this.closeOverlay = openInstitutionMessenger('staff', { report, onClose: () => { this.closeOverlay = null } })
+      this.closeOverlay = openInstitutionMessenger('academy', { report, section: 'review', onClose: () => { this.closeOverlay = null } })
       status.textContent = ''
     } catch {
       if (this.ownerActive(generation)) status.textContent = 'Не удалось прикрепить бой к разговору. Отчёт остаётся доступен; повторите попытку.'

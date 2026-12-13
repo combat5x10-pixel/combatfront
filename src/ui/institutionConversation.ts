@@ -1,4 +1,4 @@
-import type {Institution,InstitutionMessage,InstitutionAction} from '../game/academy/domain'
+import type {InstitutionMessage,InstitutionAction,StoredInstitution} from '../game/academy/domain'
 
 interface HistoryEntry {kind:string;payload:Record<string,unknown>}
 
@@ -15,7 +15,7 @@ export function mergeInstitutionMessages(current:InstitutionMessage[],incoming:u
  return [...byId.values()].sort((a,b)=>a.at-b.at||(a.role===b.role?0:a.role==='user'?-1:1)||a.id.localeCompare(b.id))
 }
 
-export function institutionHistoryMessages(role:Institution,entries:HistoryEntry[]):InstitutionMessage[]{
+export function institutionHistoryMessages(role:StoredInstitution,entries:HistoryEntry[]):InstitutionMessage[]{
  return mergeInstitutionMessages([],entries.filter(entry=>entry.kind===`chat:${role}`).map(entry=>entry.payload))
 }
 
