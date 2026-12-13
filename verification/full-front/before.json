@@ -1,0 +1,434 @@
+{
+  "scope": "brigade_full_front",
+  "variant": "before",
+  "fixtureHash": "0546c84e836fbc044f62ec070b9c13e699ae3e0016661f21debc3ca2301b39ab",
+  "sourcePlanId": "candidate:staged-probe-battalion",
+  "sourceBranchHash": "434d0a30aaf3d7eb7c2fb62e94193f0f962c6cd94b33d560eb9cd78c6d11f8f3",
+  "assignedBranchHash": "30e5d98d085e3c03ec77afaaef2efe37a3403a396d754cb57e3630b8f8f10d9d",
+  "sides": [
+    {
+      "side": "blue",
+      "seed": 731,
+      "sector": 8,
+      "tick": 1537,
+      "seconds": 76.85,
+      "terminal": true,
+      "winner": "red",
+      "lostDistricts": [
+        5
+      ],
+      "initialDeploymentHash": "ee4ed4f24e376c2bd2e9da5e749cf68733ab8d531aff0ff5f5fd87faba7ffc4d",
+      "mapIds": [
+        "brigade-0",
+        "brigade-1",
+        "brigade-2",
+        "brigade-3",
+        "brigade-4",
+        "brigade-5",
+        "brigade-6",
+        "brigade-7",
+        "brigade-8"
+      ],
+      "engineRules": "rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11",
+      "planId": "brigade:friendly:7:any:1",
+      "mode": "brigade",
+      "version": 1,
+      "planHash": "6fddd2c60206c66d63200376301edeb6f8b4f267f0cf0564e06ef89052929172",
+      "ownGunHp": 9,
+      "ownSectorLosses": 84.00000000000009,
+      "ownFrontLosses": 287.75749276213696,
+      "brigadeCommands": 40,
+      "recordedFrames": 1121,
+      "allSectorsRecorded": true,
+      "orderCount": 76,
+      "orderHash": "aeb3ea8fc23359d294307968ab624aebb3ef87c96bb44eab042832540cd61bd3",
+      "firstOrders": [
+        {
+          "id": 2,
+          "seconds": 0.55,
+          "action": "deploy",
+          "from": {
+            "col": 2,
+            "row": 16
+          },
+          "to": {
+            "col": 1,
+            "row": 15
+          },
+          "percent": 28.000000000000004
+        },
+        {
+          "id": 40,
+          "seconds": 1.05,
+          "action": "deploy",
+          "from": {
+            "col": 3,
+            "row": 16
+          },
+          "to": {
+            "col": 8,
+            "row": 15
+          },
+          "percent": 28.000000000000004
+        },
+        {
+          "id": 42,
+          "seconds": 1.55,
+          "action": "deploy",
+          "from": {
+            "col": 2,
+            "row": 17
+          },
+          "to": {
+            "col": 2,
+            "row": 18
+          },
+          "percent": 40
+        },
+        {
+          "id": 81,
+          "seconds": 2.05,
+          "action": "deploy",
+          "from": {
+            "col": 3,
+            "row": 16
+          },
+          "to": {
+            "col": 7,
+            "row": 12
+          },
+          "percent": 15
+        },
+        {
+          "id": 120,
+          "seconds": 2.55,
+          "action": "deploy",
+          "from": {
+            "col": 3,
+            "row": 16
+          },
+          "to": {
+            "col": 7,
+            "row": 8
+          },
+          "percent": 20
+        },
+        {
+          "id": 128,
+          "seconds": 3.05,
+          "action": "deploy",
+          "from": {
+            "col": 3,
+            "row": 16
+          },
+          "to": {
+            "col": 7,
+            "row": 6
+          },
+          "percent": 50
+        },
+        {
+          "id": 166,
+          "seconds": 3.55,
+          "action": "deploy",
+          "from": {
+            "col": 2,
+            "row": 16
+          },
+          "to": {
+            "col": 1,
+            "row": 10
+          },
+          "percent": 70
+        },
+        {
+          "id": 204,
+          "seconds": 4.05,
+          "action": "deploy",
+          "from": {
+            "col": 2,
+            "row": 17
+          },
+          "to": {
+            "col": 1,
+            "row": 11
+          },
+          "percent": 70
+        }
+      ],
+      "trace": {
+        "dropped": 0,
+        "orderedInRetainedTrace": 15,
+        "reachedInRetainedTrace": 0,
+        "firstBranchOrders": [
+          {
+            "seconds": 2.000000000000001,
+            "branch": "opening",
+            "target": {
+              "x": 7,
+              "y": 12
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 3,
+                "fromY": 16,
+                "toX": 7,
+                "toY": 12,
+                "percentage": 15
+              }
+            }
+          },
+          {
+            "seconds": 2.499999999999999,
+            "branch": "search",
+            "target": {
+              "x": 7,
+              "y": 8
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 3,
+                "fromY": 16,
+                "toX": 7,
+                "toY": 8,
+                "percentage": 20
+              }
+            }
+          },
+          {
+            "seconds": 2.9999999999999973,
+            "branch": "initiative",
+            "target": {
+              "x": 7,
+              "y": 6
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 3,
+                "fromY": 16,
+                "toX": 7,
+                "toY": 6,
+                "percentage": 50
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "side": "red",
+      "seed": 731,
+      "sector": 8,
+      "tick": 1633,
+      "seconds": 81.65,
+      "terminal": true,
+      "winner": "red",
+      "lostDistricts": [
+        5
+      ],
+      "initialDeploymentHash": "ee4ed4f24e376c2bd2e9da5e749cf68733ab8d531aff0ff5f5fd87faba7ffc4d",
+      "mapIds": [
+        "brigade-0",
+        "brigade-1",
+        "brigade-2",
+        "brigade-3",
+        "brigade-4",
+        "brigade-5",
+        "brigade-6",
+        "brigade-7",
+        "brigade-8"
+      ],
+      "engineRules": "rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11",
+      "planId": "brigade:friendly:7:any:1",
+      "mode": "brigade",
+      "version": 1,
+      "planHash": "6fddd2c60206c66d63200376301edeb6f8b4f267f0cf0564e06ef89052929172",
+      "ownGunHp": 9,
+      "ownSectorLosses": 86.99999999999983,
+      "ownFrontLosses": 293.5205431794391,
+      "brigadeCommands": 39,
+      "recordedFrames": 1193,
+      "allSectorsRecorded": true,
+      "orderCount": 114,
+      "orderHash": "a1e7a1a46e5398f33ee3955552946c1229ff8c1301112f892214f20c51cb2ed9",
+      "firstOrders": [
+        {
+          "id": 2,
+          "seconds": 0.55,
+          "action": "deploy",
+          "from": {
+            "col": 6,
+            "row": 3
+          },
+          "to": {
+            "col": 1,
+            "row": 4
+          },
+          "percent": 28.000000000000004
+        },
+        {
+          "id": 40,
+          "seconds": 1.05,
+          "action": "deploy",
+          "from": {
+            "col": 7,
+            "row": 3
+          },
+          "to": {
+            "col": 8,
+            "row": 4
+          },
+          "percent": 28.000000000000004
+        },
+        {
+          "id": 42,
+          "seconds": 1.55,
+          "action": "deploy",
+          "from": {
+            "col": 7,
+            "row": 2
+          },
+          "to": {
+            "col": 7,
+            "row": 1
+          },
+          "percent": 40
+        },
+        {
+          "id": 82,
+          "seconds": 2.05,
+          "action": "deploy",
+          "from": {
+            "col": 7,
+            "row": 3
+          },
+          "to": {
+            "col": 7,
+            "row": 7
+          },
+          "percent": 15
+        },
+        {
+          "id": 121,
+          "seconds": 2.55,
+          "action": "deploy",
+          "from": {
+            "col": 7,
+            "row": 3
+          },
+          "to": {
+            "col": 7,
+            "row": 11
+          },
+          "percent": 20
+        },
+        {
+          "id": 128,
+          "seconds": 3.05,
+          "action": "deploy",
+          "from": {
+            "col": 7,
+            "row": 3
+          },
+          "to": {
+            "col": 7,
+            "row": 13
+          },
+          "percent": 50
+        },
+        {
+          "id": 168,
+          "seconds": 3.55,
+          "action": "deploy",
+          "from": {
+            "col": 6,
+            "row": 3
+          },
+          "to": {
+            "col": 6,
+            "row": 9
+          },
+          "percent": 70
+        },
+        {
+          "id": 209,
+          "seconds": 4.05,
+          "action": "deploy",
+          "from": {
+            "col": 6,
+            "row": 2
+          },
+          "to": {
+            "col": 6,
+            "row": 8
+          },
+          "percent": 70
+        }
+      ],
+      "trace": {
+        "dropped": 0,
+        "orderedInRetainedTrace": 25,
+        "reachedInRetainedTrace": 1,
+        "firstBranchOrders": [
+          {
+            "seconds": 2.000000000000001,
+            "branch": "opening",
+            "target": {
+              "x": 7,
+              "y": 7
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 7,
+                "fromY": 3,
+                "toX": 7,
+                "toY": 7,
+                "percentage": 15
+              }
+            }
+          },
+          {
+            "seconds": 2.499999999999999,
+            "branch": "search",
+            "target": {
+              "x": 7,
+              "y": 11
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 7,
+                "fromY": 3,
+                "toX": 7,
+                "toY": 11,
+                "percentage": 20
+              }
+            }
+          },
+          {
+            "seconds": 2.9999999999999973,
+            "branch": "initiative",
+            "target": {
+              "x": 7,
+              "y": 13
+            },
+            "action": {
+              "type": "deploy",
+              "payload": {
+                "fromX": 7,
+                "fromY": 3,
+                "toX": 7,
+                "toY": 13,
+                "percentage": 50
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

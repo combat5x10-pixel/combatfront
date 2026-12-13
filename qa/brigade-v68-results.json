@@ -1,0 +1,497 @@
+{
+  "scenario": "Synthetic center pin and flank attack, not a user replay",
+  "baseline": "0.6.7",
+  "candidate": "0.6.8",
+  "baselineResults": [
+    {
+      "wing": 1,
+      "winner": "red",
+      "time": 83.8,
+      "enemyGun": 9,
+      "activeDistricts": 9,
+      "crossedMidfield": 3,
+      "depths": [
+        16,
+        19,
+        9,
+        9,
+        17,
+        9,
+        9,
+        9,
+        9
+      ],
+      "reserve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shipments": [
+        {
+          "at": 0.5,
+          "to": 5,
+          "amount": 148,
+          "kind": "reinforce"
+        },
+        {
+          "at": 6.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 7.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 8.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 9.6,
+          "to": 1,
+          "amount": 104,
+          "kind": "reinforce"
+        },
+        {
+          "at": 10.1,
+          "to": 1,
+          "amount": 105,
+          "kind": "reinforce"
+        },
+        {
+          "at": 10.6,
+          "to": 1,
+          "amount": 105,
+          "kind": "reinforce"
+        },
+        {
+          "at": 11.1,
+          "to": 1,
+          "amount": 35,
+          "kind": "reinforce"
+        },
+        {
+          "at": 19,
+          "to": 4,
+          "amount": 20,
+          "kind": "neighbor"
+        },
+        {
+          "at": 24.4,
+          "to": 4,
+          "amount": 17,
+          "kind": "neighbor"
+        },
+        {
+          "at": 31,
+          "to": 3,
+          "amount": 20,
+          "kind": "neighbor"
+        },
+        {
+          "at": 34.2,
+          "to": 3,
+          "amount": 17,
+          "kind": "neighbor"
+        },
+        {
+          "at": 43.9,
+          "to": 2,
+          "amount": 20,
+          "kind": "neighbor"
+        },
+        {
+          "at": 43.9,
+          "to": 2,
+          "amount": 17,
+          "kind": "neighbor"
+        },
+        {
+          "at": 68.3,
+          "to": 1,
+          "amount": 17,
+          "kind": "neighbor"
+        },
+        {
+          "at": 68.3,
+          "to": 1,
+          "amount": 14,
+          "kind": "neighbor"
+        }
+      ]
+    },
+    {
+      "wing": 9,
+      "winner": "red",
+      "time": 150.9,
+      "enemyGun": 9,
+      "activeDistricts": 9,
+      "crossedMidfield": 3,
+      "depths": [
+        19,
+        14,
+        9,
+        9,
+        18,
+        9,
+        9,
+        9,
+        8
+      ],
+      "reserve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shipments": [
+        {
+          "at": 0.5,
+          "to": 5,
+          "amount": 148,
+          "kind": "reinforce"
+        },
+        {
+          "at": 6.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 7.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 8.5,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 9.6,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 10.6,
+          "to": 5,
+          "amount": 4,
+          "kind": "reinforce"
+        },
+        {
+          "at": 11.6,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 12.6,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 13.6,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 14.6,
+          "to": 5,
+          "amount": 2,
+          "kind": "reinforce"
+        },
+        {
+          "at": 16.6,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 18.1,
+          "to": 5,
+          "amount": 1,
+          "kind": "reinforce"
+        },
+        {
+          "at": 19.1,
+          "to": 9,
+          "amount": 98,
+          "kind": "reinforce"
+        },
+        {
+          "at": 19.6,
+          "to": 5,
+          "amount": 5,
+          "kind": "reinforce"
+        },
+        {
+          "at": 24.6,
+          "to": 9,
+          "amount": 50,
+          "kind": "reinforce"
+        },
+        {
+          "at": 29.1,
+          "to": 5,
+          "amount": 25,
+          "kind": "reinforce"
+        },
+        {
+          "at": 30.1,
+          "to": 5,
+          "amount": 25,
+          "kind": "reinforce"
+        },
+        {
+          "at": 40,
+          "to": 5,
+          "amount": 25,
+          "kind": "reinforce"
+        },
+        {
+          "at": 40.5,
+          "to": 5,
+          "amount": 25,
+          "kind": "reinforce"
+        },
+        {
+          "at": 50.5,
+          "to": 9,
+          "amount": 50,
+          "kind": "reinforce"
+        },
+        {
+          "at": 51.5,
+          "to": 9,
+          "amount": 34,
+          "kind": "reinforce"
+        }
+      ]
+    }
+  ],
+  "candidateResults": [
+    {
+      "wing": 1,
+      "winner": "red",
+      "time": 52.7,
+      "enemyGun": 9,
+      "activeDistricts": 9,
+      "crossedMidfield": 8,
+      "depths": [
+        9,
+        19,
+        18,
+        19,
+        17,
+        18,
+        18,
+        13,
+        15.2
+      ],
+      "reserve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25
+      ],
+      "shipments": [
+        {
+          "at": 0.5,
+          "to": 1,
+          "amount": 75,
+          "kind": "rear"
+        },
+        {
+          "at": 1.1,
+          "to": 9,
+          "amount": 75,
+          "kind": "rear"
+        },
+        {
+          "at": 1.6,
+          "to": 5,
+          "amount": 148,
+          "kind": "reinforce"
+        },
+        {
+          "at": 7.5,
+          "to": 4,
+          "amount": 148,
+          "kind": "reinforce"
+        },
+        {
+          "at": 9.6,
+          "to": 1,
+          "amount": 54,
+          "kind": "reinforce"
+        },
+        {
+          "at": 27.9,
+          "to": 4,
+          "amount": 31,
+          "kind": "neighbor"
+        },
+        {
+          "at": 27.9,
+          "to": 4,
+          "amount": 29,
+          "kind": "neighbor"
+        },
+        {
+          "at": 34.1,
+          "to": 1,
+          "amount": 61,
+          "kind": "reinforce"
+        },
+        {
+          "at": 39.4,
+          "to": 3,
+          "amount": 31,
+          "kind": "neighbor"
+        },
+        {
+          "at": 39.4,
+          "to": 3,
+          "amount": 29,
+          "kind": "neighbor"
+        },
+        {
+          "at": 47,
+          "to": 1,
+          "amount": 14,
+          "kind": "reinforce"
+        },
+        {
+          "at": 48.5,
+          "to": 1,
+          "amount": 50,
+          "kind": "reinforce"
+        },
+        {
+          "at": 52.3,
+          "to": 2,
+          "amount": 31,
+          "kind": "neighbor"
+        },
+        {
+          "at": 52.3,
+          "to": 2,
+          "amount": 29,
+          "kind": "neighbor"
+        }
+      ]
+    },
+    {
+      "wing": 9,
+      "winner": "red",
+      "time": 57.8,
+      "enemyGun": 9,
+      "activeDistricts": 9,
+      "crossedMidfield": 8,
+      "depths": [
+        16.5,
+        19,
+        18,
+        19,
+        17,
+        18,
+        18,
+        18,
+        8
+      ],
+      "reserve": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "shipments": [
+        {
+          "at": 0.5,
+          "to": 1,
+          "amount": 75,
+          "kind": "rear"
+        },
+        {
+          "at": 1.1,
+          "to": 9,
+          "amount": 75,
+          "kind": "rear"
+        },
+        {
+          "at": 1.6,
+          "to": 5,
+          "amount": 148,
+          "kind": "reinforce"
+        },
+        {
+          "at": 7.5,
+          "to": 9,
+          "amount": 115,
+          "kind": "reinforce"
+        },
+        {
+          "at": 18.6,
+          "to": 4,
+          "amount": 87,
+          "kind": "reinforce"
+        },
+        {
+          "at": 34.1,
+          "to": 9,
+          "amount": 50,
+          "kind": "reinforce"
+        },
+        {
+          "at": 48.5,
+          "to": 9,
+          "amount": 50,
+          "kind": "reinforce"
+        },
+        {
+          "at": 50.5,
+          "to": 9,
+          "amount": 25,
+          "kind": "reinforce"
+        },
+        {
+          "at": 51,
+          "to": 9,
+          "amount": 25,
+          "kind": "reinforce"
+        }
+      ]
+    }
+  ]
+}

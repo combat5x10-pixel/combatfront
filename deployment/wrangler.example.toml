@@ -1,0 +1,26 @@
+name = "kombat"
+main = "portable/server/index.js"
+compatibility_date = "2026-09-01"
+
+[assets]
+directory = "portable/public"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kombat"
+database_id = "REPLACE_WITH_NEW_D1_ID"
+migrations_dir = "drizzle"
+
+[[r2_buckets]]
+binding = "REPLAYS"
+bucket_name = "kombat-replays"
+
+[vars]
+OPENAI_FAST_MODEL = "gpt-6-luna"
+OPENAI_REASONING_MODEL = "gpt-6.1-sol"
+AI_DAILY_BUDGET_USD = "1"
+AI_ACCOUNT_DAILY_BUDGET_USD = "0.25"
+ADVISOR_DAILY_LIMIT = "120"

@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "sourceCrop": [
+    620,
+    240,
+    1300,
+    1040
+  ],
+  "method": "Pillow LANCZOS; WebP quality 90; alpha preserved",
+  "sourcePolicy": "Originals retained unchanged; attribution is in src/ui/campaignAwards.ts",
+  "items": [
+    {
+      "path": "src/assets/campaign/awards/thumbnails/defender@1x.webp",
+      "source": "src/assets/campaign/awards/defender.webp",
+      "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "4208b8083b35c48c2058b975a321b786c4dfb7f81f6504bb357c9e7c2f2aa0cf",
+      "bytes": 3796
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/defender@2x.webp",
+      "source": "src/assets/campaign/awards/defender.webp",
+      "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "23e2a7aca76f0dab9d961e6b9e6a5c5399ddd74c603d23646538511cbc24a003",
+      "bytes": 9528
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/defender@3x.webp",
+      "source": "src/assets/campaign/awards/defender.webp",
+      "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "9c2fc34cfa6b34541975da9807cf41a26d33eebe9531d57c7eb79bfb89365354",
+      "bytes": 18016
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/iron@1x.webp",
+      "source": "src/assets/campaign/awards/iron.webp",
+      "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "58d0810b3a69e6f94afb69ba86efcccbb3386d9f7ea29297c78ce1e62ae3f72f",
+      "bytes": 3376
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/iron@2x.webp",
+      "source": "src/assets/campaign/awards/iron.webp",
+      "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "07925833755009fee3cc8cb96b92539dea913de83cdddd20314cc7eed1b8303d",
+      "bytes": 7756
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/iron@3x.webp",
+      "source": "src/assets/campaign/awards/iron.webp",
+      "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "eb73cd3d8dc4ec060c1f2da81712b332e008d0be9214ff7a8ad8255570732ac5",
+      "bytes": 13940
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/merit@1x.webp",
+      "source": "src/assets/campaign/awards/merit.webp",
+      "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "20c2592ee1aed84baa27fadb947b405ac6413d449eef33192f2cb16ec0c076b4",
+      "bytes": 5936
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/merit@2x.webp",
+      "source": "src/assets/campaign/awards/merit.webp",
+      "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "9175444839c4a035c8b2fb98d4cb5e38fa8ab3d87f2d30c6cc2a50e51394d713",
+      "bytes": 16794
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/merit@3x.webp",
+      "source": "src/assets/campaign/awards/merit.webp",
+      "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "f1206394d6bf1a392908161212db43e8a5bc09b64992e865228fa221b4492e3f",
+      "bytes": 30600
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/silver@1x.webp",
+      "source": "src/assets/campaign/awards/silver.webp",
+      "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "20991b88c511b3f92e56a499541890e27e5b85b5c2a45cc0aebc90624f976fff",
+      "bytes": 3442
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/silver@2x.webp",
+      "source": "src/assets/campaign/awards/silver.webp",
+      "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "9ae30dc15d58bc9386bfaec801b2eb70f4de7961b7a1a2c0cfa293aa10f4e44b",
+      "bytes": 8576
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/silver@3x.webp",
+      "source": "src/assets/campaign/awards/silver.webp",
+      "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "828fba562fbd4fb3b3be8882602434e55e88f121e2a74e81ab055f8fcf345716",
+      "bytes": 16180
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/steel@1x.webp",
+      "source": "src/assets/campaign/awards/steel.webp",
+      "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "618253d4d078e3473cf7d2af91b9777d932b3e434b035b231cebb65db13a3b6a",
+      "bytes": 3264
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/steel@2x.webp",
+      "source": "src/assets/campaign/awards/steel.webp",
+      "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "36714302ddeeeb8274740b2d91d6d9e91e650ca57a5df59e6944b3406d3c903c",
+      "bytes": 8234
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/steel@3x.webp",
+      "source": "src/assets/campaign/awards/steel.webp",
+      "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "7e3b62e776df78a1d47b1b8f89bd3af47647289fc8434e6d533042c4736bf4ee",
+      "bytes": 15982
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/trident@1x.webp",
+      "source": "src/assets/campaign/awards/trident.webp",
+      "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "585da2295800f1f1b63ddb1924349261211ace4ec27a7667e3c50d4ae7713fb6",
+      "bytes": 2858
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/trident@2x.webp",
+      "source": "src/assets/campaign/awards/trident.webp",
+      "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "0a5c4af54344fe99642db1d2c6b0665034bdc183fdfb866795555d076ac9c78f",
+      "bytes": 7380
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/trident@3x.webp",
+      "source": "src/assets/campaign/awards/trident.webp",
+      "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "998f6c293781b6294d97b63be96e659c6f155d2049e7ac77848eb42f16aaace0",
+      "bytes": 15192
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/war@1x.webp",
+      "source": "src/assets/campaign/awards/war.webp",
+      "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
+      "dpr": 1,
+      "size": [
+        92,
+        108
+      ],
+      "sha256": "790ea4d05c53f9a7c4c8bfb96386667d4548e77e05b49eb48f62f00b08c8208a",
+      "bytes": 3484
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/war@2x.webp",
+      "source": "src/assets/campaign/awards/war.webp",
+      "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
+      "dpr": 2,
+      "size": [
+        184,
+        216
+      ],
+      "sha256": "b7049d18018de0a36c1afddf6931b287c62e5d107c7499737eddb0e5b48ca99c",
+      "bytes": 8584
+    },
+    {
+      "path": "src/assets/campaign/awards/thumbnails/war@3x.webp",
+      "source": "src/assets/campaign/awards/war.webp",
+      "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
+      "dpr": 3,
+      "size": [
+        276,
+        325
+      ],
+      "sha256": "35c0ae118d5af974609d07597bdee98b51ae00132f99f60ef30f3ed740828147",
+      "bytes": 15430
+    }
+  ]
+}

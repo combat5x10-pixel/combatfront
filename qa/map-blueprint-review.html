@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA · Проверка схемы карты</title>
+<style>
+body{margin:12px;background:#152228;color:#e4efef;font:16px system-ui}nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}button{padding:10px;font:inherit}iframe{display:block;width:375px;height:667px;margin:12px auto;border:1px solid #789}output{display:block;margin:8px;text-align:center}
+</style>
+<nav>
+<button data-size="375,667">375 × 667</button>
+<button data-size="390,844">390 × 844</button>
+<button id="open">Открыть результат</button>
+<button id="reset">Начать проверку заново</button>
+</nav>
+<output id="status">Подготовка локальной карты…</output>
+<iframe title="Проверка результата генерации" src="about:blank"></iframe>
+<script>
+if(!['localhost','127.0.0.1','terminal.local'].includes(location.hostname))throw Error('Local QA only');
+const frame=document.querySelector('iframe');frame.src='/qa/map-blueprint-review-frame.html';
+document.querySelectorAll('[data-size]').forEach(button=>button.onclick=()=>{const [w,h]=button.dataset.size.split(',');frame.style.width=w+'px';frame.style.height=h+'px'});
+document.querySelector('#open').onclick=()=>frame.contentWindow.postMessage('qa-open-art',location.origin);
+document.querySelector('#reset').onclick=()=>frame.src='/qa/map-blueprint-review-frame.html';
+window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.qa==='map-blueprint-review')document.querySelector('#status').textContent=event.data.message});
+</script>
+</html>

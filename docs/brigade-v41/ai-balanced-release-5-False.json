@@ -1,0 +1,5550 @@
+{
+  "seed": 5,
+  "directed": false,
+  "winner": "red",
+  "time": 547.45,
+  "lost": [
+    5
+  ],
+  "types": {
+    "deployTroops": 213,
+    "fireArtillery": 7
+  },
+  "origins": {
+    "defenseAction": 196,
+    "autonomous": 24
+  },
+  "gaps": [
+    {
+      "actor": "0:blue",
+      "count": 6,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "1:blue",
+      "count": 6,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "2:blue",
+      "count": 7,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "3:blue",
+      "count": 9,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "4:blue",
+      "count": 5,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "0:red",
+      "count": 13,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "5:blue",
+      "count": 23,
+      "minGap": 2.9999999999972715
+    },
+    {
+      "actor": "1:red",
+      "count": 9,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "6:blue",
+      "count": 9,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "2:red",
+      "count": 13,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "7:blue",
+      "count": 9,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "3:red",
+      "count": 15,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "8:blue",
+      "count": 9,
+      "minGap": 2.9999999999999893
+    },
+    {
+      "actor": "4:red",
+      "count": 12,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "5:red",
+      "count": 35,
+      "minGap": 2.9999999999972715
+    },
+    {
+      "actor": "6:red",
+      "count": 13,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "7:red",
+      "count": 12,
+      "minGap": 2.9999999999998295
+    },
+    {
+      "actor": "8:red",
+      "count": 15,
+      "minGap": 2.9999999999998295
+    }
+  ],
+  "violations": [],
+  "maxBlue": 1400,
+  "maxRed": 1400,
+  "initialPerSide": 1400,
+  "transferred": false,
+  "restored": false,
+  "setupErrors": [],
+  "sampled": [
+    {
+      "time": 30,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 60.05,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 90.05,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 120.05,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 150.05,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 180,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 210,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 240,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 270,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 300,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 330,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 360,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 390,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 420,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 450,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 480,
+      "blue": 1400,
+      "red": 1400,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 510,
+      "blue": 1344,
+      "red": 1310,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        145,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    },
+    {
+      "time": 540,
+      "blue": 1306,
+      "red": 1277,
+      "casualties": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        213,
+        0,
+        0,
+        0
+      ],
+      "tasks": 0
+    }
+  ],
+  "axes": [
+    8,
+    1,
+    1,
+    1,
+    1,
+    8,
+    1,
+    8,
+    1
+  ],
+  "firstActions": [
+    {
+      "index": 0,
+      "side": "blue",
+      "time": 2.9999999999999973,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "blue",
+      "time": 3.2499999999999964,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "blue",
+      "time": 3.4999999999999956,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "blue",
+      "time": 3.699999999999995,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "blue",
+      "time": 3.949999999999994,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        16,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 3.999999999999994,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        1,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 4.149999999999993,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        17,
+        2,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "red",
+      "time": 4.249999999999993,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "blue",
+      "time": 4.399999999999992,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 4.499999999999992,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        3,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "blue",
+      "time": 4.6499999999999915,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 4.699999999999991,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "blue",
+      "time": 4.849999999999991,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        17,
+        1,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 4.94999999999999,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        3,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 5.14999999999999,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        5,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 5.399999999999989,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 5.649999999999988,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        3,
+        0,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 5.849999999999987,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        1,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "blue",
+      "time": 5.999999999999987,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        18,
+        3,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "blue",
+      "time": 6.249999999999986,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        18,
+        3,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "blue",
+      "time": 6.499999999999985,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        18,
+        3,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "blue",
+      "time": 6.699999999999984,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        18,
+        3,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "blue",
+      "time": 6.949999999999983,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        17,
+        3,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 6.999999999999983,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        0,
+        3,
+        7,
+        "red",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 7.149999999999983,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        18,
+        4,
+        12,
+        "blue",
+        64,
+        null,
+        16
+      ],
+      "result": {
+        "troops": 16,
+        "percentage": 64,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    }
+  ],
+  "lastActions": [
+    {
+      "index": 3,
+      "side": "red",
+      "time": 25.70000000000023,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        8,
+        7,
+        "red",
+        100,
+        null,
+        1
+      ],
+      "result": {
+        "troops": 1,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "blue",
+      "time": 25.850000000000232,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        18,
+        8,
+        12,
+        "blue",
+        100,
+        null,
+        1
+      ],
+      "result": {
+        "troops": 1,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 26.850000000000247,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        8,
+        7,
+        "red",
+        100,
+        null,
+        1
+      ],
+      "result": {
+        "troops": 1,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "blue",
+      "time": 27.70000000000026,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        18,
+        8,
+        12,
+        "blue",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 28.150000000000265,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        18,
+        8,
+        12,
+        "blue",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "blue",
+      "time": 28.40000000000027,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        18,
+        8,
+        12,
+        "blue",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "blue",
+      "time": 28.650000000000272,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        18,
+        8,
+        12,
+        "blue",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 28.700000000000273,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        2,
+        8,
+        7,
+        "red",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "blue",
+      "time": 28.850000000000275,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        18,
+        8,
+        12,
+        "blue",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 29.85000000000029,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        2,
+        8,
+        7,
+        "red",
+        66.66666666666666,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 41.1499999999998,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        4,
+        1,
+        7,
+        "red",
+        36.36363636363637,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 36.36363636363637,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 44.14999999999963,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        5,
+        5,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 47.14999999999946,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        4,
+        7,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 50.14999999999929,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        4,
+        8,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 62.39999999999859,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        1,
+        1,
+        7,
+        "red",
+        36.36363636363637,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 36.36363636363637,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 65.39999999999843,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        1,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 68.39999999999826,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        5,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 71.39999999999809,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        6,
+        7,
+        "red",
+        80,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 80,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 74.39999999999792,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        1,
+        8,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 6,
+      "side": "red",
+      "time": 77.39999999999775,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        1,
+        6,
+        7,
+        "red",
+        28.57142857142857,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 28.57142857142857,
+        "retainedTroops": 10,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 77.64999999999773,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        3,
+        0,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 80.64999999999756,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 83.64999999999739,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        2,
+        5,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 86.64999999999722,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        3,
+        6,
+        7,
+        "red",
+        83.33333333333334,
+        null,
+        5
+      ],
+      "result": {
+        "troops": 5,
+        "percentage": 83.33333333333334,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 89.64999999999705,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        2,
+        8,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 7,
+      "side": "red",
+      "time": 92.64999999999688,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        6,
+        7,
+        "red",
+        50,
+        null,
+        3
+      ],
+      "result": {
+        "troops": 3,
+        "percentage": 50,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 92.84999999999687,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        2,
+        1,
+        7,
+        "red",
+        26.666666666666668,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 26.666666666666668,
+        "retainedTroops": 22,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 95.8499999999967,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        3,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 98.84999999999653,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        5,
+        7,
+        "red",
+        66.66666666666666,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 4,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 101.84999999999636,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        6,
+        7,
+        "red",
+        80,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 80,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 104.84999999999619,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        2,
+        8,
+        7,
+        "red",
+        53.333333333333336,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 53.333333333333336,
+        "retainedTroops": 7,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 105.99999999999612,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        0,
+        1,
+        7,
+        "red",
+        36.36363636363637,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 36.36363636363637,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "red",
+      "time": 106.2499999999961,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        2,
+        1,
+        7,
+        "red",
+        21.052631578947366,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 21.052631578947366,
+        "retainedTroops": 30,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 106.49999999999609,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        2,
+        1,
+        7,
+        "red",
+        36.36363636363637,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 36.36363636363637,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 8,
+      "side": "red",
+      "time": 107.84999999999602,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        6,
+        7,
+        "red",
+        100,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 108.99999999999595,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        0,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "red",
+      "time": 109.24999999999594,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 109.49999999999592,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        2,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 111.99999999999578,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        1,
+        5,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "red",
+      "time": 112.24999999999577,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        5,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 112.49999999999575,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        3,
+        5,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 112.69999999999574,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        2,
+        1,
+        7,
+        "red",
+        26.666666666666668,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 26.666666666666668,
+        "retainedTroops": 22,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 114.99999999999561,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        1,
+        6,
+        7,
+        "red",
+        80,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 80,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 1,
+      "side": "red",
+      "time": 115.2499999999956,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        2,
+        6,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 115.49999999999558,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        3,
+        6,
+        7,
+        "red",
+        80,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 80,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 115.69999999999557,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        3,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 115.94999999999555,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        1,
+        7,
+        "red",
+        36.36363636363637,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 36.36363636363637,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 117.99999999999544,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        0,
+        8,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 118.49999999999541,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        2,
+        8,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 118.6999999999954,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        5,
+        7,
+        "red",
+        66.66666666666666,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 66.66666666666666,
+        "retainedTroops": 4,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 118.94999999999538,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        3,
+        3,
+        7,
+        "red",
+        57.14285714285714,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 57.14285714285714,
+        "retainedTroops": 6,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 0,
+      "side": "red",
+      "time": 120.99999999999527,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        0,
+        6,
+        7,
+        "red",
+        28.57142857142857,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 28.57142857142857,
+        "retainedTroops": 10,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 2,
+      "side": "red",
+      "time": 121.49999999999524,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        6,
+        7,
+        "red",
+        28.57142857142857,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 28.57142857142857,
+        "retainedTroops": 10,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 121.69999999999523,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        3,
+        6,
+        7,
+        "red",
+        80,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 80,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 121.94999999999521,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        2,
+        5,
+        7,
+        "red",
+        38.095238095238095,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 38.095238095238095,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 122.1499999999952,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        9,
+        4,
+        1,
+        7,
+        "red",
+        19.51219512195122,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 19.51219512195122,
+        "retainedTroops": 33,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 124.69999999999506,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        3,
+        2,
+        8,
+        7,
+        "red",
+        53.333333333333336,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 53.333333333333336,
+        "retainedTroops": 7,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 124.94999999999504,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        6,
+        7,
+        "red",
+        61.53846153846154,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 61.53846153846154,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 125.14999999999503,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        5,
+        5,
+        7,
+        "red",
+        42.10526315789473,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 42.10526315789473,
+        "retainedTroops": 11,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 3,
+      "side": "red",
+      "time": 127.69999999999489,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        2,
+        6,
+        7,
+        "red",
+        100,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 127.94999999999487,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        5,
+        3,
+        8,
+        7,
+        "red",
+        83.33333333333334,
+        null,
+        5
+      ],
+      "result": {
+        "troops": 5,
+        "percentage": 83.33333333333334,
+        "retainedTroops": 1,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 128.1499999999949,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        4,
+        7,
+        7,
+        "red",
+        42.10526315789473,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 42.10526315789473,
+        "retainedTroops": 11,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 4,
+      "side": "red",
+      "time": 130.94999999999553,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        6,
+        2,
+        8,
+        7,
+        "red",
+        60,
+        null,
+        3
+      ],
+      "result": {
+        "troops": 3,
+        "percentage": 60,
+        "retainedTroops": 2,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 131.14999999999557,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        4,
+        8,
+        7,
+        "red",
+        32,
+        null,
+        8
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 32,
+        "retainedTroops": 17,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 482.15000000007535,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        1,
+        7,
+        2,
+        16,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 485.15000000007603,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        5,
+        7,
+        5,
+        9,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 487.1500000000765,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        12,
+        4,
+        12,
+        "blue",
+        6.25,
+        null,
+        1
+      ],
+      "result": {
+        "troops": 1,
+        "percentage": 6.25,
+        "retainedTroops": 15,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 488.1500000000767,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "red",
+        7,
+        12
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 490.15000000007717,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        7,
+        12,
+        5,
+        12,
+        "blue",
+        6.666666666666667,
+        null,
+        1
+      ],
+      "result": {
+        "troops": 1,
+        "percentage": 6.666666666666667,
+        "retainedTroops": 14,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 491.1500000000774,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        5,
+        9,
+        8,
+        12,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 493.15000000007785,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        12,
+        5,
+        12,
+        "blue",
+        18.75,
+        null,
+        3
+      ],
+      "result": {
+        "troops": 3,
+        "percentage": 18.75,
+        "retainedTroops": 13,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 494.1500000000781,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        7,
+        7,
+        2,
+        16,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 496.15000000007853,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        18,
+        5,
+        12,
+        "blue",
+        76.47058823529412,
+        null,
+        13
+      ],
+      "result": {
+        "troops": 13,
+        "percentage": 76.47058823529412,
+        "retainedTroops": 4,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 497.15000000007876,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "red",
+        8,
+        12
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 499.1500000000792,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        18,
+        5,
+        12,
+        "blue",
+        100,
+        null,
+        3
+      ],
+      "result": {
+        "troops": 3,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 500.15000000007944,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        8,
+        7,
+        8,
+        9,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 502.1500000000799,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        1,
+        18,
+        5,
+        12,
+        "blue",
+        100,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 503.1500000000801,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        5,
+        11,
+        5,
+        9,
+        "red",
+        75
+      ],
+      "result": {
+        "troops": 10,
+        "percentage": 75,
+        "retainedTroops": 3.4662250633157363,
+        "disengaging": true
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 505.1500000000806,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        12,
+        5,
+        12,
+        "blue",
+        48.79525607613676,
+        null,
+        13
+      ],
+      "result": {
+        "troops": 13,
+        "percentage": 48.79525607613676,
+        "retainedTroops": 13.641934166132248,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 506.1500000000808,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        8,
+        9,
+        2,
+        16,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 32,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 508.15000000008126,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        12,
+        8,
+        12,
+        "blue",
+        36.651694247382494,
+        null,
+        5
+      ],
+      "result": {
+        "troops": 5,
+        "percentage": 36.651694247382494,
+        "retainedTroops": 8.641934166132248,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 509.1500000000815,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        9,
+        4,
+        5,
+        9,
+        "red",
+        75
+      ],
+      "result": {
+        "troops": 24,
+        "percentage": 75,
+        "retainedTroops": 9,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 511.15000000008195,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        12,
+        8,
+        12,
+        "blue",
+        46.28593464268688,
+        null,
+        4
+      ],
+      "result": {
+        "troops": 4,
+        "percentage": 46.28593464268688,
+        "retainedTroops": 4.641934166132248,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 512.150000000082,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "red",
+        5,
+        12
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 514.1500000000801,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        4,
+        12,
+        8,
+        12,
+        "blue",
+        64.62823238399478,
+        null,
+        3
+      ],
+      "result": {
+        "troops": 3,
+        "percentage": 64.62823238399478,
+        "retainedTroops": 1.6419341661322484,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 515.1500000000792,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        5,
+        9,
+        2,
+        12,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 33,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 517.1500000000774,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        2,
+        12,
+        8,
+        12,
+        "blue",
+        15.384615384615385,
+        null,
+        2
+      ],
+      "result": {
+        "troops": 2,
+        "percentage": 15.384615384615385,
+        "retainedTroops": 11,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 518.1500000000765,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        8,
+        4,
+        7,
+        7,
+        "red",
+        75
+      ],
+      "result": {
+        "troops": 12,
+        "percentage": 75,
+        "retainedTroops": 5,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 520.1500000000747,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "blue",
+        5,
+        11
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 521.1500000000738,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        5,
+        11,
+        2,
+        16,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 26,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 524.150000000071,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        6,
+        11,
+        1,
+        14,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 19,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 526.1500000000692,
+      "type": "deployTroops",
+      "origin": "defenseAction",
+      "args": [
+        8,
+        12,
+        5,
+        12,
+        "blue",
+        87.12319667004897,
+        null,
+        6
+      ],
+      "result": {
+        "troops": 6,
+        "percentage": 87.12319667004897,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 527.1500000000683,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "red",
+        2,
+        12
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "blue",
+      "time": 529.1500000000665,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "blue",
+        3,
+        13
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 530.1500000000656,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        3,
+        13,
+        2,
+        16,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 36,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 533.1500000000628,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        7,
+        7,
+        7,
+        9,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 12,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 536.1500000000601,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        2,
+        16,
+        2,
+        19,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 31,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 539.1500000000574,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        7,
+        9,
+        2,
+        12,
+        "red",
+        100
+      ],
+      "result": {
+        "troops": 12,
+        "percentage": 100,
+        "retainedTroops": 0,
+        "disengaging": false
+      }
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 542.1500000000547,
+      "type": "fireArtillery",
+      "origin": "autonomous",
+      "args": [
+        "red",
+        2,
+        19
+      ],
+      "result": true
+    },
+    {
+      "index": 5,
+      "side": "red",
+      "time": 545.1500000000519,
+      "type": "deployTroops",
+      "origin": "autonomous",
+      "args": [
+        8,
+        5,
+        2,
+        8,
+        "red",
+        75
+      ],
+      "result": {
+        "troops": 8,
+        "percentage": 75,
+        "retainedTroops": 3,
+        "disengaging": false
+      }
+    }
+  ],
+  "final": [
+    {
+      "i": 0,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 5,
+          "y": 17,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 4,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 5,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 6,
+          "y": 18,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 6,
+          "y": 1,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 5,
+          "y": 0,
+          "troops": 6,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 6,
+          "y": 0,
+          "troops": 10,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 7,
+          "y": 0,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 5,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 5,
+        "y": 1,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 1,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 7,
+          "y": 17,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 6,
+          "y": 18,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 7,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 8,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 3,
+          "y": 3,
+          "troops": 6,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 2,
+          "y": 2,
+          "troops": 30,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 3,
+          "y": 2,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 4,
+          "y": 2,
+          "troops": 5,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.049999999999992384,
+          "buildDuration": 4.5,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 7,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 3,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 2,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 6,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 5,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 6,
+          "y": 18,
+          "troops": 2,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 7,
+          "y": 18,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 6,
+          "y": 3,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 5,
+          "y": 2,
+          "troops": 6,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 6,
+          "y": 2,
+          "troops": 10,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 7,
+          "y": 2,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 6,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 6,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 3,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 1,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 0,
+          "y": 18,
+          "troops": 17,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 1,
+          "y": 18,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 2,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 3,
+          "y": 3,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 2,
+          "y": 2,
+          "troops": 22,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 3,
+          "y": 2,
+          "troops": 7,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 4,
+          "y": 2,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999327,
+          "buildDuration": 4.050000000000001,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 1,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 3,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 4,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 2,
+          "y": 16,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 1,
+          "y": 17,
+          "troops": 25,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 2,
+          "y": 17,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 3,
+          "y": 17,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 5,
+          "y": 3,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 4,
+          "y": 2,
+          "troops": 14,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 5,
+          "y": 2,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 6,
+          "y": 2,
+          "troops": 2,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 2,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 5,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 5,
+      "forces": {
+        "blue": 0,
+        "red": 70
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 2,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 1,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 2,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 3,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 8,
+          "y": 5,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 7,
+          "y": 4,
+          "troops": 11,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 8,
+          "y": 4,
+          "troops": 5,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 9,
+          "y": 4,
+          "troops": 9,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "red:column:32:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 19,
+          "troops": 27.888749999999995,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": 0,
+          "buildDuration": 0,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:33:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 11,
+          "troops": 6.9979999999999665,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": 0,
+          "buildDuration": 0,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "red:column:35",
+          "side": "red",
+          "x": 4.468749999999999,
+          "y": 9,
+          "tx": 2,
+          "ty": 8,
+          "troops": 8,
+          "arrived": false,
+          "path": [
+            {
+              "col": 8,
+              "row": 5
+            },
+            {
+              "col": 8,
+              "row": 6
+            },
+            {
+              "col": 7,
+              "row": 7
+            },
+            {
+              "col": 7,
+              "row": 8
+            },
+            {
+              "col": 6,
+              "row": 9
+            },
+            {
+              "col": 5,
+              "row": 9
+            },
+            {
+              "col": 4,
+              "row": 9
+            },
+            {
+              "col": 3,
+              "row": 9
+            },
+            {
+              "col": 2,
+              "row": 8
+            }
+          ],
+          "pathIndex": 6,
+          "terrainExposure": 1.2,
+          "connected": false,
+          "engagement": null,
+          "disengagingFromContactIds": []
+        }
+      ],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 2,
+        "y": 19,
+        "hp": 0,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": true,
+        "suppressed": true,
+        "redeployTimer": 0,
+        "neutralizedBy": "capture"
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 8,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {
+          "attack": {
+            "kind": "attack",
+            "from": {
+              "col": 5,
+              "row": 7
+            },
+            "to": {
+              "col": 2,
+              "row": 19
+            },
+            "percent": 75,
+            "at": 534.7000000000614
+          }
+        }
+      }
+    },
+    {
+      "i": 6,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 1,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 0,
+          "y": 18,
+          "troops": 17,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 1,
+          "y": 18,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 2,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 6,
+          "y": 2,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 5,
+          "y": 1,
+          "troops": 6,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 6,
+          "y": 1,
+          "troops": 10,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 7,
+          "y": 1,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 1,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 6,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 7,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 1,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 0,
+          "y": 18,
+          "troops": 17,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 1,
+          "y": 18,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 2,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 7,
+          "y": 3,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 6,
+          "y": 2,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 7,
+          "y": 2,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 8,
+          "y": 2,
+          "troops": 13,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 0,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.049999999999992384,
+          "buildDuration": 4.5,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 1,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 7,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    },
+    {
+      "i": 8,
+      "forces": {
+        "blue": 100,
+        "red": 150
+      },
+      "bases": [
+        {
+          "id": "blue-base-0",
+          "side": "blue",
+          "x": 2,
+          "y": 17,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-1",
+          "side": "blue",
+          "x": 1,
+          "y": 18,
+          "troops": 17,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-2",
+          "side": "blue",
+          "x": 2,
+          "y": 18,
+          "troops": 3,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue-base-3",
+          "side": "blue",
+          "x": 3,
+          "y": 18,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-0",
+          "side": "red",
+          "x": 3,
+          "y": 3,
+          "troops": 1,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-1",
+          "side": "red",
+          "x": 2,
+          "y": 2,
+          "troops": 22,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-2",
+          "side": "red",
+          "x": 3,
+          "y": 2,
+          "troops": 7,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red-base-3",
+          "side": "red",
+          "x": 4,
+          "y": 2,
+          "troops": 0,
+          "lastRegen": 0,
+          "withdrawalLocked": false
+        }
+      ],
+      "posts": [
+        {
+          "id": "blue:column:1:outpost",
+          "side": "blue",
+          "x": 1,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:1:outpost",
+          "side": "red",
+          "x": 1,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:2:outpost",
+          "side": "blue",
+          "x": 3,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:2:outpost",
+          "side": "red",
+          "x": 3,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": true,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:3:outpost",
+          "side": "blue",
+          "x": 5,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:3:outpost",
+          "side": "red",
+          "x": 5,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:4:outpost",
+          "side": "blue",
+          "x": 6,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:4:outpost",
+          "side": "red",
+          "x": 6,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "red:column:5:outpost",
+          "side": "red",
+          "x": 8,
+          "y": 7,
+          "troops": 24,
+          "level": 2,
+          "range": 2,
+          "size": 2,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        },
+        {
+          "id": "blue:column:5:outpost",
+          "side": "blue",
+          "x": 8,
+          "y": 12,
+          "troops": 16,
+          "level": 1,
+          "range": 1,
+          "size": 1,
+          "ready": true,
+          "buildTimer": -0.04999999999999771,
+          "buildDuration": 3,
+          "connected": false,
+          "withdrawalLocked": false
+        }
+      ],
+      "columns": [],
+      "blueArt": {
+        "id": "blue-art",
+        "side": "blue",
+        "x": 2,
+        "y": 19,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "redArt": {
+        "id": "red-art",
+        "side": "red",
+        "x": 3,
+        "y": 0,
+        "hp": 9,
+        "moving": false,
+        "targetX": null,
+        "targetY": null,
+        "visible": false,
+        "suppressed": false,
+        "redeployTimer": 0,
+        "neutralizedBy": null
+      },
+      "orders": {
+        "blue": {},
+        "red": {}
+      }
+    }
+  ],
+  "transfers": [],
+  "convoys": [],
+  "stocks": {
+    "blue": [
+      0,
+      0,
+      0,
+      0,
+      500,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

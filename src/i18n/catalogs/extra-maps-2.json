@@ -1,0 +1,3267 @@
+[
+  [
+    "Два террикона, заброшенный завод, разрушенный посёлок и речная пойма. Дороги связывают соседние районы; высоты дают обзор и преимущество огня, руины и лес — укрытие, вода и обрывы требуют обхода или переправы. Пополнение приходит только по приказу комбрига.",
+    "Два терикони, покинутий завод, зруйноване селище та річкова заплава. Дороги сполучають сусідні райони; висоти дають огляд і вогневу перевагу, руїни й ліс — укриття, вода та урвища потребують обходу або переправи. Поповнення надходить лише за наказом комбрига.",
+    "Two spoil heaps, an abandoned factory, a ruined settlement, and a river floodplain. Roads connect neighboring areas; high ground provides visibility and a fire advantage, ruins and forest provide cover, and water and cliffs require a bypass or crossing. Reinforcements arrive only on the brigade commander's order."
+  ],
+  [
+    "Карьерное озеро, сосновые высоты, насосная станция и дачный посёлок. Дороги связывают соседние районы; высоты дают обзор и преимущество огня, руины и лес — укрытие, вода и обрывы требуют обхода или переправы. Пополнение приходит только по приказу комбрига.",
+    "Кар'єрне озеро, соснові висоти, насосна станція та дачне селище. Дороги сполучають сусідні райони; висоти дають огляд і вогневу перевагу, руїни й ліс — укриття, вода та урвища потребують обходу або переправи. Поповнення надходить лише за наказом комбрига.",
+    "A quarry lake, pine-covered heights, a pumping station, and a holiday cottage settlement. Roads connect neighboring areas; high ground provides visibility and a fire advantage, ruins and forest provide cover, and water and cliffs require a bypass or crossing. Reinforcements arrive only on the brigade commander's order."
+  ],
+  [
+    "Карьерное озеро, известняковые уступы, дробильный цех и сады. Дороги связывают соседние районы; высоты дают обзор и преимущество огня, руины и лес — укрытие, вода и обрывы требуют обхода или переправы. Пополнение приходит только по приказу комбрига.",
+    "Кар'єрне озеро, вапнякові уступи, дробильний цех і сади. Дороги сполучають сусідні райони; висоти дають огляд і вогневу перевагу, руїни й ліс — укриття, вода та урвища потребують обходу або переправи. Поповнення надходить лише за наказом комбрига.",
+    "A quarry lake, limestone ledges, a crushing plant, and orchards. Roads connect neighboring areas; high ground provides visibility and a fire advantage, ruins and forest provide cover, and water and cliffs require a bypass or crossing. Reinforcements arrive only on the brigade commander's order."
+  ],
+  [
+    "Речная балка с двумя мостами, руины фермы и небольшая шахта. Дороги связывают соседние районы; высоты дают обзор и преимущество огня, руины и лес — укрытие, вода и обрывы требуют обхода или переправы. Пополнение приходит только по приказу комбрига.",
+    "Річкова балка з двома мостами, руїни ферми та невелика шахта. Дороги сполучають сусідні райони; висоти дають огляд і вогневу перевагу, руїни й ліс — укриття, вода та урвища потребують обходу або переправи. Поповнення надходить лише за наказом комбрига.",
+    "A river gully with two bridges, farm ruins, and a small mine. Roads connect neighboring areas; high ground provides visibility and a fire advantage, ruins and forest provide cover, and water and cliffs require a bypass or crossing. Reinforcements arrive only on the brigade commander's order."
+  ],
+  [
+    "Основной створ восточного брода находится в I9/I10; в J10 попадает только край каменистого подхода. Видимая вода не означает заболоченность грунта.",
+    "Основний створ східного броду розташований у I9/I10; до J10 потрапляє лише край кам'янистого підходу. Видима вода не означає заболоченості ґрунту.",
+    "The main eastern ford crossing lies in I9/I10; only the edge of its stony approach extends into J10. Visible water does not imply marshy ground."
+  ],
+  [
+    "Светлые нарушенные поверхности, насыпи и извилистые технологические проезды; глубина выработок не установлена.",
+    "Світлі порушені поверхні, насипи та звивисті технологічні проїзди; глибину виробок не встановлено.",
+    "Light disturbed surfaces, embankments, and winding service tracks; excavation depth is unknown."
+  ],
+  [
+    "У верхней границы продолжается каменистый участок с остатками строений E12; основная площадь — луг.",
+    "Біля верхньої межі продовжується кам'яниста ділянка із залишками будівель E12; основна площа — лука.",
+    "A rocky area with building remains from E12 continues along the upper boundary; most of the cell is meadow."
+  ],
+  [
+    "Небольшая светлая постройка у правой границы D11; разрушение по этому растру не подтверждается.",
+    "Невелика світла будівля біля правої межі D11; руйнування за цим растром не підтверджено.",
+    "A small light-colored building near the right boundary of D11; this raster does not confirm destruction."
+  ],
+  [
+    "Рельеф оценён по видимым скальным выходам и форме поверхности; высоты по растру не измеряются.",
+    "Рельєф оцінено за видимими скельними виходами та формою поверхні; висоти за растром не вимірюються.",
+    "Terrain is assessed from visible rock outcrops and surface shape; elevations are not measured from the raster."
+  ],
+  [
+    "Состояние всех построек по растру не подтверждается; не приравнивать поселение к руинам.",
+    "Стан усіх будівель за растром не підтверджено; не прирівнювати поселення до руїн.",
+    "The raster does not establish the condition of every building; do not treat the settlement as ruins."
+  ],
+  [
+    "Под плотными кронами форма поверхности не определяется; равнинность здесь не измерена.",
+    "Під густими кронами форму поверхні визначити неможливо; рівнинність тут не виміряно.",
+    "Surface shape cannot be determined beneath dense tree canopies; flatness has not been measured here."
+  ],
+  [
+    "Продолжение воды частично скрыто деревьями; затопление открытого участка не доказано.",
+    "Продовження води частково приховане деревами; затоплення відкритої ділянки не доведено.",
+    "The continuation of the water is partly hidden by trees; flooding of the open area is not established."
+  ],
+  [
+    "Видимое русло идёт преимущественно поперёк клетки, исходная polyline рисует иной ход.",
+    "Видиме русло проходить переважно впоперек клітини, початкова polyline показує інший напрямок.",
+    "The visible channel runs mainly across the cell; the original polyline follows a different course."
+  ],
+  [
+    "Два тёмных гладких замкнутых углубления похожи на малые водоёмы; глубина неизвестна.",
+    "Дві темні гладкі замкнуті западини схожі на малі водойми; глибина невідома.",
+    "Two dark, smooth enclosed depressions resemble small ponds; depth is unknown."
+  ],
+  [
+    "Дугообразные полосы растительности и теней читаются как уступ; высота неизвестна.",
+    "Дугоподібні смуги рослинності й тіней читаються як уступ; висота невідома.",
+    "Curved bands of vegetation and shadows suggest a ledge; its height is unknown."
+  ],
+  [
+    "Видимый участок грунтовой дороги занимает северо-западный угол; остальное — лес.",
+    "Видима ділянка ґрунтової дороги займає північно-західний кут; решта — ліс.",
+    "The visible dirt road occupies the northwestern corner; the remainder is forest."
+  ],
+  [
+    "Тени и очертания показывают пересечённый участок; абсолютная высота неизвестна.",
+    "Тіні й обриси показують пересічену ділянку; абсолютна висота невідома.",
+    "Shadows and outlines indicate rugged terrain; absolute elevation is unknown."
+  ],
+  [
+    "Основное русло занимает центр и запад клетки; текущее «Открытое поле» неверно.",
+    "Основне русло займає центр і захід клітини; поточне позначення «Відкрите поле» неправильне.",
+    "The main channel occupies the center and west of the cell; the current 'Open field' classification is incorrect."
+  ],
+  [
+    "Пойменное положение видно относительно русла; заболоченность не установлена.",
+    "Заплавне положення видно відносно русла; заболоченість не встановлено.",
+    "Its floodplain position is visible relative to the channel; marshiness is not established."
+  ],
+  [
+    "Видна водная поверхность и пойменная растительность; болото не подтверждено.",
+    "Видно водну поверхню та заплавну рослинність; болото не підтверджено.",
+    "Water surface and floodplain vegetation are visible; a marsh is not confirmed."
+  ],
+  [
+    "Длинная полоса открытого грунта; её происхождение по снимку не определяется.",
+    "Довга смуга відкритого ґрунту; її походження за знімком не визначається.",
+    "A long strip of exposed ground; its origin cannot be determined from the image."
+  ],
+  [
+    "Диагональное железнодорожное полотно и съезды; отметка высоты не измерена.",
+    "Діагональне залізничне полотно та з'їзди; висотну позначку не виміряно.",
+    "Diagonal railway trackbed and access routes; elevation has not been measured."
+  ],
+  [
+    "Два пересекающихся транспортных направления, главное полотно по диагонали.",
+    "Два транспортні напрямки перетинаються, головне полотно йде діагонально.",
+    "Two transport routes intersect, with the main trackbed running diagonally."
+  ],
+  [
+    "Железная дорога пересекает верхнюю левую часть, рядом дорожная развилка.",
+    "Залізниця перетинає верхню ліву частину, поруч дорожня розвилка.",
+    "The railway crosses the upper-left section, beside a road junction."
+  ],
+  [
+    "Грузовые пути, разрушенная углеобогатительная фабрика и рабочие кварталы",
+    "Вантажні колії, зруйнована вуглезбагачувальна фабрика та робітничі квартали",
+    "Freight tracks, a ruined coal preparation plant, and workers' housing"
+  ],
+  [
+    "Видна дугообразная полоса возвышенного берега; точный уклон неизвестен.",
+    "Видно дугоподібну смугу підвищеного берега; точний ухил невідомий.",
+    "A curved strip of raised bank is visible; the exact gradient is unknown."
+  ],
+  [
+    "Тёмная поверхность сама по себе не доказывает заболоченность или гарь.",
+    "Темна поверхня сама по собі не доводить заболоченості або згарища.",
+    "A dark surface alone does not prove marshiness or burning."
+  ],
+  [
+    "Южный край пруда и продолжающаяся ложбина; заболоченность не доказана.",
+    "Південний край ставка та продовження улоговини; заболоченість не доведено.",
+    "The pond's southern edge and the continuing hollow; marshiness is not established."
+  ],
+  [
+    "Основная река смещена в C, в исходных данных C ошибочно открытое поле.",
+    "Основна річка зміщена в C, у початкових даних C помилково позначено як відкрите поле.",
+    "The main river is shifted into C, which the original data incorrectly marks as open field."
+  ],
+  [
+    "Относительный склон виден по форме речной долины; высота неизвестна.",
+    "Відносний схил видно за формою річкової долини; висота невідома.",
+    "A relative slope is visible from the river valley's shape; elevation is unknown."
+  ],
+  [
+    "Узкий извилистый провал с деревьями продолжается от железной дороги.",
+    "Вузька звивиста западина з деревами тягнеться від залізниці.",
+    "A narrow winding depression with trees extends from the railway."
+  ],
+  [
+    "Два террикона, заброшенный завод, разрушенный посёлок и речная пойма",
+    "Два терикони, покинутий завод, зруйноване селище та річкова заплава",
+    "Two spoil heaps, an abandoned factory, a ruined settlement, and a river floodplain"
+  ],
+  [
+    "Видны неоднородный склон и ложбинки; искусственная насыпь не видна.",
+    "Видно неоднорідний схил і улоговини; штучного насипу не видно.",
+    "An uneven slope and hollows are visible; no artificial embankment is visible."
+  ],
+  [
+    "Пятнистый повреждённый полог; происхождение повреждений неизвестно.",
+    "Плямисто пошкоджений деревний полог; походження пошкоджень невідоме.",
+    "Patchily damaged tree canopy; the cause of the damage is unknown."
+  ],
+  [
+    "Запад клетки занят сохранным лесом, восточная узкая часть раскрыта.",
+    "Захід клітини займає збережений ліс, вузька східна частина відкрита.",
+    "Intact forest occupies the western cell, while a narrow eastern strip is open."
+  ],
+  [
+    "Карьерное озеро, сосновые высоты, насосная станция и дачный посёлок",
+    "Кар'єрне озеро, соснові висоти, насосна станція та дачне селище",
+    "A quarry lake, pine-covered heights, a pumping station, and a holiday cottage settlement"
+  ],
+  [
+    "Видна траншееобразная выемка; глубина и назначение не установлены.",
+    "Видно траншеєподібну виїмку; глибину та призначення не встановлено.",
+    "A trench-like excavation is visible; its depth and purpose are unknown."
+  ],
+  [
+    "Дорога входит из A1 и продолжается в B2; частично закрыта кронами.",
+    "Дорога входить з A1 і продовжується в B2; частково прихована кронами.",
+    "The road enters from A1 and continues into B2; tree canopies partly conceal it."
+  ],
+  [
+    "Заросшее понижение занимает большую часть; железная дорога справа.",
+    "Заросле пониження займає більшу частину; залізниця праворуч.",
+    "An overgrown depression occupies most of the area; the railway is to the right."
+  ],
+  [
+    "Длинный замкнутый водоём; текущее «Открытое поле» пропускает воду.",
+    "Довга замкнута водойма; поточне позначення «Відкрите поле» пропускає воду.",
+    "A long enclosed water body; the current 'Open field' classification omits the water."
+  ],
+  [
+    "Роща и балка занимают верхнюю часть, поле — большую нижнюю часть.",
+    "Гай і балка займають верхню частину, поле — більшу нижню частину.",
+    "A grove and gully occupy the upper section; field covers the larger lower section."
+  ],
+  [
+    "Рядом с поймой читается дугообразный уступ; высота не определена.",
+    "Поруч із заплавою читається дугоподібний уступ; висоту не визначено.",
+    "A curved ledge is discernible beside the floodplain; its height is undetermined."
+  ],
+  [
+    "Перепад читается у восточного края, численная высота неизвестна.",
+    "Перепад видно біля східного краю, чисельна висота невідома.",
+    "An elevation change is visible at the eastern edge; its numerical height is unknown."
+  ],
+  [
+    "Дорога явно пересекает русло; грузоподъёмность моста неизвестна.",
+    "Дорога явно перетинає русло; вантажопідйомність мосту невідома.",
+    "The road clearly crosses the channel; the bridge's load capacity is unknown."
+  ],
+  [
+    "Неглубокая древесная ложбина подходит к дороге с северо-востока.",
+    "Неглибока заліснена улоговина підходить до дороги з північного сходу.",
+    "A shallow wooded hollow approaches the road from the northeast."
+  ],
+  [
+    "Полотно в юго-восточной части; у верхнего края изгиб автодороги.",
+    "Полотно в південно-східній частині; біля верхнього краю вигин автодороги.",
+    "Trackbed in the southeastern section; a road bend near the upper edge."
+  ],
+  [
+    "Железнодорожное полотно по диагонали, компактная роща восточнее.",
+    "Залізничне полотно йде діагонально, компактний гай — східніше.",
+    "The railway trackbed runs diagonally, with a compact grove to its east."
+  ],
+  [
+    "Полог утрачен пятнами, происхождение открытых полос не доказано.",
+    "Полог утрачено плямами, походження відкритих смуг не доведено.",
+    "The canopy is missing in patches; the origin of the open strips is not established."
+  ],
+  [
+    "Крупные вытянутые корпуса слева, железнодорожная насыпь справа.",
+    "Великі видовжені корпуси ліворуч, залізничний насип праворуч.",
+    "Large elongated buildings on the left, a railway embankment on the right."
+  ],
+  [
+    "Узкие водоёмы хорошо различимы в западной и центральной частях.",
+    "Вузькі водойми добре розрізняються в західній і центральній частинах.",
+    "Narrow water bodies are clearly visible in the western and central sections."
+  ],
+  [
+    "Восточная часть клетки занята крутым склоном южного террикона.",
+    "Східну частину клітини займає крутий схил південного терикона.",
+    "The steep slope of the southern spoil heap occupies the eastern cell."
+  ],
+  [
+    "Виден вытянутый пересечённый участок; возможна речная терраса.",
+    "Видно видовжену пересічену ділянку; можлива річкова тераса.",
+    "An elongated rugged area is visible; it may be a river terrace."
+  ],
+  [
+    "Хорошо различимы вершина, радиальные борозды и крутые склоны.",
+    "Добре розрізняються вершина, радіальні борозни та круті схили.",
+    "The summit, radial grooves, and steep slopes are clearly visible."
+  ],
+  [
+    "Ложбина продолжается от пруда; постоянная вода не различима.",
+    "Улоговина продовжується від ставка; постійної води не видно.",
+    "The hollow continues from the pond; permanent water is not discernible."
+  ],
+  [
+    "Видима вытянутая открытая вода; в данных сейчас только поле.",
+    "Видно видовжену відкриту воду; у даних зараз лише поле.",
+    "An elongated open water surface is visible; the current data shows only field."
+  ],
+  [
+    "Меловая гряда, сухой карьер, степь и обходы скальных уступов",
+    "Крейдяна гряда, сухий кар'єр, степ і обходи скельних уступів",
+    "A chalk ridge, dry quarry, steppe, and routes around rock ledges"
+  ],
+  [
+    "Видна угловатая траншееобразная выемка, глубина неизвестна.",
+    "Видно кутасту траншеєподібну виїмку, глибина невідома.",
+    "An angular trench-like excavation is visible; depth is unknown."
+  ],
+  [
+    "Изгиб русла, прибрежные деревья и открытый изрезанный берег",
+    "Вигин русла, прибережні дерева та відкритий порізаний берег",
+    "A channel bend, riverside trees, and an exposed irregular bank"
+  ],
+  [
+    "Дорожная развилка, переход через русло и прибрежные деревья",
+    "Дорожня розвилка, перехід через русло та прибережні дерева",
+    "A road junction, channel crossing, and riverside trees"
+  ],
+  [
+    "Речная балка с двумя мостами, руины фермы и небольшая шахта",
+    "Річкова балка з двома мостами, руїни ферми та невелика шахта",
+    "A river gully with two bridges, farm ruins, and a small mine"
+  ],
+  [
+    "Редкая окраинная застройка, дорога, открытый участок и лес",
+    "Розріджена окраїнна забудова, дорога, відкрита ділянка та ліс",
+    "Sparse edge-of-settlement buildings, a road, open ground, and forest"
+  ],
+  [
+    "Продолжение понижения и склонов восточнее густых деревьев.",
+    "Продовження пониження та схилів на схід від густих дерев.",
+    "The depression and slopes continue east of the dense trees."
+  ],
+  [
+    "В западной части заметен край широкого замкнутого водоёма.",
+    "У західній частині помітний край широкої замкнутої водойми.",
+    "The edge of a broad enclosed water body is visible in the western section."
+  ],
+  [
+    "Участок единого шахтного ландшафта с общей дорожной сетью.",
+    "Ділянка єдиного шахтного ландшафту зі спільною дорожньою мережею.",
+    "Part of a continuous mining landscape with a shared road network."
+  ],
+  [
+    "Открытый участок, группа деревьев и изгиб основной дороги",
+    "Відкрита ділянка, група дерев і вигин головної дороги",
+    "Open ground, a group of trees, and a main-road bend"
+  ],
+  [
+    "Изрезанный береговой склон, край русла, деревья и дорога",
+    "Порізаний береговий схил, край русла, дерева й дорога",
+    "An irregular bank slope, channel edge, trees, and a road"
+  ],
+  [
+    "Открытый участок с земляными выемками и деревьями у края",
+    "Відкрита ділянка із земляними виїмками й деревами біля краю",
+    "Open ground with earth excavations and trees along the edge"
+  ],
+  [
+    "Лесная опушка, открытый участок и дорога по нижнему краю",
+    "Узлісся, відкрита ділянка та дорога вздовж нижнього краю",
+    "A forest edge, open ground, and a road along the lower edge"
+  ],
+  [
+    "Вытянутая тёмная ложбина в зарослях; высоты не измерены.",
+    "Видовжена темна улоговина в заростях; висоти не виміряно.",
+    "An elongated dark hollow in thickets; elevations have not been measured."
+  ],
+  [
+    "Открытый участок с грунтовками, деревьями и постройками",
+    "Відкрита ділянка з ґрунтівками, деревами й будівлями",
+    "Open ground with dirt tracks, trees, and buildings"
+  ],
+  [
+    "Небольшие строения различимы; состояние не установлено.",
+    "Невеликі будівлі розрізняються; їхній стан не встановлено.",
+    "Small buildings are discernible; their condition is unknown."
+  ],
+  [
+    "Основная дорога, прибрежные деревья и край узкого русла",
+    "Головна дорога, прибережні дерева та край вузького русла",
+    "The main road, riverside trees, and the edge of a narrow channel"
+  ],
+  [
+    "Северо-восточная часть примыкает к заросшему понижению.",
+    "Північно-східна частина прилягає до зарослого пониження.",
+    "The northeastern section adjoins an overgrown depression."
+  ],
+  [
+    "Поле и открытый участок, диагональная грунтовая дорога",
+    "Поле та відкрита ділянка, діагональна ґрунтова дорога",
+    "A field and open ground with a diagonal dirt road"
+  ],
+  [
+    "Окраина поселения, грунтовые дороги и открытые участки",
+    "Окраїна поселення, ґрунтові дороги та відкриті ділянки",
+    "A settlement edge, dirt roads, and open areas"
+  ],
+  [
+    "Поле и неровный открытый участок с дорогой и деревьями",
+    "Поле та нерівна відкрита ділянка з дорогою й деревами",
+    "A field and uneven open ground with a road and trees"
+  ],
+  [
+    "Ложбина тянется на юг между железной дорогой и полями.",
+    "Улоговина тягнеться на південь між залізницею та полями.",
+    "A hollow extends south between the railway and fields."
+  ],
+  [
+    "Редколесье, открытые участки и диагональная грунтовка",
+    "Рідколісся, відкриті ділянки та діагональна ґрунтівка",
+    "Open woodland, clearings, and a diagonal dirt track"
+  ],
+  [
+    "Русло между лесом и изрезанным берегом, дорожный мост",
+    "Русло між лісом і порізаним берегом, дорожній міст",
+    "A channel between forest and an irregular bank, with a road bridge"
+  ],
+  [
+    "Извилистое русло в зарослях и открытые участки берега",
+    "Звивисте русло в заростях і відкриті ділянки берега",
+    "A winding channel in thickets and exposed bank sections"
+  ],
+  [
+    "Русло под основной дорогой, открытые берега и деревья",
+    "Русло під головною дорогою, відкриті береги й дерева",
+    "A channel beneath the main road, open banks, and trees"
+  ],
+  [
+    "Видно много открытого грунта между древесными рядами.",
+    "Між рядами дерев видно багато відкритого ґрунту.",
+    "Much exposed ground is visible between rows of trees."
+  ],
+  [
+    "Выражен край речной долины, без доказанной крутизны.",
+    "Виражений край річкової долини, без доведеної крутизни.",
+    "A distinct river-valley edge, with no established steepness."
+  ],
+  [
+    "Открытый участок, земляные выемки и грунтовая дорога",
+    "Відкрита ділянка, земляні виїмки та ґрунтова дорога",
+    "Open ground, earth excavations, and a dirt road"
+  ],
+  [
+    "Террикон с уступами, породными отвалами и подъездами",
+    "Терикон з уступами, породними відвалами та під'їздами",
+    "A spoil heap with ledges, rock dumps, and access roads"
+  ],
+  [
+    "дорога, лес, промзона, Северный известняковый карьер",
+    "дорога, ліс, промзона, Північний вапняковий кар'єр",
+    "road, forest, industrial area, Northern Limestone Quarry"
+  ],
+  [
+    "Изгиб основной дороги, открытый участок и край леса",
+    "Вигин головної дороги, відкрита ділянка та край лісу",
+    "A main-road bend, open ground, and a forest edge"
+  ],
+  [
+    "Тёмное поле и открытый участок с редким кустарником",
+    "Темне поле й відкрита ділянка з рідким чагарником",
+    "A dark field and open ground with sparse shrubs"
+  ],
+  [
+    "Узкое днище и травянистые склоны видны по контурам.",
+    "Вузьке днище та трав'янисті схили видно за контурами.",
+    "A narrow bottom and grassy slopes are visible from their contours."
+  ],
+  [
+    "Чёткие борозды пашни; сплошной застройки здесь нет.",
+    "Чіткі борозни ріллі; суцільної забудови тут немає.",
+    "Distinct plow furrows; there is no continuous built-up area here."
+  ],
+  [
+    "Прибрежный лес, край поля и частично видимое русло",
+    "Прибережний ліс, край поля та частково видиме русло",
+    "Riverside forest, a field edge, and a partly visible channel"
+  ],
+  [
+    "Поле с воронками и неровный край берегового склона",
+    "Поле з вирвами та нерівний край берегового схилу",
+    "A cratered field and an uneven bank-slope edge"
+  ],
+  [
+    "Открытый участок с кустами, деревьями и краем поля",
+    "Відкрита ділянка з кущами, деревами та краєм поля",
+    "Open ground with shrubs, trees, and a field edge"
+  ],
+  [
+    "Русло в густых деревьях, открытые участки берегов",
+    "Русло в густих деревах, відкриті ділянки берегів",
+    "A channel amid dense trees, with exposed bank sections"
+  ],
+  [
+    "Светлый береговой склон с деревьями и кустарником",
+    "Світлий береговий схил із деревами й чагарником",
+    "A light-colored bank slope with trees and shrubs"
+  ],
+  [
+    "Открытый склон с грунтовыми тропами и кустарником",
+    "Відкритий схил із ґрунтовими стежками та чагарником",
+    "An open slope with dirt paths and shrubs"
+  ],
+  [
+    "Лесная опушка, открытый участок и основная дорога",
+    "Узлісся, відкрита ділянка та головна дорога",
+    "A forest edge, open ground, and the main road"
+  ],
+  [
+    "Прибрежный лес, узкое русло и пересекающая дорога",
+    "Прибережний ліс, вузьке русло й дорога, що його перетинає",
+    "Riverside forest, a narrow channel, and a crossing road"
+  ],
+  [
+    "Река у каменистого берега, край грунтового выхода",
+    "Річка біля кам'янистого берега, край ґрунтового виходу",
+    "A river beside a stony bank and the edge of a dirt exit"
+  ],
+  [
+    "Ложбина видна правее пашни, без достоверной воды.",
+    "Улоговину видно праворуч від ріллі, без підтвердженої води.",
+    "A hollow is visible to the right of the plowed field, with no confirmed water."
+  ],
+  [
+    "Извилистая затенённая ложбина; высота неизвестна.",
+    "Звивиста затінена улоговина; висота невідома.",
+    "A winding shaded hollow; elevation is unknown."
+  ],
+  [
+    "Извилистый пониженный участок продолжается на юг.",
+    "Звивиста понижена ділянка продовжується на південь.",
+    "A winding low-lying area continues south."
+  ],
+  [
+    "Северо-западная часть — заросший склон понижения.",
+    "Північно-західна частина — зарослий схил пониження.",
+    "The northwestern section is an overgrown slope into a depression."
+  ],
+  [
+    "Открытый участок с деревьями у берегового склона",
+    "Відкрита ділянка з деревами біля берегового схилу",
+    "Open ground with trees near the bank slope"
+  ],
+  [
+    "Русло частично попадает в восточный край клетки.",
+    "Русло частково потрапляє до східного краю клітини.",
+    "The channel partly enters the cell's eastern edge."
+  ],
+  [
+    "Заросший спуск к руслу и основная дорога по краю",
+    "Зарослий спуск до русла та головна дорога вздовж краю",
+    "An overgrown descent to the channel and the main road along the edge"
+  ],
+  [
+    "Развязка дорог, лес и небольшие открытые участки",
+    "Розв'язка доріг, ліс і невеликі відкриті ділянки",
+    "A road interchange, forest, and small clearings"
+  ],
+  [
+    "Открытая пойма с кустарником и группами деревьев",
+    "Відкрита заплава з чагарником і групами дерев",
+    "An open floodplain with shrubs and groups of trees"
+  ],
+  [
+    "Смежные поля, группа деревьев и узкая лесополоса",
+    "Суміжні поля, група дерев і вузька лісосмуга",
+    "Adjacent fields, a group of trees, and a narrow shelterbelt"
+  ],
+  [
+    "Залесённый берег, узкое русло и открытый участок",
+    "Заліснений берег, вузьке русло та відкрита ділянка",
+    "A wooded bank, a narrow channel, and open ground"
+  ],
+  [
+    "Грунтовая дорога через лес и травянистый просвет",
+    "Ґрунтова дорога через ліс і трав'янистий просвіт",
+    "A dirt road through forest and a grassy clearing"
+  ],
+  [
+    "Луговой склон, грунтовая дорога и редкие деревья",
+    "Лучний схил, ґрунтова дорога та рідкі дерева",
+    "A meadow slope, a dirt road, and scattered trees"
+  ],
+  [
+    "Западный край прилегает к заросшему днищу балки.",
+    "Західний край прилягає до зарослого днища балки.",
+    "The western edge adjoins the overgrown gully bottom."
+  ],
+  [
+    "Линейное поднятое полотно проходит по диагонали.",
+    "Лінійне підняте полотно проходить діагонально.",
+    "A raised linear trackbed runs diagonally."
+  ],
+  [
+    "Железнодорожная насыпь, пересечение дорог и поле",
+    "Залізничний насип, перетин доріг і поле",
+    "A railway embankment, a road crossing, and a field"
+  ],
+  [
+    "Открытый участок, деревья и отдельные постройки",
+    "Відкрита ділянка, дерева й окремі будівлі",
+    "Open ground, trees, and isolated buildings"
+  ],
+  [
+    "Поля по обе стороны дороги, придорожные деревья",
+    "Поля обабіч дороги, придорожні дерева",
+    "Fields on both sides of the road, with roadside trees"
+  ],
+  [
+    "Открытый береговой склон, кусты и дорога у края",
+    "Відкритий береговий схил, кущі та дорога біля краю",
+    "An open bank slope, shrubs, and a road near the edge"
+  ],
+  [
+    "Открытый участок с дорогами и редкими деревьями",
+    "Відкрита ділянка з дорогами й рідкими деревами",
+    "Open ground with roads and scattered trees"
+  ],
+  [
+    "Широкий изгиб русла и густые прибрежные деревья",
+    "Широкий вигин русла та густі прибережні дерева",
+    "A broad channel bend and dense riverside trees"
+  ],
+  [
+    "Открытое поле с деревьями вдоль верхней границы",
+    "Відкрите поле з деревами вздовж верхньої межі",
+    "An open field with trees along the upper boundary"
+  ],
+  [
+    "Грунтовая дорога и протока с заросшими берегами",
+    "Ґрунтова дорога та протока із зарослими берегами",
+    "A dirt road and a channel with overgrown banks"
+  ],
+  [
+    "Разветвлённая балка, деревья и грунтовая дорога",
+    "Розгалужена балка, дерева та ґрунтова дорога",
+    "A branching gully, trees, and a dirt road"
+  ],
+  [
+    "Древесная полоса занимает ложбину между полями.",
+    "Смуга дерев займає улоговину між полями.",
+    "A strip of trees occupies the hollow between fields."
+  ],
+  [
+    "Поле, хозяйственные постройки и древесная балка",
+    "Поле, господарські будівлі та заліснена балка",
+    "A field, outbuildings, and a wooded gully"
+  ],
+  [
+    "Травянистый склон балки, колеи и редкие деревья",
+    "Трав'янистий схил балки, колії та рідкі дерева",
+    "A grassy gully slope, wheel ruts, and scattered trees"
+  ],
+  [
+    "Главное полотно пересекает правую нижнюю часть.",
+    "Головне полотно перетинає праву нижню частину.",
+    "The main trackbed crosses the lower-right section."
+  ],
+  [
+    "Авторская география; сверена по плану ландшафта",
+    "Авторська географія; звірено з планом ландшафту",
+    "Custom geography; checked against the landscape plan"
+  ],
+  [
+    "Луговой участок с кустарником и лесной опушкой",
+    "Лучна ділянка з чагарником та узліссям",
+    "A meadow area with shrubs and a forest edge"
+  ],
+  [
+    "Поселение: постройки, улицы, деревья и огороды",
+    "Поселення: будівлі, вулиці, дерева й городи",
+    "Settlement: buildings, streets, trees, and vegetable gardens"
+  ],
+  [
+    "Поле с воронками и редкой окраинной застройкой",
+    "Поле з вирвами й розрідженою окраїнною забудовою",
+    "A cratered field and sparse edge-of-settlement buildings"
+  ],
+  [
+    "Каменистый склон с травой и грунтовыми тропами",
+    "Кам'янистий схил із травою та ґрунтовими стежками",
+    "A stony slope with grass and dirt paths"
+  ],
+  [
+    "Каменистая отмель, рукав реки и грунтовый брод",
+    "Кам'яниста мілина, рукав річки та ґрунтовий брід",
+    "A stony shoal, a river branch, and an unpaved ford"
+  ],
+  [
+    "Заросший берег с деревьями и грунтовой дорогой",
+    "Зарослий берег із деревами та ґрунтовою дорогою",
+    "An overgrown bank with trees and a dirt road"
+  ],
+  [
+    "Каменистый склон с деревьями, грунтовая дорога",
+    "Кам'янистий схил із деревами, ґрунтова дорога",
+    "A stony slope with trees and a dirt road"
+  ],
+  [
+    "Неровная западная кромка над древесной балкой.",
+    "Нерівна західна крайка над залісненою балкою.",
+    "An uneven western edge above a wooded gully."
+  ],
+  [
+    "Место перехода от понижения к восточному полю.",
+    "Місце переходу від пониження до східного поля.",
+    "The transition from the depression to the eastern field."
+  ],
+  [
+    "Открытый участок с угловатой земляной выемкой",
+    "Відкрита ділянка з кутастою земляною виїмкою",
+    "Open ground with an angular earth excavation"
+  ],
+  [
+    "Открытый участок, кустарник и деревья по краю",
+    "Відкрита ділянка, чагарник і дерева вздовж краю",
+    "Open ground, shrubs, and trees along the edge"
+  ],
+  [
+    "Лесной массив с проходящей через него дорогой",
+    "Лісовий масив із дорогою, що проходить крізь нього",
+    "A forested area with a road running through it"
+  ],
+  [
+    "Открытый участок, край поля и полоса деревьев",
+    "Відкрита ділянка, край поля та смуга дерев",
+    "Open ground, a field edge, and a strip of trees"
+  ],
+  [
+    "Поле, деревья вдоль границ и грунтовая дорога",
+    "Поле, дерева вздовж меж і ґрунтова дорога",
+    "A field, trees along its boundaries, and a dirt road"
+  ],
+  [
+    "Край пашни, заросшее русло и грунтовая дорога",
+    "Край ріллі, заросле русло та ґрунтова дорога",
+    "A plowed-field edge, an overgrown channel, and a dirt road"
+  ],
+  [
+    "Пашня с грунтовой дорогой и деревьями по краю",
+    "Рілля з ґрунтовою дорогою та деревами вздовж краю",
+    "Plowed land with a dirt road and trees along the edge"
+  ],
+  [
+    "Грунтовый спуск к переправе, каменистый берег",
+    "Ґрунтовий спуск до переправи, кам'янистий берег",
+    "A dirt descent to the crossing and a stony bank"
+  ],
+  [
+    "Луг и край каменистого склона со следами руин",
+    "Лука та край кам'янистого схилу зі слідами руїн",
+    "A meadow and the edge of a stony slope with traces of ruins"
+  ],
+  [
+    "Луг с древесными полосами, дорога и край поля",
+    "Лука зі смугами дерев, дорога та край поля",
+    "A meadow with tree belts, a road, and a field edge"
+  ],
+  [
+    "Заросшая балка и открытый эродированный склон",
+    "Заросла балка та відкритий еродований схил",
+    "An overgrown gully and an exposed eroded slope"
+  ],
+  [
+    "Застройка с хозяйственными площадками и рощей",
+    "Забудова з господарськими майданчиками та гаєм",
+    "Buildings with service yards and a grove"
+  ],
+  [
+    "Лесистая балка с просёлком и отдельным двором",
+    "Заліснена балка з путівцем та окремим обійстям",
+    "A wooded gully with a country lane and an isolated homestead"
+  ],
+  [
+    "Открытое поле с деревьями вдоль нижнего края",
+    "Відкрите поле з деревами вздовж нижнього краю",
+    "An open field with trees along the lower edge"
+  ],
+  [
+    "Поселение: постройки, улицы и открытые дворы",
+    "Поселення: будівлі, вулиці та відкриті двори",
+    "Settlement: buildings, streets, and open yards"
+  ],
+  [
+    "Поле с воронками и деревьями по нижнему краю",
+    "Поле з вирвами та деревами вздовж нижнього краю",
+    "A cratered field with trees along the lower edge"
+  ],
+  [
+    "Поле и открытый участок, грунтовка и деревья",
+    "Поле й відкрита ділянка, ґрунтівка та дерева",
+    "A field and open ground, a dirt track, and trees"
+  ],
+  [
+    "Лесная опушка, поле и изгиб грунтовой дороги",
+    "Узлісся, поле та вигин ґрунтової дороги",
+    "A forest edge, a field, and a dirt-road bend"
+  ],
+  [
+    "Травянистый склон, лесная опушка и кустарник",
+    "Трав'янистий схил, узлісся та чагарник",
+    "A grassy slope, a forest edge, and shrubs"
+  ],
+  [
+    "Пашня, деревья по краю и небольшая постройка",
+    "Рілля, дерева вздовж краю та невелика будівля",
+    "Plowed land, trees along the edge, and a small building"
+  ],
+  [
+    "Травянистый склон, отдельные деревья и тропы",
+    "Трав'янистий схил, окремі дерева та стежки",
+    "A grassy slope, scattered trees, and paths"
+  ],
+  [
+    "Пашня, травянистая полоса и отдельное дерево",
+    "Рілля, трав'яниста смуга й окреме дерево",
+    "Plowed land, a grassy strip, and an isolated tree"
+  ],
+  [
+    "Открытый склон балки, редкие деревья и колея",
+    "Відкритий схил балки, рідкі дерева та колія",
+    "An open gully slope, scattered trees, and a wheel track"
+  ],
+  [
+    "Поле и травянистый склон с группами деревьев",
+    "Поле й трав'янистий схил із групами дерев",
+    "A field and a grassy slope with groups of trees"
+  ],
+  [
+    "Балка с деревьями, луговым склоном и колеями",
+    "Балка з деревами, лучним схилом і коліями",
+    "A gully with trees, a meadow slope, and wheel tracks"
+  ],
+  [
+    "Чёткое диагональное железнодорожное полотно.",
+    "Чітке діагональне залізничне полотно.",
+    "A distinct diagonal railway trackbed."
+  ],
+  [
+    "Железнодорожная насыпь и пересекающая дорога",
+    "Залізничний насип і дорога, що його перетинає",
+    "A railway embankment and a crossing road"
+  ],
+  [
+    "Плотные деревья вдоль извилистого понижения.",
+    "Густі дерева вздовж звивистого пониження.",
+    "Dense trees along a winding depression."
+  ],
+  [
+    "лес, застройка, Лесистый северный водораздел",
+    "ліс, забудова, Лісистий північний вододіл",
+    "forest, buildings, Wooded Northern Watershed"
+  ],
+  [
+    "Редкая застройка, открытый участок и дорога",
+    "Розріджена забудова, відкрита ділянка та дорога",
+    "Sparse buildings, open ground, and a road"
+  ],
+  [
+    "Поле с грунтовой дорогой и краем лесополосы",
+    "Поле з ґрунтовою дорогою та краєм лісосмуги",
+    "A field with a dirt road and a shelterbelt edge"
+  ],
+  [
+    "Изгиб русла, светлый крутой берег и деревья",
+    "Вигин русла, світлий крутий берег і дерева",
+    "A channel bend, a light-colored steep bank, and trees"
+  ],
+  [
+    "Тёмное поле не классифицировать как болото.",
+    "Темне поле не класифікувати як болото.",
+    "Do not classify the dark field as a marsh."
+  ],
+  [
+    "Дорога затрагивает лишь нижний край клетки.",
+    "Дорога зачіпає лише нижній край клітини.",
+    "The road touches only the cell's lower edge."
+  ],
+  [
+    "Крутой каменистый склон с редкими деревьями",
+    "Крутий кам'янистий схил із рідкими деревами",
+    "A steep stony slope with scattered trees"
+  ],
+  [
+    "Прибрежный луг, кустарник и группы деревьев",
+    "Прибережна лука, чагарник і групи дерев",
+    "A riverside meadow, shrubs, and groups of trees"
+  ],
+  [
+    "Каменистая отмель, протока и заросший берег",
+    "Кам'яниста мілина, протока та зарослий берег",
+    "A stony shoal, a channel, and an overgrown bank"
+  ],
+  [
+    "Луг с грунтовой дорогой и редкими деревьями",
+    "Лука з ґрунтовою дорогою та рідкими деревами",
+    "A meadow with a dirt road and scattered trees"
+  ],
+  [
+    "Луг, каменистые участки и отдельные деревья",
+    "Лука, кам'янисті ділянки й окремі дерева",
+    "A meadow, stony patches, and isolated trees"
+  ],
+  [
+    "Роща занимает ветвь балки по верхнему краю.",
+    "Гай займає відгалуження балки вздовж верхнього краю.",
+    "A grove occupies a branch of the gully along the upper edge."
+  ],
+  [
+    "Склон между западной и центральной балками.",
+    "Схил між західною та центральною балками.",
+    "A slope between the western and central gullies."
+  ],
+  [
+    "Пахотное поле, узкая древесная кромка слева",
+    "Орне поле, вузька смуга дерев ліворуч",
+    "An arable field with a narrow tree belt on the left"
+  ],
+  [
+    "Огородные участки, сельские дворы и деревья",
+    "Городи, сільські обійстя та дерева",
+    "Vegetable plots, rural homesteads, and trees"
+  ],
+  [
+    "Луг с редкими деревьями, край поля и дорога",
+    "Лука з рідкими деревами, край поля та дорога",
+    "A meadow with scattered trees, a field edge, and a road"
+  ],
+  [
+    "дорога, застройка, Восточная скальная гряда",
+    "дорога, забудова, Східна скельна гряда",
+    "road, buildings, Eastern Rocky Ridge"
+  ],
+  [
+    "дорога, лес, застройка, Равнинная седловина",
+    "дорога, ліс, забудова, Рівнинна сідловина",
+    "road, forest, buildings, Lowland Saddle"
+  ],
+  [
+    "Открытое поле с воронками и краевой колеёй",
+    "Відкрите поле з вирвами та колією вздовж краю",
+    "An open cratered field with a wheel track along the edge"
+  ],
+  [
+    "Поле вдоль дороги с придорожными деревьями",
+    "Поле вздовж дороги з придорожніми деревами",
+    "A field along a road lined with trees"
+  ],
+  [
+    "Русло, заросшие берега и грунтовый переход",
+    "Русло, зарослі береги та ґрунтовий перехід",
+    "A channel, overgrown banks, and an unpaved crossing"
+  ],
+  [
+    "Открытое поле с деревьями по верхнему краю",
+    "Відкрите поле з деревами вздовж верхнього краю",
+    "An open field with trees along the upper edge"
+  ],
+  [
+    "Лесная опушка, группы деревьев и край поля",
+    "Узлісся, групи дерев і край поля",
+    "A forest edge, groups of trees, and a field edge"
+  ],
+  [
+    "Смежные поля с продольной полосой деревьев",
+    "Суміжні поля з поздовжньою смугою дерев",
+    "Adjacent fields with a lengthwise tree belt"
+  ],
+  [
+    "Протока с островком, деревьями и зарослями",
+    "Протока з острівцем, деревами та заростями",
+    "A channel with a small island, trees, and thickets"
+  ],
+  [
+    "Рукава реки, каменистая отмель и кустарник",
+    "Рукави річки, кам'яниста мілина та чагарник",
+    "River branches, a stony shoal, and shrubs"
+  ],
+  [
+    "Грунтовый выход с переправы, луг и деревья",
+    "Ґрунтовий вихід із переправи, лука та дерева",
+    "A dirt exit from the crossing, a meadow, and trees"
+  ],
+  [
+    "Пашня, травянистая полоса и редкие деревья",
+    "Рілля, трав'яниста смуга та рідкі дерева",
+    "Plowed land, a grassy strip, and scattered trees"
+  ],
+  [
+    "Луговая ложбина между каменистыми склонами",
+    "Лучна улоговина між кам'янистими схилами",
+    "A meadow hollow between stony slopes"
+  ],
+  [
+    "Балка с рощей, луговыми склонами и дорогой",
+    "Балка з гаєм, лучними схилами та дорогою",
+    "A gully with a grove, meadow slopes, and a road"
+  ],
+  [
+    "Травянистая балка, деревья и дорога справа",
+    "Трав'яниста балка, дерева й дорога праворуч",
+    "A grassy gully, trees, and a road on the right"
+  ],
+  [
+    "Поле и луговая ложбина с группами деревьев",
+    "Поле та лучна улоговина з групами дерев",
+    "A field and a meadow hollow with groups of trees"
+  ],
+  [
+    "Сельские дворы, огороды и грунтовые дороги",
+    "Сільські обійстя, городи та ґрунтові дороги",
+    "Rural homesteads, vegetable plots, and dirt roads"
+  ],
+  [
+    "Пахотное поле, роща на краю балки и дорога",
+    "Орне поле, гай на краю балки та дорога",
+    "An arable field, a grove at the gully edge, and a road"
+  ],
+  [
+    "Дорога пересекает верхний склон понижения.",
+    "Дорога перетинає верхній схил пониження.",
+    "The road crosses the upper slope of the depression."
+  ],
+  [
+    "Железнодорожная насыпь и подъездные дороги",
+    "Залізничний насип і під'їзні дороги",
+    "A railway embankment and access roads"
+  ],
+  [
+    "Склон террикона, заросли и подъездные пути",
+    "Схил терикона, зарості та під'їзні шляхи",
+    "A spoil-heap slope, thickets, and access routes"
+  ],
+  [
+    "дорога, лес, Северный известняковый карьер",
+    "дорога, ліс, Північний вапняковий кар'єр",
+    "road, forest, Northern Limestone Quarry"
+  ],
+  [
+    "Лесной массив, просека и грунтовая дорога",
+    "Лісовий масив, просіка та ґрунтова дорога",
+    "A forested area, a clearing corridor, and a dirt road"
+  ],
+  [
+    "Постройки мелкие; разрушение не доказано.",
+    "Будівлі дрібні; руйнування не доведено.",
+    "The buildings are small; destruction is not established."
+  ],
+  [
+    "Поле с лесополосой и отдельными деревьями",
+    "Поле з лісосмугою та окремими деревами",
+    "A field with a shelterbelt and isolated trees"
+  ],
+  [
+    "Открытый участок, дорога и край поселения",
+    "Відкрита ділянка, дорога та край поселення",
+    "Open ground, a road, and a settlement edge"
+  ],
+  [
+    "Открытое поле с деревьями по нижнему краю",
+    "Відкрите поле з деревами вздовж нижнього краю",
+    "An open field with trees along the lower edge"
+  ],
+  [
+    "Поле с группами деревьев по верхнему краю",
+    "Поле з групами дерев уздовж верхнього краю",
+    "A field with groups of trees along the upper edge"
+  ],
+  [
+    "Пашня, грунтовая дорога и деревья по краю",
+    "Рілля, ґрунтова дорога та дерева вздовж краю",
+    "Plowed land, a dirt road, and trees along the edge"
+  ],
+  [
+    "Грунтовый выход с брода, отмель и деревья",
+    "Ґрунтовий вихід із броду, мілина та дерева",
+    "A dirt exit from the ford, a shoal, and trees"
+  ],
+  [
+    "Руины постройки у шоссе, каменистый берег",
+    "Руїни будівлі біля шосе, кам'янистий берег",
+    "Building ruins beside the highway and a stony bank"
+  ],
+  [
+    "Луг у каменистого склона, заросли по краю",
+    "Лука біля кам'янистого схилу, зарості вздовж краю",
+    "A meadow beside a stony slope, with thickets along the edge"
+  ],
+  [
+    "Пахотное поле, дорога и лесополоса сверху",
+    "Орне поле, дорога та лісосмуга вгорі",
+    "An arable field, a road, and a shelterbelt at the top"
+  ],
+  [
+    "Поля, разделённые узкой травянистой межой",
+    "Поля, розділені вузькою трав'янистою межею",
+    "Fields separated by a narrow grassy boundary"
+  ],
+  [
+    "Склон террикона, подъездная дорога и поле",
+    "Схил терикона, під'їзна дорога та поле",
+    "A spoil-heap slope, an access road, and a field"
+  ],
+  [
+    "Железнодорожная насыпь и заросли по краям",
+    "Залізничний насип і зарості вздовж країв",
+    "A railway embankment with thickets along its edges"
+  ],
+  [
+    "дорога, лес, Лесистый северный водораздел",
+    "дорога, ліс, Лісистий північний вододіл",
+    "road, forest, Wooded Northern Watershed"
+  ],
+  [
+    "Поле, открытый участок и группа деревьев",
+    "Поле, відкрита ділянка та група дерев",
+    "A field, open ground, and a group of trees"
+  ],
+  [
+    "Узкое русло в густых прибрежных зарослях",
+    "Вузьке русло в густих прибережних заростях",
+    "A narrow channel in dense riverside thickets"
+  ],
+  [
+    "Излучина протоки вокруг заросшего берега",
+    "Вигин протоки навколо зарослого берега",
+    "A channel bend around an overgrown bank"
+  ],
+  [
+    "Пашня у шоссе, грунтовый съезд и деревья",
+    "Рілля біля шосе, ґрунтовий з'їзд і дерева",
+    "Plowed land beside the highway, a dirt access track, and trees"
+  ],
+  [
+    "Рукава реки, каменистая отмель и деревья",
+    "Рукави річки, кам'яниста мілина та дерева",
+    "River branches, a stony shoal, and trees"
+  ],
+  [
+    "Руины постройки, выезд с моста и деревья",
+    "Руїни будівлі, виїзд із мосту та дерева",
+    "Building ruins, a bridge exit, and trees"
+  ],
+  [
+    "Открытый склон балки с редкими деревьями",
+    "Відкритий схил балки з рідкими деревами",
+    "An open gully slope with scattered trees"
+  ],
+  [
+    "Расчленённый травянистый склон с кустами",
+    "Розчленований трав'янистий схил із кущами",
+    "An irregular grassy slope with shrubs"
+  ],
+  [
+    "Поле, отдельные деревья и развилка дорог",
+    "Поле, окремі дерева та розвилка доріг",
+    "A field, isolated trees, and a road junction"
+  ],
+  [
+    "Травянистый склон, кусты и дорога справа",
+    "Трав'янистий схил, кущі та дорога праворуч",
+    "A grassy slope, shrubs, and a road on the right"
+  ],
+  [
+    "Луговая ложбина с деревьями между полями",
+    "Лучна улоговина з деревами між полями",
+    "A meadow hollow with trees between fields"
+  ],
+  [
+    "Поле, грунтовая дорога по правой границе",
+    "Поле, ґрунтова дорога вздовж правої межі",
+    "A field with a dirt road along its right boundary"
+  ],
+  [
+    "Древесная балка, открытые луговые склоны",
+    "Заліснена балка, відкриті лучні схили",
+    "A wooded gully and open meadow slopes"
+  ],
+  [
+    "Железнодорожная насыпь и луг с деревьями",
+    "Залізничний насип і лука з деревами",
+    "A railway embankment and a meadow with trees"
+  ],
+  [
+    "Балка с деревьями и пересекающей дорогой",
+    "Балка з деревами та дорогою, що її перетинає",
+    "A gully with trees and a crossing road"
+  ],
+  [
+    "Железнодорожная насыпь, луг и лесополоса",
+    "Залізничний насип, лука та лісосмуга",
+    "A railway embankment, a meadow, and a shelterbelt"
+  ],
+  [
+    "Редколесье, вырубленный участок и дорога",
+    "Рідколісся, вирубана ділянка та дорога",
+    "Open woodland, a cleared area, and a road"
+  ],
+  [
+    "Пойменные луга, древесные группы и колеи",
+    "Заплавні луки, групи дерев і колії",
+    "Floodplain meadows, groups of trees, and wheel tracks"
+  ],
+  [
+    "Луг, небольшие старицы, деревья и дорога",
+    "Лука, невеликі стариці, дерева та дорога",
+    "A meadow, small oxbow ponds, trees, and a road"
+  ],
+  [
+    "лес, застройка, Восточная скальная гряда",
+    "ліс, забудова, Східна скельна гряда",
+    "forest, buildings, Eastern Rocky Ridge"
+  ],
+  [
+    "озеро, дорога, лес, Южный каменный уступ",
+    "озеро, дорога, ліс, Південний кам'яний уступ",
+    "lake, road, forest, Southern Stone Escarpment"
+  ],
+  [
+    "Постройки видны только у верхнего края.",
+    "Будівлі видно лише біля верхнього краю.",
+    "Buildings are visible only near the upper edge."
+  ],
+  [
+    "Окраина поселения, дорога и тёмное поле",
+    "Окраїна поселення, дорога та темне поле",
+    "A settlement edge, a road, and a dark field"
+  ],
+  [
+    "Пашня, грунтовая дорога и заросшие края",
+    "Рілля, ґрунтова дорога та зарослі краї",
+    "Plowed land, a dirt road, and overgrown edges"
+  ],
+  [
+    "Грунтовая дорога через луг, лес по краю",
+    "Ґрунтова дорога через луку, ліс уздовж краю",
+    "A dirt road through a meadow, with forest along the edge"
+  ],
+  [
+    "Мост над рекой, деревья у южного берега",
+    "Міст над річкою, дерева біля південного берега",
+    "A bridge over the river, with trees by the southern bank"
+  ],
+  [
+    "Руины постройки, луг и грунтовая дорога",
+    "Руїни будівлі, лука та ґрунтова дорога",
+    "Building ruins, a meadow, and a dirt road"
+  ],
+  [
+    "Каменистый склон, тропы и шоссе по краю",
+    "Кам'янистий схил, стежки та шосе вздовж краю",
+    "A stony slope, paths, and a highway along the edge"
+  ],
+  [
+    "Шоссе, луговая обочина и редкие деревья",
+    "Шосе, лучне узбіччя та рідкі дерева",
+    "A highway, a grassy verge, and scattered trees"
+  ],
+  [
+    "Поле и древесная полоса по нижнему краю",
+    "Поле та смуга дерев уздовж нижнього краю",
+    "A field and a tree belt along the lower edge"
+  ],
+  [
+    "Заросшая балка и открытый луговой склон",
+    "Заросла балка та відкритий лучний схил",
+    "An overgrown gully and an open meadow slope"
+  ],
+  [
+    "Поле, окраинные дворы, деревья и дорога",
+    "Поле, окраїнні обійстя, дерева та дорога",
+    "A field, outlying homesteads, trees, and a road"
+  ],
+  [
+    "Поля, луговая полоса и грунтовая дорога",
+    "Поля, лучна смуга та ґрунтова дорога",
+    "Fields, a meadow strip, and a dirt road"
+  ],
+  [
+    "Извилистые заросли обрамляют понижение.",
+    "Звивисті зарості обрамляють пониження.",
+    "Winding thickets frame a depression."
+  ],
+  [
+    "Железнодорожная насыпь и заросший склон",
+    "Залізничний насип і зарослий схил",
+    "A railway embankment and an overgrown slope"
+  ],
+  [
+    "Открытый луг, отдельные деревья и колеи",
+    "Відкрита лука, окремі дерева та колії",
+    "An open meadow, isolated trees, and wheel tracks"
+  ],
+  [
+    "Луговые ложбины, дорога и лесная опушка",
+    "Лучні улоговини, дорога та узлісся",
+    "Meadow hollows, a road, and a forest edge"
+  ],
+  [
+    "промзона, Северный известняковый карьер",
+    "промзона, Північний вапняковий кар'єр",
+    "industrial area, Northern Limestone Quarry"
+  ],
+  [
+    "Дорога, деревья, поле и край поселения",
+    "Дорога, дерева, поле та край поселення",
+    "A road, trees, a field, and a settlement edge"
+  ],
+  [
+    "Поле вдоль основной дороги с деревьями",
+    "Поле вздовж головної дороги з деревами",
+    "A field along the tree-lined main road"
+  ],
+  [
+    "Смежные поля и краевая полоса деревьев",
+    "Суміжні поля та смуга дерев уздовж краю",
+    "Adjacent fields and a tree belt along the edge"
+  ],
+  [
+    "Луг, грунтовая дорога и заросшее русло",
+    "Лука, ґрунтова дорога та заросле русло",
+    "A meadow, a dirt road, and an overgrown channel"
+  ],
+  [
+    "Грунтовая дорога вдоль заросшего русла",
+    "Ґрунтова дорога вздовж зарослого русла",
+    "A dirt road along an overgrown channel"
+  ],
+  [
+    "Луг у лесной опушки, отдельные деревья",
+    "Лука біля узлісся, окремі дерева",
+    "A meadow by the forest edge, with isolated trees"
+  ],
+  [
+    "Река с каменистой грунтовой переправой",
+    "Річка з кам'янистою ґрунтовою переправою",
+    "A river with a stony unpaved crossing"
+  ],
+  [
+    "Травянистый берег, кустарник и деревья",
+    "Трав'янистий берег, чагарник і дерева",
+    "A grassy bank, shrubs, and trees"
+  ],
+  [
+    "Лесистый берег и край грунтовой дороги",
+    "Заліснений берег і край ґрунтової дороги",
+    "A wooded bank and the edge of a dirt road"
+  ],
+  [
+    "Шоссе у каменистого склона с деревьями",
+    "Шосе біля кам'янистого схилу з деревами",
+    "A highway beside a stony slope with trees"
+  ],
+  [
+    "Поле, деревья и дорога по нижнему краю",
+    "Поле, дерева й дорога вздовж нижнього краю",
+    "A field, trees, and a road along the lower edge"
+  ],
+  [
+    "Хозяйственные здания, дорога и деревья",
+    "Господарські будівлі, дорога та дерева",
+    "Outbuildings, a road, and trees"
+  ],
+  [
+    "Открытый луг, кусты и грунтовая дорога",
+    "Відкрита лука, кущі та ґрунтова дорога",
+    "An open meadow, shrubs, and a dirt road"
+  ],
+  [
+    "Пруд, древесные берега, поля и подъезд",
+    "Ставок, заліснені береги, поля та під'їзд",
+    "A pond, wooded banks, fields, and an access road"
+  ],
+  [
+    "Поле и луговой берег пруда с деревьями",
+    "Поле та лучний берег ставка з деревами",
+    "A field and a grassy pond bank with trees"
+  ],
+  [
+    "Разветвлённая балка с кустами у дороги",
+    "Розгалужена балка з кущами біля дороги",
+    "A branching gully with shrubs beside the road"
+  ],
+  [
+    "Поле, луговая ложбина и развилка дорог",
+    "Поле, лучна улоговина та розвилка доріг",
+    "A field, a meadow hollow, and a road junction"
+  ],
+  [
+    "Поля, древесные полосы и дорога в углу",
+    "Поля, смуги дерев і дорога в куті",
+    "Fields, tree belts, and a road in the corner"
+  ],
+  [
+    "Пахотное поле и узкая травянистая межа",
+    "Орне поле та вузька трав'яниста межа",
+    "An arable field and a narrow grassy boundary"
+  ],
+  [
+    "Поле с лесополосой и группами деревьев",
+    "Поле з лісосмугою та групами дерев",
+    "A field with a shelterbelt and groups of trees"
+  ],
+  [
+    "Луг с лесополосой и отдельными дворами",
+    "Лука з лісосмугою та окремими обійстями",
+    "A meadow with a shelterbelt and isolated homesteads"
+  ],
+  [
+    "Редколесье, луг и дорожное пересечение",
+    "Рідколісся, лука та перехрестя доріг",
+    "Open woodland, a meadow, and a crossroads"
+  ],
+  [
+    "Прибрежное редколесье и речной поворот",
+    "Прибережне рідколісся та поворот річки",
+    "Riverside open woodland and a river bend"
+  ],
+  [
+    "Речное русло, старица и лесистая пойма",
+    "Річкове русло, стариця та лісиста заплава",
+    "A river channel, an oxbow, and a wooded floodplain"
+  ],
+  [
+    "Дорога между полями с рядами деревьев",
+    "Дорога між полями з рядами дерев",
+    "A road between fields lined with rows of trees"
+  ],
+  [
+    "Открытое поле, деревья у нижнего края",
+    "Відкрите поле, дерева біля нижнього краю",
+    "An open field with trees near the lower edge"
+  ],
+  [
+    "Открытый луг с краем грунтовой дороги",
+    "Відкрита лука з краєм ґрунтової дороги",
+    "An open meadow with the edge of a dirt road"
+  ],
+  [
+    "Река и каменистый берег с кустарником",
+    "Річка та кам'янистий берег із чагарником",
+    "A river and a stony bank with shrubs"
+  ],
+  [
+    "Густой лес с грунтовой дорогой в углу",
+    "Густий ліс із ґрунтовою дорогою в куті",
+    "Dense forest with a dirt road in the corner"
+  ],
+  [
+    "Окраина села, дворы и луговые участки",
+    "Окраїна села, обійстя та лучні ділянки",
+    "A village edge, homesteads, and meadow areas"
+  ],
+  [
+    "Поле и открытый склон балки с кустами",
+    "Поле й відкритий схил балки з кущами",
+    "A field and an open gully slope with shrubs"
+  ],
+  [
+    "Балка с деревьями, травянистые склоны",
+    "Балка з деревами, трав'янисті схили",
+    "A gully with trees and grassy slopes"
+  ],
+  [
+    "Поле и древесно-луговая полоса сверху",
+    "Поле та смуга дерев із лукою вгорі",
+    "A field and a tree-and-meadow strip at the top"
+  ],
+  [
+    "Поле, грунтовая дорога и ряд деревьев",
+    "Поле, ґрунтова дорога та ряд дерев",
+    "A field, a dirt road, and a row of trees"
+  ],
+  [
+    "Поля, разделённые древесными полосами",
+    "Поля, розділені смугами дерев",
+    "Fields separated by tree belts"
+  ],
+  [
+    "Травянистый склон балки с кустарником",
+    "Трав'янистий схил балки з чагарником",
+    "A grassy gully slope with shrubs"
+  ],
+  [
+    "Хозяйственные корпуса, дворы и дорога",
+    "Господарські корпуси, двори та дорога",
+    "Utility buildings, yards, and a road"
+  ],
+  [
+    "Редколесье, поляны и грунтовая дорога",
+    "Рідколісся, галявини та ґрунтова дорога",
+    "Open woodland, clearings, and a dirt road"
+  ],
+  [
+    "Разреженный лес с открытыми участками",
+    "Розріджений ліс із відкритими ділянками",
+    "Sparse forest with open areas"
+  ],
+  [
+    "Излучина реки и густой прибрежный лес",
+    "Вигин річки та густий прибережний ліс",
+    "A river bend and dense riverside forest"
+  ],
+  [
+    "дорога, Северный известняковый карьер",
+    "дорога, Північний вапняковий кар'єр",
+    "road, Northern Limestone Quarry"
+  ],
+  [
+    "дорога, лес, промзона, Южный террикон",
+    "дорога, ліс, промзона, Південний терикон",
+    "road, forest, industrial area, Southern Spoil Heap"
+  ],
+  [
+    "Основная дорога, ряд деревьев и поле",
+    "Головна дорога, ряд дерев і поле",
+    "The main road, a row of trees, and a field"
+  ],
+  [
+    "Лесной массив с узким открытым краем",
+    "Лісовий масив із вузьким відкритим краєм",
+    "A forested area with a narrow open edge"
+  ],
+  [
+    "Лесистый склон со скальными выходами",
+    "Лісистий схил зі скельними виходами",
+    "A wooded slope with rock outcrops"
+  ],
+  [
+    "Луг, грунтовая дорога и край протоки",
+    "Лука, ґрунтова дорога та край протоки",
+    "A meadow, a dirt road, and a channel edge"
+  ],
+  [
+    "Грунтовая дорога между лесом и лугом",
+    "Ґрунтова дорога між лісом і лукою",
+    "A dirt road between forest and meadow"
+  ],
+  [
+    "Шоссе, травянистые обочины и деревья",
+    "Шосе, трав'янисті узбіччя та дерева",
+    "A highway, grassy verges, and trees"
+  ],
+  [
+    "Лесистый склон с травянистой поляной",
+    "Лісистий схил із трав'янистою галявиною",
+    "A wooded slope with a grassy clearing"
+  ],
+  [
+    "Поле и травянистый склон с деревьями",
+    "Поле й трав'янистий схил із деревами",
+    "A field and a grassy slope with trees"
+  ],
+  [
+    "Склон примыкает к центральной балке.",
+    "Схил прилягає до центральної балки.",
+    "The slope adjoins the central gully."
+  ],
+  [
+    "Поле и диагональная грунтовая дорога",
+    "Поле та діагональна ґрунтова дорога",
+    "A field and a diagonal dirt road"
+  ],
+  [
+    "Пруд в балке, древесные берега и луг",
+    "Ставок у балці, заліснені береги та лука",
+    "A pond in a gully, wooded banks, and a meadow"
+  ],
+  [
+    "Пахотное поле и деревья у края балки",
+    "Орне поле та дерева на краю балки",
+    "An arable field and trees at the gully edge"
+  ],
+  [
+    "Поля и диагональная грунтовая дорога",
+    "Поля та діагональна ґрунтова дорога",
+    "Fields and a diagonal dirt road"
+  ],
+  [
+    "Поле граничит с заросшим понижением.",
+    "Поле межує із зарослим пониженням.",
+    "The field borders an overgrown depression."
+  ],
+  [
+    "Склон у терриконов, дорога и деревья",
+    "Схил біля териконів, дорога та дерева",
+    "A slope beside spoil heaps, a road, and trees"
+  ],
+  [
+    "Балка с кустарником и полевой колеёй",
+    "Балка з чагарником і польовою колією",
+    "A gully with shrubs and a field track"
+  ],
+  [
+    "Пашня на краю балки, деревья и колея",
+    "Рілля на краю балки, дерева та колія",
+    "Plowed land at the gully edge, trees, and a wheel track"
+  ],
+  [
+    "Пашня с отдельными деревьями по краю",
+    "Рілля з окремими деревами вздовж краю",
+    "Plowed land with isolated trees along the edge"
+  ],
+  [
+    "Разреженный лес и участки без полога",
+    "Розріджений ліс і ділянки без пологу",
+    "Sparse forest and areas without canopy"
+  ],
+  [
+    "Луг с деревьями и поперечной дорогой",
+    "Лука з деревами та поперечною дорогою",
+    "A meadow with trees and a crosswise road"
+  ],
+  [
+    "Лес и разреженная центральная полоса",
+    "Ліс і розріджена центральна смуга",
+    "Forest with a sparse central strip"
+  ],
+  [
+    "Деревенская застройка, сады и дороги",
+    "Сільська забудова, сади та дороги",
+    "Village buildings, orchards, and roads"
+  ],
+  [
+    "дорога, Лесистый северный водораздел",
+    "дорога, Лісистий північний вододіл",
+    "road, Wooded Northern Watershed"
+  ],
+  [
+    "Открытое поле с кустами и воронками",
+    "Відкрите поле з кущами та вирвами",
+    "An open field with shrubs and craters"
+  ],
+  [
+    "Лес с небольшой открытой прогалиной",
+    "Ліс із невеликою відкритою прогалиною",
+    "Forest with a small open clearing"
+  ],
+  [
+    "Вода попадает в нижний край клетки.",
+    "Вода потрапляє до нижнього краю клітини.",
+    "Water reaches the cell's lower edge."
+  ],
+  [
+    "Шоссе и грунтовый съезд среди лугов",
+    "Шосе та ґрунтовий з'їзд серед лук",
+    "A highway and dirt access track amid meadows"
+  ],
+  [
+    "Луговой склон, деревья и край шоссе",
+    "Лучний схил, дерева та край шосе",
+    "A meadow slope, trees, and a highway edge"
+  ],
+  [
+    "Протока у заросшего берега, деревья",
+    "Протока біля зарослого берега, дерева",
+    "A channel beside an overgrown bank, with trees"
+  ],
+  [
+    "Лесная опушка на травянистом склоне",
+    "Узлісся на трав'янистому схилі",
+    "A forest edge on a grassy slope"
+  ],
+  [
+    "Сельская застройка, сады и развилка",
+    "Сільська забудова, сади та розвилка",
+    "Rural buildings, orchards, and a junction"
+  ],
+  [
+    "Поле, луговая межа и развилка дорог",
+    "Поле, лучна межа та розвилка доріг",
+    "A field, a grassy boundary, and a road junction"
+  ],
+  [
+    "Поле, древесная межа и дорога слева",
+    "Поле, межа з деревами та дорога ліворуч",
+    "A field, a tree-lined boundary, and a road on the left"
+  ],
+  [
+    "Село с садами, огородами и дорогами",
+    "Село із садами, городами та дорогами",
+    "A village with orchards, vegetable plots, and roads"
+  ],
+  [
+    "Луговая балка с деревьями и кустами",
+    "Лучна балка з деревами та кущами",
+    "A meadow gully with trees and shrubs"
+  ],
+  [
+    "Поле с древесными полосами по краям",
+    "Поле зі смугами дерев уздовж країв",
+    "A field with tree belts along its edges"
+  ],
+  [
+    "Лесистая балка и травянистые склоны",
+    "Заліснена балка та трав'янисті схили",
+    "A wooded gully and grassy slopes"
+  ],
+  [
+    "Балка с деревьями и открытым днищем",
+    "Балка з деревами та відкритим днищем",
+    "A gully with trees and an open bottom"
+  ],
+  [
+    "Дорожный перекрёсток и открытый луг",
+    "Дорожнє перехрестя та відкрита лука",
+    "A crossroads and an open meadow"
+  ],
+  [
+    "Посёлок, сады и хозяйственные дворы",
+    "Селище, сади та господарські двори",
+    "A settlement, orchards, and service yards"
+  ],
+  [
+    "Посёлок, хозяйственные дворы и сады",
+    "Селище, господарські двори та сади",
+    "A settlement, service yards, and orchards"
+  ],
+  [
+    "Пашня с лесополосой по нижнему краю",
+    "Рілля з лісосмугою вздовж нижнього краю",
+    "Plowed land with a shelterbelt along the lower edge"
+  ],
+  [
+    "Речной край, старицы, луг и деревья",
+    "Край річки, стариці, лука та дерева",
+    "A river edge, oxbows, a meadow, and trees"
+  ],
+  [
+    "Дорога, редколесье и открытый грунт",
+    "Дорога, рідколісся та відкритий ґрунт",
+    "A road, open woodland, and exposed ground"
+  ],
+  [
+    "Лес, просека и прямоугольная поляна",
+    "Ліс, просіка та прямокутна галявина",
+    "Forest, a clearing corridor, and a rectangular clearing"
+  ],
+  [
+    "Луг, деревья и край речной излучины",
+    "Лука, дерева та край річкового вигину",
+    "A meadow, trees, and the edge of a river bend"
+  ],
+  [
+    "Лесистые ложбины и открытые участки",
+    "Заліснені улоговини та відкриті ділянки",
+    "Wooded hollows and open areas"
+  ],
+  [
+    "Дорога между лугом и лесной опушкой",
+    "Дорога між лукою та узліссям",
+    "A road between a meadow and a forest edge"
+  ],
+  [
+    "Плотная лесная полоса, луг и дорога",
+    "Густа лісосмуга, лука та дорога",
+    "A dense shelterbelt, a meadow, and a road"
+  ],
+  [
+    "дорога, промзона, Северный террикон",
+    "дорога, промзона, Північний терикон",
+    "road, industrial area, Northern Spoil Heap"
+  ],
+  [
+    "лес, промзона, Южный каменный уступ",
+    "ліс, промзона, Південний кам'яний уступ",
+    "forest, industrial area, Southern Stone Escarpment"
+  ],
+  [
+    "дорога, лес, застройка, Южная гряда",
+    "дорога, ліс, забудова, Південна гряда",
+    "road, forest, buildings, Southern Ridge"
+  ],
+  [
+    "Поле с деревьями и краем поселения",
+    "Поле з деревами та краєм поселення",
+    "A field with trees and a settlement edge"
+  ],
+  [
+    "Лес и небольшая открытая прогалина",
+    "Ліс і невелика відкрита прогалина",
+    "Forest and a small open clearing"
+  ],
+  [
+    "Поле с полосой деревьев вдоль края",
+    "Поле зі смугою дерев уздовж краю",
+    "A field with a tree belt along the edge"
+  ],
+  [
+    "Шоссе вдоль луга и редких деревьев",
+    "Шосе вздовж луки та рідких дерев",
+    "A highway along a meadow and scattered trees"
+  ],
+  [
+    "Руины у шоссе, деревья и кустарник",
+    "Руїни біля шосе, дерева та чагарник",
+    "Ruins beside the highway, trees, and shrubs"
+  ],
+  [
+    "Река у каменистого берега, деревья",
+    "Річка біля кам'янистого берега, дерева",
+    "A river beside a stony bank, with trees"
+  ],
+  [
+    "Пахотные поля, диагональная дорога",
+    "Орні поля, діагональна дорога",
+    "Arable fields and a diagonal road"
+  ],
+  [
+    "Пруд с древесными берегами и лугом",
+    "Ставок із залісненими берегами та лукою",
+    "A pond with wooded banks and a meadow"
+  ],
+  [
+    "Село с садами и поперечной дорогой",
+    "Село із садами та поперечною дорогою",
+    "A village with orchards and a crosswise road"
+  ],
+  [
+    "Балка с цепочкой деревьев и травой",
+    "Балка з ланцюжком дерев і травою",
+    "A gully with a line of trees and grass"
+  ],
+  [
+    "Поля и поперечная древесная полоса",
+    "Поля та поперечна смуга дерев",
+    "Fields and a crosswise tree belt"
+  ],
+  [
+    "Поле, луговая межа и деревья снизу",
+    "Поле, лучна межа та дерева внизу",
+    "A field, a grassy boundary, and trees at the bottom"
+  ],
+  [
+    "Поле и лесополоса по верхнему краю",
+    "Поле та лісосмуга вздовж верхнього краю",
+    "A field and a shelterbelt along the upper edge"
+  ],
+  [
+    "Поле с дорогой и деревьями по краю",
+    "Поле з дорогою та деревами вздовж краю",
+    "A field with a road and trees along the edge"
+  ],
+  [
+    "Пашня, лесополоса и полевая дорога",
+    "Рілля, лісосмуга та польова дорога",
+    "Plowed land, a shelterbelt, and a field road"
+  ],
+  [
+    "Огороды, отдельные дворы и деревья",
+    "Городи, окремі обійстя та дерева",
+    "Vegetable plots, isolated homesteads, and trees"
+  ],
+  [
+    "Лесистая балка и травянистый склон",
+    "Заліснена балка та трав'янистий схил",
+    "A wooded gully and a grassy slope"
+  ],
+  [
+    "Поля и перекрёсток грунтовых дорог",
+    "Поля та перехрестя ґрунтових доріг",
+    "Fields and a dirt-road crossroads"
+  ],
+  [
+    "Лес с полянами и разреженным краем",
+    "Ліс із галявинами та розрідженим краєм",
+    "Forest with clearings and a sparse edge"
+  ],
+  [
+    "Поля, край леса и грунтовая дорога",
+    "Поля, край лісу та ґрунтова дорога",
+    "Fields, a forest edge, and a dirt road"
+  ],
+  [
+    "Разреженная лесная опушка и дорога",
+    "Розріджене узлісся та дорога",
+    "A sparse forest edge and a road"
+  ],
+  [
+    "Пашня с дорогой по восточному краю",
+    "Рілля з дорогою вздовж східного краю",
+    "Plowed land with a road along the eastern edge"
+  ],
+  [
+    "Шахтная окраина · Шахтёрское озеро",
+    "Шахтна окраїна · Шахтарське озеро",
+    "Mining Outskirts · Miners' Lake"
+  ],
+  [
+    "промзона, Террасы шахтного карьера",
+    "промзона, Тераси шахтного кар'єру",
+    "industrial area, Mining Quarry Terraces"
+  ],
+  [
+    "дорога, лес, промзона, Южная гряда",
+    "дорога, ліс, промзона, Південна гряда",
+    "road, forest, industrial area, Southern Ridge"
+  ],
+  [
+    "Поле и лес на берегу узкого русла",
+    "Поле й ліс на березі вузького русла",
+    "A field and forest on the bank of a narrow channel"
+  ],
+  [
+    "Грунтовая дорога через густой лес",
+    "Ґрунтова дорога через густий ліс",
+    "A dirt road through dense forest"
+  ],
+  [
+    "Пашня, травянистый край и деревья",
+    "Рілля, трав'янистий край і дерева",
+    "Plowed land, a grassy edge, and trees"
+  ],
+  [
+    "Река, каменистый остров и деревья",
+    "Річка, кам'янистий острів і дерева",
+    "A river, a stony island, and trees"
+  ],
+  [
+    "Шоссе вдоль пашни, редкие деревья",
+    "Шосе вздовж ріллі, рідкі дерева",
+    "A highway along plowed land, with scattered trees"
+  ],
+  [
+    "Луг, полоса деревьев и край пашни",
+    "Лука, смуга дерев і край ріллі",
+    "A meadow, a tree belt, and a plowed-field edge"
+  ],
+  [
+    "Пахотное поле с лесополосой внизу",
+    "Орне поле з лісосмугою внизу",
+    "An arable field with a shelterbelt at the bottom"
+  ],
+  [
+    "Поле, лесополоса и отдельный двор",
+    "Поле, лісосмуга та окреме обійстя",
+    "A field, a shelterbelt, and an isolated homestead"
+  ],
+  [
+    "Поля, дорога и луговой край балки",
+    "Поля, дорога та лучний край балки",
+    "Fields, a road, and a grassy gully edge"
+  ],
+  [
+    "Пахотное поле, деревья вдоль межи",
+    "Орне поле, дерева вздовж межі",
+    "An arable field with trees along the boundary"
+  ],
+  [
+    "Поля и дорога с древесной полосой",
+    "Поля та дорога зі смугою дерев",
+    "Fields and a road with a tree belt"
+  ],
+  [
+    "Луговая балка с деревьями у пашни",
+    "Лучна балка з деревами біля ріллі",
+    "A meadow gully with trees beside plowed land"
+  ],
+  [
+    "Край посёлка, дорога и лесополоса",
+    "Край селища, дорога та лісосмуга",
+    "A settlement edge, a road, and a shelterbelt"
+  ],
+  [
+    "Посёлок с огородами и лесополосой",
+    "Селище з городами та лісосмугою",
+    "A settlement with vegetable plots and a shelterbelt"
+  ],
+  [
+    "Склон террикона, деревья и дорога",
+    "Схил терикона, дерева та дорога",
+    "A spoil-heap slope, trees, and a road"
+  ],
+  [
+    "Поля, роща, дорога и край посёлка",
+    "Поля, гай, дорога та край селища",
+    "Fields, a grove, a road, and a settlement edge"
+  ],
+  [
+    "Заросший склон балки и край пашни",
+    "Зарослий схил балки та край ріллі",
+    "An overgrown gully slope and a plowed-field edge"
+  ],
+  [
+    "Лесистая балка с открытым склоном",
+    "Заліснена балка з відкритим схилом",
+    "A wooded gully with an open slope"
+  ],
+  [
+    "Поле и луг с отдельными деревьями",
+    "Поле й лука з окремими деревами",
+    "A field and meadow with isolated trees"
+  ],
+  [
+    "Лесистые склоны и светлые ложбины",
+    "Лісисті схили та світлі улоговини",
+    "Wooded slopes and light-colored hollows"
+  ],
+  [
+    "Луг, разреженные деревья и дорога",
+    "Лука, розріджені дерева та дорога",
+    "A meadow, sparse trees, and a road"
+  ],
+  [
+    "Разреженный лес и открытые полосы",
+    "Розріджений ліс і відкриті смуги",
+    "Sparse forest and open strips"
+  ],
+  [
+    "Река и луговые берега с деревьями",
+    "Річка та лучні береги з деревами",
+    "A river and grassy banks with trees"
+  ],
+  [
+    "Край села, поля, деревья и дорога",
+    "Край села, поля, дерева та дорога",
+    "A village edge, fields, trees, and a road"
+  ],
+  [
+    "Шахтная окраина · Степной разъезд",
+    "Шахтна окраїна · Степовий роз'їзд",
+    "Mining Outskirts · Steppe Siding"
+  ],
+  [
+    "дорога, лес, Южный каменный уступ",
+    "дорога, ліс, Південний кам'яний уступ",
+    "road, forest, Southern Stone Escarpment"
+  ],
+  [
+    "Поле, поперечная полоса деревьев",
+    "Поле, поперечна смуга дерев",
+    "A field and a crosswise tree belt"
+  ],
+  [
+    "Поле с деревьями у верхнего края",
+    "Поле з деревами біля верхнього краю",
+    "A field with trees near the upper edge"
+  ],
+  [
+    "Каменистый склон и лесная опушка",
+    "Кам'янистий схил та узлісся",
+    "A stony slope and a forest edge"
+  ],
+  [
+    "Протока между заросшими берегами",
+    "Протока між зарослими берегами",
+    "A channel between overgrown banks"
+  ],
+  [
+    "Поле с лесополосой по двум краям",
+    "Поле з лісосмугою вздовж двох країв",
+    "A field with a shelterbelt along two edges"
+  ],
+  [
+    "Поля у заросшей ложбины и дороги",
+    "Поля біля зарослої улоговини та дороги",
+    "Fields beside an overgrown hollow and a road"
+  ],
+  [
+    "Поле и луговая балка с деревьями",
+    "Поле та лучна балка з деревами",
+    "A field and a meadow gully with trees"
+  ],
+  [
+    "Сельские дворы, огороды и дорога",
+    "Сільські обійстя, городи та дорога",
+    "Rural homesteads, vegetable plots, and a road"
+  ],
+  [
+    "Поле, лесополоса и дорога справа",
+    "Поле, лісосмуга та дорога праворуч",
+    "A field, a shelterbelt, and a road on the right"
+  ],
+  [
+    "Поле, лесополоса и колея по краю",
+    "Поле, лісосмуга та колія вздовж краю",
+    "A field, a shelterbelt, and a wheel track along the edge"
+  ],
+  [
+    "Сельские дворы, огороды и дороги",
+    "Сільські обійстя, городи та дороги",
+    "Rural homesteads, vegetable plots, and roads"
+  ],
+  [
+    "Балка, кустарник и полевые колеи",
+    "Балка, чагарник і польові колії",
+    "A gully, shrubs, and field tracks"
+  ],
+  [
+    "Пашня с диагональной лесополосой",
+    "Рілля з діагональною лісосмугою",
+    "Plowed land with a diagonal shelterbelt"
+  ],
+  [
+    "Пойменный луг, деревья и старица",
+    "Заплавна лука, дерева та стариця",
+    "A floodplain meadow, trees, and an oxbow"
+  ],
+  [
+    "Просека, разреженный лес и грунт",
+    "Просіка, розріджений ліс і ґрунт",
+    "A clearing corridor, sparse forest, and bare ground"
+  ],
+  [
+    "Лес с просеками и редким пологом",
+    "Ліс із просіками та рідким пологом",
+    "Forest with clearing corridors and sparse canopy"
+  ],
+  [
+    "Лес, поляна и поперечная просека",
+    "Ліс, галявина та поперечна просіка",
+    "Forest, a clearing, and a crosswise clearing corridor"
+  ],
+  [
+    "Поле, травянистая межа и деревья",
+    "Поле, трав'яниста межа та дерева",
+    "A field, a grassy boundary, and trees"
+  ],
+  [
+    "Лесная опушка и раскрытая поляна",
+    "Узлісся та відкрита галявина",
+    "A forest edge and an open clearing"
+  ],
+  [
+    "Лес и широкий участок без полога",
+    "Ліс і широка ділянка без пологу",
+    "Forest and a broad area without canopy"
+  ],
+  [
+    "Лесной массив и разреженный край",
+    "Лісовий масив і розріджений край",
+    "A forested area and a sparse edge"
+  ],
+  [
+    "Пашня с остатками дворов по краю",
+    "Рілля із залишками обійсть уздовж краю",
+    "Plowed land with homestead remains along the edge"
+  ],
+  [
+    "Поле, травянистые межи и деревья",
+    "Поле, трав'янисті межі та дерева",
+    "A field, grassy boundaries, and trees"
+  ],
+  [
+    "дорога, промзона, Южный террикон",
+    "дорога, промзона, Південний терикон",
+    "road, industrial area, Southern Spoil Heap"
+  ],
+  [
+    "Поселение вдоль основной дороги",
+    "Поселення вздовж головної дороги",
+    "A settlement along the main road"
+  ],
+  [
+    "Густой лес у каменистого склона",
+    "Густий ліс біля кам'янистого схилу",
+    "Dense forest beside a stony slope"
+  ],
+  [
+    "Луг и небольшие группы деревьев",
+    "Лука та невеликі групи дерев",
+    "A meadow and small groups of trees"
+  ],
+  [
+    "Шоссе, руины построек и деревья",
+    "Шосе, руїни будівель і дерева",
+    "A highway, building ruins, and trees"
+  ],
+  [
+    "Река у моста, каменистая отмель",
+    "Річка біля мосту, кам'яниста мілина",
+    "A river by the bridge and a stony shoal"
+  ],
+  [
+    "Луг, деревья и кустарник у реки",
+    "Лука, дерева та чагарник біля річки",
+    "A meadow, trees, and shrubs beside the river"
+  ],
+  [
+    "Луг с деревьями и шоссе по краю",
+    "Лука з деревами та шосе вздовж краю",
+    "A meadow with trees and a highway along the edge"
+  ],
+  [
+    "Поле, дорога и лесополоса внизу",
+    "Поле, дорога та лісосмуга внизу",
+    "A field, a road, and a shelterbelt at the bottom"
+  ],
+  [
+    "Поле и луговой край с деревьями",
+    "Поле та лучний край із деревами",
+    "A field and a grassy edge with trees"
+  ],
+  [
+    "Поле и луговая межа с деревьями",
+    "Поле та лучна межа з деревами",
+    "A field and a grassy boundary with trees"
+  ],
+  [
+    "Луг у пруда, просёлок и деревья",
+    "Лука біля ставка, путівець і дерева",
+    "A meadow beside a pond, a country lane, and trees"
+  ],
+  [
+    "Открытый луг с полевыми колеями",
+    "Відкрита лука з польовими коліями",
+    "An open meadow with field tracks"
+  ],
+  [
+    "Пашня с полевой дорогой по краю",
+    "Рілля з польовою дорогою вздовж краю",
+    "Plowed land with a field road along the edge"
+  ],
+  [
+    "Балка с деревьями и кустарником",
+    "Балка з деревами та чагарником",
+    "A gully with trees and shrubs"
+  ],
+  [
+    "Луг на склоне балки и край поля",
+    "Лука на схилі балки та край поля",
+    "A meadow on a gully slope and a field edge"
+  ],
+  [
+    "Пашня, дорога и отдельные дворы",
+    "Рілля, дорога та окремі обійстя",
+    "Plowed land, a road, and isolated homesteads"
+  ],
+  [
+    "Прибрежный лес, луг и край реки",
+    "Прибережний ліс, лука та край річки",
+    "Riverside forest, a meadow, and a river edge"
+  ],
+  [
+    "Лес с разреженной южной опушкой",
+    "Ліс із розрідженим південним узліссям",
+    "Forest with a sparse southern edge"
+  ],
+  [
+    "Пойменный луг, дорога и деревья",
+    "Заплавна лука, дорога та дерева",
+    "A floodplain meadow, a road, and trees"
+  ],
+  [
+    "Пойменный луг и группы деревьев",
+    "Заплавна лука та групи дерев",
+    "A floodplain meadow and groups of trees"
+  ],
+  [
+    "Лес с раскрытым краем и дорогой",
+    "Ліс із відкритим краєм і дорогою",
+    "Forest with an open edge and a road"
+  ],
+  [
+    "Редколесье и ветвящиеся ложбины",
+    "Рідколісся та розгалужені улоговини",
+    "Open woodland and branching hollows"
+  ],
+  [
+    "Лесная опушка, поляна и просека",
+    "Узлісся, галявина та просіка",
+    "A forest edge, a clearing, and a clearing corridor"
+  ],
+  [
+    "Луг, дорога и одиночные деревья",
+    "Лука, дорога та поодинокі дерева",
+    "A meadow, a road, and isolated trees"
+  ],
+  [
+    "Светлая расчистка и лесные края",
+    "Світла розчищена ділянка та краї лісу",
+    "A light-colored cleared area and forest edges"
+  ],
+  [
+    "Шахтная окраина · Сортировочная",
+    "Шахтна окраїна · Сортувальна",
+    "Mining Outskirts · Marshalling Yard"
+  ],
+  [
+    "Поле и лесная опушка на севере",
+    "Поле та узлісся на півночі",
+    "A field and a forest edge to the north"
+  ],
+  [
+    "Вода и открытая заросшая пойма",
+    "Вода та відкрита заросла заплава",
+    "Water and an open overgrown floodplain"
+  ],
+  [
+    "Густой лес с грунтовой дорогой",
+    "Густий ліс із ґрунтовою дорогою",
+    "Dense forest with a dirt road"
+  ],
+  [
+    "Шоссе, луг и отдельные деревья",
+    "Шосе, лука та окремі дерева",
+    "A highway, a meadow, and isolated trees"
+  ],
+  [
+    "Поле и диагональная лесополоса",
+    "Поле та діагональна лісосмуга",
+    "A field and a diagonal shelterbelt"
+  ],
+  [
+    "Пахотное поле и деревья сверху",
+    "Орне поле та дерева вгорі",
+    "An arable field with trees at the top"
+  ],
+  [
+    "Поле и узкая лесополоса справа",
+    "Поле та вузька лісосмуга праворуч",
+    "A field and a narrow shelterbelt on the right"
+  ],
+  [
+    "Пашня, край застройки и дорога",
+    "Рілля, край забудови та дорога",
+    "Plowed land, a built-up-area edge, and a road"
+  ],
+  [
+    "Балка у железнодорожной насыпи",
+    "Балка біля залізничного насипу",
+    "A gully beside a railway embankment"
+  ],
+  [
+    "Пашня, дорога и заросший склон",
+    "Рілля, дорога та зарослий схил",
+    "Plowed land, a road, and an overgrown slope"
+  ],
+  [
+    "Пашня с поперечной лесополосой",
+    "Рілля з поперечною лісосмугою",
+    "Plowed land with a crosswise shelterbelt"
+  ],
+  [
+    "Пашня у железнодорожной насыпи",
+    "Рілля біля залізничного насипу",
+    "Plowed land beside a railway embankment"
+  ],
+  [
+    "Поле с кустарником и деревьями",
+    "Поле з чагарником і деревами",
+    "A field with shrubs and trees"
+  ],
+  [
+    "Лесная опушка и длинная поляна",
+    "Узлісся та довга галявина",
+    "A forest edge and a long clearing"
+  ],
+  [
+    "Лесной массив и светлая опушка",
+    "Лісовий масив і світле узлісся",
+    "A forested area and a light-colored edge"
+  ],
+  [
+    "Лесные полосы, поляны и дороги",
+    "Лісосмуги, галявини та дороги",
+    "Shelterbelts, clearings, and roads"
+  ],
+  [
+    "Луг, редколесье и изгиб дороги",
+    "Лука, рідколісся та вигин дороги",
+    "A meadow, open woodland, and a road bend"
+  ],
+  [
+    "Пахотное поле и дорога по краю",
+    "Орне поле та дорога вздовж краю",
+    "An arable field and a road along the edge"
+  ],
+  [
+    "Пойменный лес и светлые поляны",
+    "Заплавний ліс і світлі галявини",
+    "Floodplain forest and light clearings"
+  ],
+  [
+    "Лес и просека с редким пологом",
+    "Ліс і просіка з рідким пологом",
+    "Forest and a clearing corridor with sparse canopy"
+  ],
+  [
+    "Крупная старица, луг и деревья",
+    "Велика стариця, лука та дерева",
+    "A large oxbow, a meadow, and trees"
+  ],
+  [
+    "Речное русло и заросшие берега",
+    "Річкове русло та зарослі береги",
+    "A river channel and overgrown banks"
+  ],
+  [
+    "Шахтная окраина · Лесная балка",
+    "Шахтна окраїна · Лісова балка",
+    "Mining Outskirts · Forest Gully"
+  ],
+  [
+    "дорога, застройка, Южная гряда",
+    "дорога, забудова, Південна гряда",
+    "road, buildings, Southern Ridge"
+  ],
+  [
+    "Автомобильный мост через реку",
+    "Автомобільний міст через річку",
+    "A road bridge over the river"
+  ],
+  [
+    "Травянистый склон с деревьями",
+    "Трав'янистий схил із деревами",
+    "A grassy slope with trees"
+  ],
+  [
+    "Поле, сельские дворы и дорога",
+    "Поле, сільські обійстя та дорога",
+    "A field, rural homesteads, and a road"
+  ],
+  [
+    "Поле, деревья и дорога сверху",
+    "Поле, дерева й дорога вгорі",
+    "A field, trees, and a road at the top"
+  ],
+  [
+    "Поле, редкие деревья по краям",
+    "Поле, рідкі дерева вздовж країв",
+    "A field with scattered trees along the edges"
+  ],
+  [
+    "Поле, дорога по верхнему краю",
+    "Поле, дорога вздовж верхнього краю",
+    "A field with a road along the upper edge"
+  ],
+  [
+    "Посёлок с огородами и улицами",
+    "Селище з городами та вулицями",
+    "A settlement with vegetable plots and streets"
+  ],
+  [
+    "Пашня и луг с полевой дорогой",
+    "Рілля й лука з польовою дорогою",
+    "Plowed land and meadow with a field road"
+  ],
+  [
+    "Пашня с дорогой и лесополосой",
+    "Рілля з дорогою та лісосмугою",
+    "Plowed land with a road and a shelterbelt"
+  ],
+  [
+    "Пашня, лесная опушка и дорога",
+    "Рілля, узлісся та дорога",
+    "Plowed land, a forest edge, and a road"
+  ],
+  [
+    "Разреженный лес и сеть просек",
+    "Розріджений ліс і мережа просік",
+    "Sparse forest and a network of clearing corridors"
+  ],
+  [
+    "Речная окраина, луг и деревья",
+    "Річкова окраїна, лука та дерева",
+    "Riverside outskirts, a meadow, and trees"
+  ],
+  [
+    "Дома, дворы, деревья и дороги",
+    "Будинки, двори, дерева та дороги",
+    "Houses, yards, trees, and roads"
+  ],
+  [
+    "Старица у края, луг и деревья",
+    "Стариця біля краю, лука та дерева",
+    "An oxbow near the edge, a meadow, and trees"
+  ],
+  [
+    "Северный известняковый карьер",
+    "Північний вапняковий кар'єр",
+    "Northern Limestone Quarry"
+  ],
+  [
+    "лес, промзона, Южный террикон",
+    "ліс, промзона, Південний терикон",
+    "forest, industrial area, Southern Spoil Heap"
+  ],
+  [
+    "дорога, промзона, Южная гряда",
+    "дорога, промзона, Південна гряда",
+    "road, industrial area, Southern Ridge"
+  ],
+  [
+    "Шоссе, луг и группа деревьев",
+    "Шосе, лука та група дерев",
+    "A highway, a meadow, and a group of trees"
+  ],
+  [
+    "Луг и заросший берег протоки",
+    "Лука та зарослий берег протоки",
+    "A meadow and an overgrown channel bank"
+  ],
+  [
+    "Лесная опушка и открытый луг",
+    "Узлісся та відкрита лука",
+    "A forest edge and an open meadow"
+  ],
+  [
+    "Лесная роща, луг и край поля",
+    "Лісовий гай, лука та край поля",
+    "A woodland grove, a meadow, and a field edge"
+  ],
+  [
+    "Посёлок, перекрёсток и дворы",
+    "Селище, перехрестя та двори",
+    "A settlement, a crossroads, and yards"
+  ],
+  [
+    "Луг на склоне лесистой балки",
+    "Лука на схилі залісненої балки",
+    "A meadow on a wooded gully slope"
+  ],
+  [
+    "Посёлок с плотной сетью улиц",
+    "Селище зі щільною мережею вулиць",
+    "A settlement with a dense street network"
+  ],
+  [
+    "Посёлок с садами и огородами",
+    "Селище із садами та городами",
+    "A settlement with orchards and vegetable plots"
+  ],
+  [
+    "Луг и неровная лесная опушка",
+    "Лука та нерівне узлісся",
+    "A meadow and an irregular forest edge"
+  ],
+  [
+    "Луг, редкие деревья и дорога",
+    "Лука, рідкі дерева та дорога",
+    "A meadow, scattered trees, and a road"
+  ],
+  [
+    "Разреженный повреждённый лес",
+    "Розріджений пошкоджений ліс",
+    "Sparse damaged forest"
+  ],
+  [
+    "Лесная опушка, луг и просека",
+    "Узлісся, лука та просіка",
+    "A forest edge, a meadow, and a clearing corridor"
+  ],
+  [
+    "Лес, поляна и прямая просека",
+    "Ліс, галявина та пряма просіка",
+    "Forest, a clearing, and a straight clearing corridor"
+  ],
+  [
+    "Сомкнутый лес с краем поляны",
+    "Зімкнутий ліс із краєм галявини",
+    "Closed-canopy forest with a clearing edge"
+  ],
+  [
+    "Пашня, луг, опушка и деревья",
+    "Рілля, лука, узлісся та дерева",
+    "Plowed land, a meadow, a forest edge, and trees"
+  ],
+  [
+    "Край села, луг, лес и дорога",
+    "Край села, лука, ліс і дорога",
+    "A village edge, a meadow, forest, and a road"
+  ],
+  [
+    "Лесистый северный водораздел",
+    "Лісистий північний вододіл",
+    "Wooded Northern Watershed"
+  ],
+  [
+    "Река и заросший южный берег",
+    "Річка та зарослий південний берег",
+    "A river and an overgrown southern bank"
+  ],
+  [
+    "Пашня с травянистыми краями",
+    "Рілля з трав'янистими краями",
+    "Plowed land with grassy edges"
+  ],
+  [
+    "Пашня, луг и редкие деревья",
+    "Рілля, лука та рідкі дерева",
+    "Plowed land, a meadow, and scattered trees"
+  ],
+  [
+    "Заросшая балка между полями",
+    "Заросла балка між полями",
+    "An overgrown gully between fields"
+  ],
+  [
+    "Заросшая балка у края пашни",
+    "Заросла балка біля краю ріллі",
+    "An overgrown gully beside a plowed-field edge"
+  ],
+  [
+    "Край посёлка, улица и пашня",
+    "Край селища, вулиця та рілля",
+    "A settlement edge, a street, and plowed land"
+  ],
+  [
+    "Посёлок, перекрёсток и сады",
+    "Селище, перехрестя та сади",
+    "A settlement, a crossroads, and orchards"
+  ],
+  [
+    "Сомкнутый лес, край просеки",
+    "Зімкнутий ліс, край просіки",
+    "Closed-canopy forest and a clearing-corridor edge"
+  ],
+  [
+    "Изгиб реки и прибрежный лес",
+    "Вигин річки та прибережний ліс",
+    "A river bend and riverside forest"
+  ],
+  [
+    "Поле, луг, деревья и дорога",
+    "Поле, лука, дерева та дорога",
+    "A field, a meadow, trees, and a road"
+  ],
+  [
+    "Редколесье, поляны и дороги",
+    "Рідколісся, галявини та дороги",
+    "Open woodland, clearings, and roads"
+  ],
+  [
+    "Русло, прибрежный лес и луг",
+    "Русло, прибережний ліс і лука",
+    "A channel, riverside forest, and a meadow"
+  ],
+  [
+    "Луг, лесные группы и дорога",
+    "Лука, групи дерев і дорога",
+    "A meadow, groups of trees, and a road"
+  ],
+  [
+    "Редколесье, поляны и дорога",
+    "Рідколісся, галявини та дорога",
+    "Open woodland, clearings, and a road"
+  ],
+  [
+    "лес, Восточные обрывы шахты",
+    "ліс, Східні урвища шахти",
+    "forest, Eastern Mine Cliffs"
+  ],
+  [
+    "дорога, Равнинная седловина",
+    "дорога, Рівнинна сідловина",
+    "road, Lowland Saddle"
+  ],
+  [
+    "Открытое обработанное поле",
+    "Відкрите оброблене поле",
+    "An open cultivated field"
+  ],
+  [
+    "Луг с отдельными деревьями",
+    "Лука з окремими деревами",
+    "A meadow with isolated trees"
+  ],
+  [
+    "Заросшая балка у края поля",
+    "Заросла балка біля краю поля",
+    "An overgrown gully beside a field edge"
+  ],
+  [
+    "Лесистая балка с просёлком",
+    "Заліснена балка з путівцем",
+    "A wooded gully with a country lane"
+  ],
+  [
+    "Берег пруда, луг и деревья",
+    "Берег ставка, лука та дерева",
+    "A pond bank, a meadow, and trees"
+  ],
+  [
+    "Посёлок, сады и край пашни",
+    "Селище, сади та край ріллі",
+    "A settlement, orchards, and a plowed-field edge"
+  ],
+  [
+    "Луг, перекрёсток и деревья",
+    "Лука, перехрестя та дерева",
+    "A meadow, a crossroads, and trees"
+  ],
+  [
+    "Поля с травянистыми межами",
+    "Поля з трав'янистими межами",
+    "Fields with grassy boundaries"
+  ],
+  [
+    "Дома, дворы, сады и дороги",
+    "Будинки, двори, сади та дороги",
+    "Houses, yards, orchards, and roads"
+  ],
+  [
+    "Плотный лес и край вырубки",
+    "Густий ліс і край вирубки",
+    "Dense forest and a logged-area edge"
+  ],
+  [
+    "Лес с полянами и просеками",
+    "Ліс із галявинами та просіками",
+    "Forest with clearings and clearing corridors"
+  ],
+  [
+    "озеро, лес, Обрывы у озера",
+    "озеро, ліс, Урвища біля озера",
+    "lake, forest, Lakeside Cliffs"
+  ],
+  [
+    "Лес на травянистом склоне",
+    "Ліс на трав'янистому схилі",
+    "Forest on a grassy slope"
+  ],
+  [
+    "Река с каменистой отмелью",
+    "Річка з кам'янистою мілиною",
+    "A river with a stony shoal"
+  ],
+  [
+    "Лес с травянистой поляной",
+    "Ліс із трав'янистою галявиною",
+    "Forest with a grassy clearing"
+  ],
+  [
+    "Поле, лесополоса и дорога",
+    "Поле, лісосмуга та дорога",
+    "A field, a shelterbelt, and a road"
+  ],
+  [
+    "Роща, дорога и край пашни",
+    "Гай, дорога та край ріллі",
+    "A grove, a road, and a plowed-field edge"
+  ],
+  [
+    "Поле с деревьями по межам",
+    "Поле з деревами вздовж меж",
+    "A field with trees along its boundaries"
+  ],
+  [
+    "Лес, просеки и редколесье",
+    "Ліс, просіки та рідколісся",
+    "Forest, clearing corridors, and open woodland"
+  ],
+  [
+    "лес, Южный каменный уступ",
+    "ліс, Південний кам'яний уступ",
+    "forest, Southern Stone Escarpment"
+  ],
+  [
+    "Пашня и грунтовая дорога",
+    "Рілля та ґрунтова дорога",
+    "Plowed land and a dirt road"
+  ],
+  [
+    "Поле с группами деревьев",
+    "Поле з групами дерев",
+    "A field with groups of trees"
+  ],
+  [
+    "Заросшая балка с тропами",
+    "Заросла балка зі стежками",
+    "An overgrown gully with paths"
+  ],
+  [
+    "Поле, луг и край посёлка",
+    "Поле, лука та край селища",
+    "A field, a meadow, and a settlement edge"
+  ],
+  [
+    "Край села, луг и деревья",
+    "Край села, лука та дерева",
+    "A village edge, a meadow, and trees"
+  ],
+  [
+    "Луг, деревья и край леса",
+    "Лука, дерева та край лісу",
+    "A meadow, trees, and a forest edge"
+  ],
+  [
+    "Восточная скальная гряда",
+    "Східна скельна гряда",
+    "Eastern Rocky Ridge"
+  ],
+  [
+    "промзона, Южный террикон",
+    "промзона, Південний терикон",
+    "industrial area, Southern Spoil Heap"
+  ],
+  [
+    "дорога, лес, Южная гряда",
+    "дорога, ліс, Південна гряда",
+    "road, forest, Southern Ridge"
+  ],
+  [
+    "Поле и узкая лесополоса",
+    "Поле та вузька лісосмуга",
+    "A field and a narrow shelterbelt"
+  ],
+  [
+    "Поле у посёлка с садами",
+    "Поле біля селища із садами",
+    "A field beside a settlement with orchards"
+  ],
+  [
+    "Луг с группами деревьев",
+    "Лука з групами дерев",
+    "A meadow with groups of trees"
+  ],
+  [
+    "Пашня, дорога и деревья",
+    "Рілля, дорога та дерева",
+    "Plowed land, a road, and trees"
+  ],
+  [
+    "Пашня и луг с деревьями",
+    "Рілля й лука з деревами",
+    "Plowed land and meadow with trees"
+  ],
+  [
+    "Лесистый уступ и поляны",
+    "Лісистий уступ і галявини",
+    "A wooded escarpment and clearings"
+  ],
+  [
+    "Северо-восточная опушка",
+    "Північно-східне узлісся",
+    "Northeastern Forest Edge"
+  ],
+  [
+    "Лес и примыкающее поле",
+    "Ліс і прилегле поле",
+    "Forest and an adjoining field"
+  ],
+  [
+    "Шоссе, луг и кустарник",
+    "Шосе, лука та чагарник",
+    "A highway, a meadow, and shrubs"
+  ],
+  [
+    "Луг с полевыми колеями",
+    "Лука з польовими коліями",
+    "A meadow with field tracks"
+  ],
+  [
+    "Посёлок, дорога и сады",
+    "Селище, дорога та сади",
+    "A settlement, a road, and orchards"
+  ],
+  [
+    "Посёлок, дорога и поле",
+    "Селище, дорога та поле",
+    "A settlement, a road, and a field"
+  ],
+  [
+    "Лес с открытой поляной",
+    "Ліс із відкритою галявиною",
+    "Forest with an open clearing"
+  ],
+  [
+    "Западная лесная полоса",
+    "Західна лісосмуга",
+    "Western Shelterbelt"
+  ],
+  [
+    "Старая породная насыпь",
+    "Старий породний насип",
+    "Old Rock Embankment"
+  ],
+  [
+    "Руины рабочего посёлка",
+    "Руїни робітничого селища",
+    "Workers' Settlement Ruins"
+  ],
+  [
+    "Восточные обрывы шахты",
+    "Східні урвища шахти",
+    "Eastern Mine Cliffs"
+  ],
+  [
+    "застройка, Южная гряда",
+    "забудова, Південна гряда",
+    "buildings, Southern Ridge"
+  ],
+  [
+    "Пашня и шоссе по краю",
+    "Рілля та шосе вздовж краю",
+    "Plowed land and a highway along the edge"
+  ],
+  [
+    "Поле у лесистой балки",
+    "Поле біля залісненої балки",
+    "A field beside a wooded gully"
+  ],
+  [
+    "Посёлок, дворы и сады",
+    "Селище, двори та сади",
+    "A settlement, yards, and orchards"
+  ],
+  [
+    "Затопленная выработка",
+    "Затоплена виробка",
+    "Flooded Excavation"
+  ],
+  [
+    "Северная озёрная роща",
+    "Північний озерний гай",
+    "Northern Lakeside Grove"
+  ],
+  [
+    "дорога, лес, промзона",
+    "дорога, ліс, промзона",
+    "road, forest, industrial area"
+  ],
+  [
+    "промзона, Южная гряда",
+    "промзона, Південна гряда",
+    "industrial area, Southern Ridge"
+  ],
+  [
+    "Густой лес с поляной",
+    "Густий ліс із галявиною",
+    "Dense forest with a clearing"
+  ],
+  [
+    "Восточная лесополоса",
+    "Східна лісосмуга",
+    "Eastern Shelterbelt"
+  ],
+  [
+    "Известняковые уступы",
+    "Вапнякові уступи",
+    "Limestone Ledges"
+  ],
+  [
+    "Руины каменной фермы",
+    "Руїни кам'яної ферми",
+    "Stone Farm Ruins"
+  ],
+  [
+    "Южный каменный уступ",
+    "Південний кам'яний уступ",
+    "Southern Stone Escarpment"
+  ],
+  [
+    "Посёлок вдоль улицы",
+    "Селище вздовж вулиці",
+    "A settlement along a street"
+  ],
+  [
+    "Разрушенный посёлок",
+    "Зруйноване селище",
+    "Ruined Settlement"
+  ],
+  [
+    "Юго-западная опушка",
+    "Південно-західне узлісся",
+    "Southwestern Forest Edge"
+  ],
+  [
+    "Лес в боковой балке",
+    "Ліс у бічній балці",
+    "Forest in a side gully"
+  ],
+  [
+    "Равнинная седловина",
+    "Рівнинна сідловина",
+    "Lowland Saddle"
+  ],
+  [
+    "дорога, Южная гряда",
+    "дорога, Південна гряда",
+    "road, Southern Ridge"
+  ],
+  [
+    "Заболоченный берег",
+    "Заболочений берег",
+    "Marshy Bank"
+  ],
+  [
+    "Скальная выработка",
+    "Скельна виробка",
+    "Rock Excavation"
+  ],
+  [
+    "Южная лесная балка",
+    "Південна лісова балка",
+    "Southern Forest Gully"
+  ],
+  [
+    "Степная лесополоса",
+    "Степова лісосмуга",
+    "Steppe Shelterbelt"
+  ],
+  [
+    "Сосновый водосбор",
+    "Сосновий водозбір",
+    "Pine Catchment"
+  ],
+  [
+    "Юго-восточный лес",
+    "Південно-східний ліс",
+    "Southeastern Forest"
+  ],
+  [
+    "Фермерская высота",
+    "Фермерська висота",
+    "Farm Hill"
+  ],
+  [
+    "Затопленная шахта",
+    "Затоплена шахта",
+    "Flooded Mine"
+  ],
+  [
+    "Восточный посёлок",
+    "Східне селище",
+    "Eastern Settlement"
+  ],
+  [
+    "дорога, застройка",
+    "дорога, забудова",
+    "road, buildings"
+  ],
+  [
+    "река, дорога, лес",
+    "річка, дорога, ліс",
+    "river, road, forest"
+  ],
+  [
+    "Карьерная бровка",
+    "Кар'єрна бровка",
+    "Quarry Rim"
+  ],
+  [
+    "Северный посёлок",
+    "Північне селище",
+    "Northern Settlement"
+  ],
+  [
+    "Шахтный террикон",
+    "Шахтний терикон",
+    "Mine Spoil Heap"
+  ],
+  [
+    "Сосновый участок",
+    "Соснова ділянка",
+    "Pine Area"
+  ],
+  [
+    "Шахтёрское озеро",
+    "Шахтарське озеро",
+    "Miners' Lake"
+  ],
+  [
+    "Степной террикон",
+    "Степовий терикон",
+    "Steppe Spoil Heap"
+  ],
+  [
+    "дорога, промзона",
+    "дорога, промзона",
+    "road, industrial area"
+  ],
+  [
+    "Карьерное озеро",
+    "Кар'єрне озеро",
+    "Quarry Lake"
+  ],
+  [
+    "Сосновая высота",
+    "Соснова висота",
+    "Pine Hill"
+  ],
+  [
+    "Северная опушка",
+    "Північне узлісся",
+    "Northern Forest Edge"
+  ],
+  [
+    "Каменная высота",
+    "Кам'яна висота",
+    "Stone Hill"
+  ],
+  [
+    "Шахтёрские сады",
+    "Шахтарські сади",
+    "Miners' Orchards"
+  ],
+  [
+    "Пруд отстойника",
+    "Ставок відстійника",
+    "Settling Pond"
+  ],
+  [
+    "Рабочий квартал",
+    "Робітничий квартал",
+    "Workers' Quarter"
+  ],
+  [
+    "Степной разъезд",
+    "Степовий роз'їзд",
+    "Steppe Siding"
+  ],
+  [
+    "Степной посёлок",
+    "Степове селище",
+    "Steppe Settlement"
+  ],
+  [
+    "река, застройка",
+    "річка, забудова",
+    "river, buildings"
+  ],
+  [
+    "Открытая степь",
+    "Відкритий степ",
+    "Open Steppe"
+  ],
+  [
+    "Меловой карьер",
+    "Крейдяний кар'єр",
+    "Chalk Quarry"
+  ],
+  [
+    "Лесная окраина",
+    "Лісова окраїна",
+    "Woodland Outskirts"
+  ],
+  [
+    "Дробильный цех",
+    "Дробильний цех",
+    "Crushing Plant"
+  ],
+  [
+    "Заросшая балка",
+    "Заросла балка",
+    "Overgrown Gully"
+  ],
+  [
+    "Разбитый хутор",
+    "Зруйнований хутір",
+    "Ruined Hamlet"
+  ],
+  [
+    "лес, застройка",
+    "ліс, забудова",
+    "forest, buildings"
+  ],
+  [
+    "Пахотное поле",
+    "Орне поле",
+    "Arable Field"
+  ],
+  [
+    "Пахотные поля",
+    "Орні поля",
+    "Arable Fields"
+  ],
+  [
+    "Сортировочная",
+    "Сортувальна",
+    "Marshalling Yard"
+  ],
+  [
+    "Южный посёлок",
+    "Південне селище",
+    "Southern Settlement"
+  ],
+  [
+    "Меловая гряда",
+    "Крейдяна гряда",
+    "Chalk Ridge"
+  ],
+  [
+    "Заросшие сады",
+    "Зарослі сади",
+    "Overgrown Orchards"
+  ],
+  [
+    "Боковая балка",
+    "Бічна балка",
+    "Side Gully"
+  ],
+  [
+    "Лес и поляна",
+    "Ліс і галявина",
+    "Forest and Clearing"
+  ],
+  [
+    "Лесной ручей",
+    "Лісовий струмок",
+    "Forest Stream"
+  ],
+  [
+    "Река в пойме",
+    "Річка в заплаві",
+    "Floodplain River"
+  ],
+  [
+    "Лесная балка",
+    "Лісова балка",
+    "Forest Gully"
+  ],
+  [
+    "Южная опушка",
+    "Південне узлісся",
+    "Southern Forest Edge"
+  ],
+  [
+    "Степной пруд",
+    "Степовий ставок",
+    "Steppe Pond"
+  ],
+  [
+    "Мост и пойма",
+    "Міст і заплава",
+    "Bridge and Floodplain"
+  ],
+  [
+    "Южный хутор",
+    "Південний хутір",
+    "Southern Hamlet"
+  ],
+  [
+    "дорога, лес",
+    "дорога, ліс",
+    "road, forest"
+  ],
+  [
+    "Южный уступ",
+    "Південний уступ",
+    "Southern Escarpment"
+  ],
+  [
+    "Густой лес",
+    "Густий ліс",
+    "Dense Forest"
+  ],
+  [
+    "Лесополоса",
+    "Лісосмуга",
+    "Shelterbelt"
+  ],
+  [
+    "озеро, лес",
+    "озеро, ліс",
+    "lake, forest"
+  ],
+  [
+    "река, мост",
+    "річка, міст",
+    "river, bridge"
+  ],
+  [
+    "Проход",
+    "Прохід",
+    "Passage"
+  ],
+  [
+    "Пашня",
+    "Рілля",
+    "Plowed Land"
+  ],
+  [
+    "РО 02",
+    "РО 02",
+    "DA 02"
+  ],
+  [
+    "РО 03",
+    "РО 03",
+    "DA 03"
+  ],
+  [
+    "РО 05",
+    "РО 05",
+    "DA 05"
+  ],
+  [
+    "РО 07",
+    "РО 07",
+    "DA 07"
+  ],
+  [
+    "РО 09",
+    "РО 09",
+    "DA 09"
+  ]
+]

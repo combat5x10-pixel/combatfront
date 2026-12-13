@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="КОМБАТ" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-commander-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-commander.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>КОМБАТ: Сектор 5×10</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #0a0a0a;
+        overflow: hidden;
+        touch-action: pan-x pan-y pinch-zoom;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        display: block;
+      }
+      body > canvas { touch-action: none; }
+
+      /* Mandatory account gate */
+      #auth-gate {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        overflow: auto;
+        touch-action: pan-y pinch-zoom;
+        color: #eef3f6;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          linear-gradient(180deg, rgba(5, 11, 14, 0.76), rgba(5, 10, 12, 0.96)),
+          radial-gradient(circle at 62% 24%, #34434a 0, #172126 26%, #070b0d 68%);
+        align-items: center;
+        justify-content: center;
+        padding:
+          calc(28px + env(safe-area-inset-top))
+          max(24px, env(safe-area-inset-right))
+          calc(28px + env(safe-area-inset-bottom))
+          max(24px, env(safe-area-inset-left));
+      }
+      .auth-shell {
+        width: min(430px, 100%);
+        min-height: min(760px, calc(100dvh - 56px));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid rgba(176, 197, 205, 0.25);
+        background: linear-gradient(180deg, rgba(13, 21, 24, 0.92), rgba(7, 12, 14, 0.98));
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), inset 0 1px rgba(255,255,255,.04);
+        padding: 32px 28px 26px;
+      }
+      .auth-brandline { display:flex; align-items:center; gap:12px; letter-spacing:.18em; font-size:12px; color:#9aa9af; }
+      .auth-mark { width:26px; height:26px; border:1px solid #8da0a8; transform:rotate(45deg); position:relative; }
+      .auth-mark::after { content:""; position:absolute; inset:6px; border:1px solid #cf8f42; }
+      .auth-main { margin: 70px 0 52px; }
+      .auth-kicker { color:#cf8f42; font-size:12px; letter-spacing:.24em; margin-bottom:14px; }
+      .auth-main h1 { font: 600 clamp(40px, 13vw, 64px)/.95 Georgia, serif; letter-spacing:.035em; }
+      .auth-main h1 span { display:block; color:#91a2a9; font: 400 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.16em; margin-top:16px; }
+      .auth-rule { height:1px; background:linear-gradient(90deg,#cf8f42,rgba(207,143,66,0)); margin:28px 0; }
+      .auth-copy { color:#aab5ba; line-height:1.6; font-size:15px; max-width:34ch; }
+      #auth-google-btn {
+        width:100%; min-height:58px; border:1px solid #d7e0e3; background:#e8edef; color:#0b1114;
+        font-weight:700; letter-spacing:.08em; font-size:13px; cursor:pointer; touch-action:manipulation;
+      }
+      #auth-google-btn:disabled { opacity:.58; cursor:wait; }
+      #auth-status { min-height:40px; padding-top:12px; color:#8d9aa0; font-size:13px; line-height:1.4; text-align:center; }
+      #auth-status[data-state="error"] { color:#df9d7b; }
+      .auth-foot { border-top:1px solid rgba(176,197,205,.16); padding-top:16px; display:flex; justify-content:space-between; color:#718087; font-size:10px; letter-spacing:.12em; }
+
+      /* Portrait lock overlay */
+      #portrait-warning {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #0a0a0a;
+        color: #fff;
+        font-size: 22px;
+        font-family: sans-serif;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        z-index: 1000;
+        line-height: 2;
+      }
+      @media (orientation: landscape) {
+        #portrait-warning {
+          display: flex;
+        }
+      }
+      body.landscape-ok #portrait-warning,
+      body.scene-lobby   #portrait-warning,
+      body.scene-waiting #portrait-warning,
+      body.scene-end     #portrait-warning {
+        display: none !important;
+      }
+
+      /* Nickname overlay */
+      #nickname-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+        z-index: 110;
+      }
+      #nickname-overlay p {
+        color: #aaa;
+        font-size: 14px;
+        font-family: sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      #nickname-input {
+        font-size: 28px;
+        text-align: center;
+        width: 280px;
+        padding: 14px 12px;
+        border: 2px solid #333;
+        background: #111;
+        color: #fff;
+        outline: none;
+        font-family: sans-serif;
+        border-radius: 2px;
+        transition: border-color 0.2s;
+      }
+      #nickname-input:focus { border-color: #4aaeff; }
+      #nickname-input.input-error { border-color: #ff5555; }
+      #nickname-save-btn {
+        background: #4aaeff;
+        color: #000;
+      }
+      #nickname-cancel-btn {
+        background: #333;
+        color: #fff;
+      }
+
+      /* Room code input overlay (for join flow) */
+      #room-input-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+        z-index: 100;
+      }
+      #room-input-overlay p {
+        color: #fff;
+        font-size: 20px;
+        font-family: sans-serif;
+      }
+      #room-code-input {
+        font-size: 36px;
+        text-align: center;
+        text-transform: uppercase;
+        width: 180px;
+        padding: 12px 8px;
+        border: 2px solid #4aaeff;
+        background: #111;
+        color: #fff;
+        letter-spacing: 10px;
+        outline: none;
+      }
+      .overlay-btn {
+        font-size: 18px;
+        padding: 12px 36px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        font-family: sans-serif;
+      }
+      #room-join-btn {
+        background: #4aaeff;
+        color: #000;
+      }
+      #room-cancel-btn {
+        background: #333;
+        color: #fff;
+      }
+
+      /* Floating UI buttons (top-right) */
+      #ui-buttons {
+        position: fixed;
+        top: calc(16px + env(safe-area-inset-top));
+        right: calc(16px + env(safe-area-inset-right));
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        z-index: 50;
+      }
+      #qr-btn,
+      #fullscreen-btn {
+        display: none;
+        width: 52px;
+        height: 52px;
+        background: #1e1e1e;
+        border: 1px solid #444;
+        border-radius: 8px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      #qr-btn:active,
+      #fullscreen-btn:active {
+        background: #333;
+      }
+      #qr-btn svg,
+      #fullscreen-btn svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      /* Waiting rooms list overlay (shown on "Join" click) */
+      #room-list-panel {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        flex-direction: column;
+        z-index: 100;
+      }
+      #room-list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding:
+          calc(20px + env(safe-area-inset-top))
+          max(20px, env(safe-area-inset-right))
+          12px
+          max(20px, env(safe-area-inset-left));
+        flex-shrink: 0;
+        border-bottom: 1px solid #1e1e1e;
+      }
+      #room-list-title {
+        font-size: 18px;
+        font-family: sans-serif;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      #room-list-close {
+        background: none;
+        border: none;
+        color: #666;
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 4px;
+      }
+      #room-list-close:active { color: #aaa; }
+      #room-list-items {
+        overflow-y: auto;
+        flex: 1;
+      }
+      .room-list-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 20px;
+        border-bottom: 1px solid #1a1a1a;
+        gap: 12px;
+      }
+      .room-list-code {
+        font-family: monospace;
+        font-size: 24px;
+        color: #4aaeff;
+        letter-spacing: 4px;
+        flex-shrink: 0;
+      }
+      .room-list-nick {
+        flex: 1;
+        font-size: 14px;
+        color: #888;
+        font-family: sans-serif;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .room-list-age {
+        font-size: 12px;
+        color: #555;
+        font-family: sans-serif;
+        white-space: nowrap;
+      }
+      .room-list-join {
+        background: #4aaeff;
+        border: none;
+        color: #000;
+        font-size: 14px;
+        font-weight: bold;
+        font-family: sans-serif;
+        padding: 9px 18px;
+        border-radius: 4px;
+        cursor: pointer;
+        min-height: 44px;
+        white-space: nowrap;
+      }
+      .room-list-join:active { background: #3388bb; }
+      .room-list-badge {
+        font-size: 11px;
+        font-family: monospace;
+        font-weight: bold;
+        padding: 2px 6px;
+        border-radius: 3px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .room-list-badge.m1 { background: #1a2e40; color: #4aaeff; }
+      .room-list-badge.m2 { background: #1a2e1a; color: #4af84a; }
+      .room-list-badge.map { background: #20251d; color: #a9c58d; }
+      #room-list-empty {
+        padding: 40px 20px;
+        font-size: 15px;
+        font-family: sans-serif;
+        color: #444;
+        text-align: center;
+      }
+      #room-list-footer {
+        flex-shrink: 0;
+        padding:
+          16px
+          max(20px, env(safe-area-inset-right))
+          calc(16px + env(safe-area-inset-bottom))
+          max(20px, env(safe-area-inset-left));
+        border-top: 1px solid #1e1e1e;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      #room-manual-btn {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        color: #888;
+        font-size: 15px;
+        font-family: sans-serif;
+        padding: 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      #room-manual-btn:active { background: #2a2a2a; }
+
+      /* Battlefield selection in lobby */
+      #map-selector {
+        display: none;
+        position: fixed;
+        left: var(--lobby-map-left, 50px);
+        top: var(--lobby-map-top, 300px);
+        width: 440px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        z-index: 45;
+        transform: scale(var(--game-frame-scale, 1));
+        transform-origin: top left;
+      }
+      .map-selector-title {
+        grid-column: 1 / -1;
+        color: #67717a;
+        font: 12px/1.2 monospace;
+        letter-spacing: 1.4px;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      .map-card {
+        appearance: none;
+        min-width: 0;
+        height: 112px;
+        padding: 0;
+        overflow: hidden;
+        background: #101315;
+        border: 1px solid #30373d;
+        border-radius: 8px;
+        color: #c9d0d5;
+        cursor: pointer;
+        text-align: left;
+        font-family: sans-serif;
+        transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+      }
+      .map-card:active { transform: translateY(1px); }
+      .map-card.active {
+        border-color: #4aaeff;
+        box-shadow: 0 0 0 1px #4aaeff55, inset 0 -22px 32px #07131e;
+      }
+      .map-card-preview {
+        display: block;
+        height: 64px;
+        background-color: #222;
+        background-position: center 48%;
+        background-size: cover;
+        border-bottom: 1px solid #292f34;
+        filter: saturate(0.82) contrast(1.08);
+      }
+      .map-card.active .map-card-preview { filter: saturate(1) contrast(1.1); }
+      .map-card-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 7px 9px;
+      }
+      .map-card-name {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      .map-card-meta {
+        color: #707980;
+        font: 11px/1.25 monospace;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* PWA install banner */
+      #pwa-prompt {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 65;
+        background: #1a1a1a;
+        border-top: 1px solid #2a2a2a;
+        padding:
+          14px
+          max(16px, env(safe-area-inset-right))
+          calc(14px + env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+      }
+      #pwa-prompt.visible {
+        transform: translateY(0);
+      }
+      body:not(.scene-lobby) #pwa-prompt {
+        display: none !important;
+      }
+      body.scene-lobby #pwa-prompt {
+        top: max(8px, env(safe-area-inset-top));
+        bottom: auto;
+        left: 50%;
+        right: auto;
+        width: min(512px, calc(100vw - 16px));
+        transform: translate(-50%, -125%);
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      body.scene-lobby #pwa-prompt.visible {
+        transform: translate(-50%, 0);
+      }
+      #pwa-prompt-icon {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        background: #4aaeff22;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #pwa-prompt-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      #pwa-prompt-text {
+        flex: 1;
+        color: #ccc;
+        font-size: 13px;
+        font-family: sans-serif;
+        line-height: 1.4;
+      }
+      #pwa-prompt-text b {
+        color: #fff;
+      }
+      #pwa-install-btn {
+        flex-shrink: 0;
+        background: #4aaeff;
+        color: #000;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: bold;
+        font-family: sans-serif;
+        cursor: pointer;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      #pwa-dismiss-btn {
+        flex-shrink: 0;
+        background: none;
+        border: none;
+        color: #666;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 4px;
+      }
+      #pwa-dismiss-btn:hover {
+        color: #aaa;
+      }
+
+      /* Mechanic 2 top HUD bar (landscape) */
+      #hud-m2 {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 44px;
+        background: rgba(10, 10, 10, 0.92);
+        border-bottom: 1px solid #1a3050;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 8px;
+        gap: 6px;
+        z-index: 60;
+        backdrop-filter: blur(4px);
+      }
+      .m2-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 28px;
+      }
+      .m2-label {
+        font-size: 7px;
+        color: #6a8aaa;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        font-family: sans-serif;
+      }
+      .m2-val {
+        font-size: 13px;
+        font-weight: bold;
+        font-family: monospace;
+        margin-top: 1px;
+      }
+      #m2-timer { color: #fc0; }
+      #m2-my-troops { color: #4af; }
+      #m2-opp-troops { color: #f55; }
+      #m2-hp { color: #fff; font-size: 11px; }
+      #m2-supply { color: #9cf; }
+      #m2-kills { color: #4f8; }
+      #m2-art.m2-art-ready     { color: #4f4; }
+      #m2-art.m2-art-reloading { color: #f44; }
+
+      /* Troop percent dropdown inside hud-m2 */
+      .m2-pct-wrap {
+        position: relative;
+      }
+      #m2-pct-btn {
+        background: none;
+        border: 1px solid #1a3a5a;
+        border-radius: 3px;
+        color: #9cf;
+        font-size: 12px;
+        font-family: monospace;
+        font-weight: bold;
+        padding: 2px 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+      #m2-pct-btn:active { background: #1a3050; }
+      #m2-pct-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(8, 14, 22, 0.97);
+        border: 1px solid #1a3050;
+        border-radius: 4px;
+        flex-direction: column;
+        z-index: 300;
+        min-width: 56px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+        overflow: hidden;
+      }
+      #m2-pct-dropdown.open { display: flex; }
+      .m2-pct-opt {
+        background: none;
+        border: none;
+        border-bottom: 1px solid #0d1e30;
+        color: #7ab;
+        font-size: 13px;
+        font-family: monospace;
+        padding: 7px 10px;
+        cursor: pointer;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .m2-pct-opt:last-child { border-bottom: none; }
+      .m2-pct-opt:active { background: #1a3050; }
+      .m2-pct-opt.active { color: #4af; font-weight: bold; }
+
+      /* Troop percent panel (shown during game) */
+      #troop-panel {
+        display: none;
+        position: fixed;
+        top: var(--game-bottom-panel-top, calc(100vh - 52px));
+        bottom: auto;
+        left: var(--game-frame-left, 0);
+        right: auto;
+        width: var(--game-frame-width, 100vw);
+        height: calc(58px + var(--game-safe-bottom, 0px));
+        background: rgba(10, 10, 10, 0.82);
+        border-top: 1px solid #222;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0 8px var(--game-safe-bottom, 0px);
+        z-index: 60;
+        backdrop-filter: blur(4px);
+        transform: none;
+      }
+      .troop-panel-content {
+        width: 100%;
+        height: 58px;
+        display: grid;
+        grid-template-columns: minmax(48px, 0.72fr) repeat(4, minmax(0, 1fr));
+        align-items: center;
+        gap: clamp(4px, 1.4vw, 8px);
+      }
+      .pct-btn {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        background: #1e1e1e;
+        border: 1px solid #333;
+        color: #888;
+        font-size: clamp(15px, 4.2vw, 18px);
+        font-family: monospace;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .pct-btn.active {
+        background: #4aaeff22;
+        border-color: #4aaeff;
+        color: #4aaeff;
+        font-weight: bold;
+      }
+      .pct-btn:active {
+        background: #2a2a2a;
+      }
+
+      /* Top game bar (shown during game, above the field) */
+      #top-bar {
+        display: none; position: fixed;
+        top: var(--game-frame-top, 0); left: var(--game-frame-left, 0);
+        width: var(--game-logical-width, 540px); height: 108px;
+        background: #0b1416; border-bottom: 1px solid #33474c;
+        flex-direction: column; z-index: 60;
+        transform: scale(var(--game-frame-scale, 1)); transform-origin: top left;
+      }
+      .battle-status-row { display:flex; align-items:center; height:44px; padding:0 108px 0 10px; }
+      .battle-score { display:grid; grid-template-columns:88px 1fr 1fr 1fr; align-items:center; height:32px; padding:0 12px; gap:8px; font:24px sans-serif; white-space:nowrap; }
+      .battle-score small { font-size:21px; color:#a8b9bd; }
+      .battle-score.own { color:#75c7ff; }
+      .battle-score.enemy { color:#ff9388; }
+      .battle-score #top-opp-troops { font:inherit; }
+      .battle-score strong { font-variant-numeric:tabular-nums; }
+      #game-command-notice {
+        display: none;
+        position: fixed;
+        top: calc(var(--game-frame-top, 0px) + 54px);
+        left: 50%;
+        z-index: 75;
+        max-width: min(86vw, 430px);
+        padding: 9px 13px;
+        transform: translateX(-50%);
+        border: 1px solid rgba(105, 209, 237, .58);
+        border-radius: 4px;
+        background: rgba(4, 15, 17, .92);
+        color: #e8efec;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, .44);
+        font: 700 13px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        text-align: center;
+        pointer-events: none;
+      }
+      #game-command-notice.error { border-color: rgba(216, 132, 115, .72); color: #f0c6bd; }
+
+
+      /* Left: opponent status */
+      #top-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+      #opponent-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #444;
+        flex-shrink: 0;
+        transition: background 0.3s;
+      }
+      #opponent-status-dot.online { background: #22cc66; }
+      #opponent-status-dot.reconnecting {
+        background: #ffaa00;
+        animation: status-pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes status-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.2; }
+      }
+      #opponent-status-name {
+        font-size: 18px;
+        color: #aaa;
+        font-family: sans-serif;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 90px;
+      }
+      #opponent-leave-btn {
+        display: none;
+        background: none;
+        border: 1px solid #444;
+        color: #777;
+        font-size: 10px;
+        font-family: sans-serif;
+        padding: 3px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      #opponent-leave-btn:active { background: #222; }
+
+      /* Center: timer */
+      #top-timer {
+        font-size: 26px;
+        font-family: monospace;
+        color: #ccc;
+        text-align: center;
+        min-width: 52px;
+        flex-shrink: 0;
+      }
+
+      /* Right: opponent troops + art */
+      #top-bar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 0;
+      }
+      #top-opp-troops {
+        font-size: 20px;
+        font-family: monospace;
+        color: #f77;
+        min-width: 32px;
+        text-align: right;
+      }
+      #top-opp-art {
+        font-size: 18px;
+        font-family: monospace;
+        min-width: 28px;
+        text-align: right;
+      }
+      #top-opp-art.art-ready  { color: #4f4; }
+      #top-opp-art.art-observed { color: #d8c28a; }
+      #top-opp-art.art-reloading { color: #f44; }
+
+      /* Bottom info strip inside troop panel */
+      #bottom-info {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        padding-right: 6px;
+        border-right: 1px solid #2a2a2a;
+        margin-right: 0;
+      }
+      #bottom-my-troops {
+        font-size: clamp(15px, 4vw, 18px);
+        font-family: monospace;
+        color: #4af;
+        min-width: 24px;
+      }
+      #bottom-my-art {
+        font-size: 14px;
+        font-family: monospace;
+        min-width: 18px;
+      }
+      #bottom-my-art.art-ready  { color: #4f4; }
+      #bottom-my-art.art-reloading { color: #f44; }
+
+      /* Mechanic help overlay */
+      #mechanic-help-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.96);
+        flex-direction: column;
+        z-index: 120;
+      }
+      #mechanic-help-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px 12px;
+        flex-shrink: 0;
+        border-bottom: 1px solid #1e1e1e;
+      }
+      #mechanic-help-title {
+        font-size: 15px;
+        font-family: sans-serif;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+      #mechanic-help-close {
+        background: none;
+        border: none;
+        color: #555;
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 4px;
+      }
+      #mechanic-help-close:active { color: #aaa; }
+      #mechanic-help-body {
+        overflow-y: auto;
+        flex: 1;
+        padding: 4px 0 24px;
+      }
+      .help-section {
+        padding: 16px 20px 8px;
+        border-bottom: 1px solid #141414;
+      }
+      .help-section h3 {
+        font-size: 13px;
+        font-family: sans-serif;
+        color: #4aaeff;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 10px;
+      }
+      .help-section p {
+        font-size: 14px;
+        font-family: sans-serif;
+        color: #aaa;
+        line-height: 1.5;
+        margin-bottom: 6px;
+      }
+      .help-section b { color: #ddd; }
+      .help-pre {
+        font-size: 11px;
+        font-family: monospace;
+        color: #666;
+        background: #0d0d0d;
+        border: 1px solid #1a1a1a;
+        border-radius: 4px;
+        padding: 10px 12px;
+        line-height: 1.6;
+        white-space: pre;
+        overflow-x: auto;
+        margin-top: 8px;
+      }
+      .help-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        font-family: sans-serif;
+        margin-top: 4px;
+      }
+      .help-table th {
+        color: #555;
+        font-weight: normal;
+        text-align: left;
+        padding: 4px 8px 4px 0;
+        border-bottom: 1px solid #1a1a1a;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .help-table td {
+        color: #999;
+        padding: 6px 8px 6px 0;
+        border-bottom: 1px solid #111;
+        vertical-align: top;
+        line-height: 1.4;
+      }
+      .help-table td:first-child { color: #ccc; white-space: nowrap; padding-right: 16px; }
+      .help-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .help-list li {
+        font-size: 14px;
+        font-family: sans-serif;
+        color: #999;
+        line-height: 1.4;
+        padding-left: 14px;
+        position: relative;
+      }
+      .help-list li::before {
+        content: '–';
+        position: absolute;
+        left: 0;
+        color: #444;
+      }
+      .help-list li b { color: #ddd; }
+      .help-hint {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #555;
+        font-style: italic;
+      }
+
+      /* Mechanic 2 end overlay */
+      #m2-end-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 500;
+        padding: 16px;
+        overflow-y: auto;
+      }
+      #m2-end-card {
+        width: 100%;
+        max-width: 480px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      #m2-end-result {
+        font-size: 36px;
+        font-family: sans-serif;
+        font-weight: bold;
+        text-align: center;
+        letter-spacing: 2px;
+        padding: 18px 0 4px;
+      }
+      #m2-end-reason {
+        font-size: 12px;
+        font-family: sans-serif;
+        color: #555;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding-bottom: 16px;
+      }
+      #m2-end-time {
+        font-size: 13px;
+        font-family: monospace;
+        color: #666;
+        text-align: center;
+        padding-bottom: 20px;
+      }
+      .m2-end-section {
+        border-top: 1px solid #1a1a1a;
+        padding: 14px 0 4px;
+      }
+      .m2-end-section-title {
+        font-size: 10px;
+        font-family: sans-serif;
+        color: #444;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding-bottom: 10px;
+      }
+      .m2-end-row {
+        display: flex;
+        align-items: center;
+        padding: 5px 0;
+        gap: 8px;
+      }
+      .m2-end-row-label {
+        flex: 1;
+        font-size: 13px;
+        font-family: sans-serif;
+        color: #666;
+      }
+      .m2-end-val {
+        font-size: 14px;
+        font-family: monospace;
+        font-weight: bold;
+        min-width: 36px;
+        text-align: right;
+      }
+      .m2-end-val.blue { color: #4af; }
+      .m2-end-val.red  { color: #f55; }
+      .m2-end-val.neutral { color: #aaa; }
+      .m2-end-sep {
+        font-size: 11px;
+        color: #333;
+        padding: 0 4px;
+      }
+      #m2-end-to-lobby {
+        margin-top: 20px;
+        width: 100%;
+        padding: 15px;
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 4px;
+        color: #fff;
+        font-size: 16px;
+        font-family: sans-serif;
+        cursor: pointer;
+        text-align: center;
+      }
+      #m2-end-to-lobby:active { background: #1a1a1a; }
+
+      /* Game menu button (shown during game) */
+      #game-menu-btn {
+        display: none;
+        position: fixed;
+        top: var(--game-frame-top, 0);
+        left: calc(var(--game-frame-left, 0px) + var(--game-frame-width, 100vw) - 52px);
+        right: auto;
+        width: 52px;
+        height: 44px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        z-index: 70;
+        color: #aaa;
+        font-size: 24px;
+        letter-spacing: -1px;
+        padding: 0;
+        transform: none;
+      }
+      #game-menu-btn:active { color: #fff; }
+
+      /* Game menu overlay */
+      #game-menu-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 14px;
+        z-index: 400;
+      }
+      #game-menu-overlay h2 {
+        color: #999;
+        font-size: 13px;
+        font-family: sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+      }
+      #game-menu-continue {
+        width: 220px;
+        padding: 16px;
+        background: #1a1a1a;
+        border: 1px solid #444;
+        border-radius: 4px;
+        color: #fff;
+        font-size: 17px;
+        font-family: sans-serif;
+        cursor: pointer;
+      }
+      #game-menu-continue:active { background: #252525; }
+      #game-menu-exit {
+        width: 220px;
+        padding: 16px;
+        background: #1a0808;
+        border: 1px solid #7a2020;
+        border-radius: 4px;
+        color: #ff6060;
+        font-size: 17px;
+        font-family: sans-serif;
+        cursor: pointer;
+      }
+      #game-menu-exit:active { background: #220e0e; }
+
+      /* QR overlay */
+      #qr-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 20px;
+        z-index: 200;
+      }
+      #qr-overlay p {
+        color: #aaa;
+        font-size: 14px;
+        font-family: sans-serif;
+        max-width: 300px;
+        text-align: center;
+        word-break: break-all;
+      }
+      #qr-canvas {
+        border-radius: 8px;
+      }
+      #qr-close-btn {
+        font-size: 16px;
+        padding: 10px 32px;
+        border: none;
+        background: #333;
+        color: #fff;
+        cursor: pointer;
+        font-family: sans-serif;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="command-ui" aria-live="polite"></div>
+    <div id="auth-gate" aria-label="Вход в КОМБАТ">
+      <section class="auth-shell">
+        <div class="auth-brandline"><i class="auth-mark"></i><span>ТАКТИЧЕСКАЯ СИМУЛЯЦИЯ</span></div>
+        <main class="auth-main">
+          <div class="auth-kicker">СЕКТОР 5 × 10 КМ</div>
+          <h1>КОМБАТ<span>БОЙ ЗА РАЙОН ОБОРОНЫ</span></h1>
+          <div class="auth-rule"></div>
+          <p class="auth-copy">Каждое решение фиксируется. Вход обязателен для боевых и учебных сессий.</p>
+        </main>
+        <div>
+          <button id="auth-google-btn" type="button" disabled>ПОДКЛЮЧЕНИЕ…</button>
+          <div id="auth-status" role="status" aria-live="polite"></div>
+          <footer class="auth-foot"><span>COMBAT SYSTEM</span><span>BUILD 1.0 RC</span></footer>
+        </div>
+      </section>
+    </div>
+    <div id="portrait-warning">Поверните телефон<br />вертикально</div>
+
+    <!-- Nickname overlay -->
+    <div id="nickname-overlay">
+      <p>Ваш позывной</p>
+      <input id="nickname-input" type="text" maxlength="20" placeholder="Введите позывной" autocomplete="off" />
+      <button id="nickname-save-btn" class="overlay-btn">Сохранить</button>
+      <button id="nickname-cancel-btn" class="overlay-btn">Отмена</button>
+    </div>
+
+    <div id="room-input-overlay">
+      <p>Введите код боя</p>
+      <input id="room-code-input" maxlength="4" placeholder="XXXX" autocomplete="off" />
+      <button id="room-join-btn" class="overlay-btn">Войти</button>
+      <button id="room-cancel-btn" class="overlay-btn">Отмена</button>
+    </div>
+
+    <!-- Floating UI buttons (top-right) -->
+    <div id="ui-buttons">
+      <button id="fullscreen-btn" title="На весь экран">
+        <!-- icon injected by fullscreenBtn.ts -->
+      </button>
+      <button id="qr-btn" title="Поделиться QR-кодом">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="5" y="5" width="3" height="3" fill="#4aaeff" stroke="none"/>
+          <rect x="16" y="5" width="3" height="3" fill="#4aaeff" stroke="none"/>
+          <rect x="5" y="16" width="3" height="3" fill="#4aaeff" stroke="none"/>
+          <path d="M14 14h3v3h-3z" fill="#4aaeff" stroke="none"/>
+          <path d="M17 17h4"/>
+          <path d="M21 14v3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Waiting rooms list overlay -->
+    <div id="room-list-panel">
+      <div id="room-list-header">
+        <span id="room-list-title">Открытые бои</span>
+        <button id="room-list-close" title="Закрыть">×</button>
+      </div>
+      <div id="room-list-items">
+        <div id="room-list-empty">Нет открытых боёв</div>
+      </div>
+      <div id="room-list-footer">
+        <button id="room-manual-btn">Ввести код вручную</button>
+      </div>
+    </div>
+
+    <div id="map-selector" aria-label="Выбор карты">
+      <div class="map-selector-title">Поле боя · 5 × 10 км</div>
+      <button class="map-card" data-map-id="flat-v1" aria-pressed="false">
+        <span class="map-card-preview"></span>
+        <span class="map-card-copy">
+          <span class="map-card-name">Равнина</span>
+          <span class="map-card-meta">открытый манёвр · прямые маршруты</span>
+        </span>
+      </button>
+      <button class="map-card" data-map-id="valley-v1" aria-pressed="false">
+        <span class="map-card-preview"></span>
+        <span class="map-card-copy">
+          <span class="map-card-name">Долина и высоты</span>
+          <span class="map-card-meta">река · переправы · укрытия</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- PWA install banner -->
+    <div id="pwa-prompt">
+      <div id="pwa-prompt-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4aaeff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a9 9 0 0 1 9 9v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4a9 9 0 0 1 9-9z"/>
+          <path d="M12 12v5m0 0-2-2m2 2 2-2"/>
+        </svg>
+      </div>
+      <p id="pwa-prompt-text"></p>
+      <button id="pwa-install-btn">Установить</button>
+      <button id="pwa-dismiss-btn" title="Закрыть">×</button>
+    </div>
+
+    <!-- Mechanic 2 top HUD (shown during mechanic2 game) -->
+    <div id="hud-m2">
+      <div class="m2-stat"><div class="m2-label">Час</div><div class="m2-val" id="m2-timer">0:00</div></div>
+      <div class="m2-stat"><div class="m2-label">Я</div><div class="m2-val" id="m2-my-troops">0</div></div>
+      <div class="m2-stat"><div class="m2-label">Ворог</div><div class="m2-val" id="m2-opp-troops">0</div></div>
+      <div class="m2-stat"><div class="m2-label">Арта</div><div class="m2-val m2-art-ready" id="m2-art">&#9679;</div></div>
+      <div class="m2-stat"><div class="m2-label">HP</div><div class="m2-val" id="m2-hp">&#10084;&#10084;&#10084;</div></div>
+      <div class="m2-stat"><div class="m2-label">Пост.</div><div class="m2-val" id="m2-supply">0:0</div></div>
+      <div class="m2-stat"><div class="m2-label">Вбито</div><div class="m2-val" id="m2-kills">0</div></div>
+      <div class="m2-stat">
+        <div class="m2-label">Вывод</div>
+        <div class="m2-pct-wrap">
+          <button id="m2-pct-btn">100%&#9660;</button>
+          <div id="m2-pct-dropdown">
+            <button class="m2-pct-opt" data-pct="25">25%</button>
+            <button class="m2-pct-opt" data-pct="50">50%</button>
+            <button class="m2-pct-opt" data-pct="75">75%</button>
+            <button class="m2-pct-opt active" data-pct="100">100%</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Troop percent panel + my stats -->
+    <div id="troop-panel">
+      <div class="troop-panel-content">
+        <div id="bottom-info">
+          <span id="bottom-my-troops">0</span>
+          <span id="bottom-my-art" class="art-ready">●</span>
+        </div>
+        <button class="pct-btn" data-pct="25">25%</button>
+        <button class="pct-btn" data-pct="50">50%</button>
+        <button class="pct-btn" data-pct="75">75%</button>
+        <button class="pct-btn active" data-pct="100">100%</button>
+      </div>
+    </div>
+
+    <!-- Top game bar (shown during game) -->
+    <div id="top-bar">
+      <div class="battle-status-row">
+      <div id="top-bar-left">
+        <span id="opponent-status-dot"></span>
+        <span id="opponent-status-name">—</span>
+        <button id="opponent-leave-btn">Завершить</button>
+      </div>
+      <span id="top-timer">0:00</span>
+      <div id="top-bar-right">
+        <span id="top-opp-art">—</span>
+      </div>
+      </div>
+      <div class="battle-score own" aria-label="Ваши войска">
+        <span>Вы</span><span><small>Всего </small><strong id="score-my-total">0</strong></span><span><small>Базы </small><strong id="score-my-base">0</strong></span><span><small>Поле </small><strong id="score-my-field">0</strong></span>
+      </div>
+      <div class="battle-score enemy" aria-label="Все войска противника">
+        <span>Враг</span><span><small>Всего </small><strong id="top-opp-troops">0</strong></span><span><small>Базы </small><strong id="score-opp-base">0</strong></span><span><small>Поле </small><strong id="score-opp-field">0</strong></span>
+      </div>
+    </div>
+
+    <div id="game-command-notice" role="status" aria-live="polite"></div>
+
+    <!-- Mechanic help overlay -->
+    <div id="mechanic-help-overlay">
+      <div id="mechanic-help-header">
+        <span id="mechanic-help-title"></span>
+        <button id="mechanic-help-close">×</button>
+      </div>
+      <div id="mechanic-help-body"></div>
+    </div>
+
+    <!-- Mechanic 2 end overlay -->
+    <div id="m2-end-overlay">
+      <div id="m2-end-card">
+        <div id="m2-end-result"></div>
+        <div id="m2-end-reason"></div>
+        <div id="m2-end-time"></div>
+        <div class="m2-end-section">
+          <div class="m2-end-section-title">Состояние на момент завершения</div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Сили</span>
+            <span class="m2-end-val blue" id="m2e-my-troops">—</span>
+            <span class="m2-end-sep">vs</span>
+            <span class="m2-end-val red" id="m2e-opp-troops">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Позиции</span>
+            <span class="m2-end-val blue" id="m2e-my-ops">—</span>
+            <span class="m2-end-sep">vs</span>
+            <span class="m2-end-val red" id="m2e-opp-ops">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Целые базы</span>
+            <span class="m2-end-val blue" id="m2e-my-bases">—</span>
+            <span class="m2-end-sep">vs</span>
+            <span class="m2-end-val red" id="m2e-opp-bases">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Точки снабжения</span>
+            <span class="m2-end-val blue" id="m2e-my-depots">—</span>
+            <span class="m2-end-sep">vs</span>
+            <span class="m2-end-val red" id="m2e-opp-depots">—</span>
+          </div>
+        </div>
+        <div class="m2-end-section">
+          <div class="m2-end-section-title">Моя статистика</div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Уничтожено солдат</span>
+            <span class="m2-end-val neutral" id="m2e-troops-killed">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Уничтожено позиций</span>
+            <span class="m2-end-val neutral" id="m2e-ops-killed">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Создано позиций</span>
+            <span class="m2-end-val neutral" id="m2e-ops-deployed">—</span>
+          </div>
+          <div class="m2-end-row">
+            <span class="m2-end-row-label">Выстрелов артиллерии</span>
+            <span class="m2-end-val neutral" id="m2e-shots">—</span>
+          </div>
+        </div>
+        <button id="m2-end-to-lobby">В лобби</button>
+      </div>
+    </div>
+
+    <!-- Game menu button -->
+    <button id="game-menu-btn" title="Меню">⋮</button>
+
+    <!-- Game menu overlay -->
+    <div id="game-menu-overlay">
+      <h2>Пауза</h2>
+      <button id="game-menu-continue">Продолжить</button>
+      <button id="game-menu-restart" class="campaign-menu-option" hidden>Начать миссию заново</button>
+      <button id="game-menu-checkpoint" class="campaign-menu-option" hidden>Повторить этап</button>
+      <button id="game-menu-variant" class="campaign-menu-option" hidden>Другой вариант миссии</button>
+      <button id="game-menu-abort" class="campaign-menu-option" hidden>Завершить попытку</button>
+      <button id="game-menu-exit">Выйти в лобби</button>
+    </div>
+
+    <!-- QR overlay -->
+    <div id="qr-overlay">
+      <canvas id="qr-canvas"></canvas>
+      <p id="qr-url-text"></p>
+      <button id="qr-close-btn" class="overlay-btn">Закрыть</button>
+    </div>
+
+    <script type="module" src="/qa/tactics-office.ts"></script>
+  </body>
+</html>

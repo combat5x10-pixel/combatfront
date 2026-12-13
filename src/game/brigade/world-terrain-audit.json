@@ -1,0 +1,925 @@
+[
+  {
+    "district": 1,
+    "majorConnectedCells": 200,
+    "components": 1,
+    "waterCells": 0,
+    "roadCells": 52,
+    "barriers": 0,
+    "bridges": 0,
+    "elevationRange": [
+      98,
+      199
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 5,
+            "row": 17
+          },
+          {
+            "col": 4,
+            "row": 18
+          },
+          {
+            "col": 5,
+            "row": 18
+          },
+          {
+            "col": 6,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 5,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5971615720524017,
+          "y": 0.05765870704717531
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 6,
+            "row": 1
+          },
+          {
+            "col": 5,
+            "row": 0
+          },
+          {
+            "col": 6,
+            "row": 0
+          },
+          {
+            "col": 7,
+            "row": 0
+          }
+        ],
+        "artillery": {
+          "col": 5,
+          "row": 1
+        },
+        "roadAccess": {
+          "x": 0.9541484716157205,
+          "y": 0.0768782760629004
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "south",
+        "row": 16,
+        "road": "north-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 12,
+        "road": "north-east",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 6,
+        "road": "north-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 4,
+        "road": "north-village",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 2,
+    "majorConnectedCells": 189,
+    "components": 4,
+    "waterCells": 8,
+    "roadCells": 53,
+    "barriers": 28,
+    "bridges": 0,
+    "elevationRange": [
+      103,
+      155
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 7,
+            "row": 17
+          },
+          {
+            "col": 6,
+            "row": 18
+          },
+          {
+            "col": 7,
+            "row": 18
+          },
+          {
+            "col": 8,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 7,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5971615720524017,
+          "y": 0.19685497961560863
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 3,
+            "row": 3
+          },
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 3,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.9279475982532751,
+          "y": 0.15084449621432733
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 16,
+        "road": "north-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 12,
+        "road": "north-east",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 6,
+        "road": "north-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 4,
+        "road": "north-village",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 6,
+        "road": "north-east",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 3,
+    "majorConnectedCells": 198,
+    "components": 1,
+    "waterCells": 2,
+    "roadCells": 44,
+    "barriers": 4,
+    "bridges": 0,
+    "elevationRange": [
+      99,
+      182
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 6,
+            "row": 17
+          },
+          {
+            "col": 5,
+            "row": 18
+          },
+          {
+            "col": 6,
+            "row": 18
+          },
+          {
+            "col": 7,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 6,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5982532751091703,
+          "y": 0.2929528246942341
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 6,
+            "row": 3
+          },
+          {
+            "col": 5,
+            "row": 2
+          },
+          {
+            "col": 6,
+            "row": 2
+          },
+          {
+            "col": 7,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 6,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.925764192139738,
+          "y": 0.2947000582411182
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 6,
+        "road": "north-east",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 16,
+        "road": "mine-west-ring",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 11,
+        "road": "mine-trunk",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 9,
+        "road": "mine-east-access",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 4,
+    "majorConnectedCells": 200,
+    "components": 1,
+    "waterCells": 0,
+    "roadCells": 50,
+    "barriers": 0,
+    "bridges": 0,
+    "elevationRange": [
+      74,
+      180
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 1,
+            "row": 17
+          },
+          {
+            "col": 0,
+            "row": 18
+          },
+          {
+            "col": 1,
+            "row": 18
+          },
+          {
+            "col": 2,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 1,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.601528384279476,
+          "y": 0.33896330809551545
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 3,
+            "row": 3
+          },
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 3,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.925764192139738,
+          "y": 0.37623762376237624
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 16,
+        "road": "mine-west-ring",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 11,
+        "road": "mine-trunk",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 9,
+        "road": "mine-east-access",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 17,
+        "road": "mine-west-ring",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 14,
+        "road": "mine-trunk",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 8,
+        "road": "town-mine-bridge",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 5,
+    "majorConnectedCells": 187,
+    "components": 3,
+    "waterCells": 8,
+    "roadCells": 51,
+    "barriers": 33,
+    "bridges": 3,
+    "elevationRange": [
+      70,
+      168
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 2,
+            "row": 16
+          },
+          {
+            "col": 1,
+            "row": 17
+          },
+          {
+            "col": 2,
+            "row": 17
+          },
+          {
+            "col": 3,
+            "row": 17
+          }
+        ],
+        "artillery": {
+          "col": 2,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.6037117903930131,
+          "y": 0.48398369248689577
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 5,
+            "row": 3
+          },
+          {
+            "col": 4,
+            "row": 2
+          },
+          {
+            "col": 5,
+            "row": 2
+          },
+          {
+            "col": 6,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 5,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.9290393013100436,
+          "y": 0.5032032615026208
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 17,
+        "road": "mine-west-ring",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 14,
+        "road": "mine-trunk",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 8,
+        "road": "town-mine-bridge",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 7,
+        "road": "river-north-bridge-path",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 6,
+    "majorConnectedCells": 164,
+    "components": 13,
+    "waterCells": 24,
+    "roadCells": 46,
+    "barriers": 93,
+    "bridges": 4,
+    "elevationRange": [
+      78,
+      133
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 2,
+            "row": 17
+          },
+          {
+            "col": 1,
+            "row": 18
+          },
+          {
+            "col": 2,
+            "row": 18
+          },
+          {
+            "col": 3,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 2,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.6026200873362445,
+          "y": 0.5783343040186372
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 8,
+            "row": 5
+          },
+          {
+            "col": 7,
+            "row": 4
+          },
+          {
+            "col": 8,
+            "row": 4
+          },
+          {
+            "col": 9,
+            "row": 4
+          }
+        ],
+        "artillery": {
+          "col": 8,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.87882096069869,
+          "y": 0.6569598136284217
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 7,
+        "road": "river-north-bridge-path",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 14,
+        "road": "south-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 3,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 7,
+    "majorConnectedCells": 197,
+    "components": 1,
+    "waterCells": 3,
+    "roadCells": 55,
+    "barriers": 11,
+    "bridges": 0,
+    "elevationRange": [
+      96,
+      199
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 1,
+            "row": 17
+          },
+          {
+            "col": 0,
+            "row": 18
+          },
+          {
+            "col": 1,
+            "row": 18
+          },
+          {
+            "col": 2,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 1,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5949781659388647,
+          "y": 0.6732673267326733
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 6,
+            "row": 2
+          },
+          {
+            "col": 5,
+            "row": 1
+          },
+          {
+            "col": 6,
+            "row": 1
+          },
+          {
+            "col": 7,
+            "row": 1
+          }
+        ],
+        "artillery": {
+          "col": 6,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.9366812227074236,
+          "y": 0.7431566686080373
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 14,
+        "road": "south-cross",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 3,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 14,
+        "road": "south-factory-access",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 13,
+        "road": "south-woodland-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 4,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 8,
+    "majorConnectedCells": 194,
+    "components": 2,
+    "waterCells": 5,
+    "roadCells": 41,
+    "barriers": 22,
+    "bridges": 0,
+    "elevationRange": [
+      106,
+      193
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 1,
+            "row": 17
+          },
+          {
+            "col": 0,
+            "row": 18
+          },
+          {
+            "col": 1,
+            "row": 18
+          },
+          {
+            "col": 2,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 1,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5971615720524017,
+          "y": 0.796156086196855
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 7,
+            "row": 3
+          },
+          {
+            "col": 6,
+            "row": 2
+          },
+          {
+            "col": 7,
+            "row": 2
+          },
+          {
+            "col": 8,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 7,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.9246724890829694,
+          "y": 0.8625509609784507
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 14,
+        "road": "south-factory-access",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 13,
+        "road": "south-woodland-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 4,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 14,
+        "road": "south-woodland-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "south",
+        "row": 3,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  },
+  {
+    "district": 9,
+    "majorConnectedCells": 200,
+    "components": 1,
+    "waterCells": 0,
+    "roadCells": 37,
+    "barriers": 0,
+    "bridges": 0,
+    "elevationRange": [
+      98,
+      198
+    ],
+    "spawns": {
+      "blue": {
+        "bases": [
+          {
+            "col": 2,
+            "row": 17
+          },
+          {
+            "col": 1,
+            "row": 18
+          },
+          {
+            "col": 2,
+            "row": 18
+          },
+          {
+            "col": 3,
+            "row": 18
+          }
+        ],
+        "artillery": {
+          "col": 2,
+          "row": 19
+        },
+        "roadAccess": {
+          "x": 0.5960698689956332,
+          "y": 0.9213744903902155
+        }
+      },
+      "red": {
+        "bases": [
+          {
+            "col": 3,
+            "row": 3
+          },
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 2
+          }
+        ],
+        "artillery": {
+          "col": 3,
+          "row": 0
+        },
+        "roadAccess": {
+          "x": 0.9137554585152838,
+          "y": 0.9312754804892254
+        }
+      }
+    },
+    "gateAccess": [
+      {
+        "direction": "north",
+        "row": 14,
+        "road": "south-woodland-road",
+        "connected": true,
+        "passable": true
+      },
+      {
+        "direction": "north",
+        "row": 3,
+        "road": "east-south-road",
+        "connected": true,
+        "passable": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,2645 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".indexOn": [
+        "createdAt",
+        "status"
+      ],
+      ".read": "auth != null && query.orderByChild == 'status' && query.equalTo == 'waiting'",
+      "$roomId": {
+        ".read": "auth != null && (!data.exists() || data.child('status').val() == 'waiting' || data.child('players/blue/uid').val() == auth.uid || data.child('players/red/uid').val() == auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('status').val() == 'waiting' && newData.child('createdBy').val() == auth.uid && !newData.child('result').exists() && !newData.child('moves').exists() && !newData.child('sync').exists() && !newData.child('replay').exists() && !newData.child('replayChunks').exists() && ((newData.child('creatorSide').val() == 'blue' && newData.child('players/blue/uid').val() == auth.uid && !newData.child('players/red').exists()) || (newData.child('creatorSide').val() == 'red' && newData.child('players/red/uid').val() == auth.uid && !newData.child('players/blue').exists()))) || (data.exists() && !newData.exists() && data.child('status').val() == 'waiting' && data.child('createdBy').val() == auth.uid) || (data.child('status').val() == 'waiting' && newData.child('status').val() == 'playing' && !data.child('result').exists() && !newData.child('result').exists() && !data.child('moves').exists() && !newData.child('moves').exists() && !data.child('sync').exists() && !newData.child('sync').exists() && !data.child('replay').exists() && !newData.child('replay').exists() && !data.child('replayChunks').exists() && !newData.child('replayChunks').exists() && newData.child('createdAt').val() == data.child('createdAt').val() && newData.child('createdBy').val() == data.child('createdBy').val() && newData.child('nickname').val() == data.child('nickname').val() && newData.child('creatorSide').val() == data.child('creatorSide').val() && newData.child('mechanic').val() == data.child('mechanic').val() && newData.child('maxTroops').val() == data.child('maxTroops').val() && newData.child('config/protocolRevision').val() == data.child('config/protocolRevision').val() && newData.child('config/rulesRevision').val() == data.child('config/rulesRevision').val() && newData.child('config/mapId').val() == data.child('config/mapId').val() && newData.child('config/mapRevision').val() == data.child('config/mapRevision').val() && newData.child('config/seed').val() == data.child('config/seed').val() && newData.child('config/tickMs').val() == data.child('config/tickMs').val() && newData.child('config/hostSide').val() == data.child('config/hostSide').val() && newData.child('config/terrainRules').val() == data.child('config/terrainRules').val() && ((data.child('creatorSide').val() == 'blue' && ((data.child('players').child('blue').exists() ? 1 : 0) + (data.child('players').child('red').exists() ? 1 : 0)) == 1 && ((newData.child('players').child('blue').exists() ? 1 : 0) + (newData.child('players').child('red').exists() ? 1 : 0)) == 2 && ((newData.child('players/blue').child('uid').exists() ? 1 : 0) + (newData.child('players/blue').child('connected').exists() ? 1 : 0) + (newData.child('players/blue').child('lastSeen').exists() ? 1 : 0) + (newData.child('players/blue').child('nickname').exists() ? 1 : 0)) == ((data.child('players/blue').child('uid').exists() ? 1 : 0) + (data.child('players/blue').child('connected').exists() ? 1 : 0) + (data.child('players/blue').child('lastSeen').exists() ? 1 : 0) + (data.child('players/blue').child('nickname').exists() ? 1 : 0)) && newData.child('players/blue/uid').val() == data.child('players/blue/uid').val() && newData.child('players/blue/connected').val() == data.child('players/blue/connected').val() && newData.child('players/blue/lastSeen').val() == data.child('players/blue/lastSeen').val() && newData.child('players/blue/nickname').val() == data.child('players/blue/nickname').val() && !data.child('players/red').exists() && newData.child('players/red/uid').val() == auth.uid && data.child('players/blue/uid').val() != auth.uid) || (data.child('creatorSide').val() == 'red' && ((data.child('players').child('blue').exists() ? 1 : 0) + (data.child('players').child('red').exists() ? 1 : 0)) == 1 && ((newData.child('players').child('blue').exists() ? 1 : 0) + (newData.child('players').child('red').exists() ? 1 : 0)) == 2 && ((newData.child('players/red').child('uid').exists() ? 1 : 0) + (newData.child('players/red').child('connected').exists() ? 1 : 0) + (newData.child('players/red').child('lastSeen').exists() ? 1 : 0) + (newData.child('players/red').child('nickname').exists() ? 1 : 0)) == ((data.child('players/red').child('uid').exists() ? 1 : 0) + (data.child('players/red').child('connected').exists() ? 1 : 0) + (data.child('players/red').child('lastSeen').exists() ? 1 : 0) + (data.child('players/red').child('nickname').exists() ? 1 : 0)) && newData.child('players/red/uid').val() == data.child('players/red/uid').val() && newData.child('players/red/connected').val() == data.child('players/red/connected').val() && newData.child('players/red/lastSeen').val() == data.child('players/red/lastSeen').val() && newData.child('players/red/nickname').val() == data.child('players/red/nickname').val() && !data.child('players/blue').exists() && newData.child('players/blue/uid').val() == auth.uid && data.child('players/red/uid').val() != auth.uid))))",
+        ".validate": "!newData.exists() || ($roomId.matches(/^[A-HJ-KM-NP-Z2-9]{4}$/) && newData.hasChildren(['status', 'createdAt', 'createdBy', 'nickname', 'creatorSide', 'mechanic', 'config', 'players']) && ((newData.child('status').exists() ? 1 : 0) + (newData.child('createdAt').exists() ? 1 : 0) + (newData.child('createdBy').exists() ? 1 : 0) + (newData.child('nickname').exists() ? 1 : 0) + (newData.child('creatorSide').exists() ? 1 : 0) + (newData.child('mechanic').exists() ? 1 : 0) + (newData.child('maxTroops').exists() ? 1 : 0) + (newData.child('config').exists() ? 1 : 0) + (newData.child('players').exists() ? 1 : 0) + (newData.child('moves').exists() ? 1 : 0) + (newData.child('sync').exists() ? 1 : 0) + (newData.child('result').exists() ? 1 : 0) + (newData.child('replay').exists() ? 1 : 0) + (newData.child('replayChunks').exists() ? 1 : 0)) <= 13 && newData.child('createdBy').val() == newData.child('players').child(newData.child('creatorSide').val()).child('uid').val() && newData.child('config/hostSide').val() == newData.child('creatorSide').val() && ((newData.child('status').val() == 'waiting' && ((newData.child('players').child('blue').exists() ? 1 : 0) + (newData.child('players').child('red').exists() ? 1 : 0)) == 1 && !newData.child('result').exists() && !newData.child('moves').exists() && !newData.child('sync').exists() && !newData.child('replay').exists() && !newData.child('replayChunks').exists()) || (newData.child('status').val() == 'playing' && ((newData.child('players').child('blue').exists() ? 1 : 0) + (newData.child('players').child('red').exists() ? 1 : 0)) == 2 && newData.child('players/blue/uid').val() != newData.child('players/red/uid').val()) || (newData.child('status').val() == 'finished' && ((newData.child('players').child('blue').exists() ? 1 : 0) + (newData.child('players').child('red').exists() ? 1 : 0)) == 2 && newData.child('players/blue/uid').val() != newData.child('players/red/uid').val() && newData.child('result').exists())))",
+        "status": {
+          ".write": "auth != null && data.val() == 'playing' && newData.val() == 'finished' && (root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid || root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid) && root.child('rooms').child($roomId).child('result').exists()",
+          ".validate": "newData.val() == 'waiting' || newData.val() == 'playing' || newData.val() == 'finished'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000 && (!data.exists() || newData.val() == data.val())"
+        },
+        "createdBy": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128 && (!data.exists() || newData.val() == data.val())"
+        },
+        "nickname": {
+          ".validate": "newData.isString() && newData.val().length <= 80 && (!data.exists() || newData.val() == data.val())"
+        },
+        "creatorSide": {
+          ".validate": "(newData.val() == 'blue' || newData.val() == 'red') && (!data.exists() || newData.val() == data.val())"
+        },
+        "mechanic": {
+          ".validate": "newData.val() == 'mechanic1' && (!data.exists() || newData.val() == data.val())"
+        },
+        "maxTroops": {
+          ".validate": "(newData.val() == 150 || newData.val() == 300 || newData.val() == 500) && (!data.exists() || newData.val() == data.val())"
+        },
+        "config": {
+          ".validate": "newData.hasChildren(['protocolRevision', 'rulesRevision', 'mapId', 'mapRevision', 'seed', 'tickMs', 'hostSide']) && ((!newData.child('terrainRules').exists() && ((newData.child('protocolRevision').exists() ? 1 : 0) + (newData.child('rulesRevision').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('mapRevision').exists() ? 1 : 0) + (newData.child('seed').exists() ? 1 : 0) + (newData.child('tickMs').exists() ? 1 : 0) + (newData.child('hostSide').exists() ? 1 : 0) + (newData.child('terrainRules').exists() ? 1 : 0)) == 7) || (newData.child('terrainRules').val() == 1 && ((newData.child('protocolRevision').exists() ? 1 : 0) + (newData.child('rulesRevision').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('mapRevision').exists() ? 1 : 0) + (newData.child('seed').exists() ? 1 : 0) + (newData.child('tickMs').exists() ? 1 : 0) + (newData.child('hostSide').exists() ? 1 : 0) + (newData.child('terrainRules').exists() ? 1 : 0)) == 8)) && newData.child('protocolRevision').val() == 2 && newData.child('rulesRevision').val() == 12 && (((newData.child('mapId').val() == 'flat-v1' || newData.child('mapId').val() == 'valley-v1') && (newData.child('mapRevision').val() == 2 || newData.child('mapRevision').val() == 5)) || (newData.child('mapId').val() == 'highlands-v1' && (newData.child('mapRevision').val() == 3 || newData.child('mapRevision').val() == 5)) || ((newData.child('mapId').val() == 'ravines-v1' || newData.child('mapId').val() == 'mining-v1' || newData.child('mapId').val() == 'floodplain-v1') && (newData.child('mapRevision').val() == 4 || newData.child('mapRevision').val() == 5))) && newData.child('seed').isNumber() && newData.child('seed').val() % 1 == 0 && newData.child('seed').val() >= 0 && newData.child('seed').val() <= 4294967295 && newData.child('tickMs').val() == 50 && (newData.child('hostSide').val() == 'blue' || newData.child('hostSide').val() == 'red') && (!data.exists() || newData.child('terrainRules').val() == data.child('terrainRules').val())",
+          "protocolRevision": {
+            ".validate": true
+          },
+          "rulesRevision": {
+            ".validate": true
+          },
+          "mapId": {
+            ".validate": true
+          },
+          "mapRevision": {
+            ".validate": true
+          },
+          "seed": {
+            ".validate": true
+          },
+          "tickMs": {
+            ".validate": true
+          },
+          "hostSide": {
+            ".validate": true
+          },
+          "terrainRules": {
+            ".validate": true
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "players": {
+          ".validate": "((newData.child('blue').exists() ? 1 : 0) + (newData.child('red').exists() ? 1 : 0)) >= 1",
+          "blue": {
+            ".write": "auth != null && data.child('uid').val() == auth.uid && newData.exists() && newData.child('uid').val() == auth.uid && (root.child('rooms').child($roomId).child('status').val() == 'playing' || (root.child('rooms').child($roomId).child('status').val() == 'waiting' && root.child('rooms').child($roomId).child('createdBy').val() == auth.uid))",
+            ".validate": "newData.hasChildren(['uid', 'connected', 'lastSeen']) && ((newData.child('uid').exists() ? 1 : 0) + (newData.child('connected').exists() ? 1 : 0) + (newData.child('lastSeen').exists() ? 1 : 0) + (newData.child('nickname').exists() ? 1 : 0)) >= 3 && newData.child('uid').isString() && newData.child('uid').val().length > 0 && newData.child('uid').val().length <= 128 && newData.child('connected').isBoolean() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() >= 0 && newData.child('lastSeen').val() <= now + 300000 && (!newData.child('nickname').exists() || (newData.child('nickname').isString() && newData.child('nickname').val().length <= 80)) && (!data.exists() || newData.child('uid').val() == data.child('uid').val())",
+            "uid": {},
+            "connected": {},
+            "lastSeen": {},
+            "nickname": {},
+            "$other": {
+              ".validate": false
+            }
+          },
+          "red": {
+            ".write": "auth != null && data.child('uid').val() == auth.uid && newData.exists() && newData.child('uid').val() == auth.uid && (root.child('rooms').child($roomId).child('status').val() == 'playing' || (root.child('rooms').child($roomId).child('status').val() == 'waiting' && root.child('rooms').child($roomId).child('createdBy').val() == auth.uid))",
+            ".validate": "newData.hasChildren(['uid', 'connected', 'lastSeen']) && ((newData.child('uid').exists() ? 1 : 0) + (newData.child('connected').exists() ? 1 : 0) + (newData.child('lastSeen').exists() ? 1 : 0) + (newData.child('nickname').exists() ? 1 : 0)) >= 3 && newData.child('uid').isString() && newData.child('uid').val().length > 0 && newData.child('uid').val().length <= 128 && newData.child('connected').isBoolean() && newData.child('lastSeen').isNumber() && newData.child('lastSeen').val() >= 0 && newData.child('lastSeen').val() <= now + 300000 && (!newData.child('nickname').exists() || (newData.child('nickname').isString() && newData.child('nickname').val().length <= 80)) && (!data.exists() || newData.child('uid').val() == data.child('uid').val())",
+            "uid": {},
+            "connected": {},
+            "lastSeen": {},
+            "nickname": {},
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "moves": {
+          ".validate": "!newData.exists() || true",
+          "$moveId": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('status').val() == 'playing' && ((newData.child('side').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (newData.child('side').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid))",
+            ".validate": "$moveId.length <= 128 && newData.hasChildren(['side', 'type', 'payload', 'sideSeq', 'issuedTick', 'protocolRevision', 'timestamp']) && ((newData.child('side').exists() ? 1 : 0) + (newData.child('type').exists() ? 1 : 0) + (newData.child('payload').exists() ? 1 : 0) + (newData.child('sideSeq').exists() ? 1 : 0) + (newData.child('issuedTick').exists() ? 1 : 0) + (newData.child('protocolRevision').exists() ? 1 : 0) + (newData.child('timestamp').exists() ? 1 : 0)) == 7 && (newData.child('side').val() == 'blue' || newData.child('side').val() == 'red') && (newData.child('type').val() == 'deploy' || newData.child('type').val() == 'artillery' || newData.child('type').val() == 'upgrade' || newData.child('type').val() == 'art_move') && newData.child('sideSeq').isNumber() && newData.child('sideSeq').val() % 1 == 0 && newData.child('sideSeq').val() > 0 && newData.child('sideSeq').val() <= 10000000 && newData.child('issuedTick').isNumber() && newData.child('issuedTick').val() % 1 == 0 && newData.child('issuedTick').val() >= 0 && newData.child('issuedTick').val() <= 10000000 && newData.child('protocolRevision').val() == 2 && newData.child('timestamp').isNumber() && newData.child('timestamp').val() >= 0 && newData.child('timestamp').val() <= now + 300000 && ((newData.child('type').val() == 'deploy' && newData.child('payload').hasChildren(['fromX', 'fromY', 'toX', 'toY', 'percentage']) && ((newData.child('payload').child('fromX').exists() ? 1 : 0) + (newData.child('payload').child('fromY').exists() ? 1 : 0) + (newData.child('payload').child('toX').exists() ? 1 : 0) + (newData.child('payload').child('toY').exists() ? 1 : 0) + (newData.child('payload').child('percentage').exists() ? 1 : 0) + (newData.child('payload').child('outpostId').exists() ? 1 : 0)) == 5 && newData.child('payload/fromX').isNumber() && newData.child('payload/fromX').val() % 1 == 0 && newData.child('payload/fromX').val() >= 0 && newData.child('payload/fromX').val() < 10 && newData.child('payload/toX').isNumber() && newData.child('payload/toX').val() % 1 == 0 && newData.child('payload/toX').val() >= 0 && newData.child('payload/toX').val() < 10 && newData.child('payload/fromY').isNumber() && newData.child('payload/fromY').val() % 1 == 0 && newData.child('payload/fromY').val() >= 0 && newData.child('payload/fromY').val() < 20 && newData.child('payload/toY').isNumber() && newData.child('payload/toY').val() % 1 == 0 && newData.child('payload/toY').val() >= 0 && newData.child('payload/toY').val() < 20 && (newData.child('payload/percentage').val() == 25 || newData.child('payload/percentage').val() == 50 || newData.child('payload/percentage').val() == 75 || newData.child('payload/percentage').val() == 100)) || (newData.child('type').val() == 'artillery' && newData.child('payload').hasChildren(['fromX', 'fromY', 'toX', 'toY']) && ((newData.child('payload').child('fromX').exists() ? 1 : 0) + (newData.child('payload').child('fromY').exists() ? 1 : 0) + (newData.child('payload').child('toX').exists() ? 1 : 0) + (newData.child('payload').child('toY').exists() ? 1 : 0) + (newData.child('payload').child('percentage').exists() ? 1 : 0) + (newData.child('payload').child('outpostId').exists() ? 1 : 0)) == 4 && newData.child('payload/fromX').isNumber() && newData.child('payload/fromX').val() % 1 == 0 && newData.child('payload/fromX').val() >= 0 && newData.child('payload/fromX').val() < 10 && newData.child('payload/toX').isNumber() && newData.child('payload/toX').val() % 1 == 0 && newData.child('payload/toX').val() >= 0 && newData.child('payload/toX').val() < 10 && newData.child('payload/fromY').isNumber() && newData.child('payload/fromY').val() % 1 == 0 && newData.child('payload/fromY').val() >= 0 && newData.child('payload/fromY').val() < 20 && newData.child('payload/toY').isNumber() && newData.child('payload/toY').val() % 1 == 0 && newData.child('payload/toY').val() >= 0 && newData.child('payload/toY').val() < 20) || (newData.child('type').val() == 'upgrade' && newData.child('payload').hasChildren(['outpostId']) && ((newData.child('payload').child('fromX').exists() ? 1 : 0) + (newData.child('payload').child('fromY').exists() ? 1 : 0) + (newData.child('payload').child('toX').exists() ? 1 : 0) + (newData.child('payload').child('toY').exists() ? 1 : 0) + (newData.child('payload').child('percentage').exists() ? 1 : 0) + (newData.child('payload').child('outpostId').exists() ? 1 : 0)) == 1 && newData.child('payload/outpostId').isString() && newData.child('payload/outpostId').val().length > 0 && newData.child('payload/outpostId').val().length <= 160) || (newData.child('type').val() == 'art_move' && newData.child('payload').hasChildren(['toX', 'toY']) && ((newData.child('payload').child('fromX').exists() ? 1 : 0) + (newData.child('payload').child('fromY').exists() ? 1 : 0) + (newData.child('payload').child('toX').exists() ? 1 : 0) + (newData.child('payload').child('toY').exists() ? 1 : 0) + (newData.child('payload').child('percentage').exists() ? 1 : 0) + (newData.child('payload').child('outpostId').exists() ? 1 : 0)) == 2 && newData.child('payload/toX').isNumber() && newData.child('payload/toX').val() % 1 == 0 && newData.child('payload/toX').val() >= 0 && newData.child('payload/toX').val() < 10 && newData.child('payload/toY').isNumber() && newData.child('payload/toY').val() % 1 == 0 && newData.child('payload/toY').val() >= 0 && newData.child('payload/toY').val() < 20))",
+            "side": {
+              ".validate": true
+            },
+            "type": {
+              ".validate": true
+            },
+            "payload": {
+              ".validate": true,
+              "fromX": {
+                ".validate": true
+              },
+              "fromY": {
+                ".validate": true
+              },
+              "toX": {
+                ".validate": true
+              },
+              "toY": {
+                ".validate": true
+              },
+              "percentage": {
+                ".validate": true
+              },
+              "outpostId": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "sideSeq": {
+              ".validate": true
+            },
+            "issuedTick": {
+              ".validate": true
+            },
+            "protocolRevision": {
+              ".validate": true
+            },
+            "timestamp": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "sync": {
+          ".write": "auth != null && (root.child('rooms').child($roomId).child('status').val() == 'playing' || root.child('rooms').child($roomId).child('status').val() == 'finished') && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid))",
+          ".validate": "newData.hasChildren(['tick', 'lastSideSeq', 'state', 'updatedAt']) && ((newData.child('tick').exists() ? 1 : 0) + (newData.child('lastMoveKey').exists() ? 1 : 0) + (newData.child('lastSideSeq').exists() ? 1 : 0) + (newData.child('updatedAt').exists() ? 1 : 0) + (newData.child('state').exists() ? 1 : 0)) >= 4 && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && (!data.exists() || newData.child('tick').val() >= data.child('tick').val()) && (!newData.child('lastMoveKey').exists() || (newData.child('lastMoveKey').isString() && newData.child('lastMoveKey').val().length <= 128)) && newData.child('lastSideSeq').hasChildren(['blue', 'red']) && ((newData.child('lastSideSeq').child('blue').exists() ? 1 : 0) + (newData.child('lastSideSeq').child('red').exists() ? 1 : 0)) == 2 && newData.child('lastSideSeq/blue').isNumber() && newData.child('lastSideSeq/blue').val() % 1 == 0 && newData.child('lastSideSeq/blue').val() >= 0 && newData.child('lastSideSeq/blue').val() <= 10000000 && newData.child('lastSideSeq/red').isNumber() && newData.child('lastSideSeq/red').val() % 1 == 0 && newData.child('lastSideSeq/red').val() >= 0 && newData.child('lastSideSeq/red').val() <= 10000000 && newData.child('state/tick').val() == newData.child('tick').val() && ((newData.child('state/match').child('protocolRevision').exists() ? 1 : 0) + (newData.child('state/match').child('rulesRevision').exists() ? 1 : 0) + (newData.child('state/match').child('mapId').exists() ? 1 : 0) + (newData.child('state/match').child('mapRevision').exists() ? 1 : 0) + (newData.child('state/match').child('seed').exists() ? 1 : 0) + (newData.child('state/match').child('tickMs').exists() ? 1 : 0) + (newData.child('state/match').child('hostSide').exists() ? 1 : 0) + (newData.child('state/match').child('terrainRules').exists() ? 1 : 0)) == ((root.child('rooms').child($roomId).child('config').child('protocolRevision').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('rulesRevision').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('mapId').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('mapRevision').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('seed').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('tickMs').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('hostSide').exists() ? 1 : 0) + (root.child('rooms').child($roomId).child('config').child('terrainRules').exists() ? 1 : 0)) && newData.child('state/match/protocolRevision').val() == root.child('rooms').child($roomId).child('config/protocolRevision').val() && newData.child('state/match/rulesRevision').val() == root.child('rooms').child($roomId).child('config/rulesRevision').val() && newData.child('state/match/mapId').val() == root.child('rooms').child($roomId).child('config/mapId').val() && newData.child('state/match/mapRevision').val() == root.child('rooms').child($roomId).child('config/mapRevision').val() && newData.child('state/match/seed').val() == root.child('rooms').child($roomId).child('config/seed').val() && newData.child('state/match/tickMs').val() == root.child('rooms').child($roomId).child('config/tickMs').val() && newData.child('state/match/hostSide').val() == root.child('rooms').child($roomId).child('config/hostSide').val() && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() >= 0 && newData.child('updatedAt').val() <= now + 300000 && newData.child('state/match/terrainRules').val() == root.child('rooms').child($roomId).child('config/terrainRules').val()",
+          "tick": {},
+          "lastMoveKey": {},
+          "lastSideSeq": {
+            "blue": {
+              ".validate": true
+            },
+            "red": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "updatedAt": {},
+          "state": {
+            ".validate": "newData.hasChildren(['phase', 'time', 'gameTime', 'tick', 'mySide', 'match', 'blueBases', 'redBases', 'blueArt', 'redArt', 'blueArtReload', 'redArtReload', 'troopPercent', 'stats', 'nextEntitySeq', 'dragPathBlocked']) && (newData.child('phase').val() == 'playing' || newData.child('phase').val() == 'ended') && newData.child('time').isNumber() && newData.child('time').val() >= 0 && newData.child('time').val() <= 86400 && newData.child('gameTime').isNumber() && newData.child('gameTime').val() >= 0 && newData.child('gameTime').val() <= 86400 && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('mySide').val() == 'blue' && newData.child('blueBases').hasChildren([\"0\", \"1\", \"2\", \"3\"]) && newData.child('redBases').hasChildren([\"0\", \"1\", \"2\", \"3\"]) && (newData.child('outposts').hasChildren() || !newData.child('outposts').exists()) && (newData.child('columns').hasChildren() || !newData.child('columns').exists()) && (newData.child('projectiles').hasChildren() || !newData.child('projectiles').exists()) && (newData.child('damageNumbers').hasChildren() || !newData.child('damageNumbers').exists()) && (newData.child('combatFlashes').hasChildren() || !newData.child('combatFlashes').exists()) && (newData.child('dragPath').hasChildren() || !newData.child('dragPath').exists()) && newData.child('blueArtReload').isNumber() && newData.child('blueArtReload').val() >= 0 && newData.child('blueArtReload').val() <= 3600 && newData.child('redArtReload').isNumber() && newData.child('redArtReload').val() >= 0 && newData.child('redArtReload').val() <= 3600 && (newData.child('troopPercent').val() == 25 || newData.child('troopPercent').val() == 50 || newData.child('troopPercent').val() == 75 || newData.child('troopPercent').val() == 100) && ((newData.child('stats').child('enemyKilled').exists() ? 1 : 0) + (newData.child('stats').child('playerKilled').exists() ? 1 : 0) + (newData.child('stats').child('casualties').exists() ? 1 : 0) + (newData.child('stats').child('artShots').exists() ? 1 : 0) + (newData.child('stats').child('outpostsBuilt').exists() ? 1 : 0) + (newData.child('stats').child('gameStartTime').exists() ? 1 : 0)) == 6 && ((newData.child('nextEntitySeq').child('blue').exists() ? 1 : 0) + (newData.child('nextEntitySeq').child('red').exists() ? 1 : 0)) == 2 && newData.child('dragPathBlocked').isBoolean() && ((newData.child('match/terrainRules').val() == 1 && newData.child('fieldIntel/revision').val() == 1) || (!newData.child('match/terrainRules').exists() && !newData.child('fieldIntel').exists()))",
+            "fieldIntel": {
+              ".validate": "newData.hasChildren([\"revision\", \"lastScan\", \"orderPosture\"])",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "lastScan": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+              },
+              "contacts": {
+                ".validate": "(newData.hasChildren() || !newData.exists())",
+                "$item": {
+                  ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                  "side": {
+                    ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                  },
+                  "key": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "observerId": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                  },
+                  "y": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                  },
+                  "kind": {
+                    ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                  },
+                  "estimate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confidence": {
+                    ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                  },
+                  "observedAt": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "deliveredAt": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "pending": {
+                ".validate": "(newData.hasChildren() || !newData.exists())",
+                "$item": {
+                  ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                  "side": {
+                    ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                  },
+                  "key": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "observerId": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                  },
+                  "y": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                  },
+                  "kind": {
+                    ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                  },
+                  "estimate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confidence": {
+                    ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                  },
+                  "observedAt": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "deliveredAt": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "tracks": {
+                ".validate": "(newData.hasChildren() || !newData.exists())",
+                "$item": {
+                  ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"progress\", \"lastAt\"])) && ($item.matches(/^(0|[1-9][0-9]{0,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-5])$/))",
+                  "side": {
+                    ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                  },
+                  "key": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "observerId": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "progress": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+                  },
+                  "lastAt": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "signatures": {
+                ".validate": "(newData.hasChildren() || !newData.exists())",
+                "$item": {
+                  ".validate": "(newData.hasChildren([\"key\", \"until\"])) && ($item.matches(/^(0|[1-9][0-9]{0,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-5])$/))",
+                  "key": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "until": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                  },
+                  "reason": {
+                    ".validate": "newData.val() == \"attacked\""
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "revealed": {
+                ".validate": "(newData.hasChildren() || !newData.exists())",
+                "$item": {
+                  ".validate": "(newData.hasChildren([\"key\", \"x\", \"y\"])) && ($item.matches(/^(0|[1-9][0-9]{0,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-5])$/))",
+                  "key": {
+                    ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                  },
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                  },
+                  "y": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "selectedId": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+              },
+              "orderPosture": {
+                ".validate": "newData.val() == \"normal\" || newData.val() == \"stealth\" || newData.val() == \"observe\""
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "phase": {
+              ".validate": true
+            },
+            "time": {
+              ".validate": true
+            },
+            "gameTime": {
+              ".validate": true
+            },
+            "tick": {
+              ".validate": true
+            },
+            "mySide": {
+              ".validate": true
+            },
+            "match": {
+              ".validate": true,
+              "protocolRevision": {
+                ".validate": true
+              },
+              "rulesRevision": {
+                ".validate": true
+              },
+              "mapId": {
+                ".validate": true
+              },
+              "mapRevision": {
+                ".validate": true
+              },
+              "seed": {
+                ".validate": true
+              },
+              "tickMs": {
+                ".validate": true
+              },
+              "hostSide": {
+                ".validate": true
+              },
+              "terrainRules": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "blueBases": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^([0-3])$/)"
+              }
+            },
+            "redBases": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^([0-3])$/)"
+              }
+            },
+            "blueArt": {
+              ".validate": true
+            },
+            "redArt": {
+              ".validate": true
+            },
+            "outposts": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+              }
+            },
+            "columns": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+              }
+            },
+            "projectiles": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/)"
+              }
+            },
+            "blueArtReload": {
+              ".validate": true
+            },
+            "redArtReload": {
+              ".validate": true
+            },
+            "troopPercent": {
+              ".validate": true
+            },
+            "stats": {
+              ".validate": true,
+              "enemyKilled": {
+                ".validate": true
+              },
+              "playerKilled": {
+                ".validate": true
+              },
+              "casualties": {
+                ".validate": true
+              },
+              "artShots": {
+                ".validate": true
+              },
+              "outpostsBuilt": {
+                ".validate": true
+              },
+              "gameStartTime": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              },
+              "artillery": {
+                ".validate": "newData.hasChildren(['blue', 'red'])",
+                "blue": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val()",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "red": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val()",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "winner": {
+              ".validate": true
+            },
+            "endReason": {
+              ".validate": true
+            },
+            "nextEntitySeq": {
+              ".validate": true,
+              "blue": {
+                ".validate": true
+              },
+              "red": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "damageNumbers": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+              }
+            },
+            "combatFlashes": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+              }
+            },
+            "dragFrom": {
+              ".validate": true
+            },
+            "dragTo": {
+              ".validate": true
+            },
+            "dragPath": {
+              ".validate": true,
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2})$/)"
+              }
+            },
+            "dragPathBlocked": {
+              ".validate": true
+            },
+            "selectedBaseId": {
+              ".validate": true
+            },
+            "lastTap": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "result": {
+          ".write": "auth != null && newData.exists() && (root.child('rooms').child($roomId).child('status').val() == 'playing' || root.child('rooms').child($roomId).child('status').val() == 'finished') && (((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid)) || (data.child('summary/authoritative').val() != true && newData.child('summary/authoritative').val() != true && newData.child('reason').val() == 'abandoned' && ((root.child('rooms').child($roomId).child('config/hostSide').val() != 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid && newData.child('winner').val() == 'red') || (root.child('rooms').child($roomId).child('config/hostSide').val() != 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid && newData.child('winner').val() == 'blue'))))",
+          ".validate": "newData.hasChildren(['winner', 'reason', 'tick', 'finishedAt']) && ((newData.child('winner').exists() ? 1 : 0) + (newData.child('reason').exists() ? 1 : 0) + (newData.child('tick').exists() ? 1 : 0) + (newData.child('finishedAt').exists() ? 1 : 0) + (newData.child('summary').exists() ? 1 : 0)) >= 4 && (newData.child('winner').val() == 'blue' || newData.child('winner').val() == 'red' || newData.child('winner').val() == 'draw') && (newData.child('reason').val() == 'destroyed' || newData.child('reason').val() == 'captured' || newData.child('reason').val() == 'simultaneous' || (newData.child('reason').val() == 'exhausted' && newData.child('winner').val() == 'draw') || newData.child('reason').val() == 'abandoned') && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('finishedAt').isNumber() && newData.child('finishedAt').val() >= 0 && newData.child('finishedAt').val() <= now + 300000 && (!newData.child('summary').exists() || (newData.child('summary').hasChildren(['authoritative', 'mapId', 'durationSeconds', 'blueLosses', 'redLosses', 'blueNickname', 'redNickname', 'replayAvailable']) && ((newData.child('summary').child('authoritative').exists() ? 1 : 0) + (newData.child('summary').child('mapId').exists() ? 1 : 0) + (newData.child('summary').child('durationSeconds').exists() ? 1 : 0) + (newData.child('summary').child('blueLosses').exists() ? 1 : 0) + (newData.child('summary').child('redLosses').exists() ? 1 : 0) + (newData.child('summary').child('blueNickname').exists() ? 1 : 0) + (newData.child('summary').child('redNickname').exists() ? 1 : 0) + (newData.child('summary').child('replayAvailable').exists() ? 1 : 0)) == 8 && newData.child('summary/authoritative').isBoolean() && newData.child('summary/mapId').val() == root.child('rooms').child($roomId).child('config/mapId').val() && newData.child('summary/durationSeconds').isNumber() && newData.child('summary/durationSeconds').val() >= 0 && newData.child('summary/durationSeconds').val() <= 86400 && newData.child('summary/blueLosses').isNumber() && newData.child('summary/blueLosses').val() >= 0 && newData.child('summary/blueLosses').val() <= 1000000000 && newData.child('summary/redLosses').isNumber() && newData.child('summary/redLosses').val() >= 0 && newData.child('summary/redLosses').val() <= 1000000000 && newData.child('summary/blueNickname').isString() && newData.child('summary/blueNickname').val().length <= 80 && newData.child('summary/redNickname').isString() && newData.child('summary/redNickname').val().length <= 80 && newData.child('summary/replayAvailable').isBoolean()))",
+          "winner": {},
+          "reason": {},
+          "tick": {},
+          "finishedAt": {},
+          "summary": {
+            "authoritative": {
+              ".validate": true
+            },
+            "mapId": {
+              ".validate": true
+            },
+            "durationSeconds": {
+              ".validate": true
+            },
+            "blueLosses": {
+              ".validate": true
+            },
+            "redLosses": {
+              ".validate": true
+            },
+            "blueNickname": {
+              ".validate": true
+            },
+            "redNickname": {
+              ".validate": true
+            },
+            "replayAvailable": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            },
+            "artillery": {
+              ".validate": "newData.hasChildren(['blue', 'red'])",
+              "blue": {
+                ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                "revision": {
+                  ".validate": "newData.val() == 1"
+                },
+                "trackingStartedAtSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "shotsFired": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "shotsResolved": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "effectiveShots": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "troopCasualties": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "gunDamage": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "enemyGunsDestroyedByShells": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "enemyGunsNeutralized": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "ownGunsLost": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "readyIdleSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "readyStreakSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "eligibleSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "confirmedTroopCasualties": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "confirmedEffectiveShots": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "complete": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "durationSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "efficiency": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "casualtiesPerMinute": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "effectiveShotRate": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "utilizationRate": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "$other": {
+                  ".validate": false
+                },
+                "partial": {
+                  ".validate": "newData.val() == true"
+                }
+              },
+              "red": {
+                ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                "revision": {
+                  ".validate": "newData.val() == 1"
+                },
+                "trackingStartedAtSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "shotsFired": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "shotsResolved": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "effectiveShots": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "troopCasualties": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "gunDamage": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "enemyGunsDestroyedByShells": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "enemyGunsNeutralized": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "ownGunsLost": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "readyIdleSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "readyStreakSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "eligibleSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "confirmedTroopCasualties": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "confirmedEffectiveShots": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                },
+                "complete": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "durationSeconds": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "efficiency": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "casualtiesPerMinute": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                },
+                "effectiveShotRate": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "utilizationRate": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "$other": {
+                  ".validate": false
+                },
+                "partial": {
+                  ".validate": "newData.val() == true"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "replay": {
+          ".write": "auth != null && newData.exists() && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid))",
+          ".validate": "newData.hasChildren(['revision', 'authoritative', 'mapId', 'tickMs', 'durationSeconds', 'blueNickname', 'redNickname']) && ((newData.child('revision').exists() ? 1 : 0) + (newData.child('authoritative').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('tickMs').exists() ? 1 : 0) + (newData.child('durationSeconds').exists() ? 1 : 0) + (newData.child('blueNickname').exists() ? 1 : 0) + (newData.child('redNickname').exists() ? 1 : 0) + (newData.child('frames').exists() ? 1 : 0) + (newData.child('events').exists() ? 1 : 0) + (newData.child('protocolRevision').exists() ? 1 : 0) + (newData.child('rulesRevision').exists() ? 1 : 0) + (newData.child('mapRevision').exists() ? 1 : 0) + (newData.child('seed').exists() ? 1 : 0) + (newData.child('startedAt').exists() ? 1 : 0) + (newData.child('finishedAt').exists() ? 1 : 0) + (newData.child('recoveredFromSeconds').exists() ? 1 : 0) + (newData.child('complete').exists() ? 1 : 0) + (newData.child('generationId').exists() ? 1 : 0) + (newData.child('checksum').exists() ? 1 : 0) + (newData.child('chunkCount').exists() ? 1 : 0) + (newData.child('frameCount').exists() ? 1 : 0) + (newData.child('eventCount').exists() ? 1 : 0)) <= 20 && (newData.child('revision').val() == 1 || newData.child('revision').val() == 2) && newData.child('authoritative').isBoolean() && newData.child('mapId').val() == root.child('rooms').child($roomId).child('config/mapId').val() && newData.child('tickMs').val() == 50 && newData.child('durationSeconds').isNumber() && newData.child('durationSeconds').val() >= 0 && newData.child('durationSeconds').val() <= 86400 && newData.child('blueNickname').isString() && newData.child('blueNickname').val().length <= 80 && newData.child('redNickname').isString() && newData.child('redNickname').val().length <= 80 && ((newData.child('revision').val() == 2 && newData.child('complete').val() == newData.child('generationId').isString() && newData.child('generationId').val().length > 0 && newData.child('generationId').val().length <= 180 && newData.child('checksum').isString() && newData.child('checksum').val().length == 8 && newData.child('chunkCount').isNumber() && newData.child('chunkCount').val() % 1 == 0 && newData.child('chunkCount').val() > 0 && newData.child('chunkCount').val() <= 512 && newData.child('frameCount').isNumber() && newData.child('frameCount').val() % 1 == 0 && newData.child('frameCount').val() > 0 && newData.child('frameCount').val() <= 50000 && newData.child('eventCount').isNumber() && newData.child('eventCount').val() % 1 == 0 && newData.child('eventCount').val() >= 0 && newData.child('eventCount').val() <= 100000 && !newData.child('frames').hasChildren() && !newData.child('events').hasChildren()) || (newData.child('revision').val() == 1 && newData.child('frames').hasChildren() && (newData.child('frames').hasChildren() || !newData.child('frames').exists()) && (newData.child('events').hasChildren() || !newData.child('events').exists())))",
+          "revision": {
+            ".validate": "newData.val() == 1 || newData.val() == 2"
+          },
+          "authoritative": {
+            ".validate": "newData.isBoolean()"
+          },
+          "mapId": {
+            ".validate": "newData.val() == root.child('rooms').child($roomId).child('config/mapId').val()"
+          },
+          "tickMs": {
+            ".validate": "newData.val() == 50"
+          },
+          "durationSeconds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+          },
+          "blueNickname": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "redNickname": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "frames": {
+            ".validate": "(newData.hasChildren() || !newData.exists())",
+            "$frameId": {
+              "intel": {
+                ".validate": "newData.hasChildren([\"revision\"])",
+                "revision": {
+                  ".validate": "newData.val() == 1"
+                },
+                "presentation": {
+                  ".validate": "newData.val() == \"units\""
+                },
+                "contacts": {
+                  ".validate": "(newData.hasChildren() || !newData.exists())",
+                  "$item": {
+                    ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                    "side": {
+                      ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                    },
+                    "key": {
+                      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                    },
+                    "observerId": {
+                      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                    },
+                    "x": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                    },
+                    "y": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                    },
+                    "kind": {
+                      ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                    },
+                    "estimate": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                    },
+                    "confidence": {
+                      ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                    },
+                    "observedAt": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                    },
+                    "deliveredAt": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "tick": {
+                ".validate": true
+              },
+              "seconds": {
+                ".validate": true
+              },
+              "forces": {
+                ".validate": true
+              },
+              "artillery": {
+                ".validate": true
+              },
+              "projectiles": {
+                ".validate": true
+              },
+              "visibleCells": {
+                ".validate": true,
+                "blue": {
+                  ".validate": true
+                },
+                "red": {
+                  ".validate": true
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "casualties": {
+                ".validate": true
+              },
+              "stateHash": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              },
+              ".validate": "$frameId.matches(/^(0|[1-9][0-9]{0,3}|10[0-9]{3})$/)",
+              "artilleryMetrics": {
+                ".validate": "newData.hasChildren(['blue', 'red'])",
+                "blue": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "complete": {
+                    ".validate": "newData.isBoolean()"
+                  },
+                  "durationSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "efficiency": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "casualtiesPerMinute": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "effectiveShotRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "utilizationRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "red": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "complete": {
+                    ".validate": "newData.isBoolean()"
+                  },
+                  "durationSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "efficiency": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "casualtiesPerMinute": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "effectiveShotRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "utilizationRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          },
+          "events": {
+            ".validate": "(newData.hasChildren() || !newData.exists())",
+            "$index": {
+              ".validate": "$index.matches(/^(0|[1-9][0-9]{0,3}|1[0-9]{4})$/)"
+            }
+          },
+          "protocolRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 100"
+          },
+          "rulesRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 1000"
+          },
+          "mapRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 1000"
+          },
+          "seed": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 4294967295"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000"
+          },
+          "finishedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000"
+          },
+          "recoveredFromSeconds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < newData.parent().child('durationSeconds').val()"
+          },
+          "complete": {
+            ".validate": "newData.isBoolean()"
+          },
+          "generationId": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+          },
+          "checksum": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-fA-F]{8}$/)"
+          },
+          "chunkCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 512"
+          },
+          "frameCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 50000"
+          },
+          "eventCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "artillery": {
+            ".validate": "newData.hasChildren(['blue', 'red'])",
+            "blue": {
+              ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "trackingStartedAtSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "shotsFired": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "shotsResolved": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "effectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "troopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "gunDamage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "enemyGunsDestroyedByShells": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "enemyGunsNeutralized": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "ownGunsLost": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "readyIdleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "readyStreakSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "eligibleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "confirmedTroopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "confirmedEffectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "complete": {
+                ".validate": "newData.isBoolean()"
+              },
+              "durationSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "efficiency": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "casualtiesPerMinute": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "effectiveShotRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "utilizationRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "partial": {
+                ".validate": "newData.val() == true"
+              }
+            },
+            "red": {
+              ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "trackingStartedAtSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "shotsFired": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "shotsResolved": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "effectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "troopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "gunDamage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "enemyGunsDestroyedByShells": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "enemyGunsNeutralized": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "ownGunsLost": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "readyIdleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "readyStreakSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "eligibleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "confirmedTroopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "confirmedEffectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "complete": {
+                ".validate": "newData.isBoolean()"
+              },
+              "durationSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "efficiency": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "casualtiesPerMinute": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "effectiveShotRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "utilizationRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "partial": {
+                ".validate": "newData.val() == true"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "replayChunks": {
+          ".validate": "!newData.exists() || true",
+          "$generationId": {
+            ".validate": "!newData.exists() || ($generationId.length > 0 && $generationId.length <= 180)",
+            "$chunkId": {
+              ".write": "auth != null && newData.exists() && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid))",
+              ".validate": "$chunkId == (newData.child('index').val() < 10 ? '000' + newData.child('index').val() : (newData.child('index').val() < 100 ? '00' + newData.child('index').val() : '0' + newData.child('index').val())) && newData.hasChildren(['revision', 'generationId', 'index', 'frames', 'frameCount', 'eventCount', 'checksum']) && ((newData.child('frames').exists() ? 1 : 0) + (newData.child('events').exists() ? 1 : 0) + (newData.child('revision').exists() ? 1 : 0) + (newData.child('generationId').exists() ? 1 : 0) + (newData.child('index').exists() ? 1 : 0) + (newData.child('frameCount').exists() ? 1 : 0) + (newData.child('eventCount').exists() ? 1 : 0) + (newData.child('checksum').exists() ? 1 : 0)) >= 7 && newData.child('revision').val() == 2 && newData.child('generationId').val() == $generationId && newData.child('index').isNumber() && newData.child('index').val() % 1 == 0 && newData.child('index').val() >= 0 && newData.child('index').val() < 512 && newData.child('frameCount').isNumber() && newData.child('frameCount').val() % 1 == 0 && newData.child('frameCount').val() > 0 && newData.child('frameCount').val() <= 100 && ((newData.child('frameCount').val() == 0 && !newData.child('frames').exists()) || (newData.child('frameCount').val() > 0 && newData.child('frames/0').exists() && newData.child('frames').child((newData.child('frameCount').val() - 1) + '').exists())) && newData.child('eventCount').isNumber() && newData.child('eventCount').val() % 1 == 0 && newData.child('eventCount').val() >= 0 && newData.child('eventCount').val() <= 10000 && ((newData.child('eventCount').val() == 0 && !newData.child('events').exists()) || (newData.child('eventCount').val() > 0 && newData.child('events/0').exists() && newData.child('events').child((newData.child('eventCount').val() - 1) + '').exists())) && newData.child('checksum').isString() && newData.child('checksum').val().matches(/^[0-9a-fA-F]{8}$/)",
+              "frames": {
+                "$frameId": {
+                  ".validate": "(newData.hasChildren(['tick', 'seconds', 'forces', 'artillery']) && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('seconds').isNumber() && newData.child('seconds').val() >= 0 && newData.child('seconds').val() <= 86400 && (newData.child('forces').hasChildren() || !newData.child('forces').exists()) && (newData.child('artillery').hasChildren() || !newData.child('artillery').exists()) && (newData.child('projectiles').hasChildren() || !newData.child('projectiles').exists()) && (newData.child('visibleCells/blue').hasChildren() || !newData.child('visibleCells/blue').exists()) && (newData.child('visibleCells/red').hasChildren() || !newData.child('visibleCells/red').exists()) && (!newData.child('stateHash').exists() || (newData.child('stateHash').isString() && newData.child('stateHash').val().length == 8))) && ($frameId.matches(/^(0|[1-9][0-9]?)$/))",
+                  "intel": {
+                    ".validate": "newData.hasChildren([\"revision\"])",
+                    "revision": {
+                      ".validate": "newData.val() == 1"
+                    },
+                    "presentation": {
+                      ".validate": "newData.val() == \"units\""
+                    },
+                    "contacts": {
+                      ".validate": "(newData.hasChildren() || !newData.exists())",
+                      "$item": {
+                        ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                        "side": {
+                          ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                        },
+                        "key": {
+                          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                        },
+                        "observerId": {
+                          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                        },
+                        "x": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                        },
+                        "y": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                        },
+                        "kind": {
+                          ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                        },
+                        "estimate": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                        },
+                        "confidence": {
+                          ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                        },
+                        "observedAt": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                        },
+                        "deliveredAt": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                        },
+                        "$other": {
+                          ".validate": false
+                        }
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  },
+                  "tick": {
+                    ".validate": true
+                  },
+                  "seconds": {
+                    ".validate": true
+                  },
+                  "forces": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+                    }
+                  },
+                  "artillery": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^([01])$/)"
+                    }
+                  },
+                  "projectiles": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/)"
+                    }
+                  },
+                  "visibleCells": {
+                    ".validate": true,
+                    "blue": {
+                      ".validate": true,
+                      "$index": {
+                        ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2})$/)"
+                      }
+                    },
+                    "red": {
+                      ".validate": true,
+                      "$index": {
+                        ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2})$/)"
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  },
+                  "casualties": {
+                    ".validate": true
+                  },
+                  "stateHash": {
+                    ".validate": true
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "artilleryMetrics": {
+                    ".validate": "newData.hasChildren(['blue', 'red'])",
+                    "blue": {
+                      ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                      "revision": {
+                        ".validate": "newData.val() == 1"
+                      },
+                      "trackingStartedAtSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "shotsFired": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "shotsResolved": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "effectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "troopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "gunDamage": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "enemyGunsDestroyedByShells": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "enemyGunsNeutralized": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "ownGunsLost": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "readyIdleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "readyStreakSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "eligibleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "confirmedTroopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "confirmedEffectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "complete": {
+                        ".validate": "newData.isBoolean()"
+                      },
+                      "durationSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "efficiency": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "casualtiesPerMinute": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "effectiveShotRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "utilizationRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "$other": {
+                        ".validate": false
+                      },
+                      "partial": {
+                        ".validate": "newData.val() == true"
+                      }
+                    },
+                    "red": {
+                      ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                      "revision": {
+                        ".validate": "newData.val() == 1"
+                      },
+                      "trackingStartedAtSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "shotsFired": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "shotsResolved": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "effectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "troopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "gunDamage": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "enemyGunsDestroyedByShells": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "enemyGunsNeutralized": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "ownGunsLost": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "readyIdleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "readyStreakSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "eligibleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "confirmedTroopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "confirmedEffectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "complete": {
+                        ".validate": "newData.isBoolean()"
+                      },
+                      "durationSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "efficiency": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "casualtiesPerMinute": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "effectiveShotRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "utilizationRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "$other": {
+                        ".validate": false
+                      },
+                      "partial": {
+                        ".validate": "newData.val() == true"
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  }
+                }
+              },
+              "events": {
+                "$eventId": {
+                  ".validate": "(newData.hasChildren(['id', 'tick', 'seconds', 'type']) && newData.child('id').isString() && newData.child('id').val().length > 0 && newData.child('id').val().length <= 160 && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('seconds').isNumber() && newData.child('seconds').val() >= 0 && newData.child('seconds').val() <= 86400 && (newData.child('type').val() == 'command' || newData.child('type').val() == 'command-rejected' || newData.child('type').val() == 'movement-start' || newData.child('type').val() == 'arrival' || newData.child('type').val() == 'merge' || newData.child('type').val() == 'contact' || newData.child('type').val() == 'casualties' || newData.child('type').val() == 'artillery-fire' || newData.child('type').val() == 'artillery-hit' || newData.child('type').val() == 'artillery-impact' || newData.child('type').val() == 'position-lost' || newData.child('type').val() == 'match-end') && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 240))) && ($eventId.matches(/^(0|[1-9][0-9]{0,3})$/))",
+                  "id": {
+                    ".validate": true
+                  },
+                  "seq": {
+                    ".validate": true
+                  },
+                  "tick": {
+                    ".validate": true
+                  },
+                  "seconds": {
+                    ".validate": true
+                  },
+                  "type": {
+                    ".validate": true
+                  },
+                  "side": {
+                    ".validate": true
+                  },
+                  "entityId": {
+                    ".validate": true
+                  },
+                  "targetId": {
+                    ".validate": true
+                  },
+                  "from": {
+                    ".validate": true
+                  },
+                  "to": {
+                    ".validate": true
+                  },
+                  "percentage": {
+                    ".validate": true
+                  },
+                  "amount": {
+                    ".validate": true
+                  },
+                  "accepted": {
+                    ".validate": true
+                  },
+                  "action": {
+                    ".validate": true
+                  },
+                  "note": {
+                    ".validate": true
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "targetKind": {
+                    ".validate": "newData.val() == 'troops' || newData.val() == 'artillery'"
+                  }
+                }
+              },
+              "revision": {},
+              "generationId": {},
+              "index": {},
+              "frameCount": {},
+              "eventCount": {},
+              "checksum": {},
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['uid', 'displayName', 'createdAt', 'lastSeenAt', 'battles', 'victories', 'defeats', 'ownLosses', 'enemyLosses']) && newData.child('uid').val() == auth.uid && newData.child('uid').isString() && newData.child('displayName').isString() && newData.child('displayName').val().length <= 80 && (!newData.child('email').exists() || (newData.child('email').isString() && newData.child('email').val().length <= 320)) && (!newData.child('photoURL').exists() || (newData.child('photoURL').isString() && newData.child('photoURL').val().length <= 2048)) && newData.child('createdAt').isNumber() && newData.child('createdAt').val() >= 0 && (!data.exists() || newData.child('createdAt').val() == data.child('createdAt').val()) && newData.child('lastSeenAt').isNumber() && newData.child('lastSeenAt').val() >= 0 && newData.child('lastSeenAt').val() <= now + 300000 && newData.child('battles').isNumber() && newData.child('battles').val() % 1 == 0 && newData.child('battles').val() >= 0 && newData.child('battles').val() <= 1000000 && newData.child('victories').isNumber() && newData.child('victories').val() % 1 == 0 && newData.child('victories').val() >= 0 && newData.child('victories').val() <= newData.child('battles').val() && newData.child('defeats').isNumber() && newData.child('defeats').val() % 1 == 0 && newData.child('defeats').val() >= 0 && newData.child('defeats').val() <= newData.child('battles').val() && (!newData.child('draws').exists() || (newData.child('draws').isNumber() && newData.child('draws').val() % 1 == 0 && newData.child('draws').val() >= 0 && newData.child('draws').val() <= newData.child('battles').val())) && newData.child('ownLosses').isNumber() && newData.child('ownLosses').val() >= 0 && newData.child('ownLosses').val() <= 1000000000 && newData.child('enemyLosses').isNumber() && newData.child('enemyLosses').val() >= 0 && newData.child('enemyLosses').val() <= 1000000000",
+        "uid": {},
+        "displayName": {},
+        "email": {},
+        "photoURL": {},
+        "createdAt": {},
+        "lastSeenAt": {},
+        "battles": {},
+        "victories": {},
+        "defeats": {},
+        "draws": {},
+        "ownLosses": {},
+        "enemyLosses": {},
+        "records": {
+          "$recordId": {
+            ".validate": "$recordId.length > 0 && $recordId.length <= 160 && newData.hasChildren(['id', 'roomCode', 'side', 'opponentName', 'mapId', 'outcome', 'reason', 'ownLosses', 'enemyLosses', 'durationSeconds', 'finishedAt', 'replayAvailable']) && ((newData.child('id').exists() ? 1 : 0) + (newData.child('roomCode').exists() ? 1 : 0) + (newData.child('side').exists() ? 1 : 0) + (newData.child('opponentName').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('outcome').exists() ? 1 : 0) + (newData.child('reason').exists() ? 1 : 0) + (newData.child('ownLosses').exists() ? 1 : 0) + (newData.child('enemyLosses').exists() ? 1 : 0) + (newData.child('durationSeconds').exists() ? 1 : 0) + (newData.child('finishedAt').exists() ? 1 : 0) + (newData.child('replayAvailable').exists() ? 1 : 0) + (newData.child('mode').exists() ? 1 : 0) + (newData.child('replayRevision').exists() ? 1 : 0)) >= 12 && newData.child('id').val() == $recordId && newData.child('roomCode').isString() && newData.child('roomCode').val().length > 0 && newData.child('roomCode').val().length <= 160 && (newData.child('side').val() == 'blue' || newData.child('side').val() == 'red') && newData.child('opponentName').isString() && newData.child('opponentName').val().length <= 80 && (newData.child('mapId').val() == 'flat-v1' || newData.child('mapId').val() == 'valley-v1' || newData.child('mapId').val() == 'highlands-v1' || newData.child('mapId').val() == 'ravines-v1' || newData.child('mapId').val() == 'mining-v1' || newData.child('mapId').val() == 'floodplain-v1') && (newData.child('outcome').val() == 'victory' || newData.child('outcome').val() == 'defeat' || newData.child('outcome').val() == 'draw' || newData.child('outcome').val() == 'abandoned') && (newData.child('reason').val() == 'destroyed' || newData.child('reason').val() == 'captured' || newData.child('reason').val() == 'simultaneous' || (newData.child('reason').val() == 'exhausted' && newData.child('outcome').val() == 'draw') || newData.child('reason').val() == 'abandoned') && newData.child('ownLosses').isNumber() && newData.child('ownLosses').val() >= 0 && newData.child('ownLosses').val() <= 1000000000 && newData.child('enemyLosses').isNumber() && newData.child('enemyLosses').val() >= 0 && newData.child('enemyLosses').val() <= 1000000000 && newData.child('durationSeconds').isNumber() && newData.child('durationSeconds').val() >= 0 && newData.child('durationSeconds').val() <= 86400 && newData.child('finishedAt').isNumber() && newData.child('finishedAt').val() >= 0 && newData.child('finishedAt').val() <= now + 300000 && newData.child('replayAvailable').isBoolean() && (!newData.child('mode').exists() || newData.child('mode').val() == 'online') && (!newData.child('replayRevision').exists() || newData.child('replayRevision').val() == 1 || newData.child('replayRevision').val() == 2)",
+            "id": {},
+            "roomCode": {},
+            "side": {},
+            "opponentName": {},
+            "mapId": {},
+            "outcome": {},
+            "reason": {},
+            "ownLosses": {},
+            "enemyLosses": {},
+            "durationSeconds": {},
+            "finishedAt": {},
+            "replayAvailable": {},
+            "mode": {},
+            "replayRevision": {},
+            "$other": {
+              ".validate": false
+            },
+            "artillery": {
+              ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "trackingStartedAtSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "shotsFired": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "shotsResolved": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "effectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "troopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "gunDamage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "enemyGunsDestroyedByShells": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "enemyGunsNeutralized": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "ownGunsLost": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "readyIdleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "readyStreakSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "eligibleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "confirmedTroopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "confirmedEffectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "complete": {
+                ".validate": "newData.isBoolean()"
+              },
+              "durationSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "efficiency": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "casualtiesPerMinute": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "effectiveShotRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "utilizationRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "partial": {
+                ".validate": "newData.val() == true"
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "trainingJournal": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".indexOn": [
+          "finishedAt"
+        ],
+        ".validate": "!newData.exists() || true",
+        "$trainingId": {
+          ".write": "auth != null && auth.uid == $uid && newData.exists() && (!data.exists() || (newData.child('id').val() == data.child('id').val() && newData.child('roomCode').val() == data.child('roomCode').val() && newData.child('side').val() == data.child('side').val() && newData.child('opponentName').val() == data.child('opponentName').val() && newData.child('mapId').val() == data.child('mapId').val() && newData.child('outcome').val() == data.child('outcome').val() && newData.child('reason').val() == data.child('reason').val() && newData.child('ownLosses').val() == data.child('ownLosses').val() && newData.child('enemyLosses').val() == data.child('enemyLosses').val() && newData.child('durationSeconds').val() == data.child('durationSeconds').val() && newData.child('finishedAt').val() == data.child('finishedAt').val() && newData.child('mode').val() == data.child('mode').val() && newData.child('difficulty').val() == data.child('difficulty').val() && (newData.child('replayAvailable').val() == data.child('replayAvailable').val() || (data.child('replayAvailable').val() == false && newData.child('replayAvailable').val() == true))))",
+          ".validate": "$trainingId.beginsWith('TRAIN-') && $trainingId.length <= 160 && newData.hasChildren(['id', 'roomCode', 'side', 'opponentName', 'mapId', 'outcome', 'reason', 'ownLosses', 'enemyLosses', 'durationSeconds', 'finishedAt', 'replayAvailable', 'mode']) && ((newData.child('id').exists() ? 1 : 0) + (newData.child('roomCode').exists() ? 1 : 0) + (newData.child('side').exists() ? 1 : 0) + (newData.child('opponentName').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('outcome').exists() ? 1 : 0) + (newData.child('reason').exists() ? 1 : 0) + (newData.child('ownLosses').exists() ? 1 : 0) + (newData.child('enemyLosses').exists() ? 1 : 0) + (newData.child('durationSeconds').exists() ? 1 : 0) + (newData.child('finishedAt').exists() ? 1 : 0) + (newData.child('replayAvailable').exists() ? 1 : 0) + (newData.child('mode').exists() ? 1 : 0) + (newData.child('difficulty').exists() ? 1 : 0) + (newData.child('replayRevision').exists() ? 1 : 0)) >= 13 && newData.child('id').val() == $trainingId && newData.child('roomCode').val() == $trainingId && newData.child('mode').val() == 'training' && (newData.child('side').val() == 'blue' || newData.child('side').val() == 'red') && newData.child('opponentName').isString() && newData.child('opponentName').val().length <= 80 && (newData.child('mapId').val() == 'flat-v1' || newData.child('mapId').val() == 'valley-v1' || newData.child('mapId').val() == 'highlands-v1' || newData.child('mapId').val() == 'ravines-v1' || newData.child('mapId').val() == 'mining-v1' || newData.child('mapId').val() == 'floodplain-v1') && (newData.child('outcome').val() == 'victory' || newData.child('outcome').val() == 'defeat' || newData.child('outcome').val() == 'draw' || newData.child('outcome').val() == 'abandoned') && (newData.child('reason').val() == 'destroyed' || newData.child('reason').val() == 'captured' || newData.child('reason').val() == 'simultaneous' || (newData.child('reason').val() == 'exhausted' && newData.child('outcome').val() == 'draw') || newData.child('reason').val() == 'abandoned') && newData.child('ownLosses').isNumber() && newData.child('ownLosses').val() >= 0 && newData.child('ownLosses').val() <= 1000000000 && newData.child('enemyLosses').isNumber() && newData.child('enemyLosses').val() >= 0 && newData.child('enemyLosses').val() <= 1000000000 && newData.child('durationSeconds').isNumber() && newData.child('durationSeconds').val() >= 0 && newData.child('durationSeconds').val() <= 86400 && newData.child('finishedAt').isNumber() && newData.child('finishedAt').val() >= 0 && newData.child('finishedAt').val() <= now + 300000 && newData.child('replayAvailable').isBoolean() && (!newData.child('difficulty').exists() || newData.child('difficulty').val() == 'basic' || newData.child('difficulty').val() == 'tactical' || newData.child('difficulty').val() == 'adaptive' || newData.child('difficulty').val() == 'exam') && (!newData.child('replayRevision').exists() || newData.child('replayRevision').val() == 1 || newData.child('replayRevision').val() == 2)",
+          "id": {},
+          "roomCode": {},
+          "side": {},
+          "opponentName": {},
+          "mapId": {},
+          "outcome": {},
+          "reason": {},
+          "ownLosses": {},
+          "enemyLosses": {},
+          "durationSeconds": {},
+          "finishedAt": {},
+          "replayAvailable": {},
+          "mode": {},
+          "difficulty": {},
+          "replayRevision": {},
+          "$other": {
+            ".validate": false
+          },
+          "artillery": {
+            ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+            "revision": {
+              ".validate": "newData.val() == 1"
+            },
+            "trackingStartedAtSeconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "shotsFired": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "shotsResolved": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "effectiveShots": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "troopCasualties": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            },
+            "gunDamage": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            },
+            "enemyGunsDestroyedByShells": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "enemyGunsNeutralized": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "ownGunsLost": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "readyIdleSeconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "readyStreakSeconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "eligibleSeconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "confirmedTroopCasualties": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            },
+            "confirmedEffectiveShots": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+            },
+            "complete": {
+              ".validate": "newData.isBoolean()"
+            },
+            "durationSeconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "efficiency": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            },
+            "casualtiesPerMinute": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            },
+            "effectiveShotRate": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            },
+            "utilizationRate": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+            },
+            "$other": {
+              ".validate": false
+            },
+            "partial": {
+              ".validate": "newData.val() == true"
+            }
+          }
+        }
+      }
+    },
+    "trainingReplays": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".validate": "!newData.exists() || true",
+        "$trainingId": {
+          ".write": "auth != null && auth.uid == $uid && newData.exists()",
+          ".validate": "$trainingId.beginsWith('TRAIN-') && $trainingId.length <= 160 && newData.hasChildren(['revision', 'authoritative', 'mapId', 'tickMs', 'durationSeconds', 'blueNickname', 'redNickname', 'complete', 'generationId', 'checksum', 'chunkCount', 'frameCount', 'eventCount']) && ((newData.child('revision').exists() ? 1 : 0) + (newData.child('authoritative').exists() ? 1 : 0) + (newData.child('mapId').exists() ? 1 : 0) + (newData.child('tickMs').exists() ? 1 : 0) + (newData.child('durationSeconds').exists() ? 1 : 0) + (newData.child('blueNickname').exists() ? 1 : 0) + (newData.child('redNickname').exists() ? 1 : 0) + (newData.child('frames').exists() ? 1 : 0) + (newData.child('events').exists() ? 1 : 0) + (newData.child('protocolRevision').exists() ? 1 : 0) + (newData.child('rulesRevision').exists() ? 1 : 0) + (newData.child('mapRevision').exists() ? 1 : 0) + (newData.child('seed').exists() ? 1 : 0) + (newData.child('startedAt').exists() ? 1 : 0) + (newData.child('finishedAt').exists() ? 1 : 0) + (newData.child('recoveredFromSeconds').exists() ? 1 : 0) + (newData.child('complete').exists() ? 1 : 0) + (newData.child('generationId').exists() ? 1 : 0) + (newData.child('checksum').exists() ? 1 : 0) + (newData.child('chunkCount').exists() ? 1 : 0) + (newData.child('frameCount').exists() ? 1 : 0) + (newData.child('eventCount').exists() ? 1 : 0)) <= 20 && newData.child('revision').val() == 2 && newData.child('authoritative').val() == (newData.child('mapId').val() == 'flat-v1' || newData.child('mapId').val() == 'valley-v1' || newData.child('mapId').val() == 'highlands-v1' || newData.child('mapId').val() == 'ravines-v1' || newData.child('mapId').val() == 'mining-v1' || newData.child('mapId').val() == 'floodplain-v1') && newData.child('tickMs').val() == 50 && newData.child('durationSeconds').isNumber() && newData.child('durationSeconds').val() >= 0 && newData.child('durationSeconds').val() <= 86400 && newData.child('blueNickname').isString() && newData.child('blueNickname').val().length <= 80 && newData.child('redNickname').isString() && newData.child('redNickname').val().length <= 80 && newData.child('complete').val() == newData.child('generationId').isString() && newData.child('generationId').val().length > 0 && newData.child('generationId').val().length <= 180 && newData.child('checksum').isString() && newData.child('checksum').val().matches(/^[0-9a-fA-F]{8}$/) && newData.child('chunkCount').isNumber() && newData.child('chunkCount').val() % 1 == 0 && newData.child('chunkCount').val() > 0 && newData.child('chunkCount').val() <= 512 && newData.child('frameCount').isNumber() && newData.child('frameCount').val() % 1 == 0 && newData.child('frameCount').val() > 0 && newData.child('frameCount').val() <= 50000 && newData.child('eventCount').isNumber() && newData.child('eventCount').val() % 1 == 0 && newData.child('eventCount').val() >= 0 && newData.child('eventCount').val() <= 100000 && !newData.child('frames').hasChildren() && !newData.child('events').hasChildren()",
+          "revision": {
+            ".validate": "newData.val() == 2"
+          },
+          "authoritative": {
+            ".validate": "newData.val() == true"
+          },
+          "mapId": {
+            ".validate": "newData.val() == 'flat-v1' || newData.val() == 'valley-v1' || newData.val() == 'highlands-v1' || newData.val() == 'ravines-v1' || newData.val() == 'mining-v1' || newData.val() == 'floodplain-v1'"
+          },
+          "tickMs": {
+            ".validate": "newData.val() == 50"
+          },
+          "durationSeconds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+          },
+          "blueNickname": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "redNickname": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "frames": {
+            ".validate": "!newData.hasChildren()",
+            "$frameId": {
+              "intel": {
+                ".validate": "newData.hasChildren([\"revision\"])",
+                "revision": {
+                  ".validate": "newData.val() == 1"
+                },
+                "presentation": {
+                  ".validate": "newData.val() == \"units\""
+                },
+                "contacts": {
+                  ".validate": "(newData.hasChildren() || !newData.exists())",
+                  "$item": {
+                    ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                    "side": {
+                      ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                    },
+                    "key": {
+                      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                    },
+                    "observerId": {
+                      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                    },
+                    "x": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                    },
+                    "y": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                    },
+                    "kind": {
+                      ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                    },
+                    "estimate": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                    },
+                    "confidence": {
+                      ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                    },
+                    "observedAt": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                    },
+                    "deliveredAt": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "tick": {
+                ".validate": true
+              },
+              "seconds": {
+                ".validate": true
+              },
+              "forces": {
+                ".validate": true
+              },
+              "artillery": {
+                ".validate": true
+              },
+              "projectiles": {
+                ".validate": true
+              },
+              "visibleCells": {
+                ".validate": true,
+                "blue": {
+                  ".validate": true
+                },
+                "red": {
+                  ".validate": true
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "casualties": {
+                ".validate": true
+              },
+              "stateHash": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              },
+              "artilleryMetrics": {
+                ".validate": "newData.hasChildren(['blue', 'red'])",
+                "blue": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "complete": {
+                    ".validate": "newData.isBoolean()"
+                  },
+                  "durationSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "efficiency": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "casualtiesPerMinute": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "effectiveShotRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "utilizationRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "red": {
+                  ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                  "revision": {
+                    ".validate": "newData.val() == 1"
+                  },
+                  "trackingStartedAtSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "shotsFired": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "shotsResolved": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "effectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "troopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "gunDamage": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "enemyGunsDestroyedByShells": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "enemyGunsNeutralized": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "ownGunsLost": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "readyIdleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "readyStreakSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "eligibleSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "confirmedTroopCasualties": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "confirmedEffectiveShots": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                  },
+                  "complete": {
+                    ".validate": "newData.isBoolean()"
+                  },
+                  "durationSeconds": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                  },
+                  "efficiency": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "casualtiesPerMinute": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                  },
+                  "effectiveShotRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "utilizationRate": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "partial": {
+                    ".validate": "newData.val() == true"
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          },
+          "events": {
+            ".validate": "!newData.hasChildren()"
+          },
+          "protocolRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 100"
+          },
+          "rulesRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 1000"
+          },
+          "mapRevision": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 1000"
+          },
+          "seed": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 4294967295"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000"
+          },
+          "finishedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 300000"
+          },
+          "recoveredFromSeconds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < newData.parent().child('durationSeconds').val()"
+          },
+          "complete": {
+            ".validate": "newData.val() == true"
+          },
+          "generationId": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+          },
+          "checksum": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-fA-F]{8}$/)"
+          },
+          "chunkCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 512"
+          },
+          "frameCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0 && newData.val() <= 50000"
+          },
+          "eventCount": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "artillery": {
+            ".validate": "newData.hasChildren(['blue', 'red'])",
+            "blue": {
+              ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "trackingStartedAtSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "shotsFired": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "shotsResolved": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "effectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "troopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "gunDamage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "enemyGunsDestroyedByShells": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "enemyGunsNeutralized": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "ownGunsLost": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "readyIdleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "readyStreakSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "eligibleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "confirmedTroopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "confirmedEffectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "complete": {
+                ".validate": "newData.isBoolean()"
+              },
+              "durationSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "efficiency": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "casualtiesPerMinute": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "effectiveShotRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "utilizationRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "partial": {
+                ".validate": "newData.val() == true"
+              }
+            },
+            "red": {
+              ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+              "revision": {
+                ".validate": "newData.val() == 1"
+              },
+              "trackingStartedAtSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "shotsFired": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "shotsResolved": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "effectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "troopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "gunDamage": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "enemyGunsDestroyedByShells": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "enemyGunsNeutralized": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "ownGunsLost": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "readyIdleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "readyStreakSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "eligibleSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "confirmedTroopCasualties": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "confirmedEffectiveShots": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+              },
+              "complete": {
+                ".validate": "newData.isBoolean()"
+              },
+              "durationSeconds": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+              },
+              "efficiency": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "casualtiesPerMinute": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+              },
+              "effectiveShotRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "utilizationRate": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "partial": {
+                ".validate": "newData.val() == true"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "trainingReplayChunks": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".validate": "!newData.exists() || true",
+        "$trainingId": {
+          ".validate": "!newData.exists() || ($trainingId.beginsWith('TRAIN-') && $trainingId.length <= 160)",
+          "$generationId": {
+            ".validate": "!newData.exists() || ($generationId.length > 0 && $generationId.length <= 180)",
+            "$chunkId": {
+              ".write": "auth != null && auth.uid == $uid && newData.exists()",
+              ".validate": "$chunkId == (newData.child('index').val() < 10 ? '000' + newData.child('index').val() : (newData.child('index').val() < 100 ? '00' + newData.child('index').val() : '0' + newData.child('index').val())) && newData.hasChildren(['revision', 'generationId', 'index', 'frames', 'frameCount', 'eventCount', 'checksum']) && ((newData.child('frames').exists() ? 1 : 0) + (newData.child('events').exists() ? 1 : 0) + (newData.child('revision').exists() ? 1 : 0) + (newData.child('generationId').exists() ? 1 : 0) + (newData.child('index').exists() ? 1 : 0) + (newData.child('frameCount').exists() ? 1 : 0) + (newData.child('eventCount').exists() ? 1 : 0) + (newData.child('checksum').exists() ? 1 : 0)) >= 7 && newData.child('revision').val() == 2 && newData.child('generationId').val() == $generationId && newData.child('index').isNumber() && newData.child('index').val() % 1 == 0 && newData.child('index').val() >= 0 && newData.child('index').val() < 512 && newData.child('frameCount').isNumber() && newData.child('frameCount').val() % 1 == 0 && newData.child('frameCount').val() > 0 && newData.child('frameCount').val() <= 100 && ((newData.child('frameCount').val() == 0 && !newData.child('frames').exists()) || (newData.child('frameCount').val() > 0 && newData.child('frames/0').exists() && newData.child('frames').child((newData.child('frameCount').val() - 1) + '').exists())) && newData.child('eventCount').isNumber() && newData.child('eventCount').val() % 1 == 0 && newData.child('eventCount').val() >= 0 && newData.child('eventCount').val() <= 10000 && ((newData.child('eventCount').val() == 0 && !newData.child('events').exists()) || (newData.child('eventCount').val() > 0 && newData.child('events/0').exists() && newData.child('events').child((newData.child('eventCount').val() - 1) + '').exists())) && newData.child('checksum').isString() && newData.child('checksum').val().matches(/^[0-9a-fA-F]{8}$/)",
+              "frames": {
+                "$frameId": {
+                  ".validate": "(newData.hasChildren(['tick', 'seconds', 'forces', 'artillery']) && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('seconds').isNumber() && newData.child('seconds').val() >= 0 && newData.child('seconds').val() <= 86400 && (newData.child('forces').hasChildren() || !newData.child('forces').exists()) && (newData.child('artillery').hasChildren() || !newData.child('artillery').exists()) && (newData.child('projectiles').hasChildren() || !newData.child('projectiles').exists()) && (newData.child('visibleCells/blue').hasChildren() || !newData.child('visibleCells/blue').exists()) && (newData.child('visibleCells/red').hasChildren() || !newData.child('visibleCells/red').exists()) && (!newData.child('stateHash').exists() || (newData.child('stateHash').isString() && newData.child('stateHash').val().length == 8))) && ($frameId.matches(/^(0|[1-9][0-9]?)$/))",
+                  "intel": {
+                    ".validate": "newData.hasChildren([\"revision\"])",
+                    "revision": {
+                      ".validate": "newData.val() == 1"
+                    },
+                    "presentation": {
+                      ".validate": "newData.val() == \"units\""
+                    },
+                    "contacts": {
+                      ".validate": "(newData.hasChildren() || !newData.exists())",
+                      "$item": {
+                        ".validate": "(newData.hasChildren([\"side\", \"key\", \"observerId\", \"x\", \"y\", \"kind\", \"estimate\", \"confidence\", \"observedAt\", \"deliveredAt\"]) && newData.child('deliveredAt').val() >= newData.child('observedAt').val()) && ($item.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/))",
+                        "side": {
+                          ".validate": "newData.val() == \"blue\" || newData.val() == \"red\""
+                        },
+                        "key": {
+                          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                        },
+                        "observerId": {
+                          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 180"
+                        },
+                        "x": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+                        },
+                        "y": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 == 0"
+                        },
+                        "kind": {
+                          ".validate": "newData.val() == \"troops\" || newData.val() == \"artillery\""
+                        },
+                        "estimate": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                        },
+                        "confidence": {
+                          ".validate": "newData.val() == \"suspected\" || newData.val() == \"confirmed\""
+                        },
+                        "observedAt": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                        },
+                        "deliveredAt": {
+                          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 21660"
+                        },
+                        "$other": {
+                          ".validate": false
+                        }
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  },
+                  "tick": {
+                    ".validate": true
+                  },
+                  "seconds": {
+                    ".validate": true
+                  },
+                  "forces": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^(0|[1-9][0-9]?|[1-4][0-9]{2}|50[0-9]|51[01])$/)"
+                    }
+                  },
+                  "artillery": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^([01])$/)"
+                    }
+                  },
+                  "projectiles": {
+                    ".validate": true,
+                    "$index": {
+                      ".validate": "$index.matches(/^(0|[1-9][0-9]{0,2}|10[01][0-9]|102[0-3])$/)"
+                    }
+                  },
+                  "visibleCells": {
+                    ".validate": true,
+                    "blue": {
+                      ".validate": true,
+                      "$index": {
+                        ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2})$/)"
+                      }
+                    },
+                    "red": {
+                      ".validate": true,
+                      "$index": {
+                        ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2})$/)"
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  },
+                  "casualties": {
+                    ".validate": true
+                  },
+                  "stateHash": {
+                    ".validate": true
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "artilleryMetrics": {
+                    ".validate": "newData.hasChildren(['blue', 'red'])",
+                    "blue": {
+                      ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                      "revision": {
+                        ".validate": "newData.val() == 1"
+                      },
+                      "trackingStartedAtSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "shotsFired": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "shotsResolved": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "effectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "troopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "gunDamage": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "enemyGunsDestroyedByShells": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "enemyGunsNeutralized": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "ownGunsLost": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "readyIdleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "readyStreakSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "eligibleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "confirmedTroopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "confirmedEffectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "complete": {
+                        ".validate": "newData.isBoolean()"
+                      },
+                      "durationSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "efficiency": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "casualtiesPerMinute": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "effectiveShotRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "utilizationRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "$other": {
+                        ".validate": false
+                      },
+                      "partial": {
+                        ".validate": "newData.val() == true"
+                      }
+                    },
+                    "red": {
+                      ".validate": "newData.hasChildren(['revision', 'trackingStartedAtSeconds', 'shotsFired', 'shotsResolved', 'effectiveShots', 'troopCasualties', 'gunDamage', 'enemyGunsDestroyedByShells', 'enemyGunsNeutralized', 'ownGunsLost', 'readyIdleSeconds', 'readyStreakSeconds', 'eligibleSeconds', 'confirmedTroopCasualties', 'confirmedEffectiveShots', 'complete', 'durationSeconds', 'efficiency', 'casualtiesPerMinute', 'effectiveShotRate', 'utilizationRate']) && newData.child('shotsResolved').val() <= newData.child('shotsFired').val() && newData.child('effectiveShots').val() <= newData.child('shotsResolved').val() && newData.child('confirmedEffectiveShots').val() <= newData.child('effectiveShots').val() && newData.child('confirmedTroopCasualties').val() <= newData.child('troopCasualties').val() + 0.000001 && newData.child('readyIdleSeconds').val() <= newData.child('eligibleSeconds').val() + 0.000001 && newData.child('readyStreakSeconds').val() <= newData.child('readyIdleSeconds').val() + 0.000001 && newData.child('enemyGunsDestroyedByShells').val() <= newData.child('enemyGunsNeutralized').val() && newData.child('trackingStartedAtSeconds').val() <= newData.child('durationSeconds').val() && (!newData.child('complete').val() || newData.child('trackingStartedAtSeconds').val() == 0) && (!newData.child('complete').val() || !newData.child('partial').exists())",
+                      "revision": {
+                        ".validate": "newData.val() == 1"
+                      },
+                      "trackingStartedAtSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "shotsFired": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "shotsResolved": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "effectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "troopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "gunDamage": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "enemyGunsDestroyedByShells": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "enemyGunsNeutralized": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "ownGunsLost": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "readyIdleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "readyStreakSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "eligibleSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "confirmedTroopCasualties": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "confirmedEffectiveShots": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000 && newData.val() % 1 == 0"
+                      },
+                      "complete": {
+                        ".validate": "newData.isBoolean()"
+                      },
+                      "durationSeconds": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                      },
+                      "efficiency": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "casualtiesPerMinute": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+                      },
+                      "effectiveShotRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "utilizationRate": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                      },
+                      "$other": {
+                        ".validate": false
+                      },
+                      "partial": {
+                        ".validate": "newData.val() == true"
+                      }
+                    },
+                    "$other": {
+                      ".validate": false
+                    }
+                  }
+                }
+              },
+              "events": {
+                "$eventId": {
+                  ".validate": "(newData.hasChildren(['id', 'tick', 'seconds', 'type']) && newData.child('id').isString() && newData.child('id').val().length > 0 && newData.child('id').val().length <= 160 && newData.child('tick').isNumber() && newData.child('tick').val() % 1 == 0 && newData.child('tick').val() >= 0 && newData.child('tick').val() <= 10000000 && newData.child('seconds').isNumber() && newData.child('seconds').val() >= 0 && newData.child('seconds').val() <= 86400 && (newData.child('type').val() == 'command' || newData.child('type').val() == 'command-rejected' || newData.child('type').val() == 'movement-start' || newData.child('type').val() == 'arrival' || newData.child('type').val() == 'merge' || newData.child('type').val() == 'contact' || newData.child('type').val() == 'casualties' || newData.child('type').val() == 'artillery-fire' || newData.child('type').val() == 'artillery-hit' || newData.child('type').val() == 'artillery-impact' || newData.child('type').val() == 'position-lost' || newData.child('type').val() == 'match-end') && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 240))) && ($eventId.matches(/^(0|[1-9][0-9]{0,3})$/))",
+                  "id": {
+                    ".validate": true
+                  },
+                  "seq": {
+                    ".validate": true
+                  },
+                  "tick": {
+                    ".validate": true
+                  },
+                  "seconds": {
+                    ".validate": true
+                  },
+                  "type": {
+                    ".validate": true
+                  },
+                  "side": {
+                    ".validate": true
+                  },
+                  "entityId": {
+                    ".validate": true
+                  },
+                  "targetId": {
+                    ".validate": true
+                  },
+                  "from": {
+                    ".validate": true
+                  },
+                  "to": {
+                    ".validate": true
+                  },
+                  "percentage": {
+                    ".validate": true
+                  },
+                  "amount": {
+                    ".validate": true
+                  },
+                  "accepted": {
+                    ".validate": true
+                  },
+                  "action": {
+                    ".validate": true
+                  },
+                  "note": {
+                    ".validate": true
+                  },
+                  "$other": {
+                    ".validate": false
+                  },
+                  "targetKind": {
+                    ".validate": "newData.val() == 'troops' || newData.val() == 'artillery'"
+                  }
+                }
+              },
+              "revision": {},
+              "generationId": {},
+              "index": {},
+              "frameCount": {},
+              "eventCount": {},
+              "checksum": {},
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "_capabilities": {
+      "terrainRulesV1": {
+        ".read": "auth != null",
+        ".write": false,
+        ".validate": false
+      },
+      "artilleryMetricsV1": {
+        ".read": "auth != null",
+        ".write": false,
+        ".validate": false
+      },
+      "exhaustionDrawV1": {
+        ".read": "auth != null",
+        ".write": false,
+        ".validate": false
+      }
+    }
+  }
+}

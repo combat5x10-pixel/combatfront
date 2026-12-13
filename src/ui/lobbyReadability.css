@@ -1,0 +1,181 @@
+@font-face { font-family: "Combat Narrow"; src: url("../assets/fonts/NimbusSansNarrow-Regular.woff") format("woff"); font-style: normal; font-weight: 400 500; font-display: swap; }
+/* Approved lobby typography: readable medium strokes, quiet contrast and
+   natural text wrapping. The map preview yields space before the controls. */
+#command-ui[data-active="lobby"] {
+  --command-white: #ccd4d2;
+  --command-font: "Arial Narrow", "Roboto Condensed", "DIN Condensed", "Combat Narrow", sans-serif;
+  --command-muted: #bac7c3;
+  --command-cyan: #87c9d5;
+  --command-nav-height: 56px;
+  background: linear-gradient(180deg, #020b0c, #051213);
+  font-weight: 400;
+}
+#command-ui[data-active="lobby"] .command-page {
+  height: 100%;
+  min-height: 0;
+  /* The intrinsic width of a translated row must not widen the entire lobby. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  align-content: start;
+  gap: clamp(7px, 1.5cqh, 12px);
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+#command-ui[data-active="lobby"] .command-header {
+  min-height: 28px;
+  color: var(--command-muted);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .055em;
+  line-height: 1.3;
+}
+#command-ui[data-active="lobby"] .command-header > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#command-ui[data-active="lobby"] .command-header-status { color: var(--command-muted); flex-shrink: 0; }
+#command-ui[data-active="lobby"] #command-nickname { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.command-language {
+  flex: 0 0 60px;
+  width: 60px;
+  min-height: 44px;
+  padding: 6px 19px 6px 6px;
+  border: 1px solid var(--command-line);
+  border-radius: 6px;
+  color: var(--command-white);
+  background-color: #0c2023;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23bac7c3' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  appearance: none;
+  font: 500 14px/1.2 var(--command-font);
+  letter-spacing: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.command-language:focus-visible { outline: 2px solid var(--command-cyan); outline-offset: 2px; }
+.command-language:disabled { opacity: .7; cursor: progress; }
+#command-ui[data-active="lobby"] .lobby-masthead { min-height: 80px; gap: 10px; padding: 2px; }
+#command-ui[data-active="lobby"] .command-title { font-size: clamp(46px, 13vw, 62px); }
+#command-ui[data-active="lobby"] .command-subtitle { margin-top: 8px; font-size: 16px; font-weight: 500; letter-spacing: .15em; white-space: nowrap; }
+#command-ui[data-active="lobby"] .command-slogan { display: block; color: var(--command-muted); font-size: 14px; line-height: 1.4; font-weight: 400; }
+#command-ui[data-active="lobby"] .battlefield-image { flex: 1 1 0; height: 0; min-height: 36px; }
+#command-ui[data-active="lobby"] .battlefield-copy { min-height: 0; gap: 10px; padding: 14px 12px; }
+#command-ui[data-active="lobby"] .battlefield-copy strong { white-space: normal; overflow: visible; font-size: 17px; line-height: 1.25; font-weight: 500; letter-spacing: .045em; }
+#command-ui[data-active="lobby"] .battlefield-copy span { margin-top: 0; font-size: 17px; line-height: 1.3; color: var(--command-white); }
+#command-ui[data-active="lobby"] .battlefield-copy small { margin-top: 4px; overflow: visible; white-space: normal; font-size: 16px; line-height: 1.4; color: var(--command-muted); }
+#command-ui[data-active="lobby"] .map-study-button { min-width: 88px; min-height: 50px; padding: 10px; font-size: 16px; line-height: 1.35; font-weight: 500; letter-spacing: .035em; }
+/* Align the two selector rows. */
+#command-ui[data-active="lobby"] .lobby-selector {
+  grid-template-columns: minmax(90px, .8fr) 44px minmax(0, 1.35fr) 44px 70px;
+  gap: 0;
+  padding: 8px 0;
+  min-height: 60px;
+}
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-label,
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-name,
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-random {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+#command-ui[data-active="lobby"] .map-picker-label { white-space: normal; }
+#command-ui[data-active="lobby"] .map-picker-name { display: flex; align-items: center; justify-content: center; min-height: 44px; overflow: visible; white-space: normal; overflow-wrap: normal; }
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-arrow { width: 44px; height: 44px; border: 0; background: transparent; font-size: 28px; font-weight: 400; }
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-arrow:active { background: #193a40; }
+#command-ui[data-active="lobby"] .lobby-selector .map-picker-random { padding: 0 3px; }
+#command-ui[data-active="lobby"] .training-difficulty { min-width: 0; margin: 0; padding: 0 0 8px; border: 0; }
+#command-ui[data-active="lobby"] .difficulty-picker { border-bottom: 0; }
+#command-ui[data-active="lobby"] .training-difficulty p { min-height: 0; margin: 8px 0 0; text-align: center; font-size: 16px; line-height: 1.4; color: var(--command-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#command-ui[data-active="lobby"] .lobby-actions { gap: 10px; }
+#command-ui[data-active="lobby"] .lobby-actions .command-button { min-height: 52px; padding: 10px; font-size: 18px; line-height: 1.25; font-weight: 500; letter-spacing: .035em; }
+#command-ui[data-active="lobby"] .command-button.primary { background: #74afbd; }
+#command-ui[data-active="lobby"] .lobby-actions .command-button.quiet small { display: block; margin-top: 2px; color: var(--command-muted); font-size: 16px; line-height: 1.25; letter-spacing: 0; }
+#command-ui[data-active="lobby"] .command-nav button { color: var(--command-muted); font-size: clamp(14px, 3.6vw, 18px); font-weight: 500; }
+#command-ui[data-active="lobby"] .command-nav button.active { color: var(--command-cyan); }
+#command-ui[data-active="lobby"] .command-error { font-size: 16px; line-height: 1.4; }
+#command-ui[data-active="lobby"] .command-error:empty { display: none; }
+@media (max-width: 370px) {
+  #command-ui[data-active="lobby"] .command-page { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  #command-ui[data-active="lobby"] .command-slogan br { display: none; }
+  #command-ui[data-active="lobby"] .lobby-selector { grid-template-columns: 85px 44px minmax(0, 1fr) 44px 66px; }
+}
+
+/* Safe areas are reserved once, before the height budget is distributed. */
+#command-ui[data-active="lobby"] .command-scroll {
+  top: env(safe-area-inset-top);
+  container: lobby / size;
+}
+#command-ui[data-active="lobby"] .lobby-actions:has(#command-continue:not([style*="display: none"]):not([style*="display:none"])) #command-continue,
+#command-ui[data-active="lobby"] .lobby-actions:has(#command-continue:not([style*="display: none"]):not([style*="display:none"])) #command-create { grid-column: auto; }
+#command-ui[data-active="lobby"] #command-continue { font-size: 16px; letter-spacing: 0; }
+@container lobby (max-height: 700px) {
+  #command-ui[data-active="lobby"] .command-page { gap: 4px; padding-top: 4px; padding-bottom: 4px; }
+  #command-ui[data-active="lobby"] .lobby-masthead { min-height: 54px; }
+  #command-ui[data-active="lobby"] .command-title { font-size: 42px; }
+  #command-ui[data-active="lobby"] .command-subtitle { margin-top: 5px; letter-spacing: .08em; }
+  #command-ui[data-active="lobby"] .battlefield-copy { padding: 6px 8px; }
+  #command-ui[data-active="lobby"] .battlefield-copy strong { font-size: 16px; letter-spacing: .02em; }
+  #command-ui[data-active="lobby"] .battlefield-copy span { margin-top: 2px; }
+  #command-ui[data-active="lobby"] .battlefield-copy small { margin-top: 2px; line-height: 1.25; }
+  #command-ui[data-active="lobby"] .training-difficulty { padding: 0 0 4px; }
+  #command-ui[data-active="lobby"] .lobby-selector { min-height: 48px; padding: 2px 0; }
+  #command-ui[data-active="lobby"] .lobby-actions .command-button { min-height: 44px; padding: 6px; }
+  #command-ui[data-active="lobby"] .training-difficulty p { line-height: 1.25; }
+  #command-ui[data-active="lobby"] .lobby-actions { gap: 4px; }
+}
+
+@media (max-height: 700px) {
+  #command-ui[data-active="lobby"] { --command-nav-height: 48px; }
+}
+
+/* Short phones keep the same controls and readable copy. Repeated map metadata
+   yields space first; the selected name and sector size remain above/below it. */
+@container lobby (max-height: 620px) {
+  #command-ui[data-active="lobby"] .lobby-resume-details { display: none; }
+  #command-ui[data-active="lobby"] .lobby-masthead { min-height: 0; display: block; }
+  #command-ui[data-active="lobby"] .lobby-masthead > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #command-ui[data-active="lobby"] .command-title { font-size: 38px; line-height: .95; }
+  #command-ui[data-active="lobby"] .command-subtitle { margin: 0; font-size: 16px; letter-spacing: .04em; }
+  #command-ui[data-active="lobby"] .command-slogan { display: none; }
+  #command-ui[data-active="lobby"] #command-map-copy { display: none; }
+  #command-ui[data-active="lobby"] .lobby-actions .command-button { font-size: 16px; }
+}
+@container lobby (max-height: 540px) {
+  #command-ui[data-active="lobby"] .battlefield-copy strong { display: none; }
+  #command-ui[data-active="lobby"] .battlefield-copy small { margin: 0; }
+  #command-ui[data-active="lobby"] .battlefield-copy { padding: 4px 6px; gap: 6px; }
+  #command-ui[data-active="lobby"] .map-study-button { min-width: 76px; min-height: 44px; padding: 4px; }
+  #command-ui[data-active="lobby"] .training-difficulty { padding: 0; }
+  #command-ui[data-active="lobby"] .training-difficulty p { margin-top: 4px; }
+}
+
+/* On the shortest phones the briefing owns the descriptive copy; the preview,
+   selected map name and briefing button all remain visible in the lobby. */
+@container lobby (max-height: 540px) {
+  #command-ui[data-active="lobby"] .battlefield-card { position: relative; }
+  #command-ui[data-active="lobby"] .battlefield-image { min-height: 44px; }
+  #command-ui[data-active="lobby"] .battlefield-copy { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 0; }
+  #command-ui[data-active="lobby"] .battlefield-copy-main { display: none; }
+  #command-ui[data-active="lobby"] .map-study-button { background: #081b1e; }
+}
+
+@media (max-width: 390px) {
+  #command-ui[data-active="lobby"] .lobby-selector { grid-template-columns: 85px 44px minmax(0, 1fr) 44px 66px; }
+  #command-ui[data-active="lobby"] .lobby-selector .map-picker-label,
+  #command-ui[data-active="lobby"] .lobby-selector .map-picker-name,
+  #command-ui[data-active="lobby"] .lobby-selector .map-picker-random { font-size: 16px; }
+}
+
+/* On narrow phones the mode controls move above their selector rows. */
+@media (max-width: 350px) {
+  #command-ui[data-active="lobby"] .lobby-selector { position: relative; grid-template-columns: 85px 44px minmax(0, 1fr) 44px; }
+  #command-ui[data-active="lobby"] .lobby-selector .map-picker-random { position: absolute; left: 8px; bottom: calc(100% + 12px); width: 80px; min-height: 44px; background: #081b1e; }
+}
+
+#command-ui #command-scenario[aria-pressed="true"] { background:#91cbd4; color:#092228; border-color:#91cbd4; }
+
+/* Keep the English role inside its existing 70px control. */
+html:lang(en) #command-ui[data-active="lobby"] #command-brigade { min-width: 0; width: 100%; padding: 3px; white-space: normal; font-size: 12px; line-height: 1.2; }
+
+.command-install { flex:0 0 44px; width:44px; height:44px; padding:9px; border:1px solid var(--command-line); border-radius:6px; background:#0c2023; color:var(--command-cyan); cursor:pointer; touch-action:manipulation; }
+.command-install svg { display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; }
+.command-install:focus-visible { outline:2px solid var(--command-cyan); outline-offset:2px; }

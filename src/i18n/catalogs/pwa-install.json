@@ -1,0 +1,18 @@
+[
+  ["Игра уже установлена", "Гру вже встановлено", "Game already installed"],
+  ["Запускайте КОМБАТ с главного экрана устройства.", "Запускайте КОМБАТ з головного екрана пристрою.", "Launch COMBAT from your device’s home screen."],
+  ["Игра на главном экране", "Гра на головному екрані", "Game on your home screen"],
+  ["Добавьте значок КОМБАТА, чтобы открывать игру прямо с главного экрана.", "Додайте значок КОМБАТА, щоб відкривати гру просто з головного екрана.", "Add the COMBAT icon to open the game directly from your home screen."],
+  ["Откройте меню «Поделиться» в браузере.", "Відкрийте меню «Поширити» у браузері.", "Open your browser’s Share menu."],
+  ["Выберите «На экран „Домой“».", "Виберіть «На Початковий екран».", "Choose “Add to Home Screen”."],
+  ["Нажмите «Добавить».", "Натисніть «Додати».", "Tap “Add”."],
+  ["Если пункта нет, откройте combatfront.com в Safari и повторите эти шаги.", "Якщо такого пункту немає, відкрийте combatfront.com у Safari та повторіть ці кроки.", "If the option is missing, open combatfront.com in Safari and repeat these steps."],
+  ["Откройте меню браузера ⋮.", "Відкрийте меню браузера ⋮.", "Open your browser’s ⋮ menu."],
+  ["Выберите «Установить приложение», «Установить и создать ярлык» или «На главный экран».", "Виберіть «Установити додаток», «Установити та створити ярлик» або «На головний екран».", "Choose “Install app”, “Install and create shortcut”, or “Add to Home screen”."],
+  ["Подтвердите установку.", "Підтвердьте встановлення.", "Confirm the installation."],
+  ["Если пункта нет, откройте combatfront.com в Chrome и повторите эти шаги.", "Якщо такого пункту немає, відкрийте combatfront.com у Chrome та повторіть ці кроки.", "If the option is missing, open combatfront.com in Chrome and repeat these steps."],
+  ["Откройте меню браузера.", "Відкрийте меню браузера.", "Open your browser’s menu."],
+  ["Выберите установку приложения или создание ярлыка.", "Виберіть установлення додатка або створення ярлика.", "Choose the option to install the app or create a shortcut."],
+  ["Подтвердите добавление игры.", "Підтвердьте додавання гри.", "Confirm adding the game."],
+  ["На смартфоне откройте combatfront.com в браузере и нажмите эту кнопку.", "На смартфоні відкрийте combatfront.com у браузері та натисніть цю кнопку.", "On your smartphone, open combatfront.com in your browser and tap this button."]
+]

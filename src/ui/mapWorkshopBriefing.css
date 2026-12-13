@@ -1,0 +1,13 @@
+.briefing-workshop { margin:8px 0 12px; }
+.workshop-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.workshop-actions button, .workshop-map-row button { min-height:42px; font:600 15px/1.15 var(--command-font,sans-serif); color:#d4e4df; background:#122324; border:1px solid #3b5351; border-radius:5px; padding:8px 14px; cursor:pointer; }
+.workshop-actions [data-workshop-new] { background:#24413c; color:#e8f4df; border-color:#658776; }
+.workshop-actions button:focus-visible, .workshop-map-row button:focus-visible { outline:2px solid #73dada; outline-offset:2px; }
+.briefing-workshop [hidden] { display:none; }
+.briefing-workshop [data-workshop-status]:not(:empty) { display:block; color:#ffd097; padding:.4em 0; }
+.briefing-workshop [data-workshop-shelf] { border-left:2px solid #567770; padding-left:10px; }
+.briefing-workshop [data-workshop-shelf] p { color:#b5c4bd; margin:0; padding:6px; }
+.workshop-map-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; margin:6px 0; }
+.workshop-map-row button:first-child { display:grid; gap:4px; text-align:left; }
+.workshop-map-row strong { overflow-wrap:anywhere; }
+.workshop-map-row small { font-size:12px; font-weight:400; color:#a9c4b9; }

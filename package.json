@@ -1,0 +1,29 @@
+{
+  "name": "combat-sector-5x10",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build-locales.mjs && tsc --noEmit && vite build && node scripts/emit-worker.mjs",
+    "preview": "npm run dev",
+    "test": "node scripts/test.mjs",
+    "test:lessons": "TEST_LEGACY_LESSONS=1 node scripts/test.mjs",
+    "build:portable": "node scripts/build-locales.mjs && tsc --noEmit && vite build && node scripts/emit-worker.mjs --portable",
+    "verify:release": "node scripts/verify-release.mjs",
+    "verify:runtime": "node scripts/benchmark-runtime.mjs --check --baseline=d8e500d284bffb847a1bb4f9eedfc1631369f321 --runs=3",
+    "verify:browser": "node scripts/verify-browser-smoke.mjs"
+  },
+  "dependencies": {
+    "firebase": "^10.14.0",
+    "pixi.js": "^8.18.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "drizzle-kit": "^0.31.10",
+    "drizzle-orm": "^0.45.2",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0"
+  }
+}

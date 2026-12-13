@@ -1,0 +1,302 @@
+// Shell-only types: Firebase rooms, presence, and scene activation data.
+// Game-domain types live in src/core/types.ts.
+
+import type { ArtilleryBattleMetrics } from './core/artilleryMetrics'
+import type {BehaviorProvenance,CareerSkillCheck} from './game/academy/provenance'
+export type { ArtilleryBattleMetrics } from './core/artilleryMetrics'
+
+import type { CampaignResult } from './game/campaign/progress'
+
+import type {
+  Side,
+  MechanicId,
+  M2Mode,
+  IMechanic,
+  MatchConfig,
+  MatchWinner,
+  MatchEndReason,
+  MapId,
+  ActionType,
+} from './core/types'
+
+// --- Firebase room structure ---
+
+export type RoomStatus = 'waiting' | 'playing' | 'finished'
+
+export interface Room {
+  status: RoomStatus
+  createdAt: number
+  createdBy: string
+  nickname: string
+  creatorSide: Side
+  mechanic: MechanicId
+  maxTroops?: M2Mode
+  config: MatchConfig
+  result?: RoomResult | null
+  players: {
+    blue?: PlayerPresence
+    red?: PlayerPresence
+  }
+}
+
+export interface RoomResult {
+  winner: MatchWinner
+  reason: MatchEndReason
+  tick: number
+  finishedAt: number
+  summary?: RoomBattleSummary
+}
+
+export interface RoomBattleSummary {
+  artillery?: Record<Side, ArtilleryBattleMetrics>
+  authoritative: boolean
+  mapId: MapId
+  durationSeconds: number
+  blueLosses: number
+  redLosses: number
+  blueNickname: string
+  redNickname: string
+  replayAvailable: boolean
+}
+
+export type BattleOutcome = 'victory' | 'defeat' | 'draw' | 'abandoned'
+export type BattleMode = 'online' | 'training'
+import type { TrainingDifficulty } from './core/training'
+export type { TrainingDifficulty } from './core/training'
+
+export interface BattleRecord {
+  academySkillChecks?:CareerSkillCheck[]
+  academyCommanderId?: string
+  behaviorProvenance?: BehaviorProvenance
+  /** Missing on historical battles; never interpret absence as zero. */
+  artillery?: ArtilleryBattleMetrics
+  id: string
+  roomCode: string
+  side: Side
+  opponentName: string
+  mapId: MapId
+  outcome: BattleOutcome
+  reason: MatchEndReason
+  ownLosses: number
+  enemyLosses: number
+  durationSeconds: number
+  finishedAt: number
+  replayAvailable: boolean
+  /** Missing on revision-1 records and therefore treated as online. */
+  mode?: BattleMode
+  difficulty?: TrainingDifficulty
+  replayRevision?: number
+}
+
+export interface ReplayForce {
+  posture?: 'normal' | 'stealth' | 'observe'
+  id?: string
+  side: Side
+  x: number
+  y: number
+  troops: number
+  kind: 'base' | 'outpost' | 'column'
+  ready?: boolean
+  connected?: boolean
+  targetX?: number
+  targetY?: number
+  path?: Array<{ col: number; row: number }>
+}
+
+export interface ReplayArtillery {
+  id?: string
+  side: Side
+  x: number
+  y: number
+  hp: number
+  moving?: boolean
+  targetX?: number | null
+  targetY?: number | null
+  suppressed?: boolean
+  /** Remaining relocation lock; absent in old recordings and never assumed zero. */
+  redeployTimer?: number
+  neutralizedBy?: 'shell' | 'capture' | null
+}
+
+export interface ReplayProjectile {
+  id: string
+  side: Side
+  x: number
+  y: number
+  tx: number
+  ty: number
+}
+
+export type ReplayEventType =
+  | 'command'
+  | 'command-rejected'
+  | 'movement-start'
+  | 'arrival'
+  | 'merge'
+  | 'contact'
+  | 'casualties'
+  | 'artillery-fire'
+  | 'artillery-hit'
+  | 'artillery-impact'
+  | 'terrain-effect'
+  | 'position-lost'
+  | 'match-end'
+
+export interface ReplayEvent {
+  terrain?: import('./core/mechanics/mechanic1/terrain-events').TerrainCombatEvidence
+  /** Exact engine impact attribution; distinct from generic observed gun HP loss. */
+  targetKind?: 'troops' | 'artillery'
+  id: string
+  /** Numeric recorder order; unlike the display id it sorts correctly after 9. */
+  seq?: number
+  tick: number
+  seconds: number
+  type: ReplayEventType
+  side?: Side
+  entityId?: string
+  targetId?: string
+  from?: { col: number; row: number }
+  to?: { col: number; row: number }
+  percentage?: number
+  amount?: number
+  accepted?: boolean
+  action?: ActionType
+  note?: string
+}
+
+export interface ReplayFrame {
+  logisticsRules?: 1
+  /** Exact terrain resolver used to produce this checkpoint; absent on historical recordings. */
+  terrainRules?: 1 | 2
+  /** Post-battle engine evidence. Never use this omniscient snapshot as live player intelligence. */
+  supplyChannels?: import('./game/operationAnalysis').SupplyChannelObservation[]
+  artilleryMetrics?: Record<Side, ArtilleryBattleMetrics>
+  /** Revision persists even when storage omits empty contact arrays. */
+  intel?: { revision: 1; presentation?: 'units'; contacts: import('./core/mechanics/mechanic1/terrain-experiment').Contact[] }
+  tick: number
+  seconds: number
+  /** Checksum of this sampled checkpoint, excluding this field itself. */
+  stateHash?: string
+  forces: ReplayForce[]
+  artillery: ReplayArtillery[]
+  projectiles?: ReplayProjectile[]
+  visibleCells?: Partial<Record<Side, string[]>>
+  casualties?: Record<Side, number>
+}
+
+export interface ReplayRecording {
+  tacticalExecution?:Record<string,import('./game/tactics/domain').TacticalMemory>
+  academySkillChecks?:CareerSkillCheck[]
+  logisticsRules?: 1
+  academyCommanderId?: string
+  behaviorProvenance?: BehaviorProvenance
+  /** Missing on historical files; never infer current rules for an old battle. */
+  terrainRules?: 1 | 2
+  artillery?: Record<Side, ArtilleryBattleMetrics>
+  revision: 1 | 2
+  authoritative: boolean
+  mapId: MapId
+  tickMs: number
+  durationSeconds: number
+  blueNickname: string
+  redNickname: string
+  frames: ReplayFrame[]
+  events?: ReplayEvent[]
+  protocolRevision?: number
+  rulesRevision?: number
+  mapRevision?: number
+  seed?: number
+  startedAt?: number
+  finishedAt?: number
+  /**
+   * If present, the live recorder stopped at this point and only the canonical
+   * terminal result was recovered afterwards. The interval from this value to
+   * `durationSeconds` must be presented as an explicit gap, never as observed
+   * movement.
+   */
+  recoveredFromSeconds?: number
+}
+
+export interface PlayerPresence {
+  uid: string
+  connected: boolean
+  lastSeen: number
+  nickname?: string
+}
+
+// --- Room list ---
+
+export interface WaitingRoom {
+  workshopName?: string
+  code: string
+  createdAt: number
+  nickname: string
+  mechanic: MechanicId
+  maxTroops?: M2Mode
+  config: MatchConfig
+}
+
+// --- Scene activation data ---
+
+export interface SceneWaitingData {
+  roomCode: string
+  side: Side
+  nickname: string
+  config: MatchConfig
+}
+
+export interface SceneGameData {
+  academyPlayer?:import('./game/academy/player-runtime').AcademyPlayerGame
+  campaignCheckpoint?: import('./game/replayStore').ReplayDraft
+  campaign?: import('./game/campaign/progress').CampaignAttempt
+  roomCode: string
+  side: Side
+  nickname?: string
+  offline?: boolean
+  /**
+   * The game mechanic to run. Defaults to mechanic1 when omitted.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mechanic?: IMechanic<any, any>
+  /** Mechanic id — used to persist the session so it can be restored. */
+  mechanicId?: MechanicId
+  /** maxTroops for mechanic2 modes — persisted to session. */
+  maxTroops?: M2Mode
+  config: MatchConfig
+  isHost: boolean
+  trainingId?: string
+  trainingStartedAt?: number
+  trainingDifficulty?: TrainingDifficulty
+}
+
+export interface SceneEndData {
+  winner: MatchWinner
+  reason: MatchEndReason
+  mySide: Side
+  roomCode: string
+  summary: RoomBattleSummary
+  record: BattleRecord | null
+  recordSaved: boolean
+  profileVictories: number
+  previousVictories: number
+  mode?: BattleMode
+}
+
+export interface SceneReplayData {
+  record: BattleRecord
+  campaignResult?: CampaignResult
+  startSeconds?: number
+}
+
+export interface SceneBattleRegistryData {
+  mode?: BattleMode | 'brigade'
+}
+
+export interface SceneMapBriefingData {
+  workshop?: { id: string; revision: number }
+  brigade?: boolean
+  frontCount?: number
+  campaignMission?: string
+  returnTo?: 'campaign'
+  mapId: MapId
+}

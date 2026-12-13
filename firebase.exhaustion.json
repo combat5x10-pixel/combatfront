@@ -1,0 +1,3 @@
+{
+  "database": { "rules": "rules/database.exhaustion.rules.json" }
+}

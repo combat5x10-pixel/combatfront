@@ -1,0 +1,39 @@
+{
+  "baseCommit": "9344c1fbf9ff463fea040a9dbd5595f248b5a40e",
+  "startedAt": "2026-12-13T11:48:59.654Z",
+  "checks": [
+    {
+      "command": "node scripts/verify-migration-integrity.mjs",
+      "exitCode": 0,
+      "durationMs": 186
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "durationMs": 102637
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "durationMs": 21783
+    },
+    {
+      "command": "node scripts/verify-built-worker.mjs",
+      "exitCode": 0,
+      "durationMs": 2092
+    },
+    {
+      "command": "node scripts/verify-performance-build.mjs",
+      "exitCode": 0,
+      "durationMs": 142
+    },
+    {
+      "command": "npm run verify:runtime",
+      "exitCode": 0,
+      "durationMs": 508401
+    }
+  ],
+  "passed": true,
+  "sourceDigest": "844944f04ce1f1650a37ca8349f18e2984874d1da9b78a8558772c075959ab6f",
+  "finishedAt": "2026-12-13T11:59:35.364Z"
+}

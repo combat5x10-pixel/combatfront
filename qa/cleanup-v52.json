@@ -1,0 +1,94 @@
+{
+  "removed": [
+    {
+      "path": "src/core/mechanics/mechanic2/input.ts",
+      "bytes": 5925
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/update.ts",
+      "bytes": 23978
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/config.ts",
+      "bytes": 1520
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/bot.ts",
+      "bytes": 9614
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/game-types.ts",
+      "bytes": 2260
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/init.ts",
+      "bytes": 2267
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/render.ts",
+      "bytes": 17059
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/hud.ts",
+      "bytes": 4401
+    },
+    {
+      "path": "src/core/mechanics/mechanic2/index.ts",
+      "bytes": 8292
+    },
+    {
+      "path": "src/assets/brigade/sector-08.webp",
+      "bytes": 856384
+    },
+    {
+      "path": "src/assets/brigade/sector-04.webp",
+      "bytes": 931942
+    },
+    {
+      "path": "src/assets/brigade/sector-06.webp",
+      "bytes": 930290
+    },
+    {
+      "path": "src/assets/brigade/sector-07.webp",
+      "bytes": 927658
+    },
+    {
+      "path": "src/assets/brigade/sector-09.webp",
+      "bytes": 836120
+    },
+    {
+      "path": "src/assets/brigade/sector-01.webp",
+      "bytes": 895640
+    },
+    {
+      "path": "src/assets/brigade/sector-03.webp",
+      "bytes": 874070
+    },
+    {
+      "path": "src/assets/brigade/sector-02.webp",
+      "bytes": 909442
+    },
+    {
+      "path": "src/assets/battlefield-5x10.svg",
+      "bytes": 7517
+    },
+    {
+      "path": "src/assets/battlefield-field-v1.webp",
+      "bytes": 352144
+    },
+    {
+      "path": "src/assets/brigade-master.png",
+      "bytes": 3586068
+    },
+    {
+      "path": "src/assets/brigade/world-extension-v45.png",
+      "bytes": 3808364
+    },
+    {
+      "path": "src/assets/brigade/enemy-rear-v43.png",
+      "bytes": 3597248
+    }
+  ],
+  "bytes": 18588203,
+  "note": "Unused prototype implementation and superseded unreferenced textures. Protocol types for old records, map provenance and font licences retained."
+}

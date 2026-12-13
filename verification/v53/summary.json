@@ -1,0 +1,20 @@
+{
+  "date": "2026-09-28",
+  "baselineCommit": "c33a924f67aa05ced9c117e9beaa5ec8d251628d",
+  "tests": {
+    "pass": 657,
+    "fail": 0
+  },
+  "ui": {
+    "allBattalionsMs": 350,
+    "commanderMs": 800,
+    "personalBattalionMs": 900,
+    "staffUnchangedAfterPersonalMs": 350
+  },
+  "limits": [
+    "UI persistence fixture uses a local mock API",
+    "Server storage and model-result application tested with injected responses",
+    "Probe is one deterministic two-flank strategy on five maps; not a guarantee against every human tactic",
+    "No hidden enemy information or unit-stat bonuses introduced"
+  ]
+}

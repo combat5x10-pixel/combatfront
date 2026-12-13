@@ -1,0 +1,262 @@
+#command-brigade { color:#8c9998; border-color:#405654; background:transparent; }
+@media(min-width:800px){body.scene-brigade #portrait-warning{display:none!important}}
+#command-brigade[aria-pressed="true"] { color:#051213;background:#87c9d5;border-color:#b7edf5;box-shadow:0 0 12px #87c9d544; }
+.brigade-modal,.brigade-root { font-family:'Oswald','Combat Narrow','Arial Narrow',sans-serif;color:#ccd4d2; }
+.brigade-modal { position:fixed;inset:0;z-index:1200;background:#001011e8;display:flex;align-items:center;justify-content:center;padding:18px; }
+.brigade-dialog { width:min(430px,100%);background:#071a1c;border:1px solid #54777c;border-radius:12px;padding:22px;box-shadow:0 20px 70px #0009; }
+.brigade-dialog h2 { margin:0 0 20px;font-size:30px;letter-spacing:.06em; }
+.brigade-dialog label { display:block;font-size:18px;margin:16px 0 8px; }
+.brigade-dialog p { font-size:17px;line-height:1.45;margin:12px 0;color:#b5c8c6; }
+.brigade-dialog select,.brigade-dialog input { color:#ddedeb;background:#102b2e;border:1px solid #5b8287;font:inherit;font-size:19px;padding:10px;border-radius:6px;max-width:100%;width:100%; }
+.brigade-root button,.brigade-modal button { font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid #45666c;color:#b9d9dc;background:#091d20;border-radius:6px;min-height:42px;padding:7px 10px;font-size:17px; }
+.brigade-root button:disabled,.brigade-modal button:disabled { opacity:.45;cursor:default; }
+.brigade-root button.active,.brigade-modal button.active { color:#051214;background:#86c3ce;border-color:#a9e1e7; }
+.brigade-modal .br-primary,.brigade-root .br-primary { background:#80b8c4;color:#051214;border-color:#97d4df; }
+.br-options { display:flex;gap:7px; }.br-options>* { flex:1;min-width:0; }
+.br-dialog-actions { display:flex;gap:9px;margin-top:22px; }.br-dialog-actions>*{flex:1}
+.br-error { color:#ffb39f;min-height:22px;font-size:15px;margin-top:8px; }
+.brigade-root{position:fixed;z-index:75;inset:0;box-sizing:border-box;background:#061214;max-width:760px;margin:auto;overflow:hidden;display:flex;flex-direction:column;padding:16px;gap:12px}
+.brigade-root.br-playing{padding:0;gap:0;max-width:min(760px,calc(100dvh * .52));height:100dvh;isolation:isolate}
+.br-field{position:relative;flex:1;min-height:0;overflow:hidden;background:#26392a}
+.br-field canvas{width:100%;height:100%;display:block;touch-action:none}
+.br-mapbar{position:absolute;z-index:3;top:0;left:0;right:0;height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;box-sizing:border-box;display:flex;align-items:center;gap:8px;pointer-events:none}
+.br-mapbar>*{pointer-events:auto}
+.br-mapbar .br-icon{border:0;background:#03141866;color:#dee9e6;width:40px;min-height:40px;padding:0;font:400 40px/36px sans-serif;border-radius:5px;text-shadow:0 1px 4px #000}
+.br-mapbar .br-menu{font-size:27px;margin-left:auto;width:34px}
+.br-mapbar>[data-back],.br-mapbar>.br-colors,.br-mapbar>.br-mapnumber,.br-mapbar>.br-signal{visibility:hidden}
+.br-sector-view .br-mapbar{background:#061214cb;backdrop-filter:blur(8px)}
+.br-sector-view .br-mapbar>*{visibility:visible}
+.br-sector-view .br-field{margin-top:calc(48px + env(safe-area-inset-top))}
+.brigade-root.br-playing.br-sector-view{inset:auto;left:var(--br-frame-left);top:var(--br-frame-top);width:var(--br-frame-width);height:var(--br-frame-height);max-width:none;margin:0}
+.br-sector-view .br-mapbar{height:calc(70px * var(--br-scale));padding:0 5px}
+.br-sector-view .br-field{margin-top:var(--br-header)}
+.br-strength{display:none;position:absolute;top:calc(70px * var(--br-scale));height:calc(38px * var(--br-scale));left:0;right:0;align-items:center;justify-content:space-between;padding:0 7px;font-size:calc(22px * var(--br-scale));border-bottom:1px solid #7a999b55;background:#071518;color:#a6b9bb}
+.br-strength b{font-weight:600;color:var(--br-own-color)}.br-strength>span:first-child{color:var(--br-own-color)}
+.br-sector-view .br-strength{display:flex}
+.br-colors{display:flex;gap:3px;align-items:center}
+.br-colors button{padding:0!important;border:0!important;background:transparent!important;width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)!important}
+.br-colors i{display:block;width:24px;height:24px;background:var(--ink);border-radius:50%;box-shadow:0 1px 4px #0008;position:relative}
+.br-colors .active i:after{content:'';position:absolute;inset:-5px;border:1.5px solid #fff4ce;border-radius:50%}
+.br-mapnumber{margin-left:auto;font:600 22px/1 'Oswald',sans-serif;color:#e4ecea;letter-spacing:.04em}
+.br-sector-view .br-menu{margin-left:0}
+.br-tactical-bottom{display:block;box-sizing:border-box;height:calc(58px + var(--br-safe-bottom));flex-shrink:0;padding:6px 10px max(8px,env(safe-area-inset-bottom));background:#050c0f}
+.br-sector-view .br-tactical-bottom{display:block}
+.br-sector-view .br-tactical-bottom{box-sizing:border-box;height:calc(58px + var(--br-safe-bottom));padding:6px 6px calc(8px + var(--br-safe-bottom));flex-shrink:0}
+.br-mapbar .br-artillery-count{pointer-events:none;flex-basis:calc(52px * var(--br-scale));width:calc(52px * var(--br-scale));height:calc(52px * var(--br-scale));font-size:calc(26px * var(--br-scale))}
+.br-mapbar .br-artillery-count[data-wide="true"]{font-size:calc(19px * var(--br-scale))}
+/* Fill the existing information rows; absolute overlays never resize the map. */
+.br-front-artillery-summary{position:absolute;left:8px;right:60px;top:var(--br-status-top,0px);height:var(--br-status-height,44px);display:flex;align-items:center;justify-content:space-between;gap:7px;color:#cbdcde;font-size:15px;white-space:nowrap;pointer-events:none}
+.br-front-artillery-score{display:flex;align-items:center;gap:5px;min-width:0}
+.br-front-artillery-summary .artillery-kill-counter{width:32px;height:32px;flex-basis:32px;font-size:16px}
+.br-front-artillery-summary .artillery-kill-counter[data-wide="true"]{font-size:11px}
+.br-front-fire-controls{position:absolute;z-index:3;left:8px;right:8px;bottom:0;height:40px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;color:#bed1d3;font-size:15px;background:#091b1d}
+.br-front-fire-controls>span{margin-right:4px}
+.brigade-root .br-front-fire-controls button{box-sizing:border-box;min-height:34px;height:34px;min-width:76px;padding:3px 12px;font-size:16px;line-height:1;border-color:#52777f;background:#10272c;color:#c5dadd}
+.brigade-root .br-front-fire-controls button.active{background:#86c3ce;border-color:#a9e1e7;color:#051214;box-shadow:inset 0 -2px 0 #d2f0f5}
+.br-menu-fire{display:flex;gap:5px}.br-menu-fire button{flex:1;min-width:0}.br-menu-fire button[aria-pressed="true"]{background:#86c3ce;color:#051214;border-color:#a9e1e7}
+.br-front-artillery-summary[hidden],.br-front-fire-controls[hidden],.br-sector-view .br-front-artillery-summary,.br-sector-view .br-front-fire-controls{display:none}
+@media(max-width:360px){.br-front-artillery-summary{font-size:13px;gap:4px}.br-front-artillery-score{gap:3px}.br-front-artillery-summary .artillery-kill-counter{width:28px;height:28px;flex-basis:28px;font-size:14px}.br-front-fire-controls{gap:6px;font-size:14px}.brigade-root .br-front-fire-controls button{min-width:68px}}
+.br-reserve-selected:not(.br-sector-view) .br-transfer-count{position:absolute;bottom:calc(64px + var(--br-safe-bottom));left:12px;padding:3px 8px;border-radius:4px;background:#051216dd;pointer-events:none}
+.br-transfer-count{display:none;text-align:center;font-size:14px;color:var(--br-own-color);padding-bottom:4px}
+.br-reserve-selected:not(.br-sector-view) .br-transfer-count{display:block}
+.br-percent{display:flex;gap:7px}
+.br-percent button{flex:1;min-width:0;padding:8px 0;min-height:44px;font:600 20px/1.2 'Oswald',sans-serif;background:#151a1c;border:1px solid #424949;color:#959e9e;border-radius:6px}
+.br-percent button.active{background:#102537;border-color:#5caeff;color:#73baff;box-shadow:inset 0 0 0 1px #74beff44}
+.br-percent button.suggested{border-color:#ffe169;color:#ffe169;animation:br-suggest 1s ease-in-out infinite}
+@keyframes br-suggest{50%{box-shadow:0 0 9px #ffe16977,inset 0 0 0 1px #ffe169}}
+.br-battalion-tools{display:flex;gap:6px;margin-bottom:5px}.br-battalion-tools button{flex:1;min-height:34px;font-size:14px}
+.br-mapbar .br-signal{border:0;background:none;padding:10px;min-width:44px}
+.br-signal i,.br-status-dot{width:12px;height:12px;border-radius:50%;display:inline-block;background:#a6bcb7;vertical-align:middle;margin-right:8px}
+.br-signal[data-level=danger] i,.br-status-dot.danger{background:#ffb448}.br-signal[data-level=critical] i,.br-status-dot.critical{background:#f6665e}
+.br-context{position:absolute;z-index:5;width:232px;box-sizing:border-box;background:linear-gradient(145deg,#193137f7,#08191efc 68%);border:1px solid #6a919b;box-shadow:inset 0 1px 0 #d0eef522,0 12px 36px #0009;border-radius:10px;padding:12px;backdrop-filter:blur(12px);font-family:'Oswald',sans-serif;color:#e3eded;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#46646b transparent}
+.br-context-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px;line-height:1.25;letter-spacing:.035em;color:#e0efee;border-bottom:1px solid #627d854d;padding-bottom:8px}
+.br-context-title button{font:22px/1 sans-serif!important;min-height:26px!important;min-width:26px;padding:0!important;border:0!important;background:transparent!important;color:#d9e6dd!important}
+.br-context>button{width:100%;font-size:16px;min-height:44px;margin-top:7px;text-align:left;background:linear-gradient(#21383f,#11282e);border-color:#48656d;box-shadow:inset 0 1px 0 #c4eaf012,0 2px 4px #0004}
+.br-context p{font-size:16px;line-height:1.45;margin:10px 0}.br-menu-info{color:#9db7b7}
+.br-wheel-label{font-size:13px;text-align:center;color:#a9c0b3;margin:4px 0}
+.br-wheels{display:flex;gap:6px;justify-content:center;position:relative}
+.br-wheels:before{content:'';position:absolute;left:0;right:0;top:40px;height:40px;background:#96d6781d;pointer-events:none;border-block:1px solid #96d67830}
+.br-wheel{height:120px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;flex:1;max-width:54px;text-align:center;padding:40px 0;box-sizing:border-box;position:relative;border-inline:1px solid #718c6e20;mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.br-wheel::-webkit-scrollbar{display:none}.br-wheel div{height:40px;line-height:40px;font-family:'Oswald',sans-serif;font-size:25px;font-weight:600;color:#819188;scroll-snap-align:center}.br-wheel div.chosen{font-size:30px;color:#f1f8ee}
+.br-context .br-confirm{border:1px solid #9add83;background:#102619;color:#c3f1a9;min-height:36px;margin-top:8px;font-size:16px}
+.br-count-error{display:block;text-align:center;font-size:13px;color:#ffb496}.br-count-error:empty{display:none}
+.br-notice{position:absolute;bottom:14px;left:12px;right:12px;z-index:7;pointer-events:none;background:#071b20ed;border:1px solid #92c8d45c;color:#e5f2f0;padding:9px 12px;border-radius:6px;font-size:15px;line-height:1.35;box-shadow:0 4px 18px #0005}
+.br-notice[hidden]{display:none}.br-network{position:absolute;bottom:70px;left:12px;right:12px;z-index:8;background:#19231fee;color:#f2d88c;padding:8px;font-size:14px;text-align:center}.br-network:empty{display:none}
+.br-top{display:flex;align-items:center;gap:10px}.br-top strong{font-size:26px;flex:1}.br-wait{flex:1;min-height:0;overflow:auto}.br-wait p{font-size:17px}.br-code{font-size:36px;letter-spacing:.18em;text-align:center;padding:12px;color:#a4dce6}.br-seats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.br-seats button{font-size:15px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:42px}.br-result{position:absolute;inset:0;background:#031215ef;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;gap:14px}.br-result h2{font-size:36px;margin:0;color:#acd9df}.br-result p{font-size:19px;line-height:1.5}
+@media(min-width:800px){.brigade-root.br-playing{box-shadow:0 0 80px #0008}}
+@media(prefers-reduced-motion:reduce){.br-percent button.suggested{animation:none}}
+
+.br-sector-view .br-mapbar .br-icon{width:calc(60px * var(--br-scale));min-height:calc(60px * var(--br-scale));font-size:calc(60px * var(--br-scale));line-height:1}
+.br-sector-view .br-mapbar .br-menu{width:calc(50px * var(--br-scale));font-size:calc(41px * var(--br-scale))}
+.br-sector-view .br-colors button{width:calc(66px * var(--br-scale));min-height:calc(66px * var(--br-scale))}
+.br-sector-view .br-colors i{width:calc(36px * var(--br-scale));height:calc(36px * var(--br-scale))}
+.br-sector-view .br-mapnumber{font-size:calc(33px * var(--br-scale))}
+
+.br-transfer-info{display:none}
+.br-reserve-selected:not(.br-sector-view) .br-transfer-info{display:flex;align-items:center;gap:10px;position:absolute;bottom:calc(66px + var(--br-safe-bottom));left:12px;z-index:6;padding:4px 8px;background:#06181ce8;border:1px solid #789aab80;border-radius:6px}
+.br-reserve-selected:not(.br-sector-view) .br-transfer-count{position:static;background:none;padding:0;pointer-events:auto}
+.br-transfer-info button{min-height:36px;font-size:14px;padding:5px 10px;border-color:#9caa9a;color:#e1e6c8}
+.br-transfer-info [hidden]{display:none}
+
+.br-district-nav{position:fixed;inset:0;z-index:78;pointer-events:none;font-family:'Oswald',sans-serif}
+.br-district-nav[hidden]{display:none}
+.br-district-nav button{position:absolute;top:var(--br-nav-y);transform:translateY(-50%);width:var(--br-nav-width);height:92px;padding:0;border:0;background:transparent;color:#aac5ca;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:auto;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.br-district-nav [data-district-step="-1"]{left:var(--br-nav-left)}
+.br-district-nav [data-district-step="1"]{left:var(--br-nav-next-left)}
+.br-district-nav svg{width:min(20px,100%);height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.br-district-nav span{font-size:12px;line-height:1;color:#819a9f}
+.br-district-nav button:disabled{opacity:.18;pointer-events:none}
+.br-district-nav button.is-pressed,.br-district-nav button:focus-visible{color:#ebfaff;background:#7196a520;border-radius:8px;outline:none}
+
+/* Controls occupy existing gutters only. Their size must never affect field geometry. */
+.br-district-panel{position:fixed;z-index:77;box-sizing:border-box;padding:0;background:transparent;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y}
+.br-district-panel::-webkit-scrollbar{display:none}
+.br-district-panel[hidden],.br-district-panel button[hidden],.br-district-panel i[hidden]{display:none}
+.br-district-panel button{position:absolute;left:0;width:100%;border:0;background:transparent;display:grid;place-items:center;padding:0;touch-action:pan-y;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.br-district-panel button>span{display:grid;place-items:center;width:var(--br-signal-size);height:var(--br-signal-size);border-radius:50%;background:#8ec878;color:#071006;font:600 calc(var(--br-signal-size) * .56)/1 'Oswald','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 #ffffff42,0 1px 3px #0008}
+.br-district-panel button[data-signal=danger]>span{background:#e9c95b}.br-district-panel button[data-signal=critical]>span{background:#e97565}
+.br-district-panel button:focus-visible{outline:2px solid #e8f6ed;outline-offset:-1px;border-radius:50%}
+.br-district-panel button.is-pressed>span{filter:brightness(1.18)}
+.br-district-panel i{position:absolute;right:0;top:max(0px,calc((100% - var(--br-signal-size)) / 2 - 2px));box-sizing:border-box;width:7px;height:7px;background:var(--br-enemy-dot);border:1.5px solid #fff;border-radius:50%}
+.br-district-panel i[data-size=medium]{width:10px;height:10px}.br-district-panel i[data-size=large]{width:13px;height:13px}
+.brigade-root .br-battery-icon{position:absolute;z-index:2;transform:translate(-50%,-50%);width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#fff;cursor:grab;--br-battery-ink:#4af}
+.br-battery-icon[hidden],.br-battery-icon [hidden],.br-aimbar[hidden]{display:none}
+.br-battery-icon[data-side=red]{--br-battery-ink:#f44}
+.br-battery-icon svg{display:block;width:44px;height:44px;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 3px #001018)}
+.br-battery-body{fill:var(--br-battery-ink);stroke:#fff;stroke-width:2.5}
+.br-battery-sight{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.br-battery-center,.br-battery-spread{fill:#fff;stroke:none}
+.br-battery-icon[data-mode=precision] .br-battery-spread{display:none}
+.br-battery-icon.is-reloading .br-battery-body{fill:#102b39;stroke:#88acbe}
+.br-battery-icon.is-reloading .br-battery-sight{visibility:hidden}
+.br-battery-cooldown{position:absolute;inset:0;display:grid;place-items:center;font:600 18px/1 'Oswald',sans-serif;color:#d4e5ef;pointer-events:none}
+.br-battery-mode{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e9cb75;border:1px solid #fff2c6;color:#1b240f;font:700 12px/1 sans-serif;pointer-events:none}
+.br-battery-icon.is-dragging{cursor:grabbing;filter:drop-shadow(0 0 5px #fff0b9)}
+.br-battery-icon:focus-visible{outline:2px solid #fff0b9;outline-offset:1px}
+.br-district-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+.br-district-menu button{position:relative;min-height:44px;padding:5px;color:#061006;background:#8ec878;border:1px solid #b4dda4;font-variant-numeric:tabular-nums}
+.br-district-menu button[data-signal=danger]{background:#e9c95b;border-color:#f2dc8f}.br-district-menu button[data-signal=critical]{background:#e97565;border-color:#f6a293}
+.br-district-menu i{position:absolute;right:2px;top:2px;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:var(--br-enemy-dot)}
+.br-district-menu i[data-size=medium]{width:10px;height:10px}.br-district-menu i[data-size=large]{width:13px;height:13px}.br-district-menu i[hidden]{display:none}
+.br-aimbar{position:absolute;left:0;right:0;bottom:0;z-index:8;min-height:58px;box-sizing:border-box;padding:7px 8px max(7px,env(safe-area-inset-bottom));background:#091815;display:flex;gap:8px;align-items:center;border-top:1px solid #b1bd8666}
+.br-aimbar button{flex:0 0 auto;font-size:13px;min-height:42px;padding:5px 8px;border-color:#9bb08c;color:#e1ebd6;background:#1a2b20}.br-aimbar span{font-size:12px;line-height:1.35;color:#ead8a5}.br-aiming .br-colors{visibility:hidden}.br-aiming .br-percent{visibility:hidden}
+
+/* Command deck. Surface treatment only: the map, gutters and control rows retain their v82 dimensions. */
+.br-command-glyph{display:block;width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.brigade-root button{transition:background-color .14s,border-color .14s,color .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent}
+.brigade-root button:focus-visible,.brigade-modal button:focus-visible{outline:2px solid #d9ecbd;outline-offset:2px}
+.brigade-root button:not(:disabled):active{filter:brightness(1.15)}
+.br-mapbar .br-menu{display:grid;place-items:center;width:44px;min-height:40px;background:linear-gradient(145deg,#243b42f2,#0a1d23f2);border:1px solid #6e919b94;border-radius:8px;box-shadow:inset 0 1px 0 #d4f6fb20,0 3px 10px #0005;color:#d8ecee}
+.br-menu .br-command-glyph{width:21px;height:21px}
+.br-front-artillery-summary{border-radius:7px;background:linear-gradient(90deg,#0c2028e8,#102b31dc);box-shadow:inset 0 1px 0 #94c4ce21,inset 0 -1px 0 #91c7d22e;color:#c2d4d7}
+.br-front-summary-label{display:flex;align-items:center;gap:6px;padding-left:7px;line-height:1.05;font-size:13px;color:#d3e6e9}
+.br-front-summary-label .br-command-glyph{width:17px;height:17px;flex-basis:17px;color:#8ecbd6}
+.br-front-summary-label small{display:block;margin-top:3px;font-size:10px;letter-spacing:.035em;color:#95b2b9}
+.br-front-artillery-score{gap:6px;font-size:13px;line-height:1;padding-right:5px}
+.br-front-artillery-summary .artillery-kill-counter{box-sizing:border-box;border-radius:5px;background:#091b22;border:1px solid #527581;box-shadow:inset 0 1px 3px #0007;background-image:none;color:#dcf0f4;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.br-front-fire-controls{background:linear-gradient(#152b31,#09191f);box-shadow:inset 0 1px 0 #86b7c148,inset 0 -1px 0 #0008}
+.br-front-fire-controls>span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#9bb2b9}
+.brigade-root .br-front-fire-controls button{display:flex;justify-content:center;align-items:center;gap:7px;border-radius:6px;background:linear-gradient(#243b43,#10262d);border-color:#486871;box-shadow:inset 0 1px 0 #ccedf018,0 2px 3px #0005;color:#b3cbd1;font-size:16px}
+.br-front-fire-controls .br-command-glyph{width:17px;height:17px;flex-basis:17px}
+.brigade-root .br-front-fire-controls button.active{background:linear-gradient(#a0d9e0,#78b3c0);color:#08262e;border-color:#c4edf1;box-shadow:inset 0 1px 0 #e8ffff9e,0 0 12px #81c5d029}
+.br-tactical-bottom{background:linear-gradient(#14252b,#071216);box-shadow:inset 0 1px 0 #5978817a}
+.br-percent button{position:relative;overflow:hidden;background:linear-gradient(#26383e,#14242b);border-color:#405c66;border-radius:7px;box-shadow:inset 0 1px 0 #c2e6ed14,0 2px 4px #0007;color:#a9bcc2;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+.br-percent button small{font-size:13px;margin-left:2px;font-weight:400;opacity:.7}
+.br-percent button:after{content:'';position:absolute;left:0;bottom:0;height:2px;width:var(--br-share);background:#708b95;opacity:.65;pointer-events:none}
+.br-percent button.active{background:linear-gradient(#264851,#123039);border-color:#8ed0db;color:#d8f6f8;box-shadow:inset 0 1px 0 #b8f2f333,0 0 12px #7ed3e212}
+.br-percent button.active:after{background:#aceaf0;opacity:1}
+.br-transfer-info{box-shadow:inset 0 1px 0 #d8f2f51a,0 4px 14px #0007}
+.br-transfer-info button{border-color:#a98e58;color:#f1dca4;background:linear-gradient(#393625,#262a22)}
+.br-command-menu>button,.br-menu-fire button{display:flex;align-items:center;gap:10px}
+.br-command-menu>button .br-command-glyph{color:#8abac6}
+.br-command-menu>button[data-exit]{border-color:#875f54;color:#e6b5a6;background:linear-gradient(#352c29,#292424)}
+.br-command-menu>button[data-exit] .br-command-glyph{color:inherit}
+.br-menu-info{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#99b2b9;font-size:14px!important}
+.br-menu-info b{font-size:19px;letter-spacing:.04em;font-weight:500;color:#cde8ed;font-variant-numeric:tabular-nums}
+.br-menu-battery{border-top:1px solid #68848c4d;margin-top:13px;padding-top:10px}
+.br-menu-battery h3{font-size:14px;font-weight:500;letter-spacing:.075em;text-transform:uppercase;color:#ccdbcc;margin:0 0 9px}
+.br-menu-fire button{justify-content:center;gap:5px;min-height:44px;font-size:15px;background:linear-gradient(#233b42,#10262d);border-color:#486871}
+.br-menu-fire .br-command-glyph{width:18px;height:18px;flex-basis:18px}
+.br-menu-fire button[aria-pressed="true"]{background:linear-gradient(#a0d9e0,#78b3c0);color:#08262e;border-color:#c4edf1;box-shadow:inset 0 1px 0 #e8ffff9e}
+.br-menu-battery p{font-size:13px;margin:10px 0 6px;color:#9fb5ba}
+.br-menu-battery dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.br-menu-battery dl>div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 9px;background:#081b22;border:1px solid #405e67;border-radius:5px}
+.br-menu-battery dt{font-size:13px;color:#a8bec4}.br-menu-battery dd{margin:0;font-size:21px;color:#e1f0f0;font-variant-numeric:tabular-nums}
+.br-context .br-confirm{min-height:44px;background:linear-gradient(#344a35,#1b3023);border-color:#98b485;color:#d6ebc8;box-shadow:inset 0 1px 0 #d3e9bb26;text-align:center}
+.br-notice{background:linear-gradient(110deg,#18353eee,#0b2028f2);border-color:#6e99a5;border-left:3px solid #96d6df;box-shadow:inset 0 1px 0 #cdebf51a,0 5px 20px #0007;color:#e0eef0}
+.br-aimbar{background:linear-gradient(#24352d,#10221d);border-color:#c6ad6c80;box-shadow:0 -3px 12px #0006}
+.br-aimbar button{background:linear-gradient(#3c4330,#283326);color:#f1e8c8;border-color:#a99d70}
+.br-aimbar span{font-size:14px;color:#eee0b7}
+@media(max-width:360px){.br-front-summary-label{font-size:12px;gap:4px;padding-left:5px}.br-front-summary-label .br-command-glyph{display:none}.br-front-artillery-score{font-size:12px;gap:4px;padding-right:4px}.br-front-fire-controls>span{font-size:11px;letter-spacing:.055em}.brigade-root .br-front-fire-controls button{padding-inline:9px;gap:5px}}
+@media(prefers-reduced-motion:reduce){.brigade-root button{transition:none}}
+
+/* The bitmap must not participate in flex sizing during a district transition. */
+.br-field canvas{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.br-mapbar .br-menu{flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;align-self:center}
+.br-mapbar .br-menu .br-command-glyph{width:24px;height:24px;stroke-width:2}
+.br-mapbar .br-menu[aria-expanded=true]{background:#315460;border-color:#a4d8df}
+.br-command-menu .br-context-title{position:sticky;top:-12px;background:#10282f;padding-top:8px;z-index:1}
+/* SE / reduced Safari viewport: no clipped half-labels, same map geometry. */
+/* District HUD already scales with the canonical field. A fixed 44px menu
+ * was taller than its 70*scale row on SE and clipped above the viewport. */
+.br-sector-view .br-mapbar .br-menu{--br-menu-size:min(44px,calc(60px * var(--br-scale)));flex-basis:var(--br-menu-size);width:var(--br-menu-size);min-width:var(--br-menu-size);height:var(--br-menu-size);min-height:var(--br-menu-size)}
+.br-sector-view .br-mapbar .br-menu .br-command-glyph{width:min(24px,calc(40px * var(--br-scale)));height:min(24px,calc(40px * var(--br-scale)))}
+
+.brigade-dialog{max-height:calc(100dvh - 36px);overflow-y:auto;box-sizing:border-box}
+/* Messages live in the existing header, never over artillery or the field. */
+.br-header-status{flex:1;min-width:0;overflow:hidden;pointer-events:none}
+.br-mapbar .br-notice,.br-mapbar .br-network{position:static;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2;text-align:left;pointer-events:none}
+.br-sector-view .br-header-status{align-self:center}
+.br-sector-view .br-mapbar .br-notice,.br-sector-view .br-mapbar .br-network{font-size:calc(22px * var(--br-scale))}
+.br-header-status:has(.br-network:not(:empty)) .br-notice{display:none}
+.br-playing:not(.br-sector-view) .br-header-status{position:absolute;left:8px;right:64px;top:0;height:44px;display:flex;align-items:center}
+.br-strength .br-enemy-strength,.br-strength .br-enemy-strength b{color:var(--br-enemy-color)}
+.br-incoming{flex:none;border-radius:50%;border:1px solid #fff;background:var(--br-enemy-dot);width:6px;height:6px}
+.br-incoming[data-size=medium]{width:9px;height:9px}.br-incoming[data-size=large]{width:12px;height:12px}
+.br-incoming[hidden]{display:none}
+.br-mapbar .br-mapnumber{flex:none}
+.br-sector-view .br-mapbar .br-mapnumber{margin-left:0}
+.br-menu-notice{padding:8px;border:1px solid #54777c;border-radius:5px;background:#0c2228}
+
+.br-starting-forces select{margin-top:5px}
+.br-playing:not(.br-sector-view) .br-mapbar{
+  position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);
+}
+.br-playing:not(.br-sector-view) .br-front-artillery-summary{
+  left:0;right:53px;top:env(safe-area-inset-top);height:var(--br-summary-height,23px);
+  padding:0 clamp(4px,1vw,12px);box-sizing:border-box;justify-content:center;gap:clamp(3px,1.3vw,12px);
+  background:#10252c;border-bottom:1px solid #537782;border-radius:0;font:500 clamp(11px,3vw,16px)/1.04 'Oswald',sans-serif;
+}
+.br-front-artillery-summary .br-front-summary-label,.br-front-artillery-summary .br-front-artillery-score{
+  font:inherit;padding:0;gap:3px;
+}
+.br-front-summary-label{white-space:normal}
+.br-front-artillery-score b{color:#e6f4f4;font-variant-numeric:tabular-nums}
+html:lang(en) .br-front-artillery-score{white-space:normal}
+.br-playing:not(.br-sector-view) .br-header-status{
+  top:calc(env(safe-area-inset-top) + var(--br-summary-height,23px));height:auto;
+  background:#071b20e8;color:#eff8f8;left:0;right:53px;
+}
+.br-playing:not(.br-sector-view) .br-front-fire-controls{
+  position:fixed;bottom:calc(var(--br-safe-bottom,0px) + var(--br-percent-height));left:0;right:0;
+  box-sizing:border-box;height:var(--br-mode-height);gap:clamp(4px,1vw,12px);
+  padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
+  background:#11252c;border-block:1px solid #47616b;
+}
+.br-front-fire-controls>span{font:500 clamp(11px,3.3vw,16px)/1.1 'Oswald',sans-serif;letter-spacing:0}
+.br-playing .br-front-fire-controls button{height:100%;min-height:0;min-width:52px;padding:2px 9px}
+.br-playing:not(.br-sector-view) .br-percent{
+  position:fixed;z-index:3;bottom:0;left:0;right:0;box-sizing:content-box;height:var(--br-percent-height);
+  padding:0 max(3px,env(safe-area-inset-right)) var(--br-safe-bottom,0px) max(3px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#071317;
+}
+.br-playing:not(.br-sector-view) .br-percent button{height:100%;min-height:0;padding:0;font-size:17px}
+.br-reserve-selected:not(.br-sector-view) .br-transfer-info{bottom:calc(var(--br-percent-height) + var(--br-mode-height) + var(--br-safe-bottom,0px) + 3px)}
+
+/* Speed belongs to setup; it never consumes space on the battlefield. */
+.br-speed-setting{margin:8px 0 4px;padding-top:2px;border-top:1px solid #54777c55}
+.brigade-dialog .br-speed-setting p{font-size:15px;line-height:1.35;margin:8px 0 0;color:#a6c1c3}
+
+/* Troop colours identify the actual faction, including when the player is red. */
+.brigade-root,.br-district-panel{--br-own-color:#80c8fa;--br-enemy-color:#f5a3a0;--br-enemy-dot:#ff524c}
+.brigade-root[data-viewer-side=red],.br-district-panel[data-viewer-side=red]{--br-own-color:#f5a3a0;--br-enemy-color:#80c8fa;--br-enemy-dot:#52baff}

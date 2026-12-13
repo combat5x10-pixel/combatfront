@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проверка Академии</title><style>body{margin:0;background:#0b1716;color:#eef5ee;font:16px system-ui}button,select{font:inherit;padding:10px;max-width:100%}iframe{display:block;margin:10px auto;border:1px solid #718472;height:850px}nav{display:flex;gap:8px;justify-content:center;padding:10px}main{padding:12px;box-sizing:border-box}output{display:block;padding:10px}</style><nav></nav><main></main><output role="status"></output><script type="module">
+if(location.hostname!=='terminal.local')throw Error('Local component QA only')
+const p=new URLSearchParams(location.search),root=document.querySelector('main')
+if(!p.has('frame')){
+ document.querySelector('nav').innerHTML=[375,390,430,760].map(w=>`<button data-width="${w}">${w} px</button>`).join('')
+ root.innerHTML='<iframe title="Экран Академии" src="?frame=1" width="390"></iframe>'
+ document.querySelectorAll('[data-width]').forEach(b=>b.onclick=()=>document.querySelector('iframe').width=b.dataset.width)
+}else{
+ await import('/src/ui/academy.css');const {academyLessonPlayerMarkup,attachLessonPlayers,openAcademyVisuals}=await import('/src/ui/academyLessonPlayer.ts')
+ const {CURRICULUM}=await import('/src/game/academy/curriculum.ts');const {emptyAcademy}=await import('/src/game/academy/domain.ts')
+ const signal=new AbortController().signal
+ document.querySelector('nav').innerHTML='<button id="lesson">Урок</button><button id="replay">Повтор · 2 минуты</button><button id="broken">Неполная запись</button>'
+ const render=()=>{root.className='academy-page';root.innerHTML=`<p>Компонентная проверка · тестовые данные</p><select aria-label="Урок">${CURRICULUM.map(s=>`<option value="${s.id}">${s.title}</option>`).join('')}</select><div id="player"></div>`;const select=root.querySelector('select');const show=()=>{document.querySelector('#player').innerHTML=academyLessonPlayerMarkup({id:'qa',kind:select.value});attachLessonPlayers(root,signal);requestAnimationFrame(()=>{const r=root.querySelector('.al-map').getBoundingClientRect();document.querySelector('output').textContent=`Карта ${Math.round(r.width)} × ${Math.round(r.height)}; переполнение ${document.documentElement.scrollWidth>innerWidth?'ДА':'нет'}`})};select.onchange=show;show()};render();document.querySelector('#lesson').onclick=render
+ const frames=Array.from({length:121},(_,seconds)=>({tick:seconds*20,seconds,units:[['b','blue','unit',1,18-seconds/10,25],['a','red','gun',5,1,seconds===120?0:9]],shells:[],guns:[{side:'red',cause:seconds===120?'capture':null}]}));const trace={format:'academy-visual-v1',mapId:'flat-v1',seed:1,fromSeconds:0,toSeconds:120,complete:true,frames:[],orders:[],chunks:13,ref:'qa-fixture',frameCount:121,orderCount:0,lastFrameTick:2400,outcome:{winner:'blue',reason:'captured',seconds:120}}
+ const state=emptyAcademy();state.tournaments=[{id:'qa',results:[{fixture:{index:0,blue:'friendly:2',red:'enemy:6'},visual:trace,winner:'blue',endReason:'captured',seconds:120}]}]
+ const open=(broken=false)=>{let calls=[];openAcademyVisuals(state,{tournamentId:'qa'},signal,{load:async(ref,offset)=>{calls.push(offset);document.querySelector('output').textContent='Загружены страницы: '+calls.join(', ');return {chunks:broken&&offset===6?[]:Array.from({length:Math.min(6,13-offset)},(_,i)=>({index:offset+i,frames:frames.slice((offset+i)*10,(offset+i+1)*10),orders:[]}))}},history:async()=>({entries:[]})})};document.querySelector('#replay').onclick=()=>open();document.querySelector('#broken').onclick=()=>open(true)
+}
+</script></html>

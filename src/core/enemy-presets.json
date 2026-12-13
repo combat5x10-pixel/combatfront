@@ -1,0 +1,172 @@
+{
+  "fields": {
+    "decisionMs": {
+      "label": "Интервал решений комбата",
+      "min": 100,
+      "max": 5000,
+      "step": 1,
+      "scale": 1000,
+      "unit": "с",
+      "help": "Меньше — быстрее. Проверка обстановки и не более одного приказа за интервал; 0,7 с ≈ 1,43 решения/с."
+    },
+    "commanderDecisionMs": {
+      "label": "Интервал решений комбрига",
+      "min": 100,
+      "max": 10000,
+      "step": 1,
+      "scale": 1000,
+      "unit": "с",
+      "help": "Темп распределения резервов и приказов по районам в режиме «Комбриг». Работает в общих установках штаба."
+    },
+    "tacticalDepth": {
+      "label": "Глубина тактического анализа",
+      "min": 1,
+      "max": 4,
+      "help": "1 — простые решения; 2 — позиции и поддержка; 3 — оценка путей и обходы; 4 — сравнение большего числа маршрутов и развитие прорыва."
+    },
+    "flankDefense": {
+      "label": "Прикрытие флангов",
+      "min": 0,
+      "max": 100,
+      "help": "Силы для заблаговременных заслонов по обоим краям поля и приоритет перехвата обходов. 0 отключает постоянные фланговые заслоны."
+    },
+    "rearDefense": {
+      "label": "Защита базы и артиллерии",
+      "min": 0,
+      "max": 100,
+      "help": "Сохраняемый заслон перед артиллерией, ранняя реакция на прорыв и удержание тыла после потери контакта."
+    },
+    "aggression": {
+      "label": "Инициатива",
+      "min": 10,
+      "max": 90,
+      "help": "Как настойчиво искать возможность наступления"
+    },
+    "reservePercent": {
+      "label": "Резерв, %",
+      "min": 10,
+      "max": 50,
+      "help": "Доля сил для прикрытия и ответа на угрозу. В режиме «Комбриг» также задаёт сохраняемую долю общего резерва, доступную при прорыве противника."
+    },
+    "concentration": {
+      "label": "Перевес для атаки, %",
+      "min": 100,
+      "max": 220,
+      "help": "Требуемое соотношение своих сил к обнаруженным силам у цели"
+    },
+    "flank": {
+      "label": "Обходы",
+      "min": 0,
+      "max": 100,
+      "help": "Предпочтение менее защищённых подходов прямому столкновению"
+    },
+    "recon": {
+      "label": "Разведка",
+      "min": 0,
+      "max": 100,
+      "help": "Осторожность при продвижении в неизвестную местность"
+    },
+    "coordination": {
+      "label": "Взаимодействие",
+      "min": 0,
+      "max": 100,
+      "help": "Поддержка соседей и согласованное сосредоточение сил"
+    },
+    "caution": {
+      "label": "Сохранение сил",
+      "min": 10,
+      "max": 90,
+      "help": "Прикрытие артиллерии, выход из невыгодного боя"
+    },
+    "artillery": {
+      "label": "Огневая поддержка",
+      "min": 0,
+      "max": 100,
+      "help": "Приоритет целей, сковывающих наступление или угрожающих тылу"
+    },
+    "artilleryEarlyMove": {
+      "label": "Уход артиллерии до попадания",
+      "min": 0,
+      "max": 1,
+      "help": "1 — уходить до попадания при замеченной траектории снаряда к своей позиции или видимом вражеском наблюдателе с прямой видимостью на орудие; 0 — ждать попадания. Реакция на попадание и близкую наземную угрозу обязательна в обоих случаях."
+    }
+  },
+  "levels": {
+    "basic": {
+      "aggression": 45,
+      "reservePercent": 20,
+      "concentration": 110,
+      "flank": 20,
+      "recon": 20,
+      "coordination": 25,
+      "caution": 35,
+      "artillery": 35,
+      "decisionMs": 2500,
+      "commanderDecisionMs": 4000,
+      "tacticalDepth": 1,
+      "flankDefense": 25,
+      "rearDefense": 40,
+      "artilleryEarlyMove": 1
+    },
+    "tactical": {
+      "aggression": 55,
+      "reservePercent": 25,
+      "concentration": 125,
+      "flank": 45,
+      "recon": 40,
+      "coordination": 50,
+      "caution": 50,
+      "artillery": 55,
+      "decisionMs": 1500,
+      "commanderDecisionMs": 2500,
+      "tacticalDepth": 2,
+      "flankDefense": 50,
+      "rearDefense": 60,
+      "artilleryEarlyMove": 1
+    },
+    "adaptive": {
+      "aggression": 65,
+      "reservePercent": 30,
+      "concentration": 145,
+      "flank": 75,
+      "recon": 65,
+      "coordination": 75,
+      "caution": 65,
+      "artillery": 80,
+      "decisionMs": 1000,
+      "commanderDecisionMs": 1500,
+      "tacticalDepth": 3,
+      "flankDefense": 75,
+      "rearDefense": 85,
+      "artilleryEarlyMove": 1
+    },
+    "exam": {
+      "aggression": 75,
+      "reservePercent": 30,
+      "concentration": 165,
+      "flank": 95,
+      "recon": 85,
+      "coordination": 95,
+      "caution": 80,
+      "artillery": 95,
+      "decisionMs": 700,
+      "commanderDecisionMs": 1000,
+      "tacticalDepth": 4,
+      "flankDefense": 95,
+      "rearDefense": 100,
+      "artilleryEarlyMove": 1
+    }
+  },
+  "officers": [
+    "Ястреб",
+    "Клин",
+    "Рысь",
+    "Шторм",
+    "Кремень",
+    "Сова",
+    "Бастион",
+    "Тайфун",
+    "Барс"
+  ],
+  "commander": "Маршал"
+}

@@ -1,0 +1,83 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> combat-sector-5x10@0.5.3 build:portable
+> tsc --noEmit && vite build && node scripts/emit-worker.mjs --portable
+
+vite v5.4.21 building for production...
+transforming...
+✓ 994 modules transformed.
+rendering chunks...
+[plugin:vite:reporter] [plugin vite:reporter] 
+(!) /workspace/sites/combat-sector-5x10-test/src/ui/brigadeMessenger.ts is dynamically imported by /workspace/sites/combat-sector-5x10-test/src/ui/brigadeDebrief.ts but also statically imported by /workspace/sites/combat-sector-5x10-test/src/scenes/LobbyScene.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/assets/commander-01-Cchf8Nxz.webp                  10.78 kB
+dist/assets/commander-08-B2s5ObVT.webp                  10.80 kB
+dist/assets/commander-06-B0R0ReQp.webp                  11.07 kB
+dist/assets/commander-03-BfUa-UQS.webp                  11.29 kB
+dist/assets/commander-05-NvM05nqD.webp                  11.59 kB
+dist/assets/commander-02-CLTdDVTc.webp                  12.09 kB
+dist/assets/commander-00-DIvuDuPQ.webp                  12.45 kB
+dist/assets/commander-07-D1--eRQE.webp                  13.22 kB
+dist/assets/commander-04-DBye2qVs.webp                  13.78 kB
+dist/assets/NimbusSansNarrow-Regular-C2Ty-p4m.woff      34.85 kB
+dist/assets/iron-DgvRaVTu.webp                          42.72 kB
+dist/index.html                                         44.02 kB │ gzip:   9.24 kB
+dist/assets/war-B58-u7sU.webp                           49.05 kB
+dist/assets/silver-CdFpeEQM.webp                        50.72 kB
+dist/assets/steel-DSGHfMMK.webp                         51.00 kB
+dist/assets/defender-CaLMhBaG.webp                      56.31 kB
+dist/assets/hrin-C1T-szSv.webp                          62.94 kB
+dist/assets/kovalenko-QowZTjIY.webp                     63.16 kB
+dist/assets/commander-I7v3ZXGU.webp                     63.61 kB
+dist/assets/sokol-BRuQroLy.webp                         63.87 kB
+dist/assets/berehova-BWdkHE3y.webp                      65.11 kB
+dist/assets/trident-sL0MII7w.webp                       66.36 kB
+dist/assets/merit-R7-4FNKT.webp                        135.31 kB
+dist/assets/Oswald-Variable-Btv4ouYq.ttf               172.09 kB
+dist/assets/battlefield-5x10-game-B81ls-tM.webp        192.14 kB
+dist/assets/battlefield-valley-v1-DN7sXV6p.webp        303.56 kB
+dist/assets/theater-BeP6631J.webp                      353.73 kB
+dist/assets/battlefield-ravines-v1-oNeYe8wB.webp       470.84 kB
+dist/assets/battlefield-highlands-v1-BWQBIz7K.webp     601.47 kB
+dist/assets/battlefield-floodplain-v1-B5JEmOl6.webp    612.81 kB
+dist/assets/battlefield-mining-v1-BOXZokhO.webp        776.47 kB
+dist/assets/band-07-DmrGvmoa.webp                      797.94 kB
+dist/assets/band-05-DjyEspW3.webp                      802.54 kB
+dist/assets/band-09-CsL_kkOv.webp                      816.88 kB
+dist/assets/band-01-CkPFSxe6.webp                      822.43 kB
+dist/assets/band-04-vv2QpuyB.webp                      830.35 kB
+dist/assets/band-02-zBjfQds2.webp                      848.10 kB
+dist/assets/band-06-CzD_v5E9.webp                      851.31 kB
+dist/assets/band-08-BXccFlwr.webp                      876.41 kB
+dist/assets/band-03-B-Qj2yGB.webp                      879.13 kB
+dist/assets/rear-9rg957m0.webp                         907.74 kB
+dist/assets/district-01-DZIbFQMM.webp                  911.74 kB
+dist/assets/district-02-D3ZQDEPQ.webp                  922.12 kB
+dist/assets/district-07-Cjg6fbt7.webp                  928.05 kB
+dist/assets/district-06-BvD4wqbY.webp                  931.30 kB
+dist/assets/district-03--iEtX5i2.webp                  933.27 kB
+dist/assets/district-09-DVJZc5RJ.webp                  940.61 kB
+dist/assets/district-08-BZJijb5v.webp                  942.12 kB
+dist/assets/district-05-WBuZ4csF.webp                  945.12 kB
+dist/assets/district-04-DTC85jjE.webp                  953.66 kB
+dist/assets/enemy-rear-v44-D9j-vxet.png              3,640.90 kB
+dist/assets/world-extension-v47-D_OmOxk0.png         3,665.24 kB
+dist/assets/index-D11rJ-Kd.css                          87.45 kB │ gzip:  18.33 kB
+dist/assets/Filter-CTCubJVx.js                           0.90 kB │ gzip:   0.48 kB
+dist/assets/canvasUtils-Bxm1RhN7.js                      5.68 kB │ gzip:   1.79 kB
+dist/assets/BufferResource-DieGXFdn.js                  10.61 kB │ gzip:   2.80 kB
+dist/assets/webworkerAll--JUUt70e.js                    15.42 kB │ gzip:   4.87 kB
+dist/assets/CanvasRenderer-cMzqifpY.js                  17.46 kB │ gzip:   5.83 kB
+dist/assets/WebGPURenderer-b7_oXUZa.js                  38.19 kB │ gzip:  10.65 kB
+dist/assets/browserAll-Ba-Ub7GL.js                      43.05 kB │ gzip:  11.29 kB
+dist/assets/RenderTargetSystem-B9vQUrso.js              46.32 kB │ gzip:  12.73 kB
+dist/assets/WebGLRenderer-CPiOIFdP.js                   68.44 kB │ gzip:  18.76 kB
+dist/assets/index-Dywkqh18.js                        3,485.67 kB │ gzip: 499.49 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.33s
+Portable Worker + static assets: portable/

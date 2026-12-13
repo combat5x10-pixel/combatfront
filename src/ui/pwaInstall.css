@@ -1,0 +1,10 @@
+.pwa-install-help{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#020a0dd9;overscroll-behavior:contain}
+.pwa-install-card{box-sizing:border-box;width:min(100%,440px);max-height:100%;overflow:auto;background:#102328;border:1px solid #587b80;border-radius:12px;padding:24px;color:#e5efee;font:400 16px/1.5 system-ui,sans-serif;box-shadow:0 12px 64px #0008}
+.pwa-install-card h2{margin:0 0 12px;font-size:23px;line-height:1.2}
+.pwa-install-card p{margin:12px 0}
+.pwa-install-card ol{margin:18px 0;padding-left:24px}
+.pwa-install-card li+li{margin-top:10px}
+.pwa-install-card .pwa-install-note{color:#c6d6d6;font-size:14px}
+.pwa-install-card button{display:block;width:100%;min-height:44px;margin-top:22px;border:1px solid #82bac1;border-radius:6px;padding:10px 16px;background:#82bac1;color:#071a1e;font:600 16px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.pwa-install-card button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-height:460px){.pwa-install-card{padding:18px}.pwa-install-card ol{margin:12px 0}.pwa-install-card button{margin-top:12px}}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.firebase/
+.env
+.env.local
+*.local
+.idea/
+
+portable/
+.dev.vars
+wrangler.toml
+backups/

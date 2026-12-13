@@ -1,0 +1,27 @@
+{
+  "date": "2026-09-28",
+  "baselineCommit": "5234888f77d93a71b7a62ff619ba0d7816c445e9",
+  "replayCpuReductionPercent": 86.80159092668728,
+  "tests": {
+    "passed": 651,
+    "failed": 0
+  },
+  "pausedReplay3Seconds": {
+    "clearRect": 0,
+    "drawImage": 0
+  },
+  "idleMapEditor3Seconds": {
+    "clearRect": 0,
+    "drawImage": 0
+  },
+  "builds": [
+    "Sites Worker",
+    "portable Worker"
+  ],
+  "limitations": [
+    "CPU benchmark is not device FPS",
+    "UI chat checks used synthetic streaming responses",
+    "Live multiplayer latency and real OpenAI latency were not measured",
+    "Existing large-client-bundle warning remains"
+  ]
+}

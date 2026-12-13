@@ -1,0 +1,1507 @@
+{
+  "layout": "landscape-photo-v5",
+  "generationRecipe": "natural-v181-refined-v1",
+  "guideRole": "composition-reference-v2",
+  "description": "{\"landscape\":\"plateau\",\"landscapeIntent\":\"natural-terrain-v1\",\"grid\":{\"columns\":10,\"rows\":20,\"cellMetres\":500,\"north\":\"top\",\"references\":\"A–J west to east; 1–20 north to south\"},\"guideLegend\":\"The geometry guide is semantic, not photographic. BLUE means water; PURPLE means an impassable rock/cliff barrier; TERRACOTTA RED means a whole settlement footprint, including the small ones; cool grey means a facility; ordinary rock is neutral grey; dark green is woodland; ochre is cultivated ground. Broad pale yellow-green areas are higher ground; darker olive areas are lower ground. Smooth brightness follows relative elevation, with no contour ink. Pale continuous curves are routes. Hairline curves are single-file footpaths 1–2 metres wide, clearly narrower than vehicle roads of 5–8 metres. Guide stroke widths aid visibility; spatialAnchors.routes specifies the actual physical width and complete route graph, including any authored transverse roads. Do not widen a footpath into a vehicle road or paired wheel tracks. Discard these semantic colors in the photograph. Region locations and strokes show broad intent, not exact outlines: realize a plausible terrain system with independent asymmetric shores, ridges and settlements, preserving the important relative geography and route connections. The style atlas supplies realistic materials only.\",\"spatialAnchors\":{\"coordinates\":\"Normalized [0,1], origin top-left; x increases east, y increases south; bounds are [west,north,east,south]. Coordinates are coarse schematic location and scale hints, not surveyed boundaries or mandatory waypoints.\",\"interpretation\":\"Realize all named regions in their broad intended neighborhoods, with plausible independent shapes and sizes. Bounds, centers and areaFraction are approximate placement and scale hints, never clipping rectangles or exact silhouettes. Shores, ridge crests, plateau rims, settlement margins and route alignments may extend across source cell boundaries and beyond the schematic bounds. Preserve regional identity, relative north-to-south and side relationships, elevation hierarchy, dry passages and separate bypasses. A plateau is broad elevated ground, not a little isolated hill. Give neighboring lakes and cliff sections distinct eroded outlines and locally different widths; do not reproduce parallel strips or mirrored twins. Routes specify the complete logical graph: preserve each connection, including transverse roads, and shared junction identities, but reposition junctions and reshape alignments naturally around terrain, drainage and settlement access. Route points show approximate corridors, not mandatory points to trace. Preserve frame side connections and intentional barrier crossings, do not create extra through-roads or close designed gaps. Natural curved roads and paths must have a plausible terrain reason; legitimate straight field roads and engineered alignments are allowed. Follow route kind and physical widthMetres rather than guide stroke width. A footpath is a single narrow worn line for people, without a vehicle carriageway or paired wheel ruts.\",\"regions\":[{\"id\":\"settlement-1\",\"kind\":\"settlement\",\"bounds\":[0.2,0.05,0.4,0.15],\"center\":[0.3,0.1],\"areaFraction\":0.02,\"elevationMetres\":[44,46],\"mustBeVisible\":true},{\"id\":\"settlement-2\",\"kind\":\"settlement\",\"bounds\":[0.6,0.05,0.8,0.15],\"center\":[0.7,0.1],\"areaFraction\":0.02,\"elevationMetres\":[44,46],\"mustBeVisible\":true},{\"id\":\"lake-1\",\"kind\":\"lake\",\"bounds\":[0.1,0.5,0.5,0.55],\"center\":[0.3,0.525],\"areaFraction\":0.02,\"elevationMetres\":[60,60],\"mustBeVisible\":true},{\"id\":\"lake-2\",\"kind\":\"lake\",\"bounds\":[0.6,0.5,0.9,0.55],\"center\":[0.75,0.525],\"areaFraction\":0.015,\"elevationMetres\":[60,60],\"mustBeVisible\":true},{\"id\":\"cliff-barrier-1\",\"kind\":\"cliff-barrier\",\"bounds\":[0.1,0.55,0.5,0.65],\"center\":[0.3,0.6],\"areaFraction\":0.04,\"elevationMetres\":[100,220],\"mustBeVisible\":true},{\"id\":\"cliff-barrier-2\",\"kind\":\"cliff-barrier\",\"bounds\":[0.6,0.55,0.9,0.65],\"center\":[0.75,0.6],\"areaFraction\":0.03,\"elevationMetres\":[100,220],\"mustBeVisible\":true},{\"id\":\"plateau-1\",\"kind\":\"plateau\",\"bounds\":[0,0.65,1,1],\"center\":[0.5,0.825],\"areaFraction\":0.35,\"elevationMetres\":[300,312],\"mustBeVisible\":true},{\"id\":\"settlement-3\",\"kind\":\"settlement\",\"bounds\":[0.1,0.8,0.2,0.9],\"center\":[0.15,0.85],\"areaFraction\":0.01,\"elevationMetres\":[306,308],\"mustBeVisible\":true},{\"id\":\"settlement-4\",\"kind\":\"settlement\",\"bounds\":[0.8,0.8,0.9,0.9],\"center\":[0.85,0.85],\"areaFraction\":0.01,\"elevationMetres\":[306,308],\"mustBeVisible\":true}],\"northToSouth\":[{\"north\":\"settlement-1\",\"south\":\"lake-1\"},{\"north\":\"settlement-2\",\"south\":\"lake-2\"},{\"north\":\"lake-1\",\"south\":\"cliff-barrier-1\"},{\"north\":\"lake-2\",\"south\":\"cliff-barrier-2\"},{\"north\":\"cliff-barrier-1\",\"south\":\"plateau-1\"},{\"north\":\"cliff-barrier-2\",\"south\":\"plateau-1\"}],\"westToEast\":[{\"west\":\"settlement-1\",\"east\":\"settlement-2\"},{\"west\":\"lake-1\",\"east\":\"lake-2\"},{\"west\":\"cliff-barrier-1\",\"east\":\"cliff-barrier-2\"},{\"west\":\"settlement-3\",\"east\":\"settlement-4\"}],\"elevationOrder\":[{\"lower\":\"settlement-1\",\"higher\":\"plateau-1\"},{\"lower\":\"settlement-2\",\"higher\":\"plateau-1\"},{\"lower\":\"lake-1\",\"higher\":\"plateau-1\"},{\"lower\":\"lake-2\",\"higher\":\"plateau-1\"},{\"lower\":\"cliff-barrier-1\",\"higher\":\"plateau-1\"},{\"lower\":\"cliff-barrier-2\",\"higher\":\"plateau-1\"}],\"routes\":[{\"id\":\"route-1\",\"kind\":\"road\",\"points\":[[0.05,0.275],[0.05,0.225],[0.05,0.175],[0.05,0.125],[0.05,0.075],[0.05,0.025],[0.05,0]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-2\",\"kind\":\"road\",\"points\":[[0.95,0.275],[0.95,0.225],[0.95,0.175],[0.95,0.125],[0.95,0.075],[0.95,0.025],[0.95,0]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-3\",\"kind\":\"road\",\"points\":[[0.05,0.275],[0.15,0.275],[0.25,0.275],[0.35,0.275],[0.45,0.275],[0.55,0.275]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-4\",\"kind\":\"road\",\"points\":[[0.05,0.275],[0.05,0.325],[0.05,0.375],[0.05,0.425],[0.05,0.475]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-5\",\"kind\":\"road\",\"points\":[[0.55,0.275],[0.65,0.275],[0.75,0.275],[0.85,0.275],[0.95,0.275]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-6\",\"kind\":\"footpath\",\"points\":[[0.55,0.275],[0.55,0.325],[0.55,0.375],[0.55,0.425],[0.55,0.475]],\"widthMetres\":[1,2],\"surface\":\"single-file footpath; one worn line, no paired wheel ruts\"},{\"id\":\"route-7\",\"kind\":\"road\",\"points\":[[0.95,0.275],[0.95,0.325],[0.95,0.375],[0.95,0.425],[0.95,0.475]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-8\",\"kind\":\"road\",\"points\":[[0.05,0.475],[0.15,0.475],[0.25,0.475],[0.35,0.475],[0.45,0.475],[0.55,0.475]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-9\",\"kind\":\"road\",\"points\":[[0.05,0.475],[0.05,0.525],[0.05,0.575],[0.05,0.625],[0.05,0.675],[0.05,0.725],[0.05,0.775],[0.05,0.825],[0.05,0.875],[0.05,0.925],[0.05,0.975],[0.05,1]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-10\",\"kind\":\"road\",\"points\":[[0.55,0.475],[0.65,0.475],[0.75,0.475],[0.85,0.475],[0.95,0.475]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"},{\"id\":\"route-11\",\"kind\":\"footpath\",\"points\":[[0.55,0.475],[0.55,0.525],[0.55,0.575],[0.55,0.625],[0.55,0.675],[0.55,0.725]],\"widthMetres\":[1,2],\"surface\":\"single-file footpath; one worn line, no paired wheel ruts\"},{\"id\":\"route-12\",\"kind\":\"road\",\"points\":[[0.95,0.475],[0.95,0.525],[0.95,0.575],[0.95,0.625],[0.95,0.675],[0.95,0.725],[0.95,0.775],[0.95,0.825],[0.95,0.875],[0.95,0.925],[0.95,0.975],[0.95,1]],\"widthMetres\":[5,8],\"surface\":\"vehicle road\"}]},\"photographicReference\":\"The style atlas contains six disconnected material and photographic-style samples from existing KOMBAT aerial maps. Their positions, boundaries and adjacent tiles have no geographic meaning. Use their surface detail, realistic roofs and trees, scale, overhead camera and lighting, never their composition. The final image is one uninterrupted aerial photograph, with no montage borders.\",\"samplingMeaning\":\"The 10 by 20 coordinates below are planning samples at 500 metres, not visible land parcels. Adjacent samples of a settlement are one settlement footprint, not repeated building groups. Adjacent field samples are one farming area, not compulsory identical square fields. The grid is an approximate planning sketch, not a surveyed site. Freely reshape shores, cliff rims, hills and road alignments around coherent landforms and drainage, and vary the shape, length and width of neighboring regions. Retain broad locations, connections, frame sides, barriers and dry passes; junction coordinates and cell boundaries may shift. Do not reconstruct a checkerboard, parallel bands, mirrored twin landforms or the stair-step shape of a cell brush. Preserve legitimate engineered straight sections where geographically plausible, rather than adding arbitrary wiggles everywhere.\",\"places\":[{\"kind\":\"meadow\",\"areas\":[\"A1–J1, A2–J2, A3–J3, A4–J4, A5–B5, E5–F5, I5–J5, A6–J6, A7–B7, E7–F7, I7–J7, A8–B8, E8–F8, I8–J8, A9, D9–G9, J9, A10–J10, A11, F11, J11, A12, F12, J12, A13, F13, J13, A14–J14, A15, C15–H15, J15, A16, C16–H16, J16, A17–J17, A18–J18, A19–J19, A20–J20\"]},{\"kind\":\"village\",\"areas\":[\"C2–D2, C3–D3\",\"G2–H2, G3–H3\",\"B17, B18\",\"I17, I18\"]},{\"kind\":\"crop\",\"areas\":[\"C5–D5\",\"G5–H5\",\"C7–D7, C8–D8\",\"G7–H7, G8–H8\"]},{\"kind\":\"wood\",\"areas\":[\"B9–C9\",\"H9–I9\",\"B15, B16\",\"I15, I16\"]},{\"kind\":\"lake\",\"areas\":[\"B11–E11\",\"G11–I11\"]},{\"kind\":\"cliff\",\"areas\":[\"B12–E12, B13–E13\",\"G12–I12, G13–I13\"]}],\"corridors\":[{\"kind\":\"road\",\"networks\":[{\"through\":\"A1, A2, A3, A4, A5, A6–E6, A7, A8, A9, A10–E10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20\",\"frameContacts\":{\"west\":\"A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20\",\"north\":\"A1\",\"south\":\"A20\"}},{\"through\":\"J1, J2, J3, J4, J5, G6–J6, J7, J8, J9, G10–J10, J11, J12, J13, J14, J15, J16, J17, J18, J19, J20\",\"frameContacts\":{\"east\":\"J1, J2, J3, J4, J5, J6, J7, J8, J9, J10, J11, J12, J13, J14, J15, J16, J17, J18, J19, J20\",\"north\":\"J1\",\"south\":\"J20\"}}]},{\"kind\":\"footpath\",\"networks\":[{\"through\":\"F6, F7, F8, F9, F10, F11, F12, F13, F14, F15\",\"frameContacts\":{}}]}],\"crossings\":[],\"groundCover\":[{\"kind\":\"field\",\"near\":\"C5–D5, G5–H5, C7–D7, G7–H7, C8–D8, G8–H8\"},{\"kind\":\"woods\",\"near\":\"B9–C9, H9–I9, B15, I15, B16, I16\"},{\"kind\":\"rock\",\"near\":\"A12–J12, A13–J13\"}],\"elevationSamplesMetres\":[[42,42,42,42,42,42,42,42,42,42],[44,44,44,44,44,44,44,44,44,44],[46,46,46,46,46,46,46,46,46,46],[48,48,48,48,48,48,48,48,48,48],[50,50,50,50,50,50,50,50,50,50],[52,52,52,52,52,52,52,52,52,52],[54,54,54,54,54,54,54,54,54,54],[56,56,56,56,56,56,56,56,56,56],[58,58,58,58,58,58,58,58,58,58],[60,60,60,60,60,60,60,60,60,60],[62,60,60,60,60,62,60,60,60,62],[100,100,100,100,100,100,100,100,100,100],[220,220,220,220,220,220,220,220,220,220],[300,300,300,300,300,300,300,300,300,300],[302,302,302,302,302,302,302,302,302,302],[304,304,304,304,304,304,304,304,304,304],[306,306,306,306,306,306,306,306,306,306],[308,308,308,308,308,308,308,308,308,308],[310,310,310,310,310,310,310,310,310,310],[312,312,312,312,312,312,312,312,312,312]],\"passabilityLegend\":\"One character per schematic sample: P traversable ground, X impassable. These express intended barriers, separate bypass routes and dry traversable gaps, not exact square boundaries in the final photograph. Real contours can cross cell boundaries; classify actual resulting cells after generation. A road or trail does not authorize an extra crossing through a barrier.\",\"passabilityRows\":[\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PXXXXPXXXP\",\"PXXXXPXXXP\",\"PXXXXPXXXP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\",\"PPPPPPPPPP\"],\"reliefAreas\":[{\"kind\":\"plain\",\"at\":\"A1–J1, A2–J2, A3–J3, A4–J4, A5–J5, A6–J6, A7–J7, A8–J8, A9–J9, A10–J10, A11, F11, J11, A14–J14, A15–J15, A16–J16, A17–J17, A18–J18, A19–J19, A20–J20\"},{\"kind\":\"water\",\"at\":\"B11–E11, G11–I11\"},{\"kind\":\"slope\",\"at\":\"A12–J12, A13–J13\"}],\"authoredLabels\":[{\"at\":\"E18\",\"label\":\"Плато\"}],\"regionalArtNotes\":[{\"near\":\"B11, E11, G11, I11, B12, E12, G12, I12, F13, E18\",\"detail\":\"Фотореалистичная местность. Широкое естественное плато на юге; два обрыва, узкая тропа между ними и две дороги в обход по краям. Озёра у подножия склона с естественными берегами. Северные посёлки — целые поселения, не значки в каждой клетке.\"}]}",
+  "map": {
+    "schema": 1,
+    "baseId": "plateau",
+    "seed": 20261123,
+    "cells": [
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 42,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 44,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 46,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 48,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 50,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 52,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 54,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "crop",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 56,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 58,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 62,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 62,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "lake",
+        "overrides": {
+          "elevationM": 60,
+          "relief": "water"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 62,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 100,
+          "relief": "slope"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "cliff",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 220,
+          "relief": "slope"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 300,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        },
+        "infrastructure": "footpath"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 302,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "wood",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 304,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 306,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain",
+          "label": "Плато"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        },
+        "settlement": "village"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 308,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 310,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        }
+      },
+      {
+        "feature": "meadow",
+        "overrides": {
+          "elevationM": 312,
+          "relief": "plain"
+        },
+        "infrastructure": "road"
+      }
+    ],
+    "notes": [
+      {
+        "text": "Фотореалистичная местность. Широкое естественное плато на юге; два обрыва, узкая тропа между ними и две дороги в обход по краям. Озёра у подножия склона с естественными берегами. Северные посёлки — целые поселения, не значки в каждой клетке.",
+        "cells": [
+          101,
+          104,
+          106,
+          108,
+          111,
+          114,
+          116,
+          118,
+          125,
+          174
+        ]
+      }
+    ]
+  }
+}

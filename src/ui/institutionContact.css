@@ -1,0 +1,9 @@
+.institution-portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center 37%;border-radius:inherit;pointer-events:none;user-select:none}
+.ic-avatar:has(.institution-portrait),.ic-empty-mark:has(.institution-portrait),.command-contact-symbol:has(.institution-portrait),.br-ms-role-avatar:has(.institution-portrait){position:relative;overflow:hidden;padding:0;border:1px solid #8a8158;background:#17251f;box-shadow:inset 0 0 0 1px #d6c28a20,0 3px 10px #0005;color:#dbc58c}
+.ic-avatar:has(.institution-portrait){width:48px;height:54px;border-radius:12px 12px 8px 8px}
+.ic-empty-mark:has(.institution-portrait){width:88px;height:100px;border-radius:18px 18px 12px 12px;margin-bottom:18px}
+.command-contact-symbol:has(.institution-portrait){flex-basis:52px;height:60px;border-radius:12px 12px 8px 8px}
+.br-ms-role-avatar:has(.institution-portrait){width:54px;height:60px;flex:0 0 54px;border-radius:12px 12px 8px 8px}
+.ic-avatar:has(.institution-portrait)::after,.ic-empty-mark:has(.institution-portrait)::after,.command-contact-symbol:has(.institution-portrait)::after,.br-ms-role-avatar:has(.institution-portrait)::after{content:'';position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,#d6c28a,transparent)}
+@media(max-width:360px){.ic-avatar:has(.institution-portrait){width:40px;height:48px}.ic-header:has(.institution-portrait){gap:7px}}
+@container institution-chat (max-height:440px){.ic-avatar:has(.institution-portrait){width:36px;height:42px}}

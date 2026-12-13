@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Combat performance probe</title>
+<style>body{background:#263035;color:#eee;font:14px system-ui}iframe{width:414px;height:896px;border:0;display:block}pre{white-space:pre-wrap}button{padding:8px;margin:8px}</style>
+<button id="sample">Измерить 5 секунд</button><output id="status">Загрузка</output>
+<pre id="result"></pre><iframe title="Игра" src="/?qa=lobby"></iframe>
+<script type="module">
+  if (location.hostname !== 'terminal.local') throw new Error('Local QA only');
+  const frame = document.querySelector('iframe');
+  const status = document.querySelector('#status');
+  const result = document.querySelector('#result');
+  let clears = 0, drawImages = 0, textDraws = 0;
+  frame.onload = async () => {
+    while (!frame.contentDocument.querySelector('#command-create')) await new Promise(r => setTimeout(r, 100));
+    const proto = frame.contentWindow.CanvasRenderingContext2D.prototype;
+    for (const name of ['clearRect', 'drawImage', 'fillText']) {
+      const original = proto[name];
+      proto[name] = function (...args) {
+        if (name === 'clearRect') clears++;
+        if (name === 'drawImage') drawImages++;
+        if (name === 'fillText') textDraws++;
+        return original.apply(this, args);
+      };
+    }
+    status.textContent = 'Готово';
+  };
+  document.querySelector('#sample').onclick = async () => {
+    status.textContent = 'Измеряю';
+    clears = drawImages = textDraws = 0;
+    const started = performance.now();
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    result.textContent = JSON.stringify({milliseconds:Math.round(performance.now()-started),clears,drawImages,textDraws},null,2);
+    status.textContent = 'Готово';
+  };
+</script>

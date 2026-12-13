@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lobby viewport regression</title>
+<style>
+  body { margin: 12px; background: #263035; color: #eee; font: 14px system-ui; }
+  label, button { margin-right: 12px; }
+  iframe { display: block; margin-top: 12px; border: 0; background: #020b0c; }
+  pre { white-space: pre-wrap; max-width: 900px; }
+</style>
+<label>Экран <select id="size">
+  <option value="414,896,44,34">iPhone · 414×896 · safe 44/34</option>
+  <option value="390,844,47,34">iPhone · 390×844 · safe 47/34</option>
+  <option value="375,812,44,34">iPhone · 375×812 · safe 44/34</option>
+  <option value="375,667,20,0">iPhone SE · 375×667 · safe 20/0</option>
+  <option value="320,568,20,0">Small phone · 320×568 · safe 20/0</option>
+  <option value="360,640,0,0">Android · 360×640</option>
+  <option value="414,736,0,0">Safari with browser chrome · 414×736</option>
+</select></label>
+<button id="all-sizes">Проверить все размеры</button>
+<button id="measure">Проверить все карты и уровни</button>
+<label><input id="resume" type="checkbox">Продолжение</label>
+<output id="status" style="display:block; height:38px; overflow:auto">Загрузка</output>
+<iframe title="Лобби" src="/?qa=lobby"></iframe>
+<pre id="results"></pre>
+<script type="module">
+  // Vite-only QA entry: not part of the production build. No account/backend calls.
+  if (location.hostname !== 'terminal.local') throw new Error('Local QA only');
+  const frame = document.querySelector('iframe');
+  const status = document.querySelector('#status');
+  const nextPaint = () => new Promise(resolve => setTimeout(resolve, 40));
+  function applySize() {
+    const [width, height, top, bottom] = document.querySelector('#size').value.split(',').map(Number);
+    frame.width = width; frame.height = height;
+    const doc = frame.contentDocument;
+    let style = doc.querySelector('#safe-area-fixture');
+    if (!style) { style = doc.createElement('style'); style.id = 'safe-area-fixture'; doc.head.append(style); }
+    style.textContent = `#command-ui[data-active="lobby"] .command-scroll { top:${top}px; bottom:calc(var(--command-nav-height) + ${bottom}px) }
+      #command-ui[data-active="lobby"] .command-nav { height:calc(var(--command-nav-height) + ${bottom}px); padding-bottom:${bottom}px }`;
+  }
+  function applyResume() {
+    const button = frame.contentDocument.querySelector('#command-continue');
+    button.innerHTML = 'Продолжить<span class="lobby-resume-details"> · ИИ 4/4 · Шахтная окраина</span>';
+    button.setAttribute('aria-label', 'Продолжить · ИИ 4/4 · Шахтная окраина');
+    button.style.display = document.querySelector('#resume').checked ? '' : 'none';
+  }
+  function measure() {
+    const doc = frame.contentDocument;
+    const page = doc.querySelector('.command-page');
+    const scroll = doc.querySelector('.command-scroll');
+    const nav = doc.querySelector('.command-nav').getBoundingClientRect();
+    const issues = [];
+    if (scroll.scrollHeight > scroll.clientHeight + 1) issues.push(`scroll:${scroll.scrollHeight-scroll.clientHeight}`);
+    for (const el of page.querySelectorAll('button, .training-level span, .battlefield-copy, .battlefield-image, .map-picker-name, p, .command-header, .lobby-masthead')) {
+      const r = el.getBoundingClientRect();
+      if (!r.height || !r.width) continue;
+      if (r.bottom > nav.top + .5) issues.push(`below-nav:${el.id || el.className}`);
+      if (r.left < -.5 || r.right > frame.clientWidth + .5) issues.push(`offscreen:${el.id || el.className}`);
+      if (el.scrollWidth > el.clientWidth + 1) issues.push(`horizontal:${el.id || el.className}`);
+      if (el.scrollHeight > el.clientHeight + 1) issues.push(`clipped:${el.id || el.className}`);
+    }
+    for (const [a, b] of [['#command-map-prev', '#command-level-prev'], ['#command-map-next', '#command-level-next'], ['#command-map-name', '#command-level-name']]) {
+      const x = doc.querySelector(a).getBoundingClientRect(), y = doc.querySelector(b).getBoundingClientRect();
+      if (Math.abs((x.left + x.right) - (y.left + y.right)) > 1) issues.push(`misaligned:${a}`);
+      if (frame.contentWindow.getComputedStyle(doc.querySelector(a)).fontSize !== frame.contentWindow.getComputedStyle(doc.querySelector(b)).fontSize) issues.push(`font:${a}`);
+    }
+    const card = doc.querySelector('.battlefield-card').getBoundingClientRect();
+    const copy = doc.querySelector('.battlefield-copy').getBoundingClientRect();
+    if (copy.bottom > card.bottom + .5) issues.push('card-copy-clipped');
+    return {
+      screen: document.querySelector('#size').selectedOptions[0].textContent,
+      map: doc.querySelector('#command-map-name').textContent,
+      level: doc.querySelector('#command-level-name').dataset.level,
+      resume: document.querySelector('#resume').checked,
+      issues,
+      bottomGap: Math.round(nav.top - doc.querySelector('.lobby-actions').getBoundingClientRect().bottom),
+      imageHeight: Math.round(doc.querySelector('.battlefield-image').getBoundingClientRect().height),
+      blocks: [...page.children].filter(el => el.getBoundingClientRect().height).map(el => [el.className, Math.round(el.getBoundingClientRect().height)])
+    };
+  }
+  async function measureChoices(doc,results){
+    const maps=new Set();
+    for(let i=0;i<64;i++){const map=doc.querySelector('#command-map-name').textContent;if(maps.has(map))return;maps.add(map);const levels=new Set();for(let j=0;j<16;j++){const level=doc.querySelector('#command-level-name').dataset.level;if(levels.has(level))break;levels.add(level);results.push(measure());doc.querySelector('#command-level-next').click();await nextPaint()}doc.querySelector('#command-map-next').click();await nextPaint()}
+    throw Error('Map selector did not cycle within 64 choices');
+  }
+  document.querySelector('#size').onchange = async () => { applySize(); await nextPaint(); status.textContent = JSON.stringify(measure()); };
+  document.querySelector('#resume').onchange = async () => { applyResume(); await nextPaint(); status.textContent = JSON.stringify(measure()); };
+  document.querySelector('#measure').onclick = async () => {
+    await frame.contentDocument.fonts.ready;
+    status.textContent = 'Проверяю';
+    const results = [];
+    const doc = frame.contentDocument;
+    await measureChoices(doc,results);
+    const failed = results.filter(result => result.issues.length);
+    document.querySelector('#results').textContent = JSON.stringify(results, null, 2);
+    status.textContent = `${results.length} состояний; ошибок: ${failed.length}`;
+  };
+  document.querySelector('#all-sizes').onclick = async () => {
+    await frame.contentDocument.fonts.ready;
+    const results = [];
+    const doc = frame.contentDocument;
+    for (const option of document.querySelector('#size').options) {
+      document.querySelector('#size').value = option.value; applySize();
+      for (const resume of [false, true]) {
+        document.querySelector('#resume').checked = resume; applyResume();
+        await measureChoices(doc,results);
+      }
+    }
+    document.querySelector('#results').textContent = JSON.stringify(results, null, 2);
+    status.textContent = `${results.length} состояний; ошибок: ${results.filter(r=>r.issues.length).length}`;
+  };
+  frame.onload = async () => {
+    const deadline=Date.now()+20000;
+    while (!frame.contentDocument.querySelector('#command-create')) {if(Date.now()>deadline){status.textContent='FAIL: лобби не открылось за 20 секунд';return}await new Promise(resolve => setTimeout(resolve, 100))}
+    frame.contentDocument.querySelector('#command-nickname').textContent = 'NICK FELDMAN · КОМБАТ';
+    applySize(); applyResume(); await frame.contentDocument.fonts.ready; await nextPaint(); status.textContent = JSON.stringify(measure());
+  };
+</script>

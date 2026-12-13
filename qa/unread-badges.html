@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Unread badge layout QA</title>
+<style>body{margin:16px;background:#ddd;font:14px system-ui}main{display:flex;gap:20px}iframe{border:0;height:760px}h1{font-size:18px}</style>
+<h1>Изолированная проверка чатов · 320 / 390 px · тестовые сообщения</h1><button id="clear">Прочитать все</button><button id="restore">Новые сообщения</button><main></main>
+<script type="module">
+const content=`<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="/src/ui/brigadeMessenger.css"><section class="br-messenger"><header><strong>Сообщения</strong><button>×</button></header><div class="br-ms-threads" data-inbox-list></div></section><script type="module">
+import {paintContactUnread} from '/src/ui/unreadBadge.ts';
+const names=['Глава Академии','Руководитель ВСП','Руководство бригады','Сокол','Канал связи с врагами'];
+const counts=[1,0,12,72,120];const list=document.querySelector('[data-inbox-list]');
+names.forEach((name,i)=>{const row=document.createElement('button');row.dataset.inboxContact=String(i);if(i<2)row.dataset.institution=i?'service':'academy';row.innerHTML='<span class="br-ms-group-avatar">'+['ГА','ВСП','ШБ','С','КВ'][i]+'</span><span><b>'+name+'</b><small data-inbox-preview>Чемпионат ждёт вашего матча. Откройте Академию.</small></span><time data-inbox-time>02.11, 15:00</time>';list.append(row);paintContactUnread(row,counts[i]);});
+window.addEventListener('message',event=>{if(event.source!==parent)return;list.querySelectorAll('button').forEach((row,i)=>paintContactUnread(row,event.data==='clear'?0:counts[i]));});
+<\/script></html>`;
+for(const width of [320,390]){const frame=document.createElement('iframe');frame.width=width;frame.title='Ширина '+width;frame.srcdoc=content;document.querySelector('main').append(frame);}
+for(const id of ['clear','restore'])document.getElementById(id).onclick=()=>document.querySelectorAll('iframe').forEach(f=>f.contentWindow.postMessage(id,location.origin));
+</script></html>

@@ -1,0 +1,635 @@
+{
+  "title": "ПОРАЖЕНИЕ",
+  "conclusion": "Бой завершён после потери артиллерии в РО-01.",
+  "durationSeconds": 89.79999999999917,
+  "live": 532,
+  "casualties": 596.9452497667473,
+  "reserve": 0,
+  "inTransit": 250,
+  "insights": [
+    {
+      "id": "loss-0",
+      "seconds": 35.400000000000304,
+      "sector": 0,
+      "role": "outcome",
+      "severity": "critical",
+      "title": "Решающий прорыв — РО-01",
+      "observation": "В 1:29 артиллерия захвачена. Последний критический сигнал — в 0:40, за 49 с до потери.",
+      "recommendation": "Просмотрите подступы к артиллерии и последние приказы района перед этим моментом."
+    },
+    {
+      "id": "reserve-0",
+      "seconds": 40.400000000000304,
+      "sector": 0,
+      "role": "brigade",
+      "severity": "info",
+      "title": "Решение о бригадном резерве",
+      "observation": "При критическом сигнале в тылу было 250 ед. В район уже направлялось 50 ед. Новый приказ на ввод дан через 4 с. Подкрепление прибыло в 1:05.",
+      "recommendation": "Сопоставьте момент опасности со временем движения по дороге. Более ранняя отправка могла дать комбату время развернуть подкрепление; запись не доказывает, что это изменило бы исход."
+    },
+    {
+      "id": "response-0",
+      "seconds": 40.400000000000304,
+      "sector": 0,
+      "role": "battalion",
+      "severity": "info",
+      "title": "Действия комбата после сигнала",
+      "observation": "За 49 с принято 15 команд; перемещений артиллерии — 1.",
+      "recommendation": "Проверьте прикрытие подступов и возможность своевременной смены позиции. При скованной боем артиллерии отход мог быть уже недоступен."
+    }
+  ],
+  "sectors": [
+    {
+      "sector": 0,
+      "live": 68,
+      "casualties": 79.24782025413454,
+      "received": 50,
+      "commands": 28,
+      "artilleryLost": true
+    },
+    {
+      "sector": 1,
+      "live": 31,
+      "casualties": 67.42360029547163,
+      "received": 0,
+      "commands": 23,
+      "artilleryLost": false
+    },
+    {
+      "sector": 2,
+      "live": 37,
+      "casualties": 61.40130816081702,
+      "received": 0,
+      "commands": 14,
+      "artilleryLost": false
+    },
+    {
+      "sector": 3,
+      "live": 63,
+      "casualties": 34.730033970674896,
+      "received": 0,
+      "commands": 20,
+      "artilleryLost": false
+    },
+    {
+      "sector": 4,
+      "live": 33,
+      "casualties": 66.13686733986697,
+      "received": 0,
+      "commands": 17,
+      "artilleryLost": false
+    },
+    {
+      "sector": 5,
+      "live": 157,
+      "casualties": 87.17491723514351,
+      "received": 150,
+      "commands": 29,
+      "artilleryLost": false
+    },
+    {
+      "sector": 6,
+      "live": 32,
+      "casualties": 66.03868038306896,
+      "received": 0,
+      "commands": 22,
+      "artilleryLost": false
+    },
+    {
+      "sector": 7,
+      "live": 71,
+      "casualties": 77.53158205810335,
+      "received": 50,
+      "commands": 19,
+      "artilleryLost": false
+    },
+    {
+      "sector": 8,
+      "live": 40,
+      "casualties": 57.260440069466455,
+      "received": 0,
+      "commands": 26,
+      "artilleryLost": false
+    }
+  ],
+  "keyEvents": [
+    {
+      "seconds": 4.1,
+      "side": "red",
+      "sector": 0,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 5,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 9
+    },
+    {
+      "seconds": 8.1,
+      "side": "red",
+      "sector": 0,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 38
+    },
+    {
+      "seconds": 12.1,
+      "side": "red",
+      "sector": 5,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 2,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 57
+    },
+    {
+      "seconds": 16.1,
+      "side": "red",
+      "sector": 5,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 84
+    },
+    {
+      "seconds": 20.1,
+      "side": "red",
+      "sector": 7,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 1,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 114
+    },
+    {
+      "seconds": 24.1,
+      "side": "red",
+      "sector": 5,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 135
+    },
+    {
+      "seconds": 26.3,
+      "side": "red",
+      "sector": 5,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "danger",
+      "label": "Комбат сообщил об опасных боях",
+      "id": 155
+    },
+    {
+      "seconds": 28.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 2,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 164
+    },
+    {
+      "seconds": 32.1,
+      "side": "red",
+      "sector": 7,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 200
+    },
+    {
+      "seconds": 36.1,
+      "side": "red",
+      "sector": 6,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 1,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 219
+    },
+    {
+      "seconds": 39.3,
+      "side": "red",
+      "sector": 8,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "danger",
+      "label": "Комбат сообщил об опасных боях",
+      "id": 238
+    },
+    {
+      "seconds": 40.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 244
+    },
+    {
+      "seconds": 40.2,
+      "side": "red",
+      "sector": 8,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "critical",
+      "label": "Комбат сообщил о критической ситуации",
+      "id": 245
+    },
+    {
+      "seconds": 40.4,
+      "side": "red",
+      "sector": 0,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "critical",
+      "label": "Комбат сообщил о критической ситуации",
+      "id": 248
+    },
+    {
+      "seconds": 41.7,
+      "side": "red",
+      "sector": 8,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "danger",
+      "label": "Комбат сообщил об опасных боях",
+      "id": 256
+    },
+    {
+      "seconds": 43.7,
+      "sector": 5,
+      "side": "red",
+      "kind": "arrival",
+      "actor": "system",
+      "amount": 50,
+      "label": "Прибыло 50 ед. на базы",
+      "id": 271
+    },
+    {
+      "seconds": 44.1,
+      "side": "red",
+      "sector": 0,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 276
+    },
+    {
+      "seconds": 48.1,
+      "side": "red",
+      "sector": 5,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 293
+    },
+    {
+      "seconds": 51.2,
+      "side": "red",
+      "sector": 7,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "danger",
+      "label": "Комбат сообщил об опасных боях",
+      "id": 308
+    },
+    {
+      "seconds": 51.7,
+      "sector": 5,
+      "side": "red",
+      "kind": "arrival",
+      "actor": "system",
+      "amount": 50,
+      "label": "Прибыло 50 ед. на базы",
+      "id": 311
+    },
+    {
+      "seconds": 52.1,
+      "side": "red",
+      "sector": 0,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 313
+    },
+    {
+      "seconds": 53.5,
+      "side": "red",
+      "sector": 8,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "critical",
+      "label": "Комбат сообщил о критической ситуации",
+      "id": 323
+    },
+    {
+      "seconds": 56.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 335
+    },
+    {
+      "seconds": 58,
+      "side": "red",
+      "sector": 1,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "danger",
+      "label": "Комбат сообщил об опасных боях",
+      "id": 341
+    },
+    {
+      "seconds": 60.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "reinforce",
+      "label": "Резерв направлен на базы: 50 ед.",
+      "amount": 50,
+      "id": 351
+    },
+    {
+      "seconds": 63.7,
+      "side": "red",
+      "sector": 5,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "normal",
+      "label": "Сигнал опасности снят",
+      "id": 366
+    },
+    {
+      "seconds": 64.1,
+      "side": "red",
+      "sector": 5,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 3,
+        "row": 19
+      },
+      "percent": 75,
+      "id": 368
+    },
+    {
+      "seconds": 65.2,
+      "sector": 0,
+      "side": "red",
+      "kind": "arrival",
+      "actor": "system",
+      "amount": 50,
+      "label": "Прибыло 50 ед. на базы",
+      "id": 374
+    },
+    {
+      "seconds": 68.1,
+      "side": "red",
+      "sector": 4,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 2,
+        "row": 16
+      },
+      "percent": 75,
+      "id": 385
+    },
+    {
+      "seconds": 71.1,
+      "side": "red",
+      "sector": 7,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "normal",
+      "label": "Сигнал опасности снят",
+      "id": 397
+    },
+    {
+      "seconds": 72.1,
+      "side": "red",
+      "sector": 6,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 0,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 399
+    },
+    {
+      "seconds": 75.7,
+      "sector": 5,
+      "side": "red",
+      "kind": "arrival",
+      "actor": "system",
+      "amount": 50,
+      "label": "Прибыло 50 ед. на базы",
+      "id": 412
+    },
+    {
+      "seconds": 76.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 1,
+        "row": 19
+      },
+      "percent": 75,
+      "id": 414
+    },
+    {
+      "seconds": 76.9,
+      "side": "red",
+      "sector": 1,
+      "kind": "signal",
+      "actor": "battalion",
+      "action": "normal",
+      "label": "Сигнал опасности снят",
+      "id": 418
+    },
+    {
+      "seconds": 77.6,
+      "sector": 7,
+      "side": "red",
+      "kind": "arrival",
+      "actor": "system",
+      "amount": 50,
+      "label": "Прибыло 50 ед. на базы",
+      "id": 422
+    },
+    {
+      "seconds": 80.1,
+      "side": "red",
+      "sector": 0,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 5,
+        "row": 19
+      },
+      "percent": 75,
+      "id": 435
+    },
+    {
+      "seconds": 84.1,
+      "side": "red",
+      "sector": 8,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 2,
+        "row": 19
+      },
+      "percent": 75,
+      "id": 442
+    },
+    {
+      "seconds": 88.1,
+      "side": "red",
+      "sector": 2,
+      "kind": "command",
+      "actor": "brigade",
+      "action": "attack",
+      "label": "Приказ наступать",
+      "from": {
+        "col": 5,
+        "row": 7
+      },
+      "to": {
+        "col": 6,
+        "row": 17
+      },
+      "percent": 75,
+      "id": 455
+    },
+    {
+      "seconds": 89.8,
+      "side": "red",
+      "sector": 0,
+      "kind": "artillery",
+      "actor": "system",
+      "action": "lost",
+      "label": "Артиллерия захвачена",
+      "id": 462
+    },
+    {
+      "seconds": 89.8,
+      "sector": 0,
+      "kind": "end",
+      "actor": "system",
+      "label": "Бой завершён после потери артиллерии",
+      "action": "blue",
+      "id": 463
+    }
+  ],
+  "recordingNote": "Снимки всех районов: до 2 с между кадрами. Показаны записанные положения; движение между кадрами не дорисовывается."
+}

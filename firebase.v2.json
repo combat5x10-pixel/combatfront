@@ -1,0 +1,3 @@
+{
+  "database": { "rules": "rules/database.v2.rules.json" }
+}

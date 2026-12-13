@@ -1,0 +1,292 @@
+@font-face { font-family:"Campaign Oswald"; src:url("../assets/fonts/Oswald-Variable.ttf") format("truetype"); font-style:normal; font-weight:200 700; font-display:swap; }
+#command-ui[data-active="campaign"] { --command-nav-height: 62px; --campaign-cyan: #63daee; --command-font:"Campaign Oswald","Arial Narrow",sans-serif; background: #030d0f; }
+#command-ui[data-active="campaign"] .command-scroll { overflow: hidden; }
+#command-ui[data-active="campaign"] .command-page { height: 100%; padding: 0; }
+.campaign-surface { position: relative; height: 100%; isolation: isolate; overflow: hidden; background: #030d0f; color: #d6dfdc; }
+.campaign-map-stage { position: absolute; top: calc(28px + env(safe-area-inset-top)); width: 100%; aspect-ratio:1122/1402; z-index: -3; }
+.campaign-map { display: block; width:100%; height:100%; }
+.campaign-header { position: absolute; inset: 0 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px 22px; display: flex; justify-content: space-between; gap: 12px; background: linear-gradient(#030d0ff2 8%, #030d0f94 58%, transparent); pointer-events: none; }
+.campaign-header > * { pointer-events: auto; }
+.campaign-kicker { font-size:14px; line-height:1.2; letter-spacing:.22em; margin:0 0 5px; font-weight:400; }
+.campaign-header h1 { margin:0; font-size:34px; line-height:1.05; font-weight:600; letter-spacing:.01em; }
+.campaign-rank { margin:3px 0 0; font-size:16px; line-height:1.2; }
+.campaign-progress { display: flex; align-items:flex-start; gap:15px; padding-top:4px; }
+.campaign-progress > * { display:grid; gap:3px; }
+.campaign-progress strong { font-size:25px; font-weight:500; line-height:1; white-space:nowrap; }
+.campaign-progress span { font-size:14px; }
+.campaign-progress strong span { font-size:22px; color:#aebdbb; }
+.campaign-progress button { border:0; border-left:1px solid #809b9c7d; padding:0 0 0 14px; background:none; color:inherit; font:inherit; cursor:pointer; min-height:44px; }
+.campaign-progress svg { height:27px; width:21px; fill:none; stroke:var(--campaign-cyan); stroke-width:1.5; vertical-align:middle; margin-right:3px; }
+.campaign-geography text { font:400 30px var(--command-font); fill:#ecf0e8; paint-order:stroke; stroke:#061316b3; stroke-width:4px; letter-spacing:1px; }
+.campaign-geography .water { fill:#72c5d5; letter-spacing:4px; }
+.campaign-geography .sea { font-size:22px; text-anchor:middle; letter-spacing:7px; opacity:.8; }
+.campaign-geography circle { fill:#d8e2dd; }
+.campaign-marker { cursor:pointer; outline:none; }
+.campaign-marker .mission-hit { fill:transparent; stroke:none; }
+.campaign-marker .mission-plate { fill:#11272dea; stroke:#c3d1cb; stroke-width:2; }
+.campaign-marker text { fill:#edf3ed; font:500 40px var(--command-font); }
+.campaign-marker.selected .mission-plate { stroke:#64e5f3; stroke-width:3; fill:#03181de8; filter:drop-shadow(0 0 8px #4de2f580); }
+.campaign-marker.selected text { fill:#64e5f3; }
+.campaign-marker:focus-visible .mission-plate { stroke:white; stroke-width:5; }
+.campaign-marker.completed .mission-plate { fill:#173d35; }
+.campaign-commander { position:absolute; bottom:0; width:100%; height:35%; z-index:-1; background-size:auto 100%; background-position:62% center; background-repeat:no-repeat; mask-image:linear-gradient(transparent, #000 21%); }
+.campaign-commander::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#030d0f75,transparent 65%); }
+.campaign-briefing { position:absolute; left:20px; bottom:34%; z-index:2; max-width:85%; text-shadow:0 2px 5px #000; }
+#campaign-briefing { display:flex; align-items:center; gap:10px; height:44px; padding:0 12px; border:1px solid var(--campaign-cyan); border-radius:3px; color:var(--campaign-cyan); background:#03161be8; font:500 18px var(--command-font); letter-spacing:.06em; cursor:pointer; }
+#campaign-briefing svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.3; }
+.campaign-briefing h2 { margin:7px 0 0; font-size:17px; line-height:1.15; font-weight:500; }
+#campaign-selected-id { color:var(--campaign-cyan); }
+.campaign-divider { color:#839397; font-weight:300; }
+.campaign-briefing p { margin:4px 0 0; font-size:15px; color:#acbdbe; line-height:1.15; }
+.campaign-scale { display:grid; grid-template-columns:repeat(3,1fr); width:124px; margin-top:16px; font-size:12px; color:#aebdbb; }
+.campaign-scale span:nth-child(2) { text-align:center; }
+.campaign-scale span:nth-child(3) { text-align:right; }
+.campaign-scale i { display:block; grid-column:1/-1; height:6px; border:1px solid #b8c4c0; border-top:0; background:linear-gradient(90deg,transparent 49.5%,#b8c4c0 49.5%,#b8c4c0 50.5%,transparent 50.5%); }
+.campaign-order { position:absolute; left:20px; bottom:24px; width:52%; }
+.campaign-order-link { padding:0; min-height:32px; border:0; background:none; font:500 19px var(--command-font); color:#e0e7e3; cursor:pointer; letter-spacing:.08em; text-align:left; }
+.campaign-order .campaign-kicker { font-size:13px; letter-spacing:.2em; margin-top:5px; white-space:nowrap; }
+.campaign-order-text { margin:12px 0 16px; font-size:clamp(15px,4.1vw,21px); line-height:1.48; text-shadow:0 1px 8px #000; white-space:nowrap; }
+.campaign-action { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; border:1px solid #65d9ed; border-radius:4px; padding:10px 12px; color:#06191c; background:#63d3e8; font:600 21px/1.1 var(--command-font); cursor:pointer; touch-action:manipulation; }
+.campaign-action.secondary { color:#bed5d9; border-color:#506d70; background:#11252a; font-size:18px; }
+.campaign-action:disabled { opacity:.5; cursor:wait; }
+#command-ui[data-active="campaign"] .command-nav { background:#041114f5; }
+#command-ui[data-active="campaign"] .command-nav button { font-size:18px; font-weight:400; }
+.campaign-dialog { width:min(460px,calc(100vw - 28px)); max-height:calc(100dvh - 40px); padding:0; background:#0a1b1e; border:1px solid #537277; border-radius:8px; color:#e3eae6; font:400 18px/1.5 "Campaign Oswald","Arial Narrow",sans-serif; box-shadow:0 24px 100px #000b; }
+.campaign-dialog::backdrop { background:#000b; backdrop-filter:blur(5px); }
+.campaign-dialog-inner { padding:25px; }
+.campaign-dialog .campaign-kicker { padding-right:25px; color:#84bec9; font-size:13px; }
+.campaign-dialog h2 { font-size:28px; line-height:1.15; font-weight:500; margin:14px 0 20px; }
+.campaign-dialog h3 { font-size:18px; font-weight:500; margin:20px 0 6px; }
+.campaign-dialog p { margin:10px 0; }
+.campaign-dialog ul { padding-left:20px; }
+.campaign-dialog-close { position:absolute; right:8px; top:8px; width:44px; height:44px; border:0; background:none; color:#bdd0d0; font:28px sans-serif; cursor:pointer; }
+.campaign-dialog-actions { display:grid; gap:9px; margin-top:22px; }
+.campaign-dialog .campaign-small { color:#92aaad; font-size:14px; }
+.campaign-quote { padding-left:14px; border-left:2px solid #64d5e7; }
+.campaign-result { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; border-block:1px solid #344d53; padding:14px 0; }
+.campaign-result dt { color:#9bafb1; font-size:13px; }
+.campaign-result dd { font-size:25px; margin:3px 0 0; }
+body.campaign-battle #opponent-status-name { max-width:250px; color:#8ddaea; font-size:18px; cursor:pointer; text-decoration:underline dotted; text-underline-offset:4px; }
+body.campaign-battle #opponent-status-dot { background:#64d5e7; }
+@media (min-width:600px) {
+  .campaign-surface { border-inline:1px solid #283a3d; }
+  #command-ui[data-active="campaign"] .command-page { width:min(540px,calc((100dvh - 62px)*.51)); }
+  #command-ui[data-active="campaign"] .command-nav { width:min(540px,calc((100dvh - 62px)*.51)); left:50%; transform:translateX(-50%); }
+}
+@media (max-height:720px) {
+  .campaign-header { padding-top:calc(12px + env(safe-area-inset-top)); padding-inline:16px; }
+  .campaign-header h1 { font-size:28px; }
+  .campaign-header .campaign-kicker { font-size:12px; }
+  .campaign-map-stage { top:calc(10px + env(safe-area-inset-top)); height:66%; aspect-ratio:auto; }
+  .campaign-order { left:16px; bottom:14px; }
+  .campaign-order-text { font-size:15px; line-height:1.3; margin:8px 0 10px; }
+  .campaign-order-link { font-size:17px; min-height:27px; }
+  .campaign-order .campaign-kicker { font-size:11px; }
+  .campaign-briefing { left:16px; bottom:33%; }
+  .campaign-scale { margin-top:10px; }
+  .campaign-action { min-height:44px; font-size:19px; }
+  #command-ui[data-active="campaign"] { --command-nav-height:52px; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #command-ui[data-active="campaign"] .command-scroll { overflow-y:auto; }
+  #command-ui[data-active="campaign"] .command-page { height:720px; }
+}
+
+/* Match the approved condensed Cyrillic typography and continuous map/bunker composition. */
+.campaign-header h1 { font-weight:500; font-size:36px; letter-spacing:-.035em; }
+.campaign-rank { font-size:15px; }
+.campaign-header { padding-inline:20px; }
+.campaign-map-stage { top:22px; height:66%; aspect-ratio:auto; mask-image:linear-gradient(#000 76%, transparent 100%); }
+.campaign-briefing { bottom:32%; }
+.campaign-commander { height:36%; background-position:63% center; }
+.campaign-order { bottom:26px; width:43%; }
+.campaign-order-text { font-size:16px; line-height:1.5; margin:10px 0 14px; }
+.campaign-order-link { font-size:18px; }
+.campaign-order .campaign-kicker { font-size:12px; letter-spacing:.15em; }
+.campaign-action { font-weight:500; }
+.campaign-geography text { font-size:26px; }
+.campaign-geography .sea { font-size:19px; }
+.campaign-marker text { font-size:37px; }
+.campaign-dialog { font-size:16px; line-height:1.5; }
+.campaign-dialog-inner { padding:22px; }
+.campaign-dialog h2 { font-size:27px; margin:10px 0 16px; }
+.campaign-dialog .campaign-small { font-size:14px; line-height:1.5; }
+.mission-plan { display:flex; align-items:center; gap:18px; margin:16px 0; }
+.mission-plan svg { width:105px; height:210px; flex:none; border:1px solid #577075; border-radius:3px; }
+.mission-plan p { font-size:15px; line-height:1.45; }
+.mission-plan small { color:#9ab1b2; font-size:12px; }
+.paint-key { display:inline-block; width:15px; height:12px; border:2px solid; border-radius:48% 55% 40% 52%; transform:rotate(-13deg); margin-right:7px; }
+.paint-key.yellow { color:#ffe169; }.paint-key.green { color:#8fdf9d; }
+.campaign-debrief { list-style:none; padding:0!important; }
+.campaign-debrief li { padding:8px 0; border-bottom:1px solid #344d5355; }
+.campaign-debrief strong { color:#92dce3; font-weight:500; }
+body.campaign-battle #top-bar { height:156px; font-family:"Campaign Oswald",sans-serif; }
+body.campaign-battle .battle-score.enemy, body.campaign-battle #top-opp-art, body.campaign-battle #bottom-my-art { display:none; }
+body.campaign-battle #opponent-status-name { max-width:290px; font:20px "Campaign Oswald",sans-serif; }
+body.campaign-battle .battle-score.own { font:22px "Campaign Oswald",sans-serif; }
+body.campaign-battle #campaign-coach { height:80px; padding:7px 12px; white-space:pre-line; color:#edf0d7; font:21px/1.45 "Campaign Oswald",sans-serif; border-top:1px solid #345253; }
+body.campaign-battle .pct-btn.campaign-hint { border:2px solid #ffe169; animation:campaign-pulse 1s ease-in-out infinite; }
+@keyframes campaign-pulse { 50% { box-shadow:0 0 14px #ffe16988; background:#433f23; } }
+@media (prefers-reduced-motion:reduce) { body.campaign-battle .pct-btn.campaign-hint { animation:none; } }
+@media (max-height:720px) {
+  .campaign-map-stage { top:10px; height:60%; }
+  .campaign-header { padding-inline:16px; }
+  .campaign-header h1 { font-size:30px; }
+  .campaign-briefing { bottom:32%; }
+  .campaign-order { bottom:15px; }
+  .campaign-order-text { font-size:14px; line-height:1.35; margin:6px 0 10px; }
+  .campaign-order .campaign-kicker { font-size:10px; }
+  .campaign-dialog-inner { padding:18px; }
+  .mission-plan svg { width:85px; height:170px; }
+}
+#campaign-briefing { height:42px; font-size:16px; padding-inline:10px; gap:8px; letter-spacing:.03em; }
+#campaign-briefing svg { width:20px; height:20px; }
+body.campaign-battle #top-bar-left { flex:1; min-width:0; }
+body.campaign-battle .battle-status-row { padding-right:54px; gap:12px; }
+body.campaign-battle #opponent-status-name { max-width:none; flex:1; font-size:21px; }
+body.campaign-battle #top-timer { position:static; transform:none; font-size:22px; }
+.campaign-dialog { --command-font:"Campaign Oswald",sans-serif; margin:auto; inset:0; height:fit-content; }
+body.campaign-battle #top-bar-right { display:none; }
+.campaign-marker.locked:not(.selected) .mission-plate { fill:#142024d9; stroke:#91a2a4; }
+.campaign-marker.locked:not(.selected) text { fill:#b5c2c2; }
+.campaign-order-text { white-space:pre-line; }
+.campaign-briefing h2 { max-width:330px; }
+.campaign-rank { max-width:190px; }
+.campaign-award-list { display:grid; gap:14px; margin:20px 0; }
+.campaign-award { display:flex; align-items:center; gap:16px; padding:12px 0; border-bottom:1px solid #345054; }
+.campaign-award.pending { opacity:.55; }
+.campaign-award p { margin:3px 0; font-size:14px; color:#b4c6c8; }
+.campaign-award small { color:#88d6e1; font-size:13px; }
+.campaign-medal { font:42px/1 serif; width:48px; flex:none; text-align:center; }
+.campaign-reward { padding:14px; border:1px solid #91b4a5; background:#143029; }
+.campaign-event-list details { border-bottom:1px solid #345054; padding:9px 0; }
+.campaign-event-list summary { cursor:pointer; color:#b9dce0; font-size:14px; }
+.campaign-event-map { display:block; width:110px; height:220px; margin:12px auto; border:1px solid #537277; }
+body.campaign-battle #campaign-coach { font-size:17px; line-height:1.3; overflow:hidden; }
+
+body.campaign-artillery #bottom-my-art { display:inline-block; }
+
+.campaign-menu-option { width: min(300px,85vw); padding:14px; border:1px solid #42636a; background:#0b2025; color:#c8e3e7; font:18px 'Campaign Oswald',sans-serif; border-radius:4px; cursor:pointer; }
+.campaign-menu-option[hidden] { display:none; }
+body.campaign-battle #game-menu-btn { min-width:44px; min-height:44px; }
+
+.campaign-green {color:#8fdf9d}.campaign-objectives {list-style:none;padding:0;line-height:1.5}.campaign-objectives .done {color:#8fdf9d}
+.mission-plan small {display:block;line-height:1.4;margin-top:4px}.campaign-order .campaign-kicker {max-width:100%;font-size:12px;line-height:1.3;letter-spacing:.08em;white-space:normal}
+
+.campaign-commander {background-size:cover;background-position:center 28%;}
+
+/* Mission badges follow the front; commander portraits sit beside their sectors. */
+.campaign-sector {pointer-events:none}
+.campaign-command-links {pointer-events:none;fill:none;stroke:#c3d5ce;opacity:.75}
+.campaign-command-links path {stroke-width:1;vector-effect:non-scaling-stroke}
+.sector-portrait-base {fill:#081b20}.sector-portrait-frame {fill:none;stroke:#b8d2ca;stroke-width:3}
+.campaign-marker .mission-plate {stroke-width:3;fill:#10272bea}.campaign-marker text {font-size:44px}.campaign-marker.selected .mission-plate {stroke:#a9fbff;stroke-width:4;fill:#0b6271;filter:drop-shadow(0 0 8px #46e6ff) drop-shadow(0 0 22px #29d4ed)}.campaign-marker.selected text {fill:#fff}
+.campaign-progress {gap:10px;align-items:stretch;align-self:flex-start;height:56px;padding-top:0}
+.campaign-progress #campaign-chapters {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:58px;height:56px;min-height:56px;box-sizing:border-box;padding:6px;border:1px solid #68cbd9;border-radius:4px;background:#072127e8;color:#8ee5ef}
+.campaign-progress #campaign-chapters svg {width:24px;height:24px;margin:0;stroke:currentColor}
+.campaign-progress #campaign-chapters span {font-size:14px;line-height:1;letter-spacing:.04em}
+.campaign-completed {min-width:44px;align-content:center;gap:6px}
+.campaign-progress #campaign-awards {padding-left:10px;align-content:center;gap:6px}
+.campaign-progress #campaign-awards svg {width:19px;margin-right:2px}
+#campaign-chapters:focus-visible,#campaign-awards:focus-visible {outline:2px solid #c2f8ff;outline-offset:3px}
+@media(max-width:360px) {
+ .campaign-header {padding-inline:14px;gap:8px}.campaign-header h1 {font-size:32px}
+ .campaign-rank {font-size:14px}.campaign-progress {gap:7px}
+ .campaign-progress #campaign-chapters {width:50px}.campaign-progress #campaign-awards {padding-left:7px}
+ .campaign-completed {min-width:39px}.campaign-progress strong {font-size:23px}.campaign-progress span {font-size:13px}
+}
+.campaign-chapter {padding:12px 0;border-bottom:1px solid #345054}.campaign-chapter>span {font-size:12px;letter-spacing:.1em;color:#85d0db}.campaign-chapter h3 {font-size:22px;margin:6px 0}.campaign-chapter.upcoming>span {color:#d2b979}
+.campaign-career-steps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:18px 0 22px;padding:0;gap:12px}
+.campaign-career-steps li {display:grid;gap:4px;border-top:2px solid #365356;padding-top:8px;min-width:0}
+.campaign-career-steps span {font-size:10px;letter-spacing:.05em;color:#89a3a8}
+.campaign-career-steps strong {font-size:13px;font-weight:500;letter-spacing:-.02em}
+.campaign-career-steps .earned {border-color:#d1bc7e;color:#e4d39e}
+.campaign-career-steps .pending {color:#8d9da0}
+.campaign-award-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.campaign-award-card {min-width:0;padding:12px;border:1px solid #3c5355;border-radius:6px;background:linear-gradient(145deg,#172b2e,#0c1d20)}
+.campaign-award-art {display:block;width:84px;aspect-ratio:680/800;flex:none;background:#e6e6e6;border-radius:4px;overflow:hidden}
+.campaign-award-card .campaign-award-art {width:92px;margin:0 auto 12px;box-shadow:0 3px 14px #0005}
+.campaign-award-card strong,.campaign-reward-preview strong,.campaign-promotion-preview strong {display:block;font-size:18px;line-height:1.25;font-weight:500;margin:3px 0;color:#e1d7b6}
+.campaign-award-card small,.campaign-reward-preview small,.campaign-promotion-preview small {display:block;font-size:11px;line-height:1.3;color:#94aeb3}
+.campaign-award-card p {font-size:13px;line-height:1.4;color:#b7c9cb;margin:8px 0!important}
+.campaign-award-state {display:block;font-size:12px;color:#78d1da;line-height:1.35}
+.campaign-award-card.pending .campaign-award-art {filter:grayscale(1);opacity:.52}
+.campaign-award-card.pending strong {color:#b5c4c6}
+.campaign-award-card.pending .campaign-award-state {color:#95a8ab}
+.campaign-reward-preview,.campaign-promotion-preview {display:flex;gap:16px;align-items:center;padding:14px;border:1px solid #5e6149;border-radius:5px;background:#15272a;margin-top:18px}
+.campaign-reward-preview p {font-size:13px;line-height:1.4;color:#b7c9cb;margin:7px 0 0!important}
+.campaign-promotion-preview>span {font-size:36px;color:#dbc588}
+.campaign-award-credit {font-size:12px;color:#91a9ac;border-top:1px solid #365256;margin-top:18px;padding-top:12px}
+.campaign-award-credit summary {cursor:pointer;min-height:32px}
+.campaign-award-credit a {color:#91d3de}
+details.campaign-chapter>summary {cursor:pointer;min-height:50px;list-style:none;position:relative;padding-right:25px}
+details.campaign-chapter>summary::-webkit-details-marker {display:none}
+details.campaign-chapter>summary::after {content:'+';position:absolute;right:4px;top:10px;color:#d2b979;font-size:25px}
+details.campaign-chapter[open]>summary::after {content:'−'}
+details.campaign-chapter>summary>span {font-size:11px;letter-spacing:.12em;color:#d2b979}
+.campaign-future-mode {border-left:2px solid #aa945d;padding-left:12px;color:#d5c797;font-size:14px}
+.campaign-dialog {color-scheme:dark;scrollbar-color:#496065 #0a1b1e;scrollbar-width:thin}
+.campaign-dialog::-webkit-scrollbar {width:6px}
+.campaign-dialog::-webkit-scrollbar-track {background:#0a1b1e}
+.campaign-dialog::-webkit-scrollbar-thumb {background:#496065;border-radius:3px}
+
+.premium-access-rules {display:grid;gap:10px;padding-left:20px;line-height:1.45}
+@media(max-height:720px) {
+ .campaign-map-stage {top:26px;height:60%}
+ .campaign-order-link {font-size:16px;white-space:nowrap}
+}
+
+/* Mission results keep the acknowledgement available while long journals scroll. */
+.campaign-result-dialog {overflow:hidden}
+.campaign-result-dialog .campaign-dialog-inner {display:flex;flex-direction:column;max-height:calc(100dvh - 42px);box-sizing:border-box}
+.campaign-result-dialog .campaign-dialog-content {overflow:auto;min-height:0;overscroll-behavior:contain;padding-right:4px}
+.campaign-result-dialog .campaign-dialog-actions {flex:none;margin-top:14px}
+.campaign-result-dialog .campaign-result-congratulations {color:#b6e0bd;font-size:19px}
+.campaign-result-dialog .campaign-reward-preview,.campaign-result-dialog .campaign-promotion-preview {margin-top:6px}
+.campaign-report-details {border-top:1px solid #365256;margin-top:18px;padding-top:10px}
+.campaign-report-details>summary {cursor:pointer;color:#a0d2da;min-height:38px;align-content:center}
+.campaign-report-details .campaign-event-list {font-size:14px;padding-left:20px;color:#bdcccb}
+.campaign-report-details .campaign-event-list li {margin:8px 0}
+.campaign-report-details time {color:#88cddd;font-variant-numeric:tabular-nums}
+
+/* The company memoirs retain the first chapter's typography and map/order grammar. */
+.company-chapter {background:#081517}
+.company-chapter .campaign-header {background:linear-gradient(#061315 20%,#061315c9 67%,transparent);padding-bottom:40px}
+.company-chapter .campaign-header h1 {font-size:30px;letter-spacing:-.025em;max-width:230px}
+.company-chapter .campaign-header .campaign-kicker {color:#c4b68b;font-size:10px;letter-spacing:.12em}
+.company-chapter .campaign-rank {font-size:13px;color:#c3ceca}
+.company-chapter .campaign-progress {gap:7px}
+.company-chapter .campaign-progress #campaign-awards {padding-left:8px}
+.company-chapter .campaign-progress #campaign-awards svg {display:none}
+.company-chapter .company-map-stage {top:40px;height:68%;mask-image:linear-gradient(#000 85%,transparent)}
+.company-cartography {fill:#d4d6bb;stroke:#c4c8ab;stroke-width:2}
+.company-cartography text {stroke:none;font:400 23px 'Campaign Oswald',sans-serif;letter-spacing:2px}
+.company-cartography .company-route {fill:none;stroke:#d4bd87;stroke-width:3;stroke-dasharray:11 10;opacity:.7}
+.company-chapter .campaign-marker .mission-plate {fill:#152928ed;stroke:#c8bd93;stroke-width:3}
+.company-chapter .campaign-marker.selected .mission-plate {fill:#164a50;stroke:#95eff9;filter:drop-shadow(0 0 15px #5de2ec99)}
+.company-chapter .campaign-marker.locked .mission-plate {fill:#11201feb;stroke:#788980}
+.company-chapter .campaign-marker.locked text {fill:#a2ada5}
+.company-chapter .campaign-marker.completed .mission-plate {fill:#2a4739;stroke:#b7d8a4}
+.company-map-caption {position:absolute;left:20px;bottom:7%;color:#c8bb90;font-size:10px;letter-spacing:.15em}
+.company-chapter .campaign-briefing {bottom:32%;max-width:92%}
+.company-chapter .campaign-scale {margin-top:9px}
+.company-chapter .campaign-commander {filter:saturate(.5);opacity:.8;mask-image:linear-gradient(transparent,#000 36%)}
+.company-chapter .campaign-order {width:53%;z-index:3}
+.company-chapter .campaign-order-text {white-space:pre-line;font-size:15px;line-height:1.4;max-width:235px;min-height:62px}
+.company-chapter .campaign-order .campaign-kicker {color:#c9bd95}
+.company-chapter-card {border-left:2px solid #bba577;padding-left:14px}
+.company-chapter-card>span {color:#c9b784}
+.company-journal {padding:0!important;list-style:none}
+.company-journal li {padding:13px 0;border-bottom:1px solid #355052}
+.company-journal strong {font-size:18px;color:#b9cbc9}
+.company-journal .done strong {color:#b7d8a4}
+.company-journal p {font-size:14px;margin:5px 0!important}
+.company-journal small {font-size:12px;color:#a1b6b5}
+@media(max-width:380px){.company-chapter .campaign-header h1{font-size:25px}.company-chapter .campaign-progress strong{font-size:21px}.company-chapter .campaign-progress #campaign-chapters{width:46px}.company-chapter .campaign-header{padding-inline:14px}.company-chapter .campaign-header .campaign-kicker{font-size:9px}.company-chapter .campaign-progress span{font-size:12px}}
+@media(max-height:720px){.company-chapter .company-map-stage{top:22px;height:65%}.company-chapter .campaign-header h1{font-size:25px}.company-chapter .campaign-order-text{font-size:13px;min-height:50px}.company-chapter .campaign-briefing h2{font-size:15px}.company-chapter .campaign-scale{margin-top:7px}}
+.company-chapter {min-height:780px}
+#command-ui[data-active="campaign"] .command-scroll:has(.company-chapter){overflow-y:auto}
+#command-ui[data-active="campaign"] .command-page:has(.company-chapter){min-height:780px;width:min(540px,100%)}
+.company-chapter .company-map-stage {top:64px;height:56%;mask-image:linear-gradient(#000 88%,transparent)}
+.company-chapter .company-map-caption {display:none}
+.company-chapter .campaign-briefing {bottom:32%}

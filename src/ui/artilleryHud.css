@@ -1,0 +1,12 @@
+/* The counter participates in the existing header row. Nothing overlays the field. */
+.artillery-kill-counter{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 36px;width:36px;height:36px;border:1px solid #7bbcd1;border-radius:50%;background:#102327;color:#b6e6f1;font:600 18px/1 sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;user-select:none}
+.artillery-kill-counter[data-wide="true"]{font-size:13px}
+.artillery-kill-counter[hidden]{display:none}
+#top-bar.has-artillery-counter .battle-status-row{padding-right:max(108px,calc(56px / var(--game-frame-scale,1)))}
+body.campaign-battle.campaign-artillery #top-bar #top-bar-right{display:flex;flex:0 0 auto}
+body.campaign-battle.campaign-artillery #top-bar.has-artillery-counter .battle-status-row{padding-right:max(108px,calc(56px / var(--game-frame-scale,1)))}
+.artillery-summary{padding:14px;border:1px solid #37565b;border-radius:8px;margin:12px 0;background:#0b181a}
+.artillery-summary h3{margin:0 0 10px}
+.artillery-summary p{margin:6px 0;line-height:1.45}
+.artillery-summary small{color:#b1c9c6}
+

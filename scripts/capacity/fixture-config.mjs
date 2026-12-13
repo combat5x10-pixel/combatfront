@@ -1,0 +1,1 @@
+export const FIXTURE=Object.freeze({id:'kombat-v193-capacity-r2',sourceVersion:193,seed:1932026,brigadeAgeSeconds:30,workshopAgeSeconds:60,windowSeconds:60,sectorTroops:300,brigadeReserve:1500,workshopTroops:100,workshopReserve:300})

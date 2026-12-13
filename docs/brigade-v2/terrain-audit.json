@@ -1,0 +1,82 @@
+[
+  {
+    "district": 1,
+    "blockedCells": 13,
+    "barriers": 2,
+    "crossings": 0,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 64,
+    "featureFamilies": 17
+  },
+  {
+    "district": 2,
+    "blockedCells": 8,
+    "barriers": 21,
+    "crossings": 5,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 73,
+    "featureFamilies": 17
+  },
+  {
+    "district": 3,
+    "blockedCells": 10,
+    "barriers": 7,
+    "crossings": 2,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 59,
+    "featureFamilies": 10
+  },
+  {
+    "district": 4,
+    "blockedCells": 1,
+    "barriers": 4,
+    "crossings": 2,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 46,
+    "featureFamilies": 12
+  },
+  {
+    "district": 6,
+    "blockedCells": 0,
+    "barriers": 15,
+    "crossings": 6,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 62,
+    "featureFamilies": 11
+  },
+  {
+    "district": 7,
+    "blockedCells": 0,
+    "barriers": 15,
+    "crossings": 9,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 73,
+    "featureFamilies": 8
+  },
+  {
+    "district": 8,
+    "blockedCells": 6,
+    "barriers": 3,
+    "crossings": 0,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 66,
+    "featureFamilies": 15
+  },
+  {
+    "district": 9,
+    "blockedCells": 2,
+    "barriers": 9,
+    "crossings": 4,
+    "unconnected": [],
+    "strategicFailures": [],
+    "heightRange": 64,
+    "featureFamilies": 11
+  }
+]

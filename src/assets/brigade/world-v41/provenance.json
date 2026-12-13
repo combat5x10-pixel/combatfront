@@ -1,0 +1,121 @@
+{
+  "tool": "built-in imagegen",
+  "master": "src/assets/brigade/rear.webp",
+  "sourceSize": [
+    916,
+    1717
+  ],
+  "textureCuts": [
+    0,
+    190.77777777777777,
+    381.55555555555554,
+    572.3333333333334,
+    763.1111111111111,
+    910,
+    1144.6666666666667,
+    1335.4444444444443,
+    1526.2222222222222,
+    1717
+  ],
+  "bands": [
+    {
+      "band": 1,
+      "top": 0,
+      "bottom": 408,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 1.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-01.webp"
+    },
+    {
+      "band": 2,
+      "top": 83,
+      "bottom": 491,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 2.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-02.webp"
+    },
+    {
+      "band": 3,
+      "top": 274,
+      "bottom": 682,
+      "size": [
+        1880,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 3.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-03.webp"
+    },
+    {
+      "band": 4,
+      "top": 464,
+      "bottom": 872,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 4.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-04.webp"
+    },
+    {
+      "band": 5,
+      "top": 655,
+      "bottom": 1063,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 5.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-05.webp"
+    },
+    {
+      "band": 6,
+      "top": 846,
+      "bottom": 1254,
+      "size": [
+        1880,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 6.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-06.webp"
+    },
+    {
+      "band": 7,
+      "top": 1037,
+      "bottom": 1445,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 7.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-07.webp"
+    },
+    {
+      "band": 8,
+      "top": 1227,
+      "bottom": 1635,
+      "size": [
+        1879,
+        837
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 8.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-08.webp"
+    },
+    {
+      "band": 9,
+      "top": 1309,
+      "bottom": 1717,
+      "size": [
+        1877,
+        838
+      ],
+      "prompt": "Use case: precise-object-edit.\nAsset type: high-detail continuous geographic atlas texture, registered regional crop 9.\nInput image 1 is the exact EDIT TARGET. It is 916 by 408 pixels. Produce the SAME image at about 1880 by 837 pixels, keeping its exact 2.245:1 landscape aspect ratio and every detail in the same normalized position. This is faithful super-resolution with extra microdetail, NOT new map generation.\n\nLOCKED: identical frame, camera, orientation, scale, geographic geometry and composition. Trace the existing riverbanks, road centerlines, rail lines, bridges, field edges, settlements, forests, individual building footprints, industrial yards, spoil heaps and quarries exactly. Each existing feature must remain where it is, especially all crossings at the image boundaries. Do not zoom, crop, extend the view, change terrain, add roads or invent settlements. The complete reference rectangle must map linearly to the complete output rectangle with no warping.\n\nEnhance only texture detail inside existing geographic silhouettes: individual tree crowns, shrubs, fine roof ridges on existing buildings, tilled field furrows, rocky spoil textures, gravel inside industrial yards, river surface detail inside unchanged banks. Keep the small scale of buildings and trees. True 90-degree vertical orthographic satellite-like view, natural vivid greens and slate-blue water, same daylight direction and contrast as reference. The coal mining landscape should become crisp and legible without redesign.\n\nNo text, letters, labels, numbers, symbols, grid, UI, border, legend, people, vehicles, military objects or new landmarks. If detail enhancement conflicts with geographic registration, preserve registration. All four edges, proportions and contents are immutable.\n",
+      "file": "band-09.webp"
+    }
+  ]
+}

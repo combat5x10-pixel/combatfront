@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "exportKind": "public-source-snapshot",
+  "gameVersion": 207,
+  "sourceCommit": "588a64140747f64d35bcfc73356e7c1d1791d559",
+  "liveGameUrl": "https://combatfront.com",
+  "sourceHistoryIncluded": false,
+  "automaticProductionSync": false,
+  "files": {
+    "modified": [
+      ".github/workflows/verify.yml",
+      "README.md",
+      "deployment/ACADEMY_LEARNING_REPAIR.md",
+      "verification/counterbattery/README.md",
+      "verification/tz8/acceptance-2026-11-08.md",
+      "verification/tz8/training-2026-11-08.md"
+    ],
+    "excluded": [
+      "qa/firebase-rules-2026-10-07.png"
+    ],
+    "added": [
+      "EXPORT_PROVENANCE.json"
+    ]
+  },
+  "exportChanges": {
+    ".github/workflows/verify.yml": "Source verification only; preserve build/test/migration checks without the unavailable historical runtime benchmark. package.json verify:release is unchanged.",
+    "README.md": "Add public snapshot provenance, build instructions, backend/data separation, no automatic production sync, historical documentation and verification limitations.",
+    "deployment/ACADEMY_LEARNING_REPAIR.md": "Generalize observed live account season, battle progress and training state.",
+    "verification/counterbattery/README.md": "Generalize owner archive/replay observations; retain implementation fixtures and technical method.",
+    "verification/tz8/acceptance-2026-11-08.md": "Generalize observed live account storage and tactical version status.",
+    "verification/tz8/training-2026-11-08.md": "Generalize observed live account execution status.",
+    "qa/firebase-rules-2026-10-07.png": "Exclude signed-in Firebase console screenshot containing a recognizable account avatar."
+  },
+  "retainedImplementationData": "Runtime and regression fixtures, including frozen tactical profiles, are retained as game implementation. They contain no account identifiers or private chat exports.",
+  "verification": {
+    "publicWorkflowScope": "Source tests, migration integrity against snapshot HEAD, Sites and portable builds, built Worker and build-performance checks; not the full release gate.",
+    "historicalGitBenchmarks": {
+      "available": false,
+      "command": "npm run verify:runtime",
+      "requiredBaseline": "d8e500d284bffb847a1bb4f9eedfc1631369f321",
+      "reason": "This export intentionally omits original Git history. The unchanged verify:release script includes this unavailable benchmark."
+    },
+    "originalReleaseReceipt": {
+      "path": "verification/release-latest.json",
+      "sourceDigest": "844944f04ce1f1650a37ca8349f18e2984874d1da9b78a8558772c075959ab6f",
+      "passed": true,
+      "limitation": "Historical evidence for the original source tree. Its sourceDigest does not cover this modified public export and is not a new verification receipt for the exported snapshot."
+    },
+    "exportChecks": {
+      "fullGameSuiteRerun": false,
+      "reason": "Export changes are limited to documentation, CI and a screenshot exclusion; game runtime, assets and regression fixtures must remain byte-identical to the source commit.",
+      "originalTrackedFiles": 1377,
+      "unchangedOriginalFiles": 1370,
+      "allOtherTrackedFilesByteIdentical": true,
+      "runtimeAssetsAndTestsByteIdentical": true,
+      "originalCheckoutUnmodified": true,
+      "workflowYamlParsed": true
+    }
+  },
+  "license": "This export adds no license grant."
+}

@@ -1,0 +1,162 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "name": "enemy-battalion",
+      "passed": true,
+      "status": 200,
+      "calls": 1,
+      "latencyMs": 5601,
+      "ai": {
+        "model": "jev-1.13.0",
+        "tier": "selector",
+        "configured": true,
+        "estimatedUsd": 5.7e-05,
+        "latencyMs": 5598,
+        "inputTokens": 1347,
+        "uncertainDistricts": 1,
+        "reason": "selector-uncertain"
+      },
+      "plans": []
+    },
+    {
+      "name": "enemy-brigade",
+      "passed": true,
+      "status": 200,
+      "calls": 1,
+      "latencyMs": 1053,
+      "ai": {
+        "model": "jev-1.13.0",
+        "tier": "selector",
+        "configured": true,
+        "estimatedUsd": 0.000429,
+        "latencyMs": 336,
+        "inputTokens": 10191,
+        "uncertainDistricts": 2,
+        "reason": "selector-uncertain"
+      },
+      "plans": [
+        {
+          "district": 0,
+          "posture": "probe",
+          "axis": 9,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 1,
+          "posture": "probe",
+          "axis": 4,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 2,
+          "posture": "probe",
+          "axis": 7,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 3,
+          "posture": "probe",
+          "axis": 4,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 4,
+          "posture": "probe",
+          "axis": 5,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 6,
+          "posture": "probe",
+          "axis": 7,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 8,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        }
+      ]
+    },
+    {
+      "name": "friendly-brigade",
+      "passed": true,
+      "status": 200,
+      "calls": 1,
+      "latencyMs": 817,
+      "ai": {
+        "model": "jev-1.13.0",
+        "tier": "selector",
+        "configured": true,
+        "estimatedUsd": 0.000432,
+        "latencyMs": 251,
+        "inputTokens": 10265,
+        "uncertainDistricts": 2,
+        "reason": "selector-uncertain"
+      },
+      "plans": [
+        {
+          "district": 1,
+          "posture": "probe",
+          "axis": 7,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 2,
+          "posture": "probe",
+          "axis": 7,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 4,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 5,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 6,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 7,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        },
+        {
+          "district": 8,
+          "posture": "probe",
+          "axis": 2,
+          "depth": 6,
+          "reason": "Выбор Jev среди маршрутов, проверенных движком"
+        }
+      ]
+    }
+  ],
+  "estimatedUsdSuccessfulPass": 0.000918,
+  "estimatedUsdIncludingTwoDiagnosticCalls": 0.001032,
+  "scope": "Live TypeSafe calls through the production selector on synthetic game states; not an authenticated production-browser battle or win-rate benchmark."
+}

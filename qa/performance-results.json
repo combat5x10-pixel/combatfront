@@ -1,0 +1,74 @@
+{
+  "environment": "Node CPU host, not iPhone FPS",
+  "baseline": "cc406d0b958ea14cbcd76cd0c073a11d522743f9",
+  "experiment": "Numeric A* preserves exact paths and tie-breaking; live traversal resolver unchanged",
+  "paired_runs": [
+    {
+      "map": "flat-v1",
+      "pairs": 40000,
+      "blockedSamples": 1000,
+      "baselineMs": 32609,
+      "optimizedMs": 17123,
+      "reduction": 47.5
+    },
+    {
+      "map": "valley-v1",
+      "pairs": 40000,
+      "blockedSamples": 1000,
+      "baselineMs": 37639,
+      "optimizedMs": 20083,
+      "reduction": 46.6
+    },
+    {
+      "map": "ravines-v1",
+      "pairs": 40000,
+      "blockedSamples": 1000,
+      "baselineMs": 37217,
+      "optimizedMs": 20408,
+      "reduction": 45.2
+    },
+    {
+      "map": "mining-v1",
+      "pairs": 40000,
+      "blockedSamples": 1000,
+      "baselineMs": 37621,
+      "optimizedMs": 20723,
+      "reduction": 44.9
+    },
+    {
+      "map": "floodplain-v1",
+      "pairs": 40000,
+      "blockedSamples": 1000,
+      "baselineMs": 44588,
+      "optimizedMs": 25329,
+      "reduction": 43.2
+    },
+    {
+      "totalPairs": 200000,
+      "totalBaselineMs": 189673.26676799404,
+      "totalOptimizedMs": 103665.52629600541,
+      "reduction": 45.34520965318334
+    }
+  ],
+  "exact_routes": 200000,
+  "blocked_routes": 5000,
+  "final_implementation_targeted_cases": 4685,
+  "menu_probe": {
+    "duration_ms": 5000,
+    "before": {
+      "clearRect": 10,
+      "drawImage": 80
+    },
+    "after": {
+      "clearRect": 0,
+      "drawImage": 0
+    },
+    "note": "Cloud browser iframe throttles timers; verifies redundant work removal, not achievable device FPS"
+  },
+  "paused_game_probe": {
+    "duration_ms": 5014,
+    "clearRect": 0,
+    "drawImage": 0
+  },
+  "archive_gate": "1000 already-synced records: zero replay payload loads; eight storage/scheduling tests pass"
+}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA · Ответы в чатах</title><style>body{background:#0b1b24;color:#fff;font:16px system-ui;margin:0}nav{display:flex;justify-content:center;gap:8px;padding:8px}button{padding:9px;font:inherit}iframe{display:block;margin:auto;border:1px solid #486678;height:780px}</style><nav></nav><main></main><script type="module">
+if(location.hostname!=='terminal.local')throw Error('Local QA only')
+crypto.randomUUID??=()=> '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(Number(c)^crypto.getRandomValues(new Uint8Array(1))[0]&15>>Number(c)/4).toString(16))
+const params=new URLSearchParams(location.search)
+if(!params.has('role')){
+ document.querySelector('nav').innerHTML='<button data-w="375">375 px</button><button data-w="760">760 px</button><button data-role="academy">Академия</button><button data-role="service">ВСП</button><button data-role="staff">Генштаб</button>'
+ document.querySelector('main').innerHTML='<iframe width="375" title="Переписка" src="?role=academy"></iframe>'
+ if(params.has('digest'))document.querySelector('iframe').src='?role=academy&digest=1'
+ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>document.querySelector('iframe').width=b.dataset.w)
+ document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>document.querySelector('iframe').src='?role='+b.dataset.role)
+}else{
+ const {openInstitutionMessenger}=await import('/src/ui/institutionMessenger.ts');openInstitutionMessenger(params.get('role'))
+}
+</script></html>

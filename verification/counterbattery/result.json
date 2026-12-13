@@ -1,0 +1,893 @@
+{
+  "source": "isolated standard server queue, frozen Vector profile",
+  "candidate": "counter-fire-origin-v1",
+  "baselineFingerprint": "aggression:90|artillery:90|artilleryEarlyMove:1|caution:10|commanderDecisionMs:1000|concentration:100|coordination:90|decisionMs:500|flank:85|flankDefense:20|rearDefense:100|recon:85|reservePercent:30|tacticalDepth:4",
+  "fixtureHash": "c199ef068982af1c574056df9e217d153ff4427a42712b9126bf7ec7328ed9c4",
+  "calls": 111,
+  "status": "applied",
+  "accepted": {
+    "candidateId": "counter-fire-origin-v1",
+    "accepted": true,
+    "at": 13432000,
+    "rulesVersion": "rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11",
+    "scope": "battalion"
+  },
+  "engine": "rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11",
+  "pairs": [
+    {
+      "i": 0,
+      "side": "red",
+      "holdout": false,
+      "seed": 1876597488,
+      "win": [
+        1,
+        1
+      ],
+      "losses": [
+        216.2107858873649,
+        200.17835731442187
+      ],
+      "seconds": [
+        200.25000000001128,
+        182.80000000000732
+      ],
+      "termination": [
+        "destroyed",
+        "destroyed"
+      ],
+      "evidenceSha256": "4c07c6cc9151c69475742ee8501d51059f3c90005717a820de85384fcae5b374"
+    },
+    {
+      "i": 1,
+      "side": "blue",
+      "holdout": false,
+      "seed": 1876597488,
+      "win": [
+        0,
+        0
+      ],
+      "losses": [
+        399.99999999998977,
+        399.9999999999925
+      ],
+      "seconds": [
+        478.9000000000746,
+        456.8500000000696
+      ],
+      "termination": [
+        "destroyed",
+        "captured"
+      ],
+      "evidenceSha256": "d4e79310f35adafdcd534fde7f956ea091f559cbab98132d58a87f4e2b9e8781"
+    },
+    {
+      "i": 2,
+      "side": "red",
+      "holdout": false,
+      "seed": 1859818595,
+      "win": [
+        1,
+        1
+      ],
+      "losses": [
+        188.77431018518405,
+        125.0716822806828
+      ],
+      "seconds": [
+        197.7000000000107,
+        130.24999999999537
+      ],
+      "termination": [
+        "captured",
+        "destroyed"
+      ],
+      "evidenceSha256": "096bff36c1b691a36531b4167264fb7d796d6119cf7e0e334a004350fb2cb1aa"
+    },
+    {
+      "i": 3,
+      "side": "blue",
+      "holdout": false,
+      "seed": 1859818595,
+      "win": [
+        0,
+        0
+      ],
+      "losses": [
+        399.99999999999125,
+        399.9999999999866
+      ],
+      "seconds": [
+        440.75000000006594,
+        448.25000000006764
+      ],
+      "termination": [
+        "captured",
+        "captured"
+      ],
+      "evidenceSha256": "e46d20260345a0feeaf8cee56801a37447c7c149543b0f1c4fb21f14edbcd067"
+    },
+    {
+      "i": 4,
+      "side": "red",
+      "holdout": true,
+      "seed": 1910139306,
+      "win": [
+        0,
+        1
+      ],
+      "losses": [
+        399.9999999999954,
+        356.0540309606966
+      ],
+      "seconds": [
+        460.3000000000704,
+        344.300000000044
+      ],
+      "termination": [
+        "destroyed",
+        "destroyed"
+      ],
+      "evidenceSha256": "27710922020a1cdbe5061b41e88f85e08d001b0b9fe5e05e05206299e3f3d152"
+    },
+    {
+      "i": 5,
+      "side": "blue",
+      "holdout": true,
+      "seed": 1910139306,
+      "win": [
+        1,
+        1
+      ],
+      "losses": [
+        247.94126035837562,
+        207.12847007682794
+      ],
+      "seconds": [
+        255.85000000002393,
+        188.70000000000866
+      ],
+      "termination": [
+        "captured",
+        "destroyed"
+      ],
+      "evidenceSha256": "517ff98f6d40e55270f674844db84bf342c6b3727c359b19c8aa7b4e112553f1"
+    },
+    {
+      "i": 6,
+      "side": "red",
+      "holdout": true,
+      "seed": 1893360413,
+      "win": [
+        0,
+        0
+      ],
+      "losses": [
+        399.99999999999693,
+        399.99999999999085
+      ],
+      "seconds": [
+        485.75000000007617,
+        456.15000000006944
+      ],
+      "termination": [
+        "destroyed",
+        "captured"
+      ],
+      "evidenceSha256": "35b77456d90344b66e33708267026946fb01aaac223a5b321931e565eb9b7d37"
+    },
+    {
+      "i": 7,
+      "side": "blue",
+      "holdout": true,
+      "seed": 1893360413,
+      "win": [
+        0,
+        0
+      ],
+      "losses": [
+        399.99999999999454,
+        399.9999999999917
+      ],
+      "seconds": [
+        477.30000000007425,
+        458.40000000006995
+      ],
+      "termination": [
+        "captured",
+        "captured"
+      ],
+      "evidenceSha256": "83f63cd8db5cbccb3999afa7962f3a03a953754431b6e57b9cb55cfefb1b1b8a"
+    }
+  ],
+  "checks": [
+    {
+      "code": "completed_pairs",
+      "scope": "suite",
+      "actual": 8,
+      "required": 8,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "fixture_identity",
+      "scope": "suite",
+      "actual": 8,
+      "required": 8,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "training:0",
+      "actual": 1,
+      "required": 1,
+      "comparison": "gte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "training:0",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "training:0",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "training:0",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "training:0",
+      "actual": 200.17835731442187,
+      "required": 216.22078588736488,
+      "comparison": "lte",
+      "before": 216.2107858873649,
+      "passed": true
+    },
+    {
+      "code": "comparable_victory_seconds",
+      "scope": "training:0",
+      "actual": 182.80000000000732,
+      "required": 200.3000000000113,
+      "comparison": "lte",
+      "before": 200.25000000001128,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "training:0",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "training:0",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "training:1",
+      "actual": 0,
+      "required": 0,
+      "comparison": "gte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "training:1",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "training:1",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "training:1",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "training:1",
+      "actual": 399.9999999999925,
+      "required": 400.00999999998976,
+      "comparison": "lte",
+      "before": 399.99999999998977,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "training:1",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "training:1",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "training:2",
+      "actual": 1,
+      "required": 1,
+      "comparison": "gte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "training:2",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "training:2",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "training:2",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "training:2",
+      "actual": 125.0716822806828,
+      "required": 188.78431018518404,
+      "comparison": "lte",
+      "before": 188.77431018518405,
+      "passed": true
+    },
+    {
+      "code": "comparable_victory_seconds",
+      "scope": "training:2",
+      "actual": 130.24999999999537,
+      "required": 197.75000000001071,
+      "comparison": "lte",
+      "before": 197.7000000000107,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "training:2",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "training:2",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "training:3",
+      "actual": 0,
+      "required": 0,
+      "comparison": "gte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "training:3",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "training:3",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "training:3",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "training:3",
+      "actual": 399.9999999999866,
+      "required": 400.00999999999124,
+      "comparison": "lte",
+      "before": 399.99999999999125,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "training:3",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "training:3",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "holdout:4",
+      "actual": 1,
+      "required": 0,
+      "comparison": "gte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "holdout:4",
+      "actual": 0,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "holdout:4",
+      "actual": 0,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "holdout:4",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "holdout:4",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "execution_observed",
+      "scope": "holdout:4",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "holdout:4",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "holdout:5",
+      "actual": 1,
+      "required": 1,
+      "comparison": "gte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "holdout:5",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "holdout:5",
+      "actual": 0,
+      "required": 0,
+      "comparison": "lte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "holdout:5",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "holdout:5",
+      "actual": 207.12847007682794,
+      "required": 247.9512603583756,
+      "comparison": "lte",
+      "before": 247.94126035837562,
+      "passed": true
+    },
+    {
+      "code": "comparable_victory_seconds",
+      "scope": "holdout:5",
+      "actual": 188.70000000000866,
+      "required": 255.90000000002394,
+      "comparison": "lte",
+      "before": 255.85000000002393,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "holdout:5",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "execution_observed",
+      "scope": "holdout:5",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "holdout:5",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "holdout:6",
+      "actual": 0,
+      "required": 0,
+      "comparison": "gte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "holdout:6",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "holdout:6",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "holdout:6",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "holdout:6",
+      "actual": 399.99999999999085,
+      "required": 400.0099999999969,
+      "comparison": "lte",
+      "before": 399.99999999999693,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "holdout:6",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "execution_observed",
+      "scope": "holdout:6",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "holdout:6",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "wins",
+      "scope": "holdout:7",
+      "actual": 0,
+      "required": 0,
+      "comparison": "gte",
+      "before": 0,
+      "passed": true
+    },
+    {
+      "code": "defeats",
+      "scope": "holdout:7",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "gun_losses",
+      "scope": "holdout:7",
+      "actual": 1,
+      "required": 1,
+      "comparison": "lte",
+      "before": 1,
+      "passed": true
+    },
+    {
+      "code": "execution_errors",
+      "scope": "holdout:7",
+      "actual": 0,
+      "required": 0,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "comparable_losses",
+      "scope": "holdout:7",
+      "actual": 399.9999999999917,
+      "required": 400.00999999999453,
+      "comparison": "lte",
+      "before": 399.99999999999454,
+      "passed": true
+    },
+    {
+      "code": "finite_metrics",
+      "scope": "holdout:7",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "execution_observed",
+      "scope": "holdout:7",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "terminal_evidence",
+      "scope": "holdout:7",
+      "actual": 1,
+      "required": 1,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "holdout_pairs",
+      "scope": "holdout",
+      "actual": 4,
+      "required": 4,
+      "comparison": "eq",
+      "passed": true
+    },
+    {
+      "code": "improved_pairs",
+      "scope": "holdout",
+      "actual": 2,
+      "required": 2,
+      "comparison": "gte",
+      "passed": true
+    },
+    {
+      "code": "side_improvement",
+      "scope": "blue",
+      "actual": 1,
+      "required": 1,
+      "comparison": "gte",
+      "passed": true
+    },
+    {
+      "code": "side_improvement",
+      "scope": "red",
+      "actual": 1,
+      "required": 1,
+      "comparison": "gte",
+      "passed": true
+    }
+  ],
+  "improvedHoldout": 2,
+  "sample": {
+    "seconds": 26.50000000000024,
+    "planId": "candidate:counter-fire-origin-v1",
+    "version": 2,
+    "commander": "friendly:7",
+    "branch": "gun",
+    "condition": "observed_shell",
+    "status": "ordered",
+    "reason": "Ответный огонь по предполагаемой позиции. Через два наблюдаемых положения снаряда проходит линия к одной клетке огневой полосы.",
+    "target": {
+      "x": 3,
+      "y": 19
+    },
+    "action": {
+      "type": "artillery",
+      "payload": {
+        "fromX": 8,
+        "fromY": 0,
+        "toX": 3,
+        "toY": 19
+      }
+    },
+    "counterBattery": {
+      "x": 3,
+      "y": 19,
+      "id": "blue:projectile:13",
+      "at": 17.700000000000117,
+      "first": {
+        "id": "blue:projectile:13",
+        "x": 4.894092449405932,
+        "y": 14.264768876485165,
+        "at": 17.650000000000116
+      },
+      "second": {
+        "id": "blue:projectile:13",
+        "x": 5.0055096523121625,
+        "y": 13.986225869219588,
+        "at": 17.700000000000117
+      }
+    }
+  },
+  "recordedEvents": [
+    "TRAINING_REQUESTED",
+    "TACTIC_VERIFIED",
+    "TACTIC_APPLIED"
+  ],
+  "sharedCredits": {
+    "day": 0,
+    "used": 16
+  },
+  "followup": {
+    "seed": 14307191,
+    "oldPlan": "battalion:friendly:7:any:1",
+    "assignedPlan": "candidate:counter-fire-origin-v1",
+    "oldOrder": {
+      "tick": 310,
+      "seconds": 15.5,
+      "side": "blue",
+      "type": "artillery",
+      "from": [
+        1,
+        19
+      ],
+      "to": [
+        6,
+        8
+      ]
+    },
+    "newOrder": {
+      "seconds": 15.500000000000085,
+      "planId": "candidate:counter-fire-origin-v1",
+      "version": 2,
+      "commander": "friendly:7",
+      "branch": "gun",
+      "condition": "observed_shell",
+      "status": "ordered",
+      "reason": "Ответный огонь по предполагаемой позиции. Через два наблюдаемых положения снаряда проходит линия к одной клетке огневой полосы.",
+      "target": {
+        "x": 5,
+        "y": 0
+      },
+      "action": {
+        "type": "artillery",
+        "payload": {
+          "fromX": 1,
+          "fromY": 19,
+          "toX": 5,
+          "toY": 0
+        }
+      },
+      "counterBattery": {
+        "x": 5,
+        "y": 0,
+        "id": "red:projectile:11",
+        "at": 8.899999999999991,
+        "first": {
+          "id": "red:projectile:11",
+          "x": 6.353201332453469,
+          "y": 6.7660066622673485,
+          "at": 8.84999999999999
+        },
+        "second": {
+          "id": "red:projectile:11",
+          "x": 6.412036172994924,
+          "y": 7.060180864974624,
+          "at": 8.899999999999991
+        }
+      }
+    }
+  }
+}

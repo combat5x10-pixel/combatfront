@@ -1,0 +1,66 @@
+{
+  "description": "Saved owner review from 2026-11-23; no new generation or review. Paired with owner-highland-regression.json semantic source.",
+  "inputSha256": "f4548ba4c8951166238410ba5c098ec3733f1f90dc509e3587af162cc4758b1f",
+  "terrain": {
+    "schema": 1,
+    "layoutReview": {
+      "status": "mismatch",
+      "issues": [
+        "Поселения settlement-2 и settlement-3 отсутствуют в средней западной и восточной полосах; заметная застройка сосредоточена значительно севернее.",
+        "В северо-восточной части вместо запланированной равнины и локальных объектов расположен обширный скальный массив.",
+        "Не прослеживается запланированная поперечная дорожная связь вдоль северной стороны озёр."
+      ]
+    },
+    "photoReview": {
+      "status": "photographic",
+      "issues": []
+    },
+    "projection": "orthographic",
+    "rows": [
+      "ADNVDNVDTVDNADNIDTIDTHDNHDNHBN",
+      "ADNVDNVDTVDNVDNVDNSDTHDNHDNHDN",
+      "VDNVDNVDTVDNVDNVDNSDNHDNHDNHDN",
+      "VDTVDTVDTVDTVDTVDTSDTSDNHDNHDN",
+      "VDTVDTVDTVDTVDTSDTSDTADTADNADN",
+      "SDTVDTVDTVDTVDTSDTSDTADTADTADN",
+      "SDNFDNSDNSDNSDNSDTSDTADTADNADN",
+      "FDNOLNOLNOLNOBNSDTOLNOBTADNADN",
+      "FDNOLNOLNOLNOBNSDTOLNOBNADNADN",
+      "FDNOLNOLNOLNOBNSDTOLNOLNADNADN",
+      "FDNOLNOLNOLNOBNODTOLNOBNADNADN",
+      "FDNOBNOLNOBNODNOLNOLNOBNADNADN",
+      "FDNOBNOBNSDNSDNSDTOBNSDNADNADN",
+      "FDNFDNSDTHDNHDNHDNHDNHDNHDNSDN",
+      "FDNADTADTHDNHDNHDNHDNHDNHDNADN",
+      "ADNADTADTHDNHDNHDNHDNHDNHDNHDN",
+      "VDTVDTSDNHDNHDNHDNHDNHDNSDNSDN",
+      "VDTVDTSDNHDNHDNHDNHDNSDNVDTVDT",
+      "VDTVDTADNSDNHDNHDNSDNSDNVDTVDT",
+      "ADTADTADNADNADNADNADNADNVDTVDT"
+    ],
+    "reliefRows": [
+      "P?????????",
+      "P?????????",
+      "??????????",
+      "??????????",
+      "??????????",
+      "P????????P",
+      "??P????PP?",
+      "??????????",
+      "??????????",
+      "??????????",
+      "??????????",
+      "??????????",
+      "??????????",
+      "???HHHHH??",
+      "??HHHHHHH?",
+      "??HHHHHHHH",
+      "???HHHH???",
+      "??????????",
+      "P????????P",
+      "P?P?????P?"
+    ],
+    "crossingCenters": [],
+    "landscapeIntent": "natural-terrain-v1"
+  }
+}

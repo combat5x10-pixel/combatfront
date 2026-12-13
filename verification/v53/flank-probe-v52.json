@@ -1,0 +1,117 @@
+[
+  {
+    "map": "flat-v1",
+    "strategy": "idle",
+    "winner": null,
+    "seconds": 180,
+    "redGun": 9,
+    "blueLoss": 160,
+    "redLoss": 83.55825023613342,
+    "orders": 72,
+    "maxDepth": 19
+  },
+  {
+    "map": "flat-v1",
+    "strategy": "flanks",
+    "winner": "blue",
+    "seconds": 27.3,
+    "redGun": 0,
+    "blueLoss": 38.61427801311075,
+    "redLoss": 43.10054127399451,
+    "orders": 10,
+    "maxDepth": 12,
+    "firstRaid": 11.55000000000003
+  },
+  {
+    "map": "valley-v1",
+    "strategy": "idle",
+    "winner": "red",
+    "seconds": 67.8,
+    "redGun": 9,
+    "blueLoss": 32.157812071546495,
+    "redLoss": 46.76638204094172,
+    "orders": 27,
+    "maxDepth": 19
+  },
+  {
+    "map": "valley-v1",
+    "strategy": "flanks",
+    "winner": "blue",
+    "seconds": 29.25,
+    "redGun": 0,
+    "blueLoss": 42.235049690569916,
+    "redLoss": 39.70085990236607,
+    "orders": 11,
+    "maxDepth": 9,
+    "firstRaid": 13.950000000000063
+  },
+  {
+    "map": "ravines-v1",
+    "strategy": "idle",
+    "winner": "red",
+    "seconds": 153.2,
+    "redGun": 9,
+    "blueLoss": 52.8613240686708,
+    "redLoss": 86.59599093164451,
+    "orders": 61,
+    "maxDepth": 19
+  },
+  {
+    "map": "ravines-v1",
+    "strategy": "flanks",
+    "winner": "blue",
+    "seconds": 22.55,
+    "redGun": 0,
+    "blueLoss": 7.024203045661775,
+    "redLoss": 23.954316836730648,
+    "orders": 9,
+    "maxDepth": 15,
+    "firstRaid": 10.750000000000018
+  },
+  {
+    "map": "mining-v1",
+    "strategy": "idle",
+    "winner": "red",
+    "seconds": 85.7,
+    "redGun": 9,
+    "blueLoss": 16.154287043902293,
+    "redLoss": 40.58566018756108,
+    "orders": 34,
+    "maxDepth": 19
+  },
+  {
+    "map": "mining-v1",
+    "strategy": "flanks",
+    "winner": "blue",
+    "seconds": 23.7,
+    "redGun": 0,
+    "blueLoss": 12.732991813714222,
+    "redLoss": 28.383357297484906,
+    "orders": 9,
+    "maxDepth": 15,
+    "firstRaid": 10.750000000000018
+  },
+  {
+    "map": "floodplain-v1",
+    "strategy": "idle",
+    "winner": "red",
+    "seconds": 50.7,
+    "redGun": 9,
+    "blueLoss": 22.587876594355993,
+    "redLoss": 43.70579670138518,
+    "orders": 20,
+    "maxDepth": 16
+  },
+  {
+    "map": "floodplain-v1",
+    "strategy": "flanks",
+    "winner": "red",
+    "seconds": 67.4,
+    "redGun": 9,
+    "blueLoss": 51.581869387460856,
+    "redLoss": 11.843420741909846,
+    "orders": 26,
+    "maxDepth": 19,
+    "firstRaid": 10.750000000000018
+  }
+]

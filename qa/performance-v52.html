@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Комбат — проверка оптимизации</title>
+<style>body{margin:0;background:#091b1d;color:white;font:16px system-ui}#probe{position:fixed;z-index:99999;top:0;right:0;background:#12272a;padding:8px;max-width:320px}button{padding:8px}pre{white-space:pre-wrap;font-size:12px}</style>
+<aside id="probe"><button id="replay">Повтор</button><button id="staff">Штаб</button><button id="enemy">Враг</button><button id="sample">Замер 3 секунды</button><pre id="result">Локальная проверка, искусственные данные</pre></aside>
+<script type="module">
+if(location.hostname!=='terminal.local')throw Error('Local QA only')
+// The supervised HTTP preview lacks secure-context randomUUID; production is HTTPS.
+crypto.randomUUID??=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const [{createBrigade},{ensureBrigadeRecording,recordBrigadeStep},{openBrigadeDebrief},{openBrigadeMessenger},{openEnemyMessenger},{emptyBriefing},{auth},{defaultEnemyProfile}]=await Promise.all([import('/src/game/brigade/model.ts'),import('/src/game/brigade/debrief.ts'),import('/src/ui/brigadeDebrief.ts'),import('/src/ui/brigadeMessenger.ts'),import('/src/ui/enemyMessenger.ts'),import('/src/game/brigade/briefing.ts'),import('/src/firebase/config.ts'),import('/src/core/enemy-ai.ts')])
+const originalFetch=window.fetch.bind(window);auth.currentUser={uid:'local-qa',getIdToken:async()=>'local-fixture'}
+window.fetch=async(url,init)=>{
+ if(!String(url).startsWith('/api/brigade/'))return originalFetch(url,init)
+ const body=init?.body?JSON.parse(init.body):{},enemy=String(url).includes('enemy')
+ if(String(url).endsWith('/briefing'))return Response.json({profile:emptyBriefing(),version:0})
+ if(!init?.body)return Response.json({profile:defaultEnemyProfile(),version:0,available:true})
+ if(String(url).endsWith('/reports'))return Response.json({saved:true})
+ const officer=enemy?'Маршал':'Кедр',profile=enemy?defaultEnemyProfile():emptyBriefing(),encoder=new TextEncoder()
+ return new Response(new ReadableStream({async start(c){
+  const send=v=>c.enqueue(encoder.encode(JSON.stringify(v)+'\n'))
+  send({type:'draft',replies:[{officer,text:'Разбираем выбранный бой…'}]})
+  await new Promise(r=>setTimeout(r,1200))
+  send({type:'result',result:{profile,version:0,accepted:[],replies:[{officer,text:'Проверка потока завершена.'}],archive:{session:'qa-session',messages:[{id:'qa-question',role:'user',text:body.text,at:Date.now()},{id:'qa-answer',role:'assistant',officer,text:'Проверка потока завершена.',at:Date.now()}]}}});c.close()
+ }}),{headers:{'content-type':'application/x-ndjson'}})
+}
+const s=createBrigade({count:9,seed:52,difficulty:'basic',officers:'ai'}),r=ensureBrigadeRecording(s)
+for(let i=1;i<=200;i++){s.time=i/10;s.sectors[4].game.blueArt.x=3+Math.sin(i/60);recordBrigadeStep(s)}
+let close=()=>{};document.querySelector('#replay').onclick=()=>{close();close=openBrigadeDebrief(r,'blue',{onClose(){}})}
+document.querySelector('#staff').onclick=()=>{close();close=openBrigadeMessenger({thread:'4'})}
+document.querySelector('#enemy').onclick=()=>{close();openEnemyMessenger(()=>{})}
+const counts={clearRect:0,drawImage:0};for(const name of Object.keys(counts)){const fn=CanvasRenderingContext2D.prototype[name];CanvasRenderingContext2D.prototype[name]=function(...args){counts[name]++;return fn.apply(this,args)}}
+document.querySelector('#sample').onclick=async()=>{counts.clearRect=counts.drawImage=0;document.querySelector('#result').textContent='Измеряю';await new Promise(r=>setTimeout(r,3000));document.querySelector('#result').textContent=JSON.stringify({milliseconds:3000,...counts},null,2)}
+</script>

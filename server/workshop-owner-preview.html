@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка изображения карты · КОМБАТ</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#101d20;color:#eff6f4}
+main{max-width:46rem;margin:auto;padding:1rem}h1{font-size:1.4rem}button{font:inherit;padding:.6rem 1rem;margin:.3rem .3rem .3rem 0;border:1px solid #6a9696;border-radius:6px;background:#183238;color:inherit}button:disabled{opacity:.5}img{display:block;max-width:100%;height:auto;margin:1rem auto}p[role=status]{min-height:2.8em}
+</style>
+<main><h1>Проверка изображения карты</h1><p>Результат сохраняется в конструкторе. Запуск проверки может использовать одну платную генерацию.</p>
+<button id="start" type="button">Проверить прямую генерацию</button><button id="read" type="button">Получить сохранённый результат</button>
+<p id="status" role="status">Выберите действие.</p><img id="map" hidden alt="Изображение карты из хранилища игры"></main>
+<script>
+const statusLine=document.querySelector('#status'), picture=document.querySelector('#map'), start=document.querySelector('#start');
+let seq=0;
+async function run(name) {
+  const version=++seq, generate=name==='test_map_generation';
+  if(generate) start.disabled=true;
+  statusLine.textContent=generate?'Запрос передан. Ожидаем изображение…':'Проверяем сохранённую карту…';
+  try {
+    const response=await fetch('/mcp',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:version,method:'tools/call',params:{name,arguments:{}}})});
+    const rpc=await response.json(), result=rpc.result, info=result?.structuredContent;
+    if(!response.ok || rpc.error || result?.isError) throw Error(info?.message || info?.error || rpc.error?.message || 'Не удалось проверить карту.');
+    if(version!==seq) return;
+    const image=result?.content?.find(block=>block.type==='image' && block.mimeType==='image/webp');
+    if(image){picture.src='data:image/webp;base64,'+image.data; await picture.decode(); picture.hidden=false;}
+    const text=info?.status==='ready'?'Карта сохранена':info?.status==='pending'?'Задание ещё выполняется':info?.message || info?.error || 'Результат пока недоступен';
+    statusLine.textContent=[text,image?picture.naturalWidth+' × '+picture.naturalHeight:null,info?.durationMs?Math.round(info.durationMs/1000)+' с':null].filter(Boolean).join(' · ');
+  } catch(error){if(version===seq)statusLine.textContent=error.message}
+  finally{if(generate)start.disabled=false}
+}
+start.onclick=()=>run('test_map_generation');
+document.querySelector('#read').onclick=()=>run('check_map_generation');
+</script></html>

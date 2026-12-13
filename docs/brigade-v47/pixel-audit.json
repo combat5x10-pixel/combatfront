@@ -1,0 +1,9 @@
+{
+  "comparedPixels": 6641664,
+  "changedPixelsByColumn": {
+    "1877": 3070
+  },
+  "atlasBoundaryPixel": 1877,
+  "changedPixelsOutsideSubpixelAtlasJoin": 0,
+  "note": "The one-pixel x=1 atlas edge samples the changed background through antialiasing. All interior terrain pixels outside this compositing boundary are unchanged."
+}

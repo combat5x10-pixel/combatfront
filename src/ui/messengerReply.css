@@ -1,0 +1,12 @@
+/* Shared visible action across services, commanders and their archives. */
+.br-messenger .br-ms-message{padding-right:13px}
+.br-messenger .br-ms-message .br-ms-reply-action,.institution-messenger .br-ms-reply-action{position:static;display:flex;align-items:center;justify-content:center;gap:7px;width:auto;height:auto;min-width:100px;min-height:44px;margin:9px 0 0 auto;padding:7px 10px;border:1px solid #547282;border-radius:9px;background:#112b3780;color:#c3e1ed;font-size:14px;line-height:1.2}
+.br-ms-reply-action svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.br-ms-reply-action:hover{background:#254858}
+.institution-messenger .br-ms-reply-preview{display:flex;gap:8px;align-items:center;padding:8px 10px;margin-bottom:8px;background:#193747;border-left:3px solid #90c9e3;border-radius:6px;font-size:14px;line-height:1.4}
+.institution-messenger .br-ms-reply-preview>div{flex:1;min-width:0}
+.institution-messenger .br-ms-reply-preview button{flex:none;min-width:44px;min-height:44px;border:0;background:none;font-size:24px}
+.institution-messenger .br-ms-quote{display:block;width:100%;min-width:0;margin:0 0 10px;padding:8px 10px;background:#081b2866;border:0;border-left:3px solid #8bc5df;border-radius:5px;text-align:left;font-size:14px;line-height:1.4}
+.institution-messenger .br-ms-reply-preview b,.institution-messenger .br-ms-quote b{display:block;color:#b5e2f5;margin-bottom:3px;font-size:14px}
+.institution-messenger .br-ms-reply-preview span,.institution-messenger .br-ms-quote span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+@container institution-chat (max-height:440px){.institution-messenger .br-ms-reply-preview span{-webkit-line-clamp:1}.institution-messenger .br-ms-reply-preview{padding-block:4px}}

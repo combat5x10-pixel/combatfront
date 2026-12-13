@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "faults": {
+    "providerNoEof": true,
+    "dropTerminal": true
+  },
+  "browser": {
+    "reloadedWhilePending": true,
+    "messagesAfterTwoTurns": 20,
+    "sendEnabled": true,
+    "waitingStatusCleared": true,
+    "draftPreserved": true,
+    "ownAndEnemyChatsChecked": true
+  },
+  "requestsSinceLastHarnessRestart": {
+    "providerCalls": 2,
+    "chatPosts": 2,
+    "receiptReads": 18
+  }
+}

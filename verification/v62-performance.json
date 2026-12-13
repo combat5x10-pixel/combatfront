@@ -1,0 +1,574 @@
+{
+  "date": "2026-10-02",
+  "baselineCommit": "b97588e17b34f66db8e4391494d4ff7916f2144a",
+  "tests": {
+    "total": 722,
+    "pass": 722,
+    "fail": 0
+  },
+  "baseline": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "rows": [
+      {
+        "count": 3,
+        "operation": false,
+        "initMs": 1.2300000000000182,
+        "seconds": 54.90000000000051,
+        "tick": {
+          "samples": 549,
+          "p50": 0.45249999999987267,
+          "p95": 5.066799999999944,
+          "p99": 11.11480000000006,
+          "max": 19.95010000000002,
+          "over16ms": 1
+        },
+        "serializeMs": 6.729800000000068,
+        "snapshotBytes": 1315308,
+        "completion": null
+      },
+      {
+        "count": 3,
+        "operation": true,
+        "initMs": 0.5624000000000251,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.10790000000019973,
+          "p95": 0.567600000000084,
+          "p99": 1.0800999999999021,
+          "max": 24.559200000000146,
+          "over16ms": 1
+        },
+        "serializeMs": 10.18060000000014,
+        "snapshotBytes": 2345818,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 5,
+        "operation": false,
+        "initMs": 0.3991000000000895,
+        "seconds": 55.200000000000514,
+        "tick": {
+          "samples": 552,
+          "p50": 0.41580000000021755,
+          "p95": 5.220799999999599,
+          "p99": 9.271700000000237,
+          "max": 23.258899999999812,
+          "over16ms": 2
+        },
+        "serializeMs": 8.785699999999906,
+        "snapshotBytes": 1838787,
+        "completion": null
+      },
+      {
+        "count": 5,
+        "operation": true,
+        "initMs": 0.2015000000001237,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.18049999999993815,
+          "p95": 0.7768000000000939,
+          "p99": 1.7440999999998894,
+          "max": 28.89830000000029,
+          "over16ms": 1
+        },
+        "serializeMs": 13.596900000000005,
+        "snapshotBytes": 3764724,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 7,
+        "operation": false,
+        "initMs": 0.17180000000007567,
+        "seconds": 54.4000000000005,
+        "tick": {
+          "samples": 544,
+          "p50": 0.5376000000001113,
+          "p95": 6.263699999999972,
+          "p99": 12.81479999999965,
+          "max": 34.4336000000003,
+          "over16ms": 3
+        },
+        "serializeMs": 10.626200000000608,
+        "snapshotBytes": 2125065,
+        "completion": null
+      },
+      {
+        "count": 7,
+        "operation": true,
+        "initMs": 0.19530000000031578,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.24639999999999418,
+          "p95": 0.947400000000016,
+          "p99": 1.7166999999999462,
+          "max": 35.22059999999965,
+          "over16ms": 1
+        },
+        "serializeMs": 36.41730000000007,
+        "snapshotBytes": 5096466,
+        "completion": [
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 9,
+        "operation": false,
+        "initMs": 0.24349999999958527,
+        "seconds": 58.100000000000556,
+        "tick": {
+          "samples": 581,
+          "p50": 0.7313999999996668,
+          "p95": 8.985999999999876,
+          "p99": 18.910800000000563,
+          "max": 63.2549999999992,
+          "over16ms": 7
+        },
+        "serializeMs": 13.760400000000118,
+        "snapshotBytes": 2553807,
+        "completion": null
+      },
+      {
+        "count": 9,
+        "operation": true,
+        "initMs": 0.19940000000042346,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.29830000000038126,
+          "p95": 1.1158000000004904,
+          "p99": 2.4823999999998705,
+          "max": 46.04370000000017,
+          "over16ms": 1
+        },
+        "serializeMs": 25.88929999999982,
+        "snapshotBytes": 6482787,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      }
+    ]
+  },
+  "final": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "rows": [
+      {
+        "count": 3,
+        "operation": false,
+        "initMs": 1.8380999999999403,
+        "seconds": 54.90000000000051,
+        "tick": {
+          "samples": 549,
+          "p50": 0.46709999999995944,
+          "p95": 3.748700000000099,
+          "p99": 6.626500000000078,
+          "max": 22.876600000000053,
+          "over16ms": 1
+        },
+        "serializeMs": 5.997700000000123,
+        "snapshotBytes": 1315308,
+        "completion": null
+      },
+      {
+        "count": 3,
+        "operation": true,
+        "initMs": 0.49670000000014625,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.1089999999999236,
+          "p95": 0.5038999999999305,
+          "p99": 1.2105000000001382,
+          "max": 23.777000000000044,
+          "over16ms": 1
+        },
+        "serializeMs": 8.740800000000036,
+        "snapshotBytes": 2345818,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 5,
+        "operation": false,
+        "initMs": 0.3106000000000222,
+        "seconds": 55.200000000000514,
+        "tick": {
+          "samples": 552,
+          "p50": 0.4014999999999418,
+          "p95": 2.8637999999998556,
+          "p99": 6.768000000000029,
+          "max": 19.805300000000216,
+          "over16ms": 2
+        },
+        "serializeMs": 7.890699999999924,
+        "snapshotBytes": 1838787,
+        "completion": null
+      },
+      {
+        "count": 5,
+        "operation": true,
+        "initMs": 0.17160000000012587,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.16609999999991487,
+          "p95": 0.7317000000002736,
+          "p99": 1.6898000000001048,
+          "max": 28.03949999999986,
+          "over16ms": 1
+        },
+        "serializeMs": 13.50729999999976,
+        "snapshotBytes": 3764724,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 7,
+        "operation": false,
+        "initMs": 0.1718999999998232,
+        "seconds": 54.4000000000005,
+        "tick": {
+          "samples": 544,
+          "p50": 0.5565999999998894,
+          "p95": 3.489599999999882,
+          "p99": 7.255200000000059,
+          "max": 31.897799999999734,
+          "over16ms": 2
+        },
+        "serializeMs": 9.956899999999678,
+        "snapshotBytes": 2125065,
+        "completion": null
+      },
+      {
+        "count": 7,
+        "operation": true,
+        "initMs": 0.17299999999977445,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.2472000000002481,
+          "p95": 0.8635000000003856,
+          "p99": 2.1257000000000517,
+          "max": 35.902000000000044,
+          "over16ms": 1
+        },
+        "serializeMs": 22.309400000000096,
+        "snapshotBytes": 5096466,
+        "completion": [
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      },
+      {
+        "count": 9,
+        "operation": false,
+        "initMs": 0.15419999999994616,
+        "seconds": 58.100000000000556,
+        "tick": {
+          "samples": 581,
+          "p50": 0.7010000000000218,
+          "p95": 3.766700000000128,
+          "p99": 9.371699999999691,
+          "max": 50.97119999999995,
+          "over16ms": 3
+        },
+        "serializeMs": 12.311899999999696,
+        "snapshotBytes": 2553807,
+        "completion": null
+      },
+      {
+        "count": 9,
+        "operation": true,
+        "initMs": 0.20889999999963038,
+        "seconds": 179.99999999999406,
+        "tick": {
+          "samples": 1800,
+          "p50": 0.3129000000008091,
+          "p95": 1.1499000000003434,
+          "p99": 2.6568999999999505,
+          "max": 41.19499999999971,
+          "over16ms": 1
+        },
+        "serializeMs": 27.510799999999108,
+        "snapshotBytes": 6482787,
+        "completion": [
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 14,
+            "reachable": 14,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          },
+          {
+            "occupied": 16,
+            "reachable": 16,
+            "requested": 16
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "files": 68,
+    "bytes": 32884718,
+    "workerBytes": 611034,
+    "byteIdentical": true,
+    "syntheticAuthAbsent": true,
+    "missingDatabaseStatus": 503
+  },
+  "browser": {
+    "environment": "local synthetic fixture, development build, desktop IAB",
+    "messenger": {
+      "frameP95Ms": 17.1,
+      "inputP95Ms": 3.3,
+      "inputSamples": 2,
+      "longTasks": 0,
+      "providerCalls": 1,
+      "chatPosts": 1,
+      "receiptReads": 1,
+      "messagesAfterReload": 10
+    },
+    "front": {
+      "frameP95Ms": 17.1,
+      "longTasks": 3,
+      "worstTaskMs": 105
+    }
+  },
+  "liveOpenAICalls": 0,
+  "limitations": [
+    "Single machine, one unprofiled comparison per version; no statistical confidence interval.",
+    "No authenticated production session, new live LLM answer, real phone, multi-client online game or prolonged soak test.",
+    "Browser timings use a moving window of up to 900 active frame samples; input measurement only two samples.",
+    "Synthetic dialogue replays a recorded response. It is a transport test, not an evaluation of current model reasoning."
+  ]
+}

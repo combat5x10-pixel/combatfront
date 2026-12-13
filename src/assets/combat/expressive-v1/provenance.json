@@ -1,0 +1,132 @@
+{
+  "version": "expressive-v1",
+  "createdAt": "2026-10-30",
+  "scope": "Combat battalion-mode cosmetic background refresh only",
+  "baseCommit": "21a6720dbfd51e68a604da787051be563a4d1d59",
+  "tool": "image_gen.imagegen",
+  "toolMode": "built-in image edit with two referenced images per asset; five independent calls",
+  "styleReference": "src/assets/brigade/tactical-v42/district-05.webp",
+  "processing": "PNG to WebP with ImageMagick, quality 90, method 6; no resize, crop, warp or paint",
+  "geographyPolicy": "Preserve original normalized composition. Tactical cells, edges, revisions, collision and movement are unchanged. Generated texture detail is not pixel-identical; visually review all landmarks.",
+  "maps": [
+    {
+      "mapId": "flat-v1",
+      "originalPath": "src/assets/battlefield-5x10-game.webp",
+      "backupPath": "src/assets/combat/legacy-v1/battlefield-5x10-game.webp",
+      "activePath": "src/assets/combat/expressive-v1/flat-v1.webp",
+      "prompt": "Use case: style-transfer.\nAsset type: portrait terrain background for the existing KOMBAT mobile tactics game, exact 1:2 width:height aspect ratio, ideally native 1024x2048.\nInput image 1 is the EDIT TARGET, a geographically registered game map. Input image 2 is ONLY a rendering/palette reference, not geography.\nPrimary request: restyle image 1 into the vivid, expressive, sharply readable polished overhead terrain style of image 2. Brighter fresh olive and leaf greens, clear teal-blue water inside existing water boundaries, warm pale dirt tracks, textured fields with distinct warm straw/green hues, crisp wooded crowns and relief, legible pale rock surfaces. Clear daylight, strong local material contrast, natural small shadows, detailed but readable at phone scale. Preserve the realistic military terrain identity; do not make it cartoonish.\nHARD INVARIANTS: copy the complete composition of image 1 exactly edge-to-edge. Keep all normalized positions, outlines, sizes and alignment of roads, paths, bridges, river centerlines and both banks, ponds, forest boundaries, field boundaries, ravines, quarries, railway lines and all settlement/building footprints. Keep bridge endpoints, every road intersection, water crossing, every edge exit and the original scale and density. Do not widen water, move a road, straighten a river, fill a clearing, enlarge a building, remove ruins or add geography. Existing ruins remain ruins, intact buildings remain intact. Maintain the source's true overhead orthographic view and exact 1:2 aspect; no recrop, rotation, padding, border, perspective shift, horizon or vignette. Change only colors, lighting and material texture within the original footprints. Never copy landscape arrangement from image 2.\nNo text, lettering, labels, symbols, grid, UI, troops, vehicles, unit icons, arrows, flags, watermarks or map legend.\n\nMap-specific constraints: Keep the meandering wooded central stream and its lower-right stretch, the long almost vertical main road near right, its curved central east-west crossing, villages at top-right and lower-left, all little craters and fields. Do not turn the narrow stream into the large river of image2.",
+      "originalSha256": "d17a19579c04e4c3bcd175e9b47aa6acbd06f2c45f8b625d57e61ee835305e29",
+      "backupSha256": "d17a19579c04e4c3bcd175e9b47aa6acbd06f2c45f8b625d57e61ee835305e29",
+      "name": "Равнина",
+      "originalDimensions": [
+        540,
+        1080
+      ],
+      "activeDimensions": [
+        887,
+        1774
+      ],
+      "generatedPngFilename": "exec-fd25612e-1c91-4458-9ffc-cd0126adc8f9.png",
+      "generatedPngSha256": "5380d3c41c2f4e4567bf49f461f03823364963f298e7a43c8efe222c6ff875f0",
+      "activeSha256": "a1a130fa928e35bf697348b0646cf67f3e7246e75d4d742795c4e1e71d2f2991",
+      "activeBytes": 425444
+    },
+    {
+      "mapId": "valley-v1",
+      "originalPath": "src/assets/battlefield-valley-v1.webp",
+      "backupPath": "src/assets/combat/legacy-v1/battlefield-valley-v1.webp",
+      "activePath": "src/assets/combat/expressive-v1/valley-v1.webp",
+      "prompt": "Use case: style-transfer.\nAsset type: portrait terrain background for the existing KOMBAT mobile tactics game, exact 1:2 width:height aspect ratio, ideally native 1024x2048.\nInput image 1 is the EDIT TARGET, a geographically registered game map. Input image 2 is ONLY a rendering/palette reference, not geography.\nPrimary request: restyle image 1 into the vivid, expressive, sharply readable polished overhead terrain style of image 2. Brighter fresh olive and leaf greens, clear teal-blue water inside existing water boundaries, warm pale dirt tracks, textured fields with distinct warm straw/green hues, crisp wooded crowns and relief, legible pale rock surfaces. Clear daylight, strong local material contrast, natural small shadows, detailed but readable at phone scale. Preserve the realistic military terrain identity; do not make it cartoonish.\nHARD INVARIANTS: copy the complete composition of image 1 exactly edge-to-edge. Keep all normalized positions, outlines, sizes and alignment of roads, paths, bridges, river centerlines and both banks, ponds, forest boundaries, field boundaries, ravines, quarries, railway lines and all settlement/building footprints. Keep bridge endpoints, every road intersection, water crossing, every edge exit and the original scale and density. Do not widen water, move a road, straighten a river, fill a clearing, enlarge a building, remove ruins or add geography. Existing ruins remain ruins, intact buildings remain intact. Maintain the source's true overhead orthographic view and exact 1:2 aspect; no recrop, rotation, padding, border, perspective shift, horizon or vignette. Change only colors, lighting and material texture within the original footprints. Never copy landscape arrangement from image 2.\nNo text, lettering, labels, symbols, grid, UI, troops, vehicles, unit icons, arrows, flags, watermarks or map legend.\n\nMap-specific constraints: Keep the central north-south road with its single long bridge across the broad middle river at exactly the current coordinates; preserve river islands, western rocky wooded slopes and trails, small ruined buildings beside the central road, eastern thin wetlands/channels and field divisions. The two side ford crossings must remain in exactly their original places.",
+      "originalSha256": "7912d7329f445028147d91077a3d4490071e374f8e3c938fd7d218cf2159a9af",
+      "backupSha256": "7912d7329f445028147d91077a3d4490071e374f8e3c938fd7d218cf2159a9af",
+      "name": "Долина и высоты",
+      "originalDimensions": [
+        887,
+        1774
+      ],
+      "activeDimensions": [
+        887,
+        1774
+      ],
+      "generatedPngFilename": "exec-9030332b-2283-4dfd-8a13-bcfdccaa9620.png",
+      "generatedPngSha256": "0d87e0038290dcd52fb7321e5572e20abe5f11b20e775c907b3cb2a7eaf8c8b4",
+      "activeSha256": "7e543f351bc971477b12acf9d4d545477c0c18415c8f577572bfe4cef06024d2",
+      "activeBytes": 428866
+    },
+    {
+      "mapId": "ravines-v1",
+      "originalPath": "src/assets/battlefield-ravines-v1.webp",
+      "backupPath": "src/assets/combat/legacy-v1/battlefield-ravines-v1.webp",
+      "activePath": "src/assets/combat/expressive-v1/ravines-v1.webp",
+      "prompt": "Use case: style-transfer.\nAsset type: portrait terrain background for the existing KOMBAT mobile tactics game, exact 1:2 width:height aspect ratio, ideally native 1024x2048.\nInput image 1 is the EDIT TARGET, a geographically registered game map. Input image 2 is ONLY a rendering/palette reference, not geography.\nPrimary request: restyle image 1 into the vivid, expressive, sharply readable polished overhead terrain style of image 2. Brighter fresh olive and leaf greens, clear teal-blue water inside existing water boundaries, warm pale dirt tracks, textured fields with distinct warm straw/green hues, crisp wooded crowns and relief, legible pale rock surfaces. Clear daylight, strong local material contrast, natural small shadows, detailed but readable at phone scale. Preserve the realistic military terrain identity; do not make it cartoonish.\nHARD INVARIANTS: copy the complete composition of image 1 exactly edge-to-edge. Keep all normalized positions, outlines, sizes and alignment of roads, paths, bridges, river centerlines and both banks, ponds, forest boundaries, field boundaries, ravines, quarries, railway lines and all settlement/building footprints. Keep bridge endpoints, every road intersection, water crossing, every edge exit and the original scale and density. Do not widen water, move a road, straighten a river, fill a clearing, enlarge a building, remove ruins or add geography. Existing ruins remain ruins, intact buildings remain intact. Maintain the source's true overhead orthographic view and exact 1:2 aspect; no recrop, rotation, padding, border, perspective shift, horizon or vignette. Change only colors, lighting and material texture within the original footprints. Never copy landscape arrangement from image 2.\nNo text, lettering, labels, symbols, grid, UI, troops, vehicles, unit icons, arrows, flags, watermarks or map legend.\n\nMap-specific constraints: Keep the branching narrow green gullies through the middle, large polygonal fields, upper-right and lower-left villages, the diagonal road across the upper portion and left-edge longitudinal road. Keep small ponds at upper-left, middle-right and lower-right, including every minor water patch. No new river.",
+      "originalSha256": "5b204c7dcf39f7b286ca5df905b3212a410282d3137fd808e7848508695523bd",
+      "backupSha256": "5b204c7dcf39f7b286ca5df905b3212a410282d3137fd808e7848508695523bd",
+      "name": "Балочная степь",
+      "originalDimensions": [
+        887,
+        1774
+      ],
+      "activeDimensions": [
+        887,
+        1774
+      ],
+      "generatedPngFilename": "exec-51f94916-b8e9-4c67-a808-ecaf478d19fc.png",
+      "generatedPngSha256": "187b77a0fd733655b8c80c57395741e1f56983f96a9c442e93742c9d172cd5c4",
+      "activeSha256": "f143cc97c9409342c54bc7f73e329116ee7bf5fc91593e827ec698a314512d03",
+      "activeBytes": 342360
+    },
+    {
+      "mapId": "mining-v1",
+      "originalPath": "src/assets/battlefield-mining-v1.webp",
+      "backupPath": "src/assets/combat/legacy-v1/battlefield-mining-v1.webp",
+      "activePath": "src/assets/combat/expressive-v1/mining-v1.webp",
+      "prompt": "Use case: style-transfer.\nAsset type: portrait terrain background for the existing KOMBAT mobile tactics game, exact 1:2 width:height aspect ratio, ideally native 1024x2048.\nInput image 1 is the EDIT TARGET, a geographically registered game map. Input image 2 is ONLY a rendering/palette reference, not geography.\nPrimary request: restyle image 1 into the vivid, expressive, sharply readable polished overhead terrain style of image 2. Brighter fresh olive and leaf greens, clear teal-blue water inside existing water boundaries, warm pale dirt tracks, textured fields with distinct warm straw/green hues, crisp wooded crowns and relief, legible pale rock surfaces. Clear daylight, strong local material contrast, natural small shadows, detailed but readable at phone scale. Preserve the realistic military terrain identity; do not make it cartoonish.\nHARD INVARIANTS: copy the complete composition of image 1 exactly edge-to-edge. Keep all normalized positions, outlines, sizes and alignment of roads, paths, bridges, river centerlines and both banks, ponds, forest boundaries, field boundaries, ravines, quarries, railway lines and all settlement/building footprints. Keep bridge endpoints, every road intersection, water crossing, every edge exit and the original scale and density. Do not widen water, move a road, straighten a river, fill a clearing, enlarge a building, remove ruins or add geography. Existing ruins remain ruins, intact buildings remain intact. Maintain the source's true overhead orthographic view and exact 1:2 aspect; no recrop, rotation, padding, border, perspective shift, horizon or vignette. Change only colors, lighting and material texture within the original footprints. Never copy landscape arrangement from image 2.\nNo text, lettering, labels, symbols, grid, UI, troops, vehicles, unit icons, arrows, flags, watermarks or map legend.\n\nMap-specific constraints: Keep the central cluster of two dark cone-shaped spoil tips and neighboring light spoil/quarry surfaces with the industrial strip, diagonal railway from lower-left to upper-right, all crossings and roads; the top-left pond and thin stream, upper-middle/right village, center-left village, lower-right village and their exact field boundaries. Do not substitute the wide reference river for the thin source stream.",
+      "originalSha256": "d2c12ddc5cca1afe46ef1e3b7f5711d636c1858f08c0b605db744a32c8a9fe03",
+      "backupSha256": "d2c12ddc5cca1afe46ef1e3b7f5711d636c1858f08c0b605db744a32c8a9fe03",
+      "name": "Шахтная окраина",
+      "originalDimensions": [
+        887,
+        1774
+      ],
+      "activeDimensions": [
+        887,
+        1774
+      ],
+      "generatedPngFilename": "exec-297184de-74ce-4284-a68e-b5114060d329.png",
+      "generatedPngSha256": "bb3eaa60814137213f7017a7d0930e32111cb75953170a46ab5436484c393a36",
+      "activeSha256": "c176becb569438f92517f5b311f5c8821185d75696be1c00e3d58eb82ff83a26",
+      "activeBytes": 394636
+    },
+    {
+      "mapId": "floodplain-v1",
+      "originalPath": "src/assets/battlefield-floodplain-v1.webp",
+      "backupPath": "src/assets/combat/legacy-v1/battlefield-floodplain-v1.webp",
+      "activePath": "src/assets/combat/expressive-v1/floodplain-v1.webp",
+      "prompt": "Use case: style-transfer.\nAsset type: portrait terrain background for the existing KOMBAT mobile tactics game, exact 1:2 width:height aspect ratio, ideally native 1024x2048.\nInput image 1 is the EDIT TARGET, a geographically registered game map. Input image 2 is ONLY a rendering/palette reference, not geography.\nPrimary request: restyle image 1 into the vivid, expressive, sharply readable polished overhead terrain style of image 2. Brighter fresh olive and leaf greens, clear teal-blue water inside existing water boundaries, warm pale dirt tracks, textured fields with distinct warm straw/green hues, crisp wooded crowns and relief, legible pale rock surfaces. Clear daylight, strong local material contrast, natural small shadows, detailed but readable at phone scale. Preserve the realistic military terrain identity; do not make it cartoonish.\nHARD INVARIANTS: copy the complete composition of image 1 exactly edge-to-edge. Keep all normalized positions, outlines, sizes and alignment of roads, paths, bridges, river centerlines and both banks, ponds, forest boundaries, field boundaries, ravines, quarries, railway lines and all settlement/building footprints. Keep bridge endpoints, every road intersection, water crossing, every edge exit and the original scale and density. Do not widen water, move a road, straighten a river, fill a clearing, enlarge a building, remove ruins or add geography. Existing ruins remain ruins, intact buildings remain intact. Maintain the source's true overhead orthographic view and exact 1:2 aspect; no recrop, rotation, padding, border, perspective shift, horizon or vignette. Change only colors, lighting and material texture within the original footprints. Never copy landscape arrangement from image 2.\nNo text, lettering, labels, symbols, grid, UI, troops, vehicles, unit icons, arrows, flags, watermarks or map legend.\n\nMap-specific constraints: Keep the narrow meandering river hugging the left edge with all oxbow channels and ponds. Preserve the large central forest blocks and every internal clearing/clear-cut at exact shape, diagonal paths and open fields/settlements at right. Do not broaden the river or shift it to the center; no invented bridges or roads.",
+      "originalSha256": "3bbe59f6d8126d0c947b84e56f5be5a1593f9f5978cb6779bfb98665701fc408",
+      "backupSha256": "3bbe59f6d8126d0c947b84e56f5be5a1593f9f5978cb6779bfb98665701fc408",
+      "name": "Лесная пойма",
+      "originalDimensions": [
+        887,
+        1774
+      ],
+      "activeDimensions": [
+        887,
+        1774
+      ],
+      "generatedPngFilename": "exec-71992069-57d5-4e37-8e46-2f8b2342ccd7.png",
+      "generatedPngSha256": "7d44bdfbb7a931624b2030af16785ea18aab3e4a45e631f121d1c33017faa9d1",
+      "activeSha256": "6323d61dcedc1a02ca18c1f58906912b61f234314fe0dad31556bc3aaae31343",
+      "activeBytes": 414502
+    }
+  ],
+  "styleReferenceSha256": "38950384cf7c3b94ac5d3b6987c972169d0958f638aaf8cb6123655eac76f822",
+  "retiredMaps": [
+    {
+      "mapId": "highlands-v1",
+      "name": "Каменный рубеж",
+      "sourcePath": "src/assets/battlefield-highlands-v1.webp",
+      "status": "retired; unchanged and not added to the active catalog"
+    }
+  ]
+}

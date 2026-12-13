@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Комбат — настройки вражеского ИИ</title>
+<style>body{background:#091922;color:#e6f1f6;font:16px system-ui}#saved{position:fixed;bottom:0;right:0;z-index:12000;max-width:330px;font-size:12px;pointer-events:none;background:#152d38}</style>
+<output id="saved"></output>
+<script type="module">
+if(location.hostname!=='terminal.local')throw Error('Local QA only')
+crypto.randomUUID??=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const [{auth},{defaultEnemyProfile,enemyTuning},{openEnemyMessenger}]=await Promise.all([import('/src/firebase/config.ts'),import('/src/core/enemy-ai.ts'),import('/src/ui/enemyMessenger.ts')])
+await import('/src/ui/brigadeMessenger.css')
+auth.currentUser={uid:'local-qa',getIdToken:async()=>'local-fixture'}
+let profile=defaultEnemyProfile(),version=0
+const example={battles:12,wins:4,losses:8,unknown:0,pressure:{rear:5,flank:4,concentration:2,recon:1},recent:[{id:'TRAIN-memory-demo',finishedAt:Date.now(),title:'Шахтная окраина · разбор',known:true,outcome:'defeat',lessons:[{seconds:24,title:'Обход',fact:'На 24-й секунде соперник обошёл центральную группу по левому флангу.',proposal:'Сохранить отдельное прикрытие тыла и проверить его до выхода ударной группы.'}],recommendations:[]}]}
+const memory={battalion:{revision:1,mode:'battalion',faction:'enemy',officers:{staff:example}},brigade:{revision:1,mode:'brigade',faction:'enemy',officers:{staff:example,'4':example}}}
+const originalFetch=fetch.bind(window)
+window.fetch=async(url,init)=>{
+ if(!String(url).startsWith('/api/brigade/'))return originalFetch(url,init)
+ if(!init?.body)return Response.json({profile,version,available:true,memory,reports:[]})
+ const body=JSON.parse(init.body)
+ if(String(url).endsWith('/enemy')){profile=body.profile;version++;document.querySelector('#saved').textContent=JSON.stringify({savedVersion:version,staff:enemyTuning(profile,'brigade','exam').decisionMs,officer5:enemyTuning(profile,'brigade','exam',4).decisionMs});return Response.json({version})}
+ throw Error('Use the direct settings UI for this local fixture')
+}
+openEnemyMessenger(()=>document.querySelector('#saved').textContent+=' · closed')
+</script>

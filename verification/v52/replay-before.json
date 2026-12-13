@@ -1,0 +1,16 @@
+{
+  "environment": "Node CPU, not device FPS",
+  "sectors": 9,
+  "movingGroups": 270,
+  "frames": 301,
+  "renderSteps": 1200,
+  "playbackMedianMs": 282.70265599999993,
+  "playbackRunsMs": [
+    269.22596,
+    278.24304699999993,
+    282.70265599999993,
+    319.2118130000001,
+    324.97564599999987
+  ],
+  "recordingBytes": 5233269
+}

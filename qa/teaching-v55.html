@@ -1,0 +1,44 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Комбат — проверка отчётов и индикаторов</title>
+<style>body{margin:0;background:#061419;color:#eaf1ee;font:16px system-ui}button,select{font:inherit;padding:12px;background:#203c47;color:inherit;border:1px solid #81a2b1;border-radius:8px}iframe{width:390px;height:844px;border:1px solid #67828b;display:block;margin:20px auto}#controls{display:flex;gap:12px;justify-content:center;padding:12px}canvas{display:block;margin:auto;max-width:100%}#status{max-width:390px;margin:10px auto}</style>
+<div id="controls"></div><div id="stage"></div><output id="status"></output>
+<script type="module">
+if(location.hostname!=='terminal.local')throw Error('Local QA only')
+crypto.randomUUID??=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+const view=new URLSearchParams(location.search).get('view')
+if(!view){document.querySelector('#controls').innerHTML='<button id="chat">Чат · 390 px</button><button id="intel">Индикаторы · 390 px</button>';const frame=document.createElement('iframe');frame.title='Мобильный экран';frame.src='?view=chat';document.querySelector('#stage').append(frame);document.querySelector('#chat').onclick=()=>frame.src='?view=chat';document.querySelector('#intel').onclick=()=>frame.src='?view=intel'}
+else if(view==='chat'){
+const [{auth},{emptyBriefing},{openBrigadeMessenger},{buildEnemyBattleReport}]=await Promise.all([import('/src/firebase/config.ts'),import('/src/game/brigade/briefing.ts'),import('/src/ui/brigadeMessenger.ts'),import('/src/game/enemy/battle-report.ts')])
+auth.currentUser={uid:'v55-local-fixture',getIdToken:async()=>'local-fixture'}
+const profile=emptyBriefing(),memory={revision:1,mode:'brigade',faction:'friendly',officers:{},studiedLessons:[]}
+const report=buildEnemyBattleReport({id:'TRAIN-v55-demo',roomCode:'TRAIN-v55-demo',mode:'training',side:'red',mapId:'mining-v1',opponentName:'ИИ',difficulty:'exam',outcome:'victory',reason:'captured',ownLosses:12,enemyLosses:35,finishedAt:Date.now(),durationSeconds:90,replayAvailable:false},null)
+report.insights=[{id:'flank-20',seconds:20,sector:0,title:'Обход левого фланга · B14',observation:'Игрок отвёл часть группы в обход центральной позиции. Противник не успел закрыть путь к тылу.',recommendation:'Перед обходом проверить прикрытие своей артиллерии.',severity:'info',role:'battalion'}]
+const brigade={...report,id:'brigade-v55-demo',battleMode:'brigade',count:9,title:'ПОРАЖЕНИЕ',conclusion:'В этом бою резерв прибыл после прорыва.',finishedAt:Date.now()-1000000}
+const reports=[report,brigade],messages=[],originalFetch=fetch.bind(window)
+window.fetch=async(url,init)=>{
+ if(!String(url).startsWith('/api/brigade/'))return originalFetch(url,init)
+ const u=new URL(url,location.href),body=init?.body?JSON.parse(init.body):null
+ if(u.pathname.endsWith('/briefing'))return Response.json({profile,version:0,memory})
+ if(u.pathname.endsWith('/enemy-reports'))return Response.json({reports:[],experienceIds:[report.id]})
+ if(u.pathname.endsWith('/reports')){
+  if(body?.note){const note={id:crypto.randomUUID(),text:body.note,at:Date.now(),source:'studied:'+body.thread};report.notes.push(note);return Response.json({notes:report.notes})}
+  if(body)return Response.json({saved:true})
+  return Response.json(u.searchParams.get('id')?{report:reports.find(r=>r.id===u.searchParams.get('id'))}:{reports,experienceIds:[brigade.id]})
+ }
+ if(u.pathname.endsWith('/advisor')){
+  if(!body)return Response.json({available:true})
+  if(body.reportId!==report.id)throw Error('Selected report missing from request')
+  const at=Date.now(),reply={id:crypto.randomUUID(),role:'assistant',officer:body.thread==='8'?'Север':'Верес',text:'Верес: в вашем бою обход сработал, потому что противник оставил фланг открытым. Сначала проверим прикрытие своей артиллерии. Координаты B14 относятся к шахтной окраине; для нашего района маршрут выбираем заново.',at,reportId:report.id},user={id:body.archive.requestId,role:'user',text:body.text,at,report,reportId:report.id,replyTo:body.replyTo};messages.push(user,reply)
+  return Response.json({profile:{...profile,memory},version:0,report,replies:[reply],accepted:[],archive:{session:body.archive.session,messages:[user,reply]}})
+ }
+ throw Error('Unexpected fixture request: '+u.pathname)
+}
+openBrigadeMessenger({thread:'8'})
+}
+else{
+ const [{createBrigade},{drawWorldTerrain},{frontGeometry},{reserveIntel,drawReserveIntel}]=await Promise.all([import('/src/game/brigade/model.ts'),import('/src/game/brigade/world-texture.ts'),import('/src/game/brigade/front.ts'),import('/src/game/brigade/reserve-intel.ts')])
+ document.querySelector('#controls').innerHTML='<select aria-label="Районов обороны"><option>9</option><option>7</option><option>5</option><option>3</option></select><button id="pause">Остановить колонну</button>'
+ const canvas=document.createElement('canvas');canvas.width=780;canvas.height=1400;canvas.style.width='390px';canvas.style.height='700px';document.querySelector('#stage').append(canvas)
+ let s,start=performance.now(),paused=false;const init=()=>{const count=Number(document.querySelector('select').value),offset=(9-count)/2;s=createBrigade({count,seed:55,difficulty:'basic',officers:'ai'});s.reserve.red.fill(0);s.reserve.red[1]=120;s.convoys=[{id:1,side:'red',from:0,to:count-1,amount:300,kind:'rear',elapsed:0,duration:count*5,route:[{x:1.25,y:(offset+.5)/9},{x:1.25,y:(offset+count-.5)/9}]}];start=performance.now()};init();document.querySelector('select').onchange=init;document.querySelector('#pause').onclick=()=>{paused=!paused;s.convoys[0].paused=paused;document.querySelector('#pause').textContent=paused?'Продолжить движение':'Остановить колонну'}
+ let prior=performance.now();function draw(now){const dt=(now-prior)/1000;prior=now;if(!paused)s.convoys[0].elapsed=(s.convoys[0].elapsed+dt)%s.convoys[0].duration;const c=canvas.getContext('2d'),n=s.config.count;c.setTransform(2,0,0,2,0,0);drawWorldTerrain(c,390,700,n,'blue');const g=frontGeometry(n,390,700,'blue'),rh=g.height/n;c.strokeStyle='#b6ddeca0';c.fillStyle='#fff';c.font='bold 16px system-ui';for(let i=0;i<n;i++){c.strokeRect(g.left,g.top+i*rh,g.right-g.left,rh);c.fillText(String(i+1+(9-n)/2).padStart(2,'0'),g.right-25,g.top+(i+1)*rh-8);reserveIntel(s,i,'blue').forEach((v,k)=>drawReserveIntel(c,g.right-18-k*34,g.top+(i+.36)*rh,v.stage,v.amount,now/1000))}requestAnimationFrame(draw)}requestAnimationFrame(draw)
+}
+</script></html>
