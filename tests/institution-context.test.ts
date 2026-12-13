@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {institutionReportEvidence,institutionContext} from '../server/institution-context.mjs'
 import {institutionalDialogue} from '../server/institutional-dialogue.mjs'
-import {aiEvidence} from '../server/ai-router.mjs'
+import {aiEvidence} from '../server/ai-router'
 
 const size=(value:any)=>Buffer.byteLength(JSON.stringify(value))
 function report(id='brigade-single'){
@@ -38,16 +38,16 @@ test('one deeply nested brigade report keeps its outcome, linked counterevidence
  assert.equal(JSON.stringify(original),raw)
  assert.deepEqual(institutionReportEvidence(compact),compact,'already-budgeted linked evidence must not be sampled again')
 })
-test('staff sends four large reports and long Cyrillic history without the request-size rejection',async()=>{
+test('battle review sends four large reports and long Cyrillic history without the request-size rejection',async()=>{
  const f=mock(),reports=Array.from({length:4},(_,i)=>report('report-'+i)),history=Array.from({length:20},()=>({role:'user',text:'Поясни последствия приказа. '.repeat(160)}))
- await institutionalDialogue({...f,uid:'owner',institution:'staff',text:'Почему комбат не увёл обнаруженную артиллерию?',history,context:{reports,attachedReportId:null},now:1800000000000})
+ await institutionalDialogue({...f,uid:'owner',institution:'academy',text:'Почему комбат не увёл обнаруженную артиллерию?',history,context:{reports,attachedReportId:null},now:1800000000000})
  assert.equal(f.calls.length,1)
  const request=f.calls[0]
  assert.ok(size({input:request.input,schema:request.text.format.schema})+1024<220000)
  const material=request.input[1].content,context=JSON.parse(material.slice(material.indexOf('{')))
  assert.deepEqual(context.reports.map((value:any)=>value.id),reports.map(value=>value.id))
  assert.ok(context.reports.every((value:any)=>value.strengthTimeline.samples.some((sample:number[])=>sample[0]===445)))
- assert.match(request.input[0].content,/Ты отвечаешь за разбор боевых отчётов/)
+ assert.match(request.input[0].content,/Раздел «Разбор боя»: ты разбираешь боевые отчёты/)
  assert.match(request.input[0].content,/Вы потерпели поражение потому что/)
 })
 test('service context keeps collected explanations, reconstruction provenance and reasoned disposition',()=>{

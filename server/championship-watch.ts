@@ -109,7 +109,7 @@ export async function watchChampionship(db:any,uid:string,state:AcademyState,now
  const registeredLive=new Set(knownLive.map((row:any)=>row.id)),pageLive=live.filter(row=>!registeredLive.has(row.id)).slice(0,8)
  const addressed={tournaments:pageLive.map(({season,bout})=>({...season,results:[bout]}))}
  await hydrateTournamentEvidence(db,uid,addressed)
- await register(db,uid,addressed.tournaments.flatMap(season=>season.results.map(b=>source(season.id,b)).filter((s):s is MatchSource=>!!s)))
+ await register(db,uid,addressed.tournaments.flatMap(season=>season.results.map((b:any)=>source(season.id,b)).filter((s:any):s is MatchSource=>!!s)))
  // Also discover seasons archived before the tactical review queue existed.
  // Import a bounded page and mark a snapshot only after every eligible bout
  // has been registered. Immutable source records keep their original identity.
@@ -122,7 +122,7 @@ export async function watchChampionship(db:any,uid:string,state:AcademyState,now
   const missing=bouts.filter((b:any)=>!registered.has(season.id+':'+b.fixture.index)),page=missing.slice(0,8)
   if(page.length){
    const hydrated=await hydrateTournamentEvidence(db,uid,{tournaments:[{...season,results:page}]})
-   await register(db,uid,hydrated.tournaments![0].results.map(b=>source(season.id,b)).filter((s):s is MatchSource=>!!s))
+   await register(db,uid,hydrated.tournaments![0].results.map((b:any)=>source(season.id,b)).filter((s:any):s is MatchSource=>!!s))
   }
   if(page.length===missing.length)await db.prepare("INSERT OR IGNORE INTO academy_history(uid,kind,id,payload,created_at,archived_at) VALUES(?,'championship-indexed-season',?,'{}',?,?)").bind(uid,archive.id,now,now).run()
   }catch(error){

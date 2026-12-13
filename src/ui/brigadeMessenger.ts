@@ -1,7 +1,7 @@
 import { localeTag,t } from '../i18n'
 import {ChatReportContexts} from './chatReportContext'
 import {paintContactUnread} from './unreadBadge'
-import {INBOX_COUNTS,messengerUnread} from './messengerUnread'
+import {INBOX_COUNTS,messengerUnread,institutionUnread} from './messengerUnread'
 import {markConversationRead} from './inboxState'
 import {doctrineFields,formatDoctrineValue} from '../../shared/commander-settings.mjs'
 import {bindMessengerViewport} from './messengerViewport'
@@ -86,7 +86,8 @@ export function openBrigadeMessenger(options:Options={}):()=>void{
  function showList():void{
   mapCleanup();viewToken++
   const contacts=[
-   ...(['staff','academy','service'] as Institution[]).map(role=>({id:`institution:${role}`,at:contactActivity[`institution:${role}`]??0,html:`<button data-institution="${role}" data-inbox-contact="institution:${role}"><span class="br-ms-role-avatar" aria-hidden="true">${institutionPortrait(role)}</span><span><b>${esc(INSTITUTION_CONTACTS[role].title)}</b><small data-inbox-preview${institutionPreview[role]?institutionPreviewGenerated[role]?' data-i18n-system':' data-no-translate':''}>${esc(institutionPreview[role]??INSTITUTION_CONTACTS[role].subtitle)}</small></span><time data-inbox-time></time></button>`})),
+   // One institution contact; retired services are read-only archives inside it.
+   ...(['academy'] as Institution[]).map(role=>({id:`institution:${role}`,at:contactActivity[`institution:${role}`]??0,html:`<button data-institution="${role}" data-inbox-contact="institution:${role}"><span class="br-ms-role-avatar" aria-hidden="true">${institutionPortrait(role)}</span><span><b>${esc(INSTITUTION_CONTACTS[role].title)}</b><small data-inbox-preview${institutionPreview[role]?institutionPreviewGenerated[role]?' data-i18n-system':' data-no-translate':''}>${esc(institutionPreview[role]??INSTITUTION_CONTACTS[role].subtitle)}</small></span><time data-inbox-time></time></button>`})),
    {id:'brigade:group',at:contactActivity['brigade:group']??0,html:`<button data-thread="group" data-inbox-contact="brigade:group" ${profile?'':'disabled'}><span class="br-ms-group-avatar">ШБ</span><span><b>Руководство бригады</b><small>Общий чат · 9 комбатов</small><small data-session-summary="brigade:group">Загрузка архива…</small></span><time data-inbox-time></time></button>`},
    ...OFFICERS.map((_,i)=>({id:`brigade:${i}`,at:contactActivity[`brigade:${i}`]??0,html:`<button data-thread="${i}" data-inbox-contact="brigade:${i}" ${profile?'':'disabled'}><img class="br-ms-avatar" src="${avatar(i)}" alt=""><span><b>${esc(name(i))}</b><small>Комбат · РО ${String(i+1).padStart(2,'0')}</small><small data-session-summary="brigade:${i}">Загрузка архива…</small></span><time data-inbox-time></time></button>`})),
    {id:'enemy:',at:contactActivity['enemy:']??0,html:`<button data-enemy data-inbox-contact="enemy:"><span class="br-ms-group-avatar br-ms-enemy-avatar">КВ</span><span><b>Канал связи с врагами</b><small>Комбат и штаб комбрига</small><small data-session-summary="enemy:">Загрузка архива…</small></span><time data-inbox-time></time></button>`},
@@ -133,7 +134,7 @@ export function openBrigadeMessenger(options:Options={}):()=>void{
  function paintUnread():void{
   if(closed)return
   root.querySelectorAll<HTMLElement>('[data-inbox-contact]').forEach(el=>{
-   const key=el.dataset.inboxContact!.replace(/^institution:/,''),n=messengerUnread(key)
+   const key=el.dataset.inboxContact!.replace(/^institution:/,''),n=key==='academy'?institutionUnread():messengerUnread(key)
    paintContactUnread(el,n)
   })
  }

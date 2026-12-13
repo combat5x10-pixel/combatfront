@@ -7,7 +7,7 @@ import {createPlayerLesson,createPlayerChampionship,strongestAcademyCommander,ve
 import {tournamentRulesCompatible} from '../src/game/academy/tournament-compatibility'
 import {enemyDefaults,type EnemyTuning} from '../src/core/enemy-ai'
 import {nextChampionshipAt} from '../src/game/academy/championship'
-const fail=(status:number,message:string):never=>{throw Object.assign(new Error(message),{status})}
+function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status})}
 type Dependencies={read:(db:any,uid:string)=>Promise<AcademyState>;save:(db:any,uid:string,state:AcademyState,now:number)=>Promise<void>;base:(db:any,uid:string)=>Promise<any>;completed:(state:AcademyState,season:any,bout:any,now:number)=>void;archived?:(db:any,uid:string,id:string)=>Promise<AcademyPlayerGame|undefined>}
 async function archivedPlayerGame(db:any,uid:string,id:string):Promise<AcademyPlayerGame|undefined>{
  const row=await db.prepare("SELECT payload FROM academy_history WHERE uid=? AND kind='player-game' AND id=?").bind(uid,id).first()
@@ -83,4 +83,5 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
   if(!saved)fail(503,'Не удалось прочитать подтверждение сохранения. Повторите запрос.')
   return body.action==='player-start'?{game:saved}:playerReceipt(saved!)
  }
+ return undefined
 }

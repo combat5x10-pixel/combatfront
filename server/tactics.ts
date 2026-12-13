@@ -62,8 +62,8 @@ async function queueTacticalDrill(db:any,uid:string,id:string,commander:string,m
  if(!validCommander(commander)||!tacticalDrills.includes(request.kind))return undefined
  const prior=await db.prepare('SELECT payload FROM tactical_journal WHERE uid=? AND id=?').bind(uid,id).first();if(prior)return JSON.parse(prior.payload).training
  const contract=lessonContract(request.kind),{ingestTacticalTrainingRequest}=await import('./academy')
- const training=await ingestTacticalTrainingRequest(db,uid,{id,commander,kind:request.kind,requestedByPlayer,issuer:mode==='brigade'?'staff':'academy',mode,objective:contract.title,requiredAction:contract.instructions,successCriterion:contract.criterion+' '+contract.common+' Улучшение принимается только после парного сравнения и проверки прежних навыков без ухудшения поражений, потерь орудий и сопоставимых потерь войск.',evidenceIds:battleId?[battleId]:[],at:Date.now()})
- await journal(db,uid,id,commander,mode,{kind:'training-assignment',actor:mode==='brigade'?'Глава Генштаба → Академия':'Глава Академии',battleId,training,title:contract.title,text:`${request.reason}\nЗадание: ${contract.instructions}\nПроверка: ${contract.criterion} ${contract.common}\nЗадание передано внутреннему обучению. Действующая тактика сохраняется до подтверждения изменения поведения.`,criterion:contract.criterion})
+ const training=await ingestTacticalTrainingRequest(db,uid,{id,commander,kind:request.kind,requestedByPlayer,issuer:'academy',mode,objective:contract.title,requiredAction:contract.instructions,successCriterion:contract.criterion+' '+contract.common+' Улучшение принимается только после парного сравнения и проверки прежних навыков без ухудшения поражений, потерь орудий и сопоставимых потерь войск.',evidenceIds:battleId?[battleId]:[],at:Date.now()})
+ await journal(db,uid,id,commander,mode,{kind:'training-assignment',actor:'Глава Академии',battleId,training,title:contract.title,text:`${request.reason}\nЗадание: ${contract.instructions}\nПроверка: ${contract.criterion} ${contract.common}\nЗадание передано внутреннему обучению. Действующая тактика сохраняется до подтверждения изменения поведения.`,criterion:contract.criterion})
  return training
 }
 /** The accepted patch and a proposed branch plan are different evidence objects.
@@ -207,7 +207,7 @@ export async function processTacticalReviews(db:any,uid:string,env?:any,deadline
  await backfillDevelopmentHistory(db,uid,Date.now())
  await discoverTacticalReports(db,uid)
  const rows=(await db.prepare("SELECT id,mode,payload FROM tactical_reviews WHERE uid=? AND status IN ('pending','reading') ORDER BY at ASC LIMIT 2").bind(uid).all()).results??[]
- for(const row of rows){if(Date.now()>=deadline-100)break;const account=await db.prepare('SELECT payload FROM academy_accounts WHERE uid=?').bind(uid).first(),preferences=account?JSON.parse(account.payload):null;if(options.requireBackground&&(!preferences?.background||preferences?.institutionPolicies?.academy?.enabled===false))return;if(preferences?.institutionPolicies?.[row.mode==='brigade'?'staff':'academy']?.enabled===false){await db.prepare('UPDATE tactical_reviews SET at=? WHERE uid=? AND id=?').bind(Date.now(),uid,row.id).run();continue}let work=JSON.parse(row.payload),done=false,waiting=false
+ for(const row of rows){if(Date.now()>=deadline-100)break;const account=await db.prepare('SELECT payload FROM academy_accounts WHERE uid=?').bind(uid).first(),preferences=account?JSON.parse(account.payload):null;if(options.requireBackground&&(!preferences?.background||preferences?.institutionPolicies?.academy?.enabled===false))return;if(preferences?.institutionPolicies?.academy?.enabled===false){await db.prepare('UPDATE tactical_reviews SET at=? WHERE uid=? AND id=?').bind(Date.now(),uid,row.id).run();continue}let work=JSON.parse(row.payload),done=false,waiting=false
   // Resolve a single owner-bound generation per batch, including mirrored
   // Firebase/device tapes. Never splice a promoted recording onto an old scan.
   const opened=!work.evidence.visual&&work.evidence.report?.id&&env?.REPLAYS?reviewTape(db,env,uid,work.evidence):undefined
@@ -269,7 +269,7 @@ export async function processTacticalCoaching(db:any,uid:string,env?:any,fetcher
  const owns=async()=>!!await db.prepare("SELECT id FROM tactical_coaching WHERE uid=? AND id=? AND attempts=? AND lease_until=? AND status='running' AND lease_until>?").bind(uid,task.id,attempt,lease,Date.now()).first()
  const canContinue=async()=>{
   const row=await db.prepare('SELECT payload FROM academy_accounts WHERE uid=?').bind(uid).first(),latest=row?JSON.parse(row.payload):{}
-  if(latest.institutionPolicies?.[task.mode==='brigade'?'staff':'academy']?.enabled===false||options.requireBackground&&(!latest.background||latest.institutionPolicies?.academy?.enabled===false)||!await owns())throw Object.assign(new Error('Фоновый разбор приостановлен.'),{status:409,code:'AI_WORK_PAUSED'})
+  if(latest.institutionPolicies?.academy?.enabled===false||options.requireBackground&&(!latest.background||latest.institutionPolicies?.academy?.enabled===false)||!await owns())throw Object.assign(new Error('Фоновый разбор приостановлен.'),{status:409,code:'AI_WORK_PAUSED'})
  }
  const savedJournal=(db:any,uid:string,id:string,commander:string,mode:string,payload:any)=>db.prepare("INSERT OR IGNORE INTO tactical_journal(uid,id,commander,mode,at,payload) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM tactical_coaching WHERE uid=? AND id=? AND attempts=? AND lease_until=? AND status='running' AND lease_until>?)").bind(uid,id,commander,mode,Date.now(),JSON.stringify(payload),uid,task.id,attempt,lease,Date.now())
  const continuation={

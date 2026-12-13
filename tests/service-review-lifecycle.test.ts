@@ -17,7 +17,7 @@ const subject={id:'gun-1',kind:'artillery_loss',title:'Потеря орудия
 const request=()=>new Request('https://game.test/api/brigade/reports',{method:'POST'})
 const list=(db:unknown,uid='owner',body?:unknown)=>handleServiceInvestigations(new Request('https://game.test/api/service-investigations',{method:body?'POST':'GET',headers:{Authorization:'Bearer token'},...(body?{body:JSON.stringify(body)}:{})}),{DB:db},{verifyPlayer:async()=>({uid}),now:()=>5000})
 
-for(const mode of ['training','online','brigade'] as const)test(`${mode}: saving creates a service summons; retry preserves explanation and newer evidence`,async t=>{
+for(const mode of ['training','online','brigade'] as const)test(`${mode}: saving opens no service case; saved dossiers and explanations stay readable and immutable`,async t=>{
  const {sqlite,db}=setup();t.after(()=>sqlite.close())
  const id=mode==='training'?'TRAIN-service-flow':`${mode}-service-flow`
  const battalion=buildEnemyBattleReport({id,roomCode:id,mode:mode==='training'?'training':'online',side:'blue',mapId:'mining-v1',opponentName:'ИИ',outcome:'defeat',reason:'captured',ownLosses:300,enemyLosses:10,finishedAt:1000,durationSeconds:90,replayAvailable:false},null)
@@ -27,15 +27,19 @@ for(const mode of ['training','online','brigade'] as const)test(`${mode}: saving
   ?handleEnemyReports({request:request(),db,uid:'owner',body:{report:payload},url:new URL('https://game.test')})
   :handleBrigadeAdvisor({request:request(),env:{DB:db},uid:'owner',body:{report:payload},code:'reports',url:new URL('https://game.test'),now:2000,context:[]})
  const saved=await upload(report)
- assert.equal(saved.saved,true);assert.equal(saved.serviceReview.created,1)
- const first=await (await list(db)).json();assert.equal(first.cases.length,1)
- const dossier=first.cases[0];assert.equal(dossier.initiator,'service');assert.equal(dossier.status,'awaiting_explanation')
- const explained=await list(db,'owner',{action:'explain',id:dossier.id,version:dossier.version,text:'Выполнял огневую задачу.'})
- assert.equal(explained.status,200)
- const old=mode==='brigade'?{...report,reviewSubjectsRevision:undefined,reviewSubjects:undefined}:{...report,tactical:null}
- const repeated=await upload(old);assert.equal(repeated.serviceReview.created,0)
+ assert.equal(saved.saved,true);assert.equal('serviceReview' in saved,false);assert.equal(saved.serviceReviewPending,undefined)
+ assert.equal(Number((sqlite.prepare('SELECT COUNT(*) AS n FROM service_investigations').get() as any).n),0,'the retired VSP opens no case')
+ assert.equal(Number((sqlite.prepare("SELECT COUNT(*) AS n FROM report_projection_outbox WHERE consumer='service'").get() as any).n),0)
+ // A dossier saved before the merge stays readable; it accepts no new explanation.
+ const caseId=(mode==='brigade'?'brigade':'battalion')+':'+id+':'+subject.id
+ const dossier={id:caseId,battleId:id,mode:mode==='brigade'?'brigade':'battalion',initiator:'service',status:'awaiting_explanation',subject,explanations:[{at:1500,text:'Выполнял огневую задачу.'}]}
+ sqlite.prepare('INSERT INTO service_investigations(uid,id,battle_id,mode,payload,version,updated_at) VALUES(?,?,?,?,?,1,?)').run('owner',caseId,id,dossier.mode,JSON.stringify(dossier),1500)
+ const first=await (await list(db)).json();assert.equal(first.cases.length,1);assert.equal(first.cases[0].explanations[0].text,'Выполнял огневую задачу.')
+ for(const body of [{action:'explain',id:caseId,version:1,text:'Новое пояснение'},{action:'open',mode:dossier.mode,battleId:id,subjectId:subject.id}]){
+  const refused=await list(db,'owner',body);assert.equal(refused.status,410)
+ }
+ const repeated=await upload({...report,title:'Повтор'});assert.equal(repeated.saved,true)
  const after=await (await list(db)).json();assert.equal(after.cases.length,1)
- assert.equal(after.cases[0].explanations[0].text,'Выполнял огневую задачу.');assert.equal(after.cases[0].version,2)
- assert.equal(after.reports[0].reviewReady,true);assert.equal(after.reports[0].subjects.length,1)
+ assert.deepEqual(after.cases[0].explanations,dossier.explanations);assert.equal(after.cases[0].version,1)
  assert.equal((await (await list(db,'another-owner')).json()).cases.length,0)
 })

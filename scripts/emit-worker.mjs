@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { buildSync } from 'esbuild'
+import { buildSync, transformSync } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { extname, join, relative, resolve, sep } from 'node:path'
@@ -9,6 +9,9 @@ const root = resolve(import.meta.dirname, '..')
 // Git may check out CRLF on Windows. Source composition must match imports on
 // either platform; binary assets below are deliberately read unchanged.
 const readSource = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+// Typed server modules are composed as text like their .mjs neighbours. Strip
+// types only (no bundling); import lines stay for the existing rewrites below.
+const readTypedSource = path => transformSync(readSource(path), { loader: 'ts', format: 'esm', target: 'es2022', charset: 'utf8', sourcefile: path }).code
 const dist = join(root, 'dist')
 const portable=process.argv.includes('--portable')
 const firebasePublic=JSON.parse(readFileSync(join(root,'deployment/firebase.public.json'),'utf8'))
@@ -107,16 +110,18 @@ const aiStreamSource=readSource(join(root,'server/ai-stream.mjs'))
 const aiContextSource=readSource(join(root,'server/ai-context.mjs'));
 const staffTacticsSource=readSource(join(root,'shared/staff-tactics.mjs'));
 const staffSelectorSource=readSource(join(root,'server/staff-selector.mjs')).replace(/^import .*;\n/gm,'');
-const withoutAccountBudgetImport=s=>s.replace(/^(?:import|export) .* from '\.\/ai-account-budget\.mjs';\n/gm,'');
-const aiRouterSource=withoutAccountBudgetImport(readSource(join(root,'server/ai-router.mjs'))).replace(/^import .* from '\.\/ai-stream\.mjs';\n/m,'')
+const withoutAccountBudgetImport=s=>s.replace(/^(?:import|export) .* from '\.\/ai-account-budget\.(?:mjs|ts)';\n/gm,'');
+// Every router import (language, stream, account budget) is already in the
+// composed scope; the account budget comes from the AcademyServer bundle.
+const aiRouterSource=readTypedSource(join(root,'server/ai-router.ts')).replace(/^(?:import|export) .* from "[^"]+";\n/gm,'').replace(/^export \{([^}]*)\};\n?/m,(_,names)=>'export {'+names.split(',').map(name=>name.trim()).filter(name=>name&&name!=='withAiAccount').join(',')+'};\n')
 const memorySource=readSource(join(root,'server/commander-memory.mjs')).replace(/^import .* from '\.\.\/shared\/academy-provenance\.mjs';\n/m,'')
-const withoutStreamImport=s=>s.replace(/^import .* from '\.\/commander-report-context\.mjs';\n/m,'').replace(/^import .* from '\.\/academy-battle-archive\.ts';\n/m,'').replace(/^import .* from '\.\/commander-archive-dialogue\.mjs';\n/m,'').replace(/^import .* from '\.\/battle-radio\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-battle\.mjs';\n/m,'').replace(/^import .* from '\.\.\/shared\/commander-settings\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-context\.mjs';\n/m,'').replace(/^import .* from '\.\/staff-selector\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-router\.mjs';\n/m,'').replace(/^import .* from '\.\.\/shared\/operations\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-memory\.mjs';\n/m,'').replace(/^import \{(?:readAIResponse|streamDialogue)\} from '\.\/ai-stream\.mjs';\n/m,'')
+const withoutStreamImport=s=>s.replace(/^import .* from '\.\/commander-report-context\.mjs';\n/m,'').replace(/^import .* from '\.\/academy-battle-archive\.ts';\n/m,'').replace(/^import .* from '\.\/commander-archive-dialogue\.mjs';\n/m,'').replace(/^import .* from '\.\/battle-radio\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-battle\.mjs';\n/m,'').replace(/^import .* from '\.\.\/shared\/commander-settings\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-context\.mjs';\n/m,'').replace(/^import .* from '\.\/staff-selector\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-router\.(?:mjs|ts)';\n/m,'').replace(/^import .* from '\.\.\/shared\/operations\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-memory\.mjs';\n/m,'').replace(/^import \{(?:readAIResponse|streamDialogue)\} from '\.\/ai-stream\.mjs';\n/m,'')
 const enemyReportsSource=readSource(join(root,'server/enemy-reports.mjs'))
 const enemySource=readSource(join(root,'server/enemy-advisor.mjs')).replace(/^import \{enemySelectedReport\}.*;$/m,'').replace(/^import enemyPresets .*;$/m,`const enemyPresets=${readFileSync(join(root,'src/core/enemy-presets.json'),'utf8')};`)
 const archiveSource=readSource(join(root,'server/messenger-archive.mjs')).replace(/^import .* from '\.\/academy-storage-recovery\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-report-context\.mjs';\n/m,'').replace(/^import .* from '\.\/messenger-unread\.mjs';\n/m,'')
 const advisorSource=readSource(join(root,'server/brigade-advisor.mjs')).replace(/^import \{validStaffBattalionReport\}.*;$/m,'')
 const advisorContext=readFileSync(join(root,'server/advisor-context.json'),'utf8')
-const accessSource = readSource(join(root, 'server/access.mjs')).replace(/^import firebasePublic .*?;$/m,`const firebasePublic = ${JSON.stringify(firebasePublic)};`)
+const accessSource = readTypedSource(join(root, 'server/access.ts')).replace(/^import firebasePublic .*?;$/m,`const firebasePublic = ${JSON.stringify(firebasePublic)};`)
 const brigadeSnapshotSource=buildSync({entryPoints:[join(root,'src/game/brigade/snapshot.ts')],bundle:true,write:false,format:'iife',globalName:'BrigadeSnapshot',platform:'browser',target:'es2022'}).outputFiles[0].text;
 const brigadeSource = withoutAccountBudgetImport(readSource(join(root, 'server/brigade.mjs'))).replace(/^import .* from '\.\/academy-storage-recovery\.mjs';\n/m,'').replace(/^import .* from '\.\/network-timing\.mjs';\n/m,'').replace("import {compactBrigadeSnapshot,restoreBrigadeSnapshot} from '../src/game/brigade/snapshot';",'const {compactBrigadeSnapshot,restoreBrigadeSnapshot}=BrigadeSnapshot;')
 // Keep module-private helper names scoped when composing the single-file Worker.
@@ -156,7 +161,7 @@ const admissionSource=scopedSource('server/admission.mjs',['handleAdmissionReque
 const brigadeArtillerySource=scopedSource('shared/brigade-artillery.mjs',['validBrigadeArtilleryState','validBrigadeArtilleryEvent']);
 // Bundle the complete investigation workflow so new domain transitions and
 // evidence helpers cannot silently disappear from the emitted Worker.
-const serviceSource=buildSync({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text+'\nconst {handleServiceInvestigations,syncServiceInvestigations,maintainServiceReadModels}=ServiceServer;';
+const serviceSource=buildSync({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text+'\nconst {handleServiceInvestigations}=ServiceServer;';
 const assetLoaders='{'+Object.entries(files).map(([path,name])=>JSON.stringify(path)+':()=>import('+JSON.stringify('./assets/'+name)+')').join(',')+'}'
 const withoutRegistryImport=s=>withoutStreamImport(s).replace(/^import .* from '\.\/(?:player-registry|service-investigations)\.mjs';\n/gm,'');
 const academySource=buildSync({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;

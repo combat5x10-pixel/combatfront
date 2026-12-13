@@ -15,7 +15,9 @@ const job=(id:string,commander:any,lessonId:string,state='pending')=>({id,comman
 const verification=(accepted:boolean,rulesVersion=ACADEMY_RULES)=>({defenseRules:2,accepted,rulesVersion,reason:accepted?'Новые условия пройдены':'Орудие потеряно чаще',pairs:20}) as any
 
 test('explicit group orders cover all eighteen, named groups, factions and multiple executable skills',()=>{
- const all=parseInstitutionProgram(instruction,'staff')!
+ // Retired services cannot dispatch programs; the Academy is the only issuer.
+ for(const role of ['staff','service'])assert.equal(parseInstitutionProgram(instruction,role as any),undefined)
+ const all=parseInstitutionProgram(instruction,'academy')!
  assert.equal(all.scope,'all');assert.deepEqual(all.commanders,COMMANDERS.map(c=>c.id));assert.deepEqual(all.kinds,['rear']);assert.equal(all.recommendOpponent,true)
  assert.deepEqual(parseInstitutionProgram('Соколу и Лису отработать артиллерию и прикрытие флангов','academy')?.commanders,['friendly:1','friendly:2'])
  assert.deepEqual(parseInstitutionProgram('Соколу и Лису отработать артиллерию и прикрытие флангов','academy')?.kinds,['rear','flank'])
@@ -40,9 +42,9 @@ test('mentions, negation, hypothetical questions and absent audiences do not sil
 })
 
 test('a clear group command works without a model, key, budget charge or fabricated execution',async()=>{
- const reply=await institutionalDialogue({env:{},uid:'owner',institution:'service',text:instruction,fetcher:()=>{throw new Error('model must not be called')}})
+ const reply=await institutionalDialogue({env:{},uid:'owner',institution:'academy',text:instruction,fetcher:()=>{throw new Error('model must not be called')}})
  assert.equal(reply.proposedAction.type,'program');assert.equal(reply.proposedAction.program.commanders.length,18)
- assert.match(reply.text,/Передаю на сохранение/);assert.match(reply.text,/ВСП передаёт условия Академии/)
+ assert.match(reply.text,/Передаю на сохранение/)
  assert.doesNotMatch(reply.text,/уже (?:обучены|изменены)|проверка завершена/)
 })
 
@@ -143,13 +145,13 @@ test('a compact receipt preserves a rejected result after checkpoint archival wi
 import {tacticalChatIntent} from '../src/game/academy/programs'
 test('plain training imperatives create bounded programs and discussions cannot authorize plan changes',()=>{
  for(const text of ['Тренируй Вектора в разведке','Натренируйте Вектора вести разведку','Обучай Вектора разведке','Отрабатывай разведку у Вектора']){
-  const intent=parseInstitutionProgram(text,'staff')
+  const intent=parseInstitutionProgram(text,'academy')
   assert.deepEqual(intent?.commanders,['friendly:7'],text)
   assert.deepEqual(intent?.kinds,['recon'],text)
  }
  for(const text of ['Можно ли применить тактику Вектора?', 'Как назначить тактику Вектора', 'Не протестируй тактику Вектора', 'How do I assign this tactic?', 'Не тренируй Вектора в разведке', 'Только объясни, как проверить тактику', 'Do not test this plan','Не треба перевіряти схему']){
   assert.equal(tacticalChatIntent(text),undefined,text)
-  assert.equal(parseInstitutionProgram(text,'staff'),undefined,text)
+  assert.equal(parseInstitutionProgram(text,'academy'),undefined,text)
  }
  assert.equal(tacticalChatIntent('Примени после успешной проверки'),'test')
  assert.equal(tacticalChatIntent('Примени тактику Вектора'),'assign')

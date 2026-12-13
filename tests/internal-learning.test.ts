@@ -26,7 +26,7 @@ function database(){
  const read=async():Promise<any>=>(await readAcademyState(db,UID))??emptyAcademy()
  return {db,sql,read}
 }
-const drill={id:'review:rear:commander-4',commander:'enemy:4' as const,kind:'rear' as const,issuer:'staff' as const,objective:'Перехватить обнаруженный прорыв в тыл',requiredAction:'Вернуть достаточную группу к путям подхода к орудию.',successCriterion:'Улучшить перехват без роста поражений и потерь орудий на парных контролях.',evidenceIds:['report:rear:4'],at:NOW,mode:'brigade' as const}
+const drill={id:'review:rear:commander-4',commander:'enemy:4' as const,kind:'rear' as const,issuer:'academy' as const,objective:'Перехватить обнаруженный прорыв в тыл',requiredAction:'Вернуть достаточную группу к путям подхода к орудию.',successCriterion:'Улучшить перехват без роста поражений и потерь орудий на парных контролях.',evidenceIds:['report:rear:4'],at:NOW,mode:'brigade' as const}
 
 test('internal learning remains active with retired lesson UI and composes each mode with its exact learned proof',()=>{
  assert.equal(INTERNAL_LEARNING_ENABLED,true);assert.equal(LESSONS_ENABLED,false)

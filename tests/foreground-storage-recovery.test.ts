@@ -43,7 +43,7 @@ test('a 5MB report survives full D1 recovery and exact readback on the first for
   const row:any=f.sqlite.prepare('SELECT payload FROM brigade_reports WHERE uid=? AND id=?').get('owner',report.id)
   assert.deepEqual(await decodeStoredReport(row.payload),JSON.parse(JSON.stringify({...saved.report,notes:undefined})))
   assert.ok(f.objects.size>0);assert.ok(Buffer.byteLength(row.payload)<1_800_000)
-  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM report_projection_outbox WHERE uid=? AND report_id=?').get('owner',report.id)?.n,3)
+  assert.equal(f.sqlite.prepare('SELECT count(*) AS n FROM report_projection_outbox WHERE uid=? AND report_id=?').get('owner',report.id)?.n,2) // memory + registry; the retired Military Police consumer is no longer queued
  }finally{f.sqlite.close()}
 })
 

@@ -1,4 +1,4 @@
-import {verifyPlayer} from './access.mjs'
+import {verifyPlayer} from './access'
 import {MAX_WORKSHOP_PROJECT_BYTES,validateWorkshopProject,type WorkshopProjectPackage} from '../shared/workshop-project'
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i

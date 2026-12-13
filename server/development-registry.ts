@@ -1,13 +1,13 @@
 import {executionReasons,tacticalExecutionCheck,type ExecutionCheck} from '../src/game/academy/execution-check'
-import {ACADEMY_RULES,ACADEMY_DIFFICULTY,currentBehavior,tuningFingerprint,validCommander,type AcademyState,type AcademyLesson,type AcademyJob,type Institution} from '../src/game/academy/domain'
+import {ACADEMY_RULES,ACADEMY_DIFFICULTY,currentBehavior,tuningFingerprint,validCommander,type AcademyState,type AcademyLesson,type AcademyJob,type StoredInstitution} from '../src/game/academy/domain'
 
 export type DevelopmentReportSource='reports'|'enemy-reports'|'championship'
 export function developmentReportSource(value:unknown):DevelopmentReportSource|undefined{return value==='reports'||value==='enemy-reports'||value==='championship'?value:undefined}
 export type DevelopmentStatus='created'|'analyzing'|'testing'|'verified'|'applied'|'observed'|'completed'|'rejected'|'blocked'|'cancelled'
 export interface DevelopmentTask {
  executionCheck?:ExecutionCheck;
- taskId:string;sourceInstitution:Institution;sourceMatchId:string|null;sourceReplayRef:string|null;sourceMode:'battalion'|'brigade'|null;sourceReportSource?:DevelopmentReportSource;
- commanderId:string;problemType:string;evidenceRefs:string[];proposedChange:unknown;status:DevelopmentStatus;assignedInstitution:Institution;
+ taskId:string;sourceInstitution:StoredInstitution;sourceMatchId:string|null;sourceReplayRef:string|null;sourceMode:'battalion'|'brigade'|null;sourceReportSource?:DevelopmentReportSource;
+ commanderId:string;problemType:string;evidenceRefs:string[];proposedChange:unknown;status:DevelopmentStatus;assignedInstitution:StoredInstitution;
  createdAt:number;updatedAt:number;blockReason:string|null;candidateVersionId:string|null;verificationResult:{defenseRules?:0|1|2;accepted:boolean;pairs:number;reason:string;rulesVersion:string}|null;
  appliedVersionId:string|null;objective:string;requiredAction:string;successCriterion:string;attempts:number;revision:number;
  sourceLessonId:string;baselineVersionId:string|null;engineVersion:string;observation?:{matchId:string;replayRef:string;reportSource?:DevelopmentReportSource;sector?:number;eventId:string;at:number;versionId:string;tactic?:{version:number;branch:string;seconds:number;action:unknown}};

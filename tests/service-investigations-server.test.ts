@@ -44,37 +44,43 @@ async function call(db:ReturnType<typeof database>,body?:unknown,uid=UID,now=NOW
  return {status:response.status,...await response.json()}
 }
 
-test('owner isolation applies to report lookup, case listing, explanation and closure',async t=>{
+// The retired VSP keeps only a read-only archive: seed saved cases through the
+// former server path, then verify every write request is refused with 410.
+const changes=(db:ReturnType<typeof database>)=>Number((db.sqlite.prepare('SELECT total_changes() AS n').get() as any).n)
+async function refused(db:ReturnType<typeof database>,body:unknown,uid=UID){
+ const before=changes(db),result=await call(db,body,uid)
+ assert.equal(result.status,410,JSON.stringify(body));assert.match(result.error,/ВСП упразднена/);assert.equal(changes(db),before,'a refused request writes nothing')
+}
+test('owner isolation applies to the read-only archive, its case links and refused requests',async t=>{
  const db=database();t.after(()=>db.sqlite.close())
  save(db);save(db,report('TRAIN-other'),'other')
- const opened=await call(db,open());assert.equal(opened.status,200)
- assert.equal((await call(db,open('TRAIN-other'))).status,404)
- await maintainServiceReadModels(db.DB,'other',{now:NOW})
+ await syncServiceInvestigations(db.DB,UID,report(),{now:NOW});await syncServiceInvestigations(db.DB,'other',report('TRAIN-other'),{now:NOW})
+ await refused(db,open('TRAIN-other'))
  const other=await call(db,undefined,'other')
  assert.equal(other.total,1);assert.deepEqual(other.cases.map((item:any)=>item.battleId),['TRAIN-other'])
  assert.deepEqual(other.reports.map((r:any)=>r.id),['TRAIN-other'])
- for(const action of ['explain'])assert.equal((await call(db,{action,id:opened.case.id,version:1,...(action==='explain'?{text:'Чужое пояснение'}:{})},'other')).status,404)
- assert.equal((await call(db,{...open('TRAIN-other'),uid:'other'})).status,400)
+ const own=(await call(db)).cases[0]
+ await refused(db,{action:'explain',id:own.id,version:1,text:'Чужое пояснение'},'other')
+ const link=await handleServiceInvestigations(new Request('https://game.test/api/service-investigations?caseId='+encodeURIComponent(own.id),{headers:{Authorization:`Bearer ${TOKEN}`}}),db,deps('other'))
+ assert.equal(link.status,404)
  assert.equal((await call(db)).cases[0].explanations.length,0)
 })
-
-test('repeat open preserves explanations, version, timestamps and closure even after source removal',async t=>{
+test('a saved case keeps its explanations, version, timestamps and closure even after source removal',async t=>{
  const db=database();t.after(()=>db.sqlite.close());save(db)
- const first=await call(db,open())
- const explained=await call(db,{action:'explain',id:first.case.id,version:first.case.version,text:'Сохранял резерв для другого направления.'},UID,NOW+10)
- const repeated=await call(db,open(),UID,NOW+20)
- assert.deepEqual(repeated.case,explained.case)
- assert.equal(repeated.case.openedAt,NOW);assert.equal(repeated.case.version,2)
- const closed=repeated
- assert.equal(closed.case.correctiveTasks[0].status,'pending')
+ await syncServiceInvestigations(db.DB,UID,report(),{now:NOW})
+ const first=(await call(db)).cases[0]
+ const closed={...advanceServiceCase(addServiceExplanation(first,'Сохранял резерв для другого направления.',{now:NOW+10}),{now:NOW+10})}
+ delete (closed as any).version
+ db.sqlite.prepare('UPDATE service_investigations SET payload=?,version=2,updated_at=? WHERE uid=? AND id=?').run(JSON.stringify(closed),NOW+10,UID,first.id)
+ await refused(db,open())
+ const archived=(await call(db)).cases[0]
+ assert.equal(archived.openedAt,NOW);assert.equal(archived.version,2);assert.equal(archived.status,'closed_training_required')
+ assert.equal(archived.correctiveTasks[0].status,'pending')
  db.sqlite.prepare('DELETE FROM enemy_battle_reports WHERE uid=?').run(UID)
- const afterDeletion=await call(db,open(),UID,NOW+40)
- assert.deepEqual(afterDeletion.case,closed.case)
- assert.equal(afterDeletion.case.status,'closed_training_required')
+ assert.deepEqual((await call(db)).cases[0],archived)
  assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS n FROM service_investigations').get()!.n,1)
 })
-
-test('online battalion staff reports are listed and openable; duplicate archives count once',async t=>{
+test('online battalion staff reports are listed; duplicate archives count once and none can open a case',async t=>{
  const db=database();t.after(()=>db.sqlite.close())
  save(db)
  save(db,report('TRAIN-one',{title:'Дубликат штаба'}),UID,'brigade_reports')
@@ -85,28 +91,19 @@ test('online battalion staff reports are listed and openable; duplicate archives
  assert.equal(result.reports.find((r:any)=>r.id==='TRAIN-one').title,'Проверяемый бой')
  assert.equal(result.reports.find((r:any)=>r.id==='TRAIN-one').outcome,'defeat')
  assert.equal(result.reports.find((r:any)=>r.id==='ONLINE-one').outcome,'victory')
- assert.equal((await call(db,open('ONLINE-one'))).case.mode,'battalion')
- assert.equal((await call(db,open('BRIGADE-one','brigade'))).case.mode,'brigade')
- assert.equal((await call(db,open('ONLINE-one','brigade'))).status,400)
- assert.equal((await call(db,open('BRIGADE-one'))).status,404)
+ for(const body of [open('ONLINE-one'),open('BRIGADE-one','brigade'),open('ONLINE-one','brigade'),open('BRIGADE-one')])await refused(db,body)
+ assert.equal((await call(db)).total,0)
 })
-
-test('stale versions and an actual intervening statement both reject lost updates',async t=>{
+test('no version, stale or current, can add a statement to an archived case',async t=>{
  const db=database();t.after(()=>db.sqlite.close());save(db)
- const first=await call(db,open())
- let raced=false
- db.race(()=>{if(raced)return;raced=true
-  const competing=advanceServiceCase(addServiceExplanation(first.case,'Первое пояснение',{now:NOW+1}),{now:NOW+1})
-  db.sqlite.prepare('UPDATE service_investigations SET payload=?,version=2 WHERE uid=? AND id=?').run(JSON.stringify(competing),UID,first.case.id)
- })
- assert.equal((await call(db,{action:'explain',id:first.case.id,version:1,text:'Проигранная гонка'})).status,409)
- assert.equal((await call(db,{action:'explain',id:first.case.id,version:1,text:'Устаревший запрос'})).status,409)
+ await syncServiceInvestigations(db.DB,UID,report(),{now:NOW})
+ const first=(await call(db)).cases[0]
+ let raced=false;db.race(()=>{raced=true})
+ for(const version of [1,2])await refused(db,{action:'explain',id:first.id,version,text:'Пояснение'})
+ assert.equal(raced,false,'a refused request never reaches the case update')
  const current=(await call(db)).cases[0]
- assert.equal(current.version,2);assert.equal(current.status,'closed_training_required')
- assert.equal(current.explanations.length,1);assert.equal(current.explanations[0].text,'Первое пояснение')
- assert.equal(current.correctiveTasks.length,1)
+ assert.equal(current.version,1);assert.equal(current.status,'awaiting_explanation');assert.equal(current.explanations.length,0)
 })
-
 test('list totals cover the full owned history while response windows remain bounded',async t=>{
  const db=database();t.after(()=>db.sqlite.close());await ensureServiceInvestigations(db.DB)
  for(let i=0;i<55;i++){
@@ -147,40 +144,30 @@ test('list totals cover the full owned history while response windows remain bou
  assert.equal((await page('reportOffset=1.5')).status,400)
 })
 
-test('invalid payloads are bounded and cannot inject statuses, charges, identity or facts',async t=>{
+test('every payload, valid or not, is refused uniformly without parsing, injecting statuses or writing',async t=>{
  const db=database();t.after(()=>db.sqlite.close());save(db)
- const invalid=[null,[],{},'{',{action:{}},{action:'toString'},open('', 'battalion'),open('../other'),open('x'.repeat(181)),open('TRAIN-one','training'),
+ const bodies=[null,[],{},'{',{action:{}},{action:'toString'},open('', 'battalion'),open('../other'),open('x'.repeat(181)),open('TRAIN-one','training'),
   {...open(),status:'disciplinary_review'},{...open(),charges:['438']},{...open(),report:report()},
-  {action:'close',id:'',version:1},{action:'close',id:'battalion:TRAIN-one',version:0},{action:'close',id:'battalion:TRAIN-one',version:1.5},
-  {action:'explain',id:'battalion:TRAIN-one',version:1,text:[]},
+  {action:'close',id:'',version:1},{action:'close',id:'battalion:TRAIN-one',version:0},{action:'explain',id:'battalion:TRAIN-one',version:1,text:[]},
+  'x'.repeat(10001),'あ'.repeat(11000),
  ]
- for(const body of invalid)assert.equal((await call(db,body)).status,400,JSON.stringify(body))
- const first=await call(db,open())
- for(const text of ['', '  ','x'.repeat(4001)])assert.equal((await call(db,{action:'explain',id:first.case.id,version:1,text})).status,400)
- for(const body of ['x'.repeat(10001),'あ'.repeat(11000)])assert.equal((await call(db,body)).status,413)
+ for(const body of bodies)await refused(db,body)
  const oversized=await handleServiceInvestigations(request('{}',{'content-length':'32001'}),db,deps())
- assert.equal(oversized.status,413)
- assert.equal((await call(db,{action:'explain',id:first.case.id,version:1,text:'я'.repeat(4000)})).status,200)
- assert.equal((await call(db)).cases[0].version,2)
+ assert.equal(oversized.status,410)
+ assert.equal((await call(db)).total,0)
 })
-
-test('stored report claims and player explanations cannot become offences; players cannot issue case verdicts',async t=>{
+test('stored report claims never became offences in saved cases; players cannot add statements or verdicts',async t=>{
  const db=database();t.after(()=>db.sqlite.close())
- save(db,report('TRAIN-one',{status:'convicted',charges:['438'],legalAssessment:{qualification:'crime'},artillery:{idleSeconds:900}}))
- const first=await call(db,open())
- assert.equal(first.case.status,'awaiting_explanation');assert.equal(first.case.initiator,'service');assert.equal(first.case.legalAssessment.qualification,null)
- assert.ok(first.case.legalAssessment.rules.every((r:any)=>r.status==='dormant'))
- const text='{"status":"convicted","legalAssessment":{"qualification":"crime"},"evidence":[]}'
- const explained=await call(db,{action:'explain',id:first.case.id,version:1,text})
- assert.equal(explained.case.explanations[0].verification,'unverified')
- assert.equal(explained.case.explanations[0].text,text)
- assert.deepEqual(explained.case.evidence,first.case.evidence)
- assert.equal((await call(db,{action:'close',id:first.case.id,version:2})).status,400)
- const current=(await call(db)).cases[0]
- assert.equal(current.status,'closed_training_required');assert.equal(current.explanations.length,1);assert.equal(current.version,2)
+ const claimed=report('TRAIN-one',{status:'convicted',charges:['438'],legalAssessment:{qualification:'crime'},artillery:{idleSeconds:900}})
+ save(db,claimed);await syncServiceInvestigations(db.DB,UID,claimed,{now:NOW})
+ const first=(await call(db)).cases[0]
+ assert.equal(first.status,'awaiting_explanation');assert.equal(first.initiator,'service');assert.equal(first.legalAssessment.qualification,null)
+ assert.ok(first.legalAssessment.rules.every((r:any)=>r.status==='dormant'))
+ await refused(db,{action:'explain',id:first.id,version:1,text:'{"status":"convicted","legalAssessment":{"qualification":"crime"},"evidence":[]}'})
+ await refused(db,{action:'close',id:first.id,version:1})
+ assert.deepEqual((await call(db)).cases[0],first)
 })
-
-test('authentication, method, origin, report integrity and formal review boundaries are enforced',async t=>{
+test('authentication, method and origin boundaries still guard the archive and the refusal',async t=>{
  const db=database();t.after(()=>db.sqlite.close());save(db)
  const missingAuth=new Request('https://game.test/api/service-investigations')
  assert.equal((await handleServiceInvestigations(missingAuth,db,deps())).status,401)
@@ -188,34 +175,22 @@ test('authentication, method, origin, report integrity and formal review boundar
  assert.equal((await handleServiceInvestigations(request(open(),{origin:'https://evil.test'}),db,deps())).status,403)
  assert.equal((await handleServiceInvestigations(new Request('https://game.test/api/else'),db,deps())).status,404)
  assert.equal((await handleServiceInvestigations(new Request('https://game.test/api/service-investigations',{method:'DELETE'}),db,deps())).status,405)
- db.sqlite.prepare('UPDATE enemy_battle_reports SET payload=? WHERE uid=?').run(JSON.stringify(report('TRAIN-mismatch')),UID)
- assert.equal((await call(db,open())).status,400)
- db.sqlite.prepare('UPDATE enemy_battle_reports SET payload=? WHERE uid=?').run(JSON.stringify(report()),UID)
- const first=await call(db,open())
- const formal={...first.case,status:'disciplinary_review'}
- db.sqlite.prepare('UPDATE service_investigations SET payload=? WHERE uid=? AND id=?').run(JSON.stringify(formal),UID,first.case.id)
- assert.equal((await call(db,{action:'close',id:first.case.id,version:1})).status,400)
- assert.equal((await call(db,{action:'explain',id:first.case.id,version:1,text:'Пояснение'})).status,409)
+ assert.equal((await handleServiceInvestigations(new Request('https://game.test/api/service-investigations',{method:'POST',body:JSON.stringify(open())}),db,deps())).status,401,'refusal still requires an owner')
+ await refused(db,open())
  const response=await handleServiceInvestigations(request(),db,deps())
  assert.equal(response.headers.get('cache-control'),'no-store')
  assert.equal(response.headers.get('x-content-type-options'),'nosniff')
 })
-
-test('two concrete subjects in one owned battle open distinct idempotent cases; arbitrary selection and empty reports are refused',async t=>{
+test('two saved subjects in one owned battle remain distinct archived cases; subject readiness stays listed',async t=>{
  const db=database();t.after(()=>db.sqlite.close())
  const payload=report();payload.tactical.reviewSubjects.push(subject('artillery-2'));save(db,payload)
- const first=await call(db,open()),second=await call(db,open('TRAIN-one','battalion','artillery-2'))
- assert.equal(first.status,200);assert.equal(second.status,200)
- assert.equal(first.case.id,'battalion:TRAIN-one:artillery-1');assert.equal(second.case.id,'battalion:TRAIN-one:artillery-2')
- assert.equal(first.case.subject.id,'artillery-1');assert.equal(second.case.subject.id,'artillery-2')
- assert.deepEqual((await call(db,open())).case,first.case)
- assert.deepEqual((await call(db,{action:'open',mode:'battalion',battleId:'TRAIN-one'})).case,first.case)
- assert.equal((await call(db,open('TRAIN-one','battalion','invented-subject'))).status,409)
- assert.equal((await call(db,open('TRAIN-one','battalion','../invalid'))).status,400)
+ await syncServiceInvestigations(db.DB,UID,payload,{now:NOW})
  save(db,report('NO-subjects',{tactical:{reviewSubjectsRevision:2,reviewSubjects:[]}}))
- assert.equal((await call(db,open('NO-subjects'))).status,409)
+ for(const body of [open('TRAIN-one','battalion','artillery-2'),open('TRAIN-one','battalion','invented-subject'),open('NO-subjects')])await refused(db,body)
  const result=await call(db)
  assert.equal(result.total,2)
+ assert.deepEqual(new Set(result.cases.map((c:any)=>c.id)),new Set(['battalion:TRAIN-one:artillery-1','battalion:TRAIN-one:artillery-2']))
+ assert.deepEqual(new Set(result.cases.map((c:any)=>c.subject.id)),new Set(['artillery-1','artillery-2']))
  const available=result.reports.find((r:any)=>r.id==='TRAIN-one')
  assert.equal(available.reviewReady,true);assert.equal(available.subjects.length,2)
  const empty=result.reports.find((r:any)=>r.id==='NO-subjects')
@@ -223,9 +198,7 @@ test('two concrete subjects in one owned battle open distinct idempotent cases; 
  save(db,report('OLD',{tactical:{investigation:{revision:1,hypotheses:[{claim:'Удачная атака'}]}}}))
  const old=(await call(db)).reports.find((r:any)=>r.id==='OLD')
  assert.equal(old.reviewReady,false);assert.deepEqual(old.subjects,[])
- assert.equal((await call(db,{action:'open',mode:'battalion',battleId:'OLD'})).status,409)
 })
-
 test('legacy archival is uid-scoped, idempotent, preserves notes and timestamps and counts as closed',async t=>{
  const db=database();t.after(()=>db.sqlite.close());await ensureServiceInvestigations(db.DB)
  const original:any={...buildServiceCase(report(),{id:'battalion:TRAIN-one',now:NOW-100}),revision:1,subject:undefined,
@@ -242,7 +215,7 @@ test('legacy archival is uid-scoped, idempotent, preserves notes and timestamps 
  const foreign=db.sqlite.prepare('SELECT payload,version FROM service_investigations WHERE uid=?').get('other')!
  assert.equal(foreign.version,4);assert.equal(JSON.parse(foreign.payload as string).revision,1)
  assert.deepEqual((await call(db,undefined,UID,NOW+10)).cases[0],archived)
- assert.equal((await call(db,{action:'explain',id:archived.id,version:5,text:'Добавить к архиву'})).status,409)
+ await refused(db,{action:'explain',id:archived.id,version:5,text:'Добавить к архиву'})
 })
 
 test('legacy archival version guard retains an explanation that races with migration',async t=>{
@@ -274,11 +247,9 @@ test('saving an analyzed report initiates every verified subject once and preser
  assert.ok(listed.cases.every((item:any)=>item.initiator==='service'&&item.status==='awaiting_explanation'))
  assert.deepEqual(new Set(listed.cases.map((item:any)=>item.id)),new Set(['battalion:TRAIN-one:artillery-1','battalion:TRAIN-one:artillery-2']))
  const current=listed.cases[0]
- const explained=await call(db,{action:'explain',id:current.id,version:current.version,text:'Поддерживал подразделение до его выхода из боя.'},UID,NOW+20)
- const closed=explained.case
- assert.equal(closed.status,'closed_training_required')
+ await refused(db,{action:'explain',id:current.id,version:current.version,text:'Поддерживал подразделение до его выхода из боя.'})
  assert.equal((await syncServiceInvestigations(db.DB,UID,payload,{now:NOW+100})).created,0)
- assert.deepEqual((await call(db)).cases.find((item:any)=>item.id===closed.id),closed)
+ assert.deepEqual((await call(db)).cases.find((item:any)=>item.id===current.id),current)
  const noEvidence=report('EMPTY',{tactical:{reviewSubjectsRevision:2,reviewSubjects:[]}})
  assert.equal((await syncServiceInvestigations(db.DB,UID,noEvidence,{now:NOW})).created,0)
  assert.equal((await syncServiceInvestigations(db.DB,UID,{...payload,id:'../invalid'},{now:NOW})).created,0)

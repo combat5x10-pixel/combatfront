@@ -1,6 +1,6 @@
 import {auth} from '../../firebase/config'
 import {brigadeApi} from '../brigade/network'
-import type {AcademyState,AcademyOperational,Institution,CommanderId} from './domain'
+import type {AcademyState,AcademyOperational,Institution,StoredInstitution,CommanderId} from './domain'
 import type {TrainingDifficulty} from '../../core/training'
 export interface AcademyResponse {state:AcademyState;operational:AcademyOperational;rulesVersion:string;tacticalPending?:Array<{commander:string;mode:import('../tactics/domain').TacticalMode;count:number}>}
 const key=(uid=auth.currentUser?.uid)=>`combat-academy:${uid??'local'}`
@@ -43,11 +43,11 @@ export function battleAcademy():Promise<AcademyOperational|undefined>{
 }
 export async function academyAction(institution:Institution,action:string,details:{archiveBattle?:import('./archive').AcademyBattleRef;sessionId?:string;lessonEdit?:{title?:string;purpose?:string;instructions?:string};settings?:import('./preferences').InstitutionSettingsChange['settings'];scope?:'current'|'all';commander?:CommanderId;difficulty?:TrainingDifficulty;text?:string;replyToId?:string;kind?:string;lessonId?:string;enabled?:boolean;reportId?:string;reportSource?:'reports'|'enemy-reports'}={},requestId:string=crypto.randomUUID()):Promise<AcademyResponse>{const uid=auth.currentUser?.uid;return cache(await brigadeApi<AcademyResponse>('academy',{institution,action,...details,requestId},action==='chat'?100000:12000),uid)}
 export interface AcademyHistory {entries:Array<{cursor:string;kind:string;id:string;at:number;payload:Record<string,unknown>}>;next:string|null}
-export async function loadAcademyHistory(kind:Institution|'action'|'job',before?:string):Promise<AcademyHistory>{const uid=auth.currentUser?.uid;return sameOwner(await brigadeApi<AcademyHistory>(`academy?history=${kind}${before?`&before=${encodeURIComponent(before)}`:''}&limit=30`),uid)}
+export async function loadAcademyHistory(kind:StoredInstitution|'action'|'job',before?:string):Promise<AcademyHistory>{const uid=auth.currentUser?.uid;return sameOwner(await brigadeApi<AcademyHistory>(`academy?history=${kind}${before?`&before=${encodeURIComponent(before)}`:''}&limit=30`),uid)}
 
 export async function loadAcademyVisual(ref:string,offset=0):Promise<{chunks:Array<{index:number;frames:import('./visual-trace').VisualFrame[];orders:import('./visual-trace').VisualOrder[]}>}>{const uid=auth.currentUser?.uid;return sameOwner(await brigadeApi(`academy?visual=${encodeURIComponent(ref)}&offset=${offset}`),uid)}
 
-export async function loadInstitutionMessage(institution:Institution,id:string):Promise<import('./domain').InstitutionMessage>{const uid=auth.currentUser?.uid;return sameOwner(await brigadeApi(`academy?observe=1&institution=${institution}&message=${encodeURIComponent(id)}`),uid)}
+export async function loadInstitutionMessage(institution:StoredInstitution,id:string):Promise<import('./domain').InstitutionMessage>{const uid=auth.currentUser?.uid;return sameOwner(await brigadeApi(`academy?observe=1&institution=${institution}&message=${encodeURIComponent(id)}`),uid)}
 
 export async function listAcademyArchive(before?:string){
  const uid=auth.currentUser?.uid,params=new URLSearchParams({battleArchive:'1'})

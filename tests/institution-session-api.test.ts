@@ -31,7 +31,8 @@ function fixture() {
 
 test('session API is account-scoped, survives reload, supports resume and retries without extra sessions',async()=>{
  const f=fixture();try{
-  for(const role of ['staff','service','academy']){
+  for(const role of ['staff','service'])await assert.rejects(f.request('owner',now,{institution:role,action:'session-new',requestId:`new-${role}-conversation`}),(e:any)=>e.status===400)
+  for(const role of ['academy']){
    const body={institution:role,action:'session-new',requestId:`new-${role}-conversation`}
    await f.request('owner',now,body)
    await f.request('owner',now+1,body)
@@ -59,7 +60,7 @@ test('retired lesson editing is gated; archived mode preserves idempotent editor
   assert.match(state.chats.academy.at(-1)!.text,/Урок.*обновлён/)
   assert.match(JSON.stringify(calls[0].input),/Разведчик из 1–7/)
   assert.equal(f.read('other').lessonEditions,undefined)
-  const rejected=await f.request('owner',now+4000,{...body,institution:'staff',requestId:'edit-other-service'})
-  assert.equal(rejected.state.actions.at(-1).status,'rejected');assert.equal(f.read().lessonEditions?.['skill-01'].revision,2)
+  await assert.rejects(f.request('owner',now+4000,{...body,institution:'staff',requestId:'edit-other-service'}),(e:any)=>e.status===400)
+  assert.equal(f.read().lessonEditions?.['skill-01'].revision,2)
  }finally{f.sql.close()}
 })

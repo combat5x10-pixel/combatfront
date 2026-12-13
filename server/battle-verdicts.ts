@@ -1,4 +1,4 @@
-import {verifyPlayer} from './access.mjs'
+import {verifyPlayer} from './access'
 import {claimBackgroundWork,releaseBackgroundWork,BATTLE_WORK_KIND} from './work-scheduling.mjs'
 import {CONFIRMED_BATTLE_VERDICTS_ONLY} from '../shared/battle-verdict-policy.mjs'
 import firebasePublic from '../deployment/firebase.public.json'
@@ -21,7 +21,8 @@ export const BATTLE_VERDICT_MAX_FROZEN_BYTES=1_500_000
 /** Two full runs: a determinism mismatch fails the verdict and is reported. */
 export const BATTLE_VERDICT_DOUBLE_RUN=true
 const CODE=/^[A-HJ-KM-NP-Z2-9]{4}$/
-type Db={prepare(q:string):{bind(...v:unknown[]):{first():Promise<any>;all():Promise<{results?:any[]}>;run():Promise<{meta?:{changes?:number}}>}};batch(s:unknown[]):Promise<unknown[]>}
+type Stmt={first():Promise<any>;all():Promise<{results?:any[]}>;run():Promise<{meta?:{changes?:number}}>}
+type Db={prepare(q:string):Stmt&{bind(...v:unknown[]):Stmt};batch(s:unknown[]):Promise<unknown[]>}
 type Env={DB?:Db;ACADEMY_GLOBAL_WORK_LIMIT?:string}
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'cache-control':'private, no-store','x-content-type-options':'nosniff'}})
 function fail(status:number,message:string):never{throw Object.assign(Error(message),{status})}

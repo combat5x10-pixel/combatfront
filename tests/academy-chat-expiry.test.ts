@@ -86,16 +86,16 @@ test('authenticated reads reject only expired chat receipts, preserve original m
   } finally { f.sql.close() }
 })
 
-test('expiry retries its CAS while preserving another institution concurrent message', async () => {
+test('expiry retries its CAS while preserving a concurrent message in the same conversation', async () => {
   const f = fixture()
   try {
     await archiveAcademyState(f.db, 'owner', pendingState(), now - 100)
     f.conflictOnce(() => {
-      const newer = f.read(); newer.chats.service.push({ id: 'parallel-message', at: now, role: 'user', text: 'Сообщение другой службы' }); newer.version++
+      const newer = f.read(); newer.chats.academy.push({ id: 'parallel-message', at: now, role: 'user', text: 'Параллельное сообщение' }); newer.version++
       f.sql.prepare('UPDATE academy_accounts SET payload=?,version=version+1 WHERE uid=?').run(JSON.stringify(newer), 'owner')
     })
     await f.request()
-    assert.equal(f.read().actions[0].status, 'rejected'); assert.equal(f.read().chats.service[0].id, 'parallel-message')
+    assert.equal(f.read().actions[0].status, 'rejected'); assert.ok(f.read().chats.academy.some(m => m.id === 'parallel-message'))
     assert.equal(f.read().actions.length, 3)
   } finally { f.sql.close() }
 })

@@ -114,7 +114,8 @@ test('compaction preserves active work, pending dialogue and every identity/poli
  for(const field of ['commanders','lessons','processedBattles'] as const)assert.deepEqual(state[field],original[field])
  assert.equal(activeBehavior(state.commanders['enemy:4'].versions.basic)!.version,1)
  assert.equal(entries.find(e=>e.kind==='action'&&e.id==='action-0')!.payload.type,'rollback')
- assert.equal(state.chats.staff.length,1);assert.equal(state.chats.service.length,0)
+ // A saved archive of a retired service is kept; a missing one is never invented.
+ assert.equal(state.chats.staff.length,1);assert.equal(state.chats.service,undefined)
 })
 
 test('whole finished evaluation corpora are archived, with live trials and recent results retained',()=>{

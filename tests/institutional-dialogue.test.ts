@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {institutionalDialogue} from '../server/institutional-dialogue.mjs'
+import {INSTITUTIONS} from '../src/game/academy/domain'
 function fixture(result:any){
  const calls:any[]=[],writes:any[]=[]
  const env={OPENAI_API_KEY:'mock-key',AI_DAILY_BUDGET_USD:1,DB:{prepare(sql:string){
@@ -9,8 +10,20 @@ function fixture(result:any){
  const fetcher=async(_url:any,init:any)=>{calls.push(JSON.parse(init.body));return Response.json({status:'completed',usage:{input_tokens:120,output_tokens:50},output:[{content:[{type:'output_text',text:JSON.stringify(result)}]}]})}
  return {env,fetcher,calls,writes}
 }
-test('three independent institutional dialogues reuse the bounded router without mutating game policies',async()=>{
- for(const institution of ['staff','service','academy']){
+test('one institution remains and keeps the full union of permitted actions',()=>{
+ assert.deepEqual(Object.keys(INSTITUTIONS),['academy'])
+ for(const action of ['program','review','refer','propose','train','assign','configure','rollback','select','background','benchmark','tournament','edit_lesson','chat'])assert.ok(INSTITUTIONS.academy.allowed.includes(action as any),action)
+ assert.doesNotMatch(INSTITUTIONS.academy.role,/ВСП|Генштаб/)
+})
+test('retired General Staff and VSP make no model call and spend no budget',async()=>{
+ for(const institution of ['staff','service']){
+  const f=fixture({text:'Ответ от имени упразднённой службы.',proposedAction:null})
+  await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution,text:'Почему это произошло?',now:1800000000000}),(e:any)=>e.status===400)
+  assert.equal(f.calls.length,0);assert.equal(f.writes.length,0)
+ }
+})
+test('the Academy dialogue reuses the bounded router without mutating game policies',async()=>{
+ for(const institution of ['academy']){
   const f=fixture({text:'В материале боя B-1 нет события, подтверждающего эту причину.',proposedAction:null})
   const reply=await institutionalDialogue({...f,uid:'owner',institution,text:'Почему это произошло?',history:[{role:'user',text:`history-${institution}`}],context:{id:'B-1',frames:[{secret:'not part of prompt'}],evidenceIds:['e-1']},now:1800000000000})
   assert.match(reply.text,/B-1/);assert.equal(reply.proposedAction,undefined);assert.equal(f.calls.length,1)
@@ -20,10 +33,13 @@ test('three independent institutional dialogues reuse the bounded router without
   assert.ok(f.writes.every(w=>w.sql.includes('ai_daily_budget')||w.sql.includes('brigade_advisor_usage')))
  }
 })
-test('law/order cannot turn a model proposal into a new accusation or behavior edit',async()=>{
- const f=fixture({text:'Предлагаю новое действие.',proposedAction:{type:'propose',commander:'enemy:0',lessonId:null,kind:'rear'}})
- await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution:'service',text:'Исправь командира',now:1800000000000}),(e:any)=>e.status===502)
- const schema=f.calls[0].text.format.schema;assert.deepEqual(schema.properties.proposedAction.anyOf[1].properties.type.enum,['review','refer','assign','configure'])
+test('the Academy proposal schema covers former review, referral and corrective actions without an accusation type',async()=>{
+ const f=fixture({text:'Предлагаю новое действие.',proposedAction:{type:'accuse',commander:'enemy:0',lessonId:null,kind:'rear'}})
+ await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution:'academy',text:'Исправь командира',now:1800000000000}),(e:any)=>e.status===502)
+ const types=f.calls[0].text.format.schema.properties.proposedAction.anyOf[1].properties.type.enum
+ for(const type of ['review','refer','assign','configure','propose'])assert.ok(types.includes(type),type)
+ assert.equal(types.includes('accuse'),false)
+ assert.doesNotMatch(f.calls[0].input[0].content,/Ты руководитель ВСП|Ты начальник Генштаба/)
 })
 test('academy returns only a typed candidate proposal and exact usage, not an accepted lesson',async()=>{
  const f=fixture({text:'Предлагаю проверить защиту тыла.',proposedAction:{type:'propose',commander:'friendly:3',lessonId:null,kind:'rear'}})
@@ -34,7 +50,7 @@ test('academy returns only a typed candidate proposal and exact usage, not an ac
 test('unavailable AI and bad action identity fail without a fabricated response',async()=>{
  const f=fixture({text:'Предложение.',proposedAction:{type:'train',commander:'enemy:99',lessonId:'lesson-1',kind:null}})
  await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution:'academy',text:'Проверь урок',now:1800000000000}),(e:any)=>e.status===502)
- await assert.rejects(()=>institutionalDialogue({...f,env:{...f.env,OPENAI_API_KEY:''},uid:'owner',institution:'staff',text:'Разбор'}),(e:any)=>e.status===503)
+ await assert.rejects(()=>institutionalDialogue({...f,env:{...f.env,OPENAI_API_KEY:''},uid:'owner',institution:'academy',text:'Разбор'}),(e:any)=>e.status===503)
  assert.equal(f.calls.length,1)
 })
 test('academy director owns the championship and can propose its validated runner action',async()=>{
@@ -45,15 +61,15 @@ test('academy director owns the championship and can propose its validated runne
  assert.match(f.calls[0].input[1].content,/nextMatchAt/)
  assert.ok(f.calls[0].text.format.schema.properties.proposedAction.anyOf[1].properties.type.enum.includes('benchmark'))
 })
-test('staff can refer the attached battle without inventing a lesson identity',async()=>{
+test('battle review can refer the attached battle without inventing a lesson identity',async()=>{
  const f=fixture({text:'Передаю материалы прикреплённого боя на проверку.',proposedAction:{type:'refer',commander:null,lessonId:null,kind:null}})
- const reply=await institutionalDialogue({...f,uid:'owner',institution:'staff',text:'Передай этот бой Академии',context:{attachedReportId:'brigade-evidence',reports:[{id:'brigade-evidence'}]},now:1800000000000})
+ const reply=await institutionalDialogue({...f,uid:'owner',institution:'academy',text:'Передай этот бой на отработку',context:{attachedReportId:'brigade-evidence',reports:[{id:'brigade-evidence'}]},now:1800000000000})
  assert.deepEqual(reply.proposedAction,{type:'refer'})
- await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution:'staff',text:'Передай материал',context:{},now:1800000002000}),(error:any)=>error.status===502)
+ await assert.rejects(()=>institutionalDialogue({...f,uid:'owner',institution:'academy',text:'Передай материал',context:{},now:1800000002000}),(error:any)=>error.status===502)
 })
 
- test('staff and service can assign a specific corrective exercise without claiming it already changed behavior',async()=>{
- for(const institution of ['staff','service']){
+ test('the Academy can assign a specific corrective exercise without claiming it already changed behavior',async()=>{
+ for(const institution of ['academy']){
   const f=fixture({text:'Назначаю Лису отработку смены позиции орудия.',proposedAction:{type:'assign',commander:'friendly:2',lessonId:null,kind:'rear'}})
   const result=await institutionalDialogue({...f,uid:'owner',institution,text:'Лису отработать уход орудия',context:{commanders:[{id:'friendly:2'}]},now:1800000000000})
   assert.deepEqual(result.proposedAction,{type:'assign',commander:'friendly:2',kind:'rear'})

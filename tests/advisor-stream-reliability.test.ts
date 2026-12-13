@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readAIResponse} from '../server/ai-stream.mjs'
-import {callGameAI} from '../server/ai-router.mjs'
+import {callGameAI} from '../server/ai-router'
 import {callCommanderArchiveAI} from '../server/commander-archive-dialogue.mjs'
 
 const env={OPENAI_API_KEY:'fixture',DB:{prepare:()=>({bind(){return this},async run(){return {meta:{changes:1}}}})}}

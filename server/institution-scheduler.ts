@@ -94,14 +94,14 @@ export async function verifyInstitutionSchedulerToken(request:Request,env:Enviro
  const keys=await signingKeys(fetcher,now,header.kid),matches=keys.filter(key=>key.kid===header.kid)
  if(matches.length!==1)throw failure(401,'scheduler_identity_required')
  let valid=false
- try{const key=await crypto.subtle.importKey('jwk',matches[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decodeBase64Url(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]))}catch{}
+ try{const key=await crypto.subtle.importKey('jwk',matches[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decodeBase64Url(parts[2]) as BufferSource,new TextEncoder().encode(parts[0]+'.'+parts[1]))}catch{}
  if(!valid)throw failure(401,'scheduler_identity_required')
 }
 
 function snapshot(value:any,at:number){
  const training=value?.training??{},tournament=value?.tournament,diagnostics=value?.workDiagnostics,coaching=value?.coaching
  return {observedAt:at,scope:'account_snapshot',background:value?.background===true,
-  policies:Object.fromEntries(['academy','staff','service'].map(key=>[key,value?.policies?.[key]?.enabled!==false])),
+  policies:{academy:value?.policies?.academy?.enabled!==false},
   training:Object.fromEntries(['pending','running','simulations','completedTrials','dailyUsed','dailyLimit','teachingAvailable'].map(key=>[key,finite(training[key])])),
   tournament:tournament?{id:tournament.id,status:tournament.status,completed:finite(tournament.completed),total:finite(tournament.total),ongoing:tournament.ongoing===true,awaitingPlayer:tournament.awaitingPlayer===true}:null,
   savedVersionsOnly:true,currentBaselineChecked:false,

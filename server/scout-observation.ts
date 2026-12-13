@@ -51,6 +51,7 @@ export function scoutObservationProposal(plan:TacticalPlan,trace:any,work:any,ma
    return {plan:proposal,requestId,commander:plan.commander,mode:plan.mode,expected:plan.mapId==='any'?1:plan.version,...(plan.mapId==='any'?{inheritedBase:{id:plan.id,version:plan.version}}:{}),reportId:matchId,evidence:{matchId,...(developmentReportSource(evidence?.source)?{reportSource:developmentReportSource(evidence?.source)}:{}),replayRef:evidence?.visual?.ref??null,evidenceIds,attribution}}
   }
  }
+ return undefined
 }
 
 export interface OpeningReceipt { commander:string;candidate:string;status:string;reason?:string;evidence?:string[];attribution?:string }

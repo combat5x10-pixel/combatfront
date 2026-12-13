@@ -44,16 +44,18 @@ test('the screenshot order grants tuning authority and stops formal notices with
  }finally{f.sql.close()}
 })
 
-test('mute, work and style are independent, persist for all services and preserve concurrent progress',async()=>{
+test('mute, work and style are independent, persist for the Academy and preserve concurrent progress',async()=>{
  const f=fixture();try{
   await archiveAcademyState(f.db,'owner',emptyAcademy(),now-1)
   f.conflictOnce(()=>{const s=f.read();s.simulations=17;f.sql.prepare('UPDATE academy_accounts SET payload=?,version=version+1 WHERE uid=?').run(JSON.stringify(s),'owner')})
-  await f.request('owner',now,{institution:'staff',action:'chat',requestId:'mute-all-services',text:'Во всех чатах отвечай только на мои вопросы. Работу продолжай.'})
+  await f.request('owner',now,{institution:'academy',action:'chat',requestId:'mute-all-services',text:'Во всех чатах отвечай только на мои вопросы. Работу продолжай.'})
   const state=f.read();assert.equal(state.simulations,17);assert.equal(state.background,true)
-  for(const role of ['academy','staff','service'] as const){assert.equal(institutionPreferences(state,role).notifications,'off');assert.equal(institutionPreferences(state,role).enabled,true)}
-  await f.request('owner',now+2000,{institution:'service',action:'configure',requestId:'configure-style-1',settings:{responseStyle:'detailed',instructions:'Сначала вывод, затем причины.'}})
-  assert.equal(institutionPreferences(f.read(),'service').responseStyle,'detailed');assert.equal(institutionPreferences(f.read(),'staff').responseStyle,'brief')
-  assert.equal(institutionPreferences(f.read(),'service').notifications,'off')
+  assert.equal(institutionPreferences(state,'academy').notifications,'off');assert.equal(institutionPreferences(state,'academy').enabled,true)
+  assert.equal(state.institutionPolicies?.staff,undefined);assert.equal(state.institutionPolicies?.service,undefined)
+  await assert.rejects(f.request('owner',now+1000,{institution:'service',action:'configure',requestId:'configure-retired-1',settings:{responseStyle:'detailed'}}),(e:any)=>e.status===400)
+  await f.request('owner',now+2000,{institution:'academy',action:'configure',requestId:'configure-style-1',settings:{responseStyle:'detailed',instructions:'Сначала вывод, затем причины.'}})
+  assert.equal(institutionPreferences(f.read(),'academy').responseStyle,'detailed')
+  assert.equal(institutionPreferences(f.read(),'academy').notifications,'off')
   await assert.rejects(f.request('owner',now+3000,{institution:'academy',action:'configure',requestId:'invalid-settings',settings:{budget:999999}}), (e:any)=>e.status===400)
  }finally{f.sql.close()}
 })
@@ -74,9 +76,9 @@ test('background output is internal by default, limited important news survive c
   for(let i=0;i<25;i++)recordInstitutionMessage(state,'academy',{id:`failed-${i}`,at:now+i,role:'assistant',text:'Проверка не завершена: Доступный вариант не меняет поведение. Версия поведения не изменена.'})
   const important:InstitutionMessage={id:'accepted-proof',at:now+30,role:'assistant',text:'Лис сохранил артиллерию в контрольных боях. Новый приём применяется.',delivery:{kind:'important',key:'proof:lis:1'}}
   recordInstitutionMessage(state,'academy',important)
-  recordInstitutionMessage(state,'staff',{...important,id:'same-proof-other-service'})
+  recordInstitutionMessage(state,'academy',{...important,id:'same-proof-repeat',at:now+31})
   recordInstitutionMessage(state,'academy',{...important,id:'another-proof',at:now+40,delivery:{kind:'important',key:'proof:other:1'}})
-  assert.deepEqual(visibleInstitutionMessages(state,'academy',state.chats.academy).map(m=>m.id),['accepted-proof']);assert.equal(visibleInstitutionMessages(state,'staff',state.chats.staff).length,0)
+  assert.deepEqual(visibleInstitutionMessages(state,'academy',state.chats.academy).map(m=>m.id),['accepted-proof'])
   for(let i=0;i<40;i++)recordInstitutionMessage(state,'academy',{id:`filler-${i}`,at:now+100+i,role:'user',text:'Вопрос '.repeat(400)})
   await archiveAcademyState(f.db,'owner',state,now+200)
   const saved=f.read();assert.ok(!saved.chats.academy.some(m=>m.id===important.id))
@@ -113,7 +115,7 @@ test('delegation reaches the live enemy policy and can be revoked without rewrit
   await archiveAcademyState(f.db,'owner',s,now)
   profile.academy=await readOperationalAcademy(f.db,'owner');assert.deepEqual(profile.academy.protectedFields!['enemy:4'].exam,[])
   assert.equal(enemyTuning(profile,'brigade','exam',4).recon,70)
-  await f.request('owner',now+1,{institution:'staff',action:'chat',requestId:'revoke-authority',text:'Запрещаю менять мои настройки.'})
+  await f.request('owner',now+1,{institution:'academy',action:'chat',requestId:'revoke-authority',text:'Запрещаю менять мои настройки.'})
   profile.academy=await readOperationalAcademy(f.db,'owner');assert.ok(profile.academy.protectedFields!['enemy:4'].exam!.includes('recon'));assert.equal(enemyTuning(profile,'brigade','exam',4).recon,20)
   await f.request('owner',now+2,{institution:'academy',action:'chat',requestId:'grant-authority-again',text:'Разрешаю менять все настройки.'})
   profile.academy=await readOperationalAcademy(f.db,'owner');assert.equal(enemyTuning(profile,'brigade','exam',4).recon,70)

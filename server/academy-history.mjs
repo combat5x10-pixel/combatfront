@@ -87,6 +87,8 @@ export function prepareAcademyArchive(input) {
   const pendingIds = new Set(state.actions.filter(action => action.status === 'pending').map(action => action.id));
   for (const institution of institutions) {
     const messages = state.chats[institution], retained = new Set();
+    // Retired institutions may have no saved conversation at all.
+    if (!Array.isArray(messages)) continue;
     let used = 2, internalUsed = 0, internalCount = 0, visibleCount = 0;
     // In-flight model calls retain their user text regardless of normal budget.
     for (let i = 0; i < messages.length; i++) if (pendingIds.has(messages[i].actionId) || pendingIds.has(messages[i].id?.replace(/-user$/, ''))) {

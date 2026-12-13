@@ -18,17 +18,21 @@ function fixture(){
  return {sql,db}
 }
 const url=(receipts:any={})=>new URL('https://test.local/?'+new URLSearchParams({inbox:'1',receipts:JSON.stringify(receipts)}))
-test('one unread total includes every visible institution message, including compacted history beyond the 30-message preview',async()=>{
+test('one Academy unread total includes its own and archived General Staff/VSP replies, including compacted history beyond the 30-message preview',async()=>{
  const {sql,db}=fixture();try{
-  const state=emptyAcademy()
-  for(const role of ['academy','staff','service'] as const)for(let i=1;i<=240;i++)recordInstitutionMessage(state,role,{id:`${role}-${i}`,at:INBOX_RESET_AT+i,role:'assistant',text:'Сохранённый ответ',delivery:{kind:'direct'}})
+  const state=emptyAcademy();state.chats.staff=[];state.chats.service=[]
+  // Archives saved before the merge: replies already delivered are never lost from the counter.
+  for(const role of ['staff','service'] as const)for(let i=1;i<=240;i++)state.chats[role]!.push({id:`${role}-${i}`,at:INBOX_RESET_AT+i,role:'assistant',text:'Сохранённый ответ',delivery:{kind:'direct'}})
+  for(const role of ['academy'] as const)for(let i=1;i<=240;i++)recordInstitutionMessage(state,role,{id:`${role}-${i}`,at:INBOX_RESET_AT+i,role:'assistant',text:'Сохранённый ответ',delivery:{kind:'direct'}})
   state.chats.academy.push({id:'internal',at:INBOX_RESET_AT+100,role:'assistant',text:'Промежуточное испытание',delivery:{kind:'internal'}},{id:'outgoing',at:INBOX_RESET_AT+101,role:'user',text:'Вопрос'})
   const stored=await archiveAcademyState(db,'owner',state,200)
   const before=JSON.stringify(stored),response=await institutionInbox(db,'owner',stored,url())
-  assert.equal(response.threads.reduce((n,t)=>n+t.unread,0),720)
+  assert.deepEqual(response.threads.map(t=>t.institution),['academy']);assert.equal(response.threads[0].unread,720)
+  assert.deepEqual(response.threads[0].archive.map(a=>[a.institution,a.unread]),[['staff',240],['service',240]])
   assert.ok(response.threads.every(t=>t.messages.length<=30));assert.ok(stored.chats.academy.length<240,'older messages actually compacted')
   const read=await institutionInbox(db,'owner',stored,url({academy:{at:INBOX_RESET_AT+230,id:'academy-230'},staff:{at:INBOX_RESET_AT+240,id:'staff-240'}}))
-  assert.deepEqual(read.threads.map(t=>[t.institution,t.unread]),[['staff',0],['academy',10],['service',240]])
+  assert.deepEqual(read.threads.map(t=>[t.institution,t.unread]),[['academy',250]])
+  assert.deepEqual(read.threads[0].archive.map(a=>[a.institution,a.unread,a.lastUnread.id]),[['service',240,'service-240']])
   assert.equal(JSON.stringify(stored),before)
   assert.equal((await institutionInbox(db,'other',emptyAcademy(),url())).threads.reduce((n,t)=>n+t.unread,0),0)
  }finally{sql.close()}
@@ -53,7 +57,7 @@ test('each championship match reaches the Academy chat even directly after anoth
  recordInstitutionMessage(state,'academy',{id:'important',at:INBOX_RESET_AT+100,role:'assistant',text:'Освоен урок',delivery:{kind:'important',key:'lesson'}})
  for(let i=0;i<3;i++)for(let retry=0;retry<2;retry++)recordInstitutionMessage(state,'academy',{id:`championship-start:season:${i}`,at:INBOX_RESET_AT+101+i,role:'assistant',text:'Новый матч',delivery:{kind:'event',key:`match:${i}`}})
  assert.equal(visibleInstitutionMessages(state,'academy',state.chats.academy).length,4)
- assert.equal(state.chats.staff.length,0);assert.equal(state.chats.service.length,0)
+ assert.equal(state.chats.staff,undefined);assert.equal(state.chats.service,undefined)
  state.institutionPolicies={academy:{notifications:'off'}}
  recordInstitutionMessage(state,'academy',{id:'muted-event',at:INBOX_RESET_AT+200,role:'assistant',text:'Новый матч',delivery:{kind:'event',key:'muted'}})
  assert.equal(visibleInstitutionMessages(state,'academy',state.chats.academy).length,0,'explicit notification preference is preserved')
@@ -77,7 +81,7 @@ test('global reset excludes all historical active and archived messages for ever
   for(const uid of ['alice','bob']){
    const state=emptyAcademy()
    for(let i=0;i<240;i++)recordInstitutionMessage(state,'academy',{id:`old-${i}`,at:INBOX_RESET_AT-240+i,role:'assistant',text:'Прежняя история',delivery:{kind:'direct'}})
-   state.chats.staff.push({id:'boundary',at:INBOX_RESET_AT,role:'assistant',text:'Граница',delivery:{kind:'direct'}})
+   state.chats.staff=[{id:'boundary',at:INBOX_RESET_AT,role:'assistant',text:'Граница',delivery:{kind:'direct'}}]
    const stored=await archiveAcademyState(db,uid,state,INBOX_RESET_AT)
    for(const receipt of [{},{academy:{at:1,id:'stale'}}])assert.equal((await institutionInbox(db,uid,stored,url(receipt))).threads.reduce((n,t)=>n+t.unread,0),0)
    sql.prepare('INSERT INTO messenger_sessions VALUES(?,?,?,?,?,?)').run(uid,'session-old','brigade:group','История',1,2)

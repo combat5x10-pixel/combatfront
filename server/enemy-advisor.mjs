@@ -7,7 +7,7 @@ import {readCommanderBattles,commanderBattleInstructions,commanderBattleStatus} 
 import {explicitEnemyFields,directArtilleryEarlyMove} from '../shared/commander-settings.mjs';
 import {explicitlyDiscussionOnly} from '../shared/operations.mjs';
 import {rememberBattle,readCommanderMemory,memoryInstructions,rememberedConversation} from './commander-memory.mjs';
-import {callGameAI,aiHistory} from './ai-router.mjs';
+import {callGameAI,aiHistory} from './ai-router.ts';
 import {aiMemory,aiReport,strengthAnalysisInstructions,commanderAIInput} from './ai-context.mjs';
 import {selectStaffPlan} from './staff-selector.mjs';
 import {enemySelectedReport} from './enemy-reports.mjs';

@@ -262,11 +262,11 @@ test('verification freezes and persists its plan before CPU, resumes JSON checkp
 
 test('CAS conflict preserves concurrent institutional messages and counts a finished batch once', async () => {
   const f = database(); let executions = 0
-  f.onUpdate = count => { if (count === 2) f.edit(state => state.chats.staff.push({ id: 'parallel', at: now, role: 'user', text: 'Read my report' })) }
+  f.onUpdate = count => { if (count === 2) f.edit(state => state.chats.academy.push({ id: 'parallel', at: now, role: 'user', text: 'Read my report' })) }
   await runAcademyQueue(f.db, 'owner', now, { advance: cp => { executions++; return simulatedBatch(cp) } })
   const state = f.state()
   assert.equal(executions, 1); assert.equal(state.simulations, 4); assert.equal(state.computeBudget!.used, 4)
-  assert.equal(state.jobs[0].checkpoint!.rows.length, 2); assert.equal(state.chats.staff[0].id, 'parallel')
+  assert.equal(state.jobs[0].checkpoint!.rows.length, 2); assert.ok(state.chats.academy.some(m => m.id === 'parallel'))
 })
 
 test('two simultaneous requests acquire one CAS lease and one compute reservation', async () => {

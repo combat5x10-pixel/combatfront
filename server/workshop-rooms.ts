@@ -1,6 +1,6 @@
 import {enforceAdmission} from './admission.mjs'
 import {measureNetworkRequest} from './network-timing.mjs'
-import {verifyPlayer} from './access.mjs'
+import {verifyPlayer} from './access'
 import {isWorkshopRoomRecipe} from '../src/core/maps/workshopRecipeSchema'
 import {isWorkshopMapId} from '../src/core/maps/types'
 import {FREE_MAPS} from '../src/core/accessPolicy'
@@ -37,7 +37,7 @@ async function readBody(request:Request,max:number){
   if(!reader)return {}
   const chunks:Uint8Array[]=[];let size=0
   try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();fail(413,'Данные слишком велики.')}chunks.push(value)}}finally{reader.releaseLock()}
-  try{return JSON.parse(await new Blob(chunks).text())}catch{fail(400,'Некорректные данные.')}
+  try{return JSON.parse(await new Blob(chunks as BlobPart[]).text())}catch{fail(400,'Некорректные данные.')}
 }
 export async function handleWorkshopRoom(request:Request,env:any,deps:{identify?:(token:string,now:number)=>Promise<string>,now?:()=>number}={}){
  return measureNetworkRequest(env,(measuredEnv:any)=>handleWorkshopRoomInner(request,measuredEnv,deps))

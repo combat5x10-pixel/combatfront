@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {discussTactics} from '../server/tactics-dialogue'
-import {callGameAI} from '../server/ai-router.mjs'
+import {callGameAI} from '../server/ai-router'
 import {defaultTactic} from '../src/game/tactics/domain'
 
 const NOW=Date.UTC(2026,11,13,12)

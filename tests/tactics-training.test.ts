@@ -42,7 +42,7 @@ test('brigade rear breach creates one concrete internal drill; draft cannot repl
  await processTacticalReviews(f.db,'owner');await processTacticalReviews(f.db,'owner')
  const state=JSON.parse((f.sql.prepare('SELECT payload FROM academy_accounts WHERE uid=?').get('owner') as any).payload)
  assert.equal(state.jobs.length,1);assert.equal(state.jobs[0].commander,'enemy:4')
- assert.equal(state.lessons[0].kind,'skill-23');assert.equal(state.lessons[0].assignment.issuer,'staff')
+ assert.equal(state.lessons[0].kind,'skill-23');assert.equal(state.lessons[0].assignment.issuer,'academy')
  assert.match(state.lessons[0].assignment.successCriterion,/меньше половины/)
  assert.match(state.lessons[0].assignment.successCriterion,/без ухудшения/)
  const entries=(f.sql.prepare('SELECT payload FROM tactical_journal WHERE uid=?').all('owner') as any[]).map(r=>JSON.parse(r.payload))

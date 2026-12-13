@@ -18,7 +18,10 @@ import {escapeHtml as esc} from './commandUi'
 import {bindMessengerViewport} from './messengerViewport'
 import {markInstitutionRead} from './inboxState'
 import {institutionMessageBody,institutionMessageNavigation,institutionRequestFailure} from './institutionMessageCard'
-import {INSTITUTION_CONTACTS,institutionPortrait} from './institutionContact'
+import {BATTLE_REVIEW_SECTION,INSTITUTION_CONTACTS,LEGACY_INSTITUTION_CONTACTS,institutionPortrait} from './institutionContact'
+import {openInstitutionArchive} from './institutionArchive'
+import {INBOX_COUNTS,messengerUnread} from './messengerUnread'
+import {LEGACY_INSTITUTIONS,isLegacyInstitution} from '../game/academy/domain'
 import {mergeInstitutionMessages,institutionHistoryMessages,institutionSubmissionReceipt} from './institutionConversation'
 import {availableTeachingReports,readTeachingReport,asksForLatestReport,staffReportMode} from '../game/brigade/staff-library'
 import {saveStaffReport} from '../game/brigade/reports'
@@ -29,7 +32,7 @@ import {replyAction,quoteMarkup} from './messengerReply'
 import {institutionReply} from '../game/academy/replies'
 import './institutionMessenger.css'
 
-export interface InstitutionMessengerOptions {onClose?:()=>void;commander?:CommanderId;difficulty?:TrainingDifficulty;report?:StaffReportItem;draft?:string}
+export interface InstitutionMessengerOptions {section?:'review';onClose?:()=>void;commander?:CommanderId;difficulty?:TrainingDifficulty;report?:StaffReportItem;draft?:string}
 type ReportChoice=StaffReportItem|AcademyArchiveItem
 const archived=(item:ReportChoice):item is AcademyArchiveItem=>'source' in item
 const choiceLabel=(item:ReportChoice)=>archived(item)?(item.source==='championship'?'Чемпионат':item.mode==='brigade'?'Комбриг':'Комбат'):staffReportMode(item)
@@ -44,7 +47,7 @@ const sendIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6
 
 export function openInstitutionMessenger(role:Institution,options:InstitutionMessengerOptions={}):()=>void{
  closeActive?.()
- const owner=auth.currentUser?.uid??null,memoryKey=`${owner??'local'}:${role}`,contact=INSTITUTION_CONTACTS[role]
+ const owner=auth.currentUser?.uid??null,memoryKey=`${owner??'local'}:${role}`,contact=options.section==='review'||options.report?BATTLE_REVIEW_SECTION:INSTITUTION_CONTACTS[role]
  const memory:ComposerMemory=composers.get(memoryKey)??{text:''};if(options.report)memory.report=options.report;composers.set(memoryKey,memory)
  if(options.draft&&!memory.submission)memory.text=options.draft
  const previousFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
@@ -69,7 +72,10 @@ export function openInstitutionMessenger(role:Institution,options:InstitutionMes
  let preferences:InstitutionPreferences={enabled:true,notifications:'important',responseStyle:'brief',instructions:''},trainingAuthority:'all'|'respect_orders'='all',background=true
  const settingsPanel=root.querySelector<HTMLElement>('[data-settings-panel]')!
  // Secondary service destinations stay available without a second chat toolbar.
- settingsPanel.querySelector('header')!.insertAdjacentHTML('afterend',role==='service'?'<nav class="ic-service-links" aria-label="Разделы службы"><button data-service-cases>Карточки проверок</button></nav>':role==='academy'?'<nav class="ic-service-links" aria-label="Разделы академии"><button data-academy-section="trials">Чемпионат</button></nav>':'')
+ // Retired General Staff and Military Police conversations open read-only.
+ settingsPanel.querySelector('header')!.insertAdjacentHTML('afterend',`<nav class="ic-service-links" aria-label="Разделы академии"><button data-academy-section="trials">Чемпионат</button>${LEGACY_INSTITUTIONS.map(legacy=>`<button data-legacy-archive="${legacy}">${esc(LEGACY_INSTITUTION_CONTACTS[legacy].title)}<span class="ic-archive-count" data-archive-count="${legacy}" hidden></span></button>`).join('')}</nav>`)
+ const paintArchiveCounts=()=>root.querySelectorAll<HTMLElement>('[data-archive-count]').forEach(badge=>{const n=messengerUnread(badge.dataset.archiveCount);badge.hidden=!n;badge.textContent=n?` · ${n}`:''})
+ paintArchiveCounts();window.addEventListener(INBOX_COUNTS,paintArchiveCounts,{signal})
  const settingsHeader=root.querySelector<HTMLElement>('.ic-header')!,settingsLayout=new ResizeObserver(()=>{settingsPanel.style.top=`${settingsHeader.offsetTop+settingsHeader.offsetHeight}px`});settingsLayout.observe(settingsHeader)
  const picker=root.querySelector<HTMLElement>('[data-report-picker]')!,reportList=root.querySelector<HTMLSelectElement>('[data-report-list]')!
  let timer:ReturnType<typeof setTimeout>|undefined,unwatch=()=>{}
@@ -348,7 +354,7 @@ export function openInstitutionMessenger(role:Institution,options:InstitutionMes
  },{signal})
  composer.value=memory.text;resizeComposer()
  if(!LESSONS_ENABLED)root.querySelector('.ic-work')?.setAttribute('hidden','')
- root.querySelector('[data-tactics]')?.addEventListener('click',()=>{close();window.dispatchEvent(new CustomEvent('combat-open-academy',{detail:{mode:role==='staff'?'brigade':'battalion',commander,ownerUid:owner}}))},{signal})
+ root.querySelector('[data-tactics]')?.addEventListener('click',()=>{close();window.dispatchEvent(new CustomEvent('combat-open-academy',{detail:{mode:'battalion',commander,ownerUid:owner}}))},{signal})
  const commanderSelect=root.querySelector<HTMLSelectElement>('[data-commander]')
  if(commanderSelect&&commander)commanderSelect.value=commander
  commanderSelect?.addEventListener('change',()=>{commander=commanderSelect.value as CommanderId;updateContext()},{signal})
@@ -418,8 +424,8 @@ export function openInstitutionMessenger(role:Institution,options:InstitutionMes
  },{signal})
  root.querySelector('[data-more-battles]')!.addEventListener('click',()=>void chooseReport(true),{signal})
  root.querySelector('[data-reports]')!.addEventListener('click',()=>void chooseReport(),{signal})
- root.querySelectorAll<HTMLButtonElement>('[data-academy-section]').forEach(button=>button.addEventListener('click',()=>{if(!alive())return;close();window.dispatchEvent(new CustomEvent('combat-open-academy',{detail:{section:button.dataset.academySection,mode:role==='staff'?'brigade':'battalion',commander,difficulty,ownerUid:owner}}))},{signal}))
- root.querySelector('[data-service-cases]')?.addEventListener('click',()=>{close();window.dispatchEvent(new Event('combat-open-investigations'))},{signal})
+ root.querySelectorAll<HTMLButtonElement>('[data-academy-section]').forEach(button=>button.addEventListener('click',()=>{if(!alive())return;close();window.dispatchEvent(new CustomEvent('combat-open-academy',{detail:{section:button.dataset.academySection,mode:'battalion',commander,difficulty,ownerUid:owner}}))},{signal}))
+ root.querySelectorAll<HTMLButtonElement>('[data-legacy-archive]').forEach(button=>button.addEventListener('click',()=>{const legacy=button.dataset.legacyArchive;if(!alive()||!isLegacyInstitution(legacy))return;root.inert=true;openInstitutionArchive(legacy,{onClose:()=>{root.inert=false;if(alive())button.focus()}})},{signal}))
  root.querySelector('[data-attach]')!.addEventListener('click',()=>{if(!alive()||preparing)return;reportWarning='';memory.report=reportItems[Number(reportList.value)];picker.hidden=true;status='Отчёт выбран. Задайте вопрос по этому бою.';updateControls();composer.focus()},{signal})
  root.querySelector('[data-cancel-picker]')!.addEventListener('click',()=>{picker.hidden=true},{signal})
  root.querySelector('[data-clear-report]')!.addEventListener('click',()=>{delete memory.report;updateControls()},{signal})

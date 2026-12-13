@@ -111,7 +111,7 @@ test('scheduler receipts skip separate checkpoints, old seasons, bout proofs, ba
  const f=fixture();t.after(()=>f.sql.close());await saveLarge(f)
  const live=await readAcademyWorkState(f.db,'owner')
  live.tournaments[0].checkpoint={ticks:700,opaque:'large active battle '.repeat(40000)} as any
- live.simulations=42;live.cycles=3;live.computeBudget={day:0,used:30};live.institutionPolicies={staff:{enabled:false}}
+ live.simulations=42;live.cycles=3;live.computeBudget={day:0,used:30};live.institutionPolicies={academy:{enabled:false}}
  await archiveAcademyState(f.db,'owner',live,2)
  await tacticalTables(f.db)
  for(const [id,status,lease,attempts,error] of [['pending','pending',0,2,'retry'],['live','running',20000,1,null],['stale','running',9000,3,null],['finished','done',0,2,null]] as const)f.sql.prepare('INSERT INTO tactical_coaching(uid,id,battle_id,commander,mode,status,lease_until,attempts,error,at) VALUES(?,?,?,?,?,?,?,?,?,?)').run('owner',id,'battle','enemy:4','battalion',status,lease,attempts,error,1)
@@ -128,7 +128,7 @@ test('scheduler receipts skip separate checkpoints, old seasons, bout proofs, ba
  f.queries.length=0;const progress=await readAcademySchedulerProgress(noWorkDb,'owner',10000),bytes=f.queries.reduce((sum,row)=>sum+row.bytes,0)
  assert.equal(progress.training.simulations,42);assert.equal(progress.training.completedTrials,3);assert.equal(progress.training.dailyUsed,30)
  assert.equal(progress.tournament?.completed,77);assert.equal(progress.tournament?.ongoing,true,'checkpoint presence comes from the signed manifest without loading it')
- assert.equal(progress.policies.staff.enabled,false);assert.equal(progress.currentBaselineChecked,false);assert.equal(progress.savedVersionsOnly,true)
+ assert.deepEqual(progress.policies,{academy:{enabled:false}});assert.equal(progress.currentBaselineChecked,false);assert.equal(progress.savedVersionsOnly,true)
  assert.deepEqual(progress.coaching,{scope:'account_snapshot',pending:1,running:1,completed:1,interrupted:1,attempts:8,errors:1})
  assert.ok(!f.queries.some(row=>row.args.some(arg=>typeof arg==='string'&&(/jobs:live-trial:checkpoint|tournaments:.*:checkpoint/.test(arg)))))
  assert.equal(f.queries.filter(row=>row.query.includes('FROM academy_accounts')).length,1)

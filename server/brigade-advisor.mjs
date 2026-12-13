@@ -11,7 +11,7 @@ import {staffReportProblem,reportProblemDetails,validReportId} from '../shared/r
 import {decodeStoredReport,saveStoredReport} from './report-storage.mjs';
 import {readReportCatalog} from './report-catalog.mjs';
 import {runReportProjectionMaintenance} from './report-projections.mjs';
-import {callGameAI,aiHistory,aiTerrain} from './ai-router.mjs';
+import {callGameAI,aiHistory,aiTerrain} from './ai-router.ts';
 import {aiMemory,aiReport,strengthAnalysisInstructions,commanderAIInput,commanderContextDistrict} from './ai-context.mjs';
 // The model is a fictional staff interlocutor. Rules and account writes stay in application code.
 const advisorFail=(status,message)=>{throw Object.assign(new Error(message),{status})};
@@ -144,7 +144,7 @@ export async function handleBrigadeAdvisor({request,env,uid,body,code,url,now,co
   }
   const problem=staffReportProblem(body.report);if(problem)throw Object.assign(new Error('Проверьте отчёт: '+problem),{status:400,...reportProblemDetails(problem,body.report)});
   const {report:saved}=await saveStoredReport(db,uid,body.report,'staff',now);
-  try{const projection=await runReportProjectionMaintenance(db,uid,{now,reportId:saved.id,kind:'staff'});return {saved:true,projection,serviceReview:projection.serviceReview,...(projection.pending?{serviceReviewPending:true}:{})}}
+  try{const projection=await runReportProjectionMaintenance(db,uid,{now,reportId:saved.id,kind:'staff'});return {saved:true,projection,...(projection.pending?{serviceReviewPending:true}:{})}}
   catch{return {saved:true,serviceReviewPending:true}}
  }
  if(request.method==='GET')return {available:!!env.OPENAI_API_KEY};

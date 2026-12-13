@@ -1,0 +1,1 @@
+export function institutionalDialogue(input:{env:any;uid:string;institution:string;text:string;history?:any[];replyTo?:any;context?:any;archiveInspect?:any;archiveSelection?:any;now?:number;fetcher?:typeof fetch}):Promise<any>

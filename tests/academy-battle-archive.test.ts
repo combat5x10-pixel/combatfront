@@ -375,10 +375,10 @@ test('automatic review reads the same mirror as the attached report and never a 
  assert.equal(context.excerpt.code,'REPLAY_CHUNK_UNAVAILABLE');assert.equal(context.ref.id,id)
 })
 
-test('staff and service inspect their attached owner report, reaching a late unsummarized event through the model protocol',async t=>{
+test('battle review in the Academy inspects the attached owner report, reaching a late unsummarized event; retired services make no model call',async t=>{
  const f=tapeFixture([{frames:[{seconds:0}],events:[]},{frames:[{seconds:31}],events:[{seconds:31,kind:'command',id:'late-exact-only'}]}],'brigade')
  t.after(()=>f.sql.close())
- for(const institution of ['staff','service']){
+ for(const institution of ['staff','service','academy']){
   let calls=0
   const fetcher:typeof fetch=async(_url,init)=>{
    const request=JSON.parse(String(init?.body))
@@ -389,7 +389,9 @@ test('staff and service inspect their attached owner report, reaching a late uns
    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10},output:[{content:[{type:'output_text',text:JSON.stringify(result)}]}]})
   }
   const body={institution,action:'chat',text:'Проверьте повтор боя.',requestId:'report-dialogue-'+institution,reportId:id,reportSource:'reports'}
-  const result=await handleAcademy({db:f.db,uid,body,env:{REPLAYS:f.bucket,OPENAI_API_KEY:'fixture'},now:now+(institution==='service'?6000:0),fetcher,request:new Request('https://game.test/api/brigade/academy',{method:'POST'})})
+  const call=()=>handleAcademy({db:f.db,uid,body,env:{REPLAYS:f.bucket,OPENAI_API_KEY:'fixture'},now,fetcher,request:new Request('https://game.test/api/brigade/academy',{method:'POST'})})
+  if(institution!=='academy'){await assert.rejects(call(),(error:any)=>error.status===400);assert.equal(calls,0);continue}
+  const result=await call()
   assert.equal(calls,2);assert.match(result.state.chats[institution].at(-1).text,/31-й/)
  }
 })
@@ -419,9 +421,9 @@ test('next institution exchange can resume the same report using the saved serve
    const result=calls++===0?{text:'',inspect:JSON.stringify(cursor),proposedAction:null}:{text:'Проверена одна страница.',inspect:null,proposedAction:null}
    return Response.json({status:'completed',usage:{input_tokens:10,output_tokens:10},output:[{content:[{type:'output_text',text:JSON.stringify(result)}]}]})
   }
-  const body={institution:'staff',action:'chat',text:i?'Продолжите.':'Проверьте повтор.',requestId:'resume-dialogue-'+i,reportId:id,reportSource:'reports'}
+  const body={institution:'academy',action:'chat',text:i?'Продолжите.':'Проверьте повтор.',requestId:'resume-dialogue-'+i,reportId:id,reportSource:'reports'}
   const result=await handleAcademy({db:f.db,uid,body,env:{REPLAYS:f.bucket,OPENAI_API_KEY:'fixture'},now:now+i*6000,fetcher,request:new Request('https://game.test/api/brigade/academy',{method:'POST'})})
-  const saved=result.state.chats.staff.at(-1)
+  const saved=result.state.chats.academy.at(-1)
   assert.equal(calls,2);assert.equal(saved.archiveNext?.chunk,i?undefined:2)
   assert.doesNotMatch(JSON.stringify(saved),/raw-only-/)
  }

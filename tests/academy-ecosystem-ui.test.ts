@@ -52,7 +52,7 @@ test('compact chat card links to its exact saved program and neutral readout ret
 
 test('previous programs remain reachable and an exact deep link opens the archived request',()=>{
  const {state,program}=setup()
- for(let i=0;i<5;i++)registerInstitutionProgram(state,{id:`new-request-${i}`,institution:'staff',text:'Проверить фланг',at:i+2,intent:{scope:'named',commanders:['enemy:4'],kinds:['flank'],recommendOpponent:false}})
+ for(let i=0;i<5;i++)registerInstitutionProgram(state,{id:`new-request-${i}`,institution:'academy',text:'Проверить фланг',at:i+2,intent:{scope:'named',commanders:['enemy:4'],kinds:['flank'],recommendOpponent:false}})
  assert.match(academyProgramsMarkup(state),/Предыдущие поручения/)
  const target=academyProgramsMarkup(state,{targetProgram:program.id})
  assert.match(target,/data-program-id="ui-program-request"/);assert.match(target,/data-disclosure="program-ui-program-request" open/)

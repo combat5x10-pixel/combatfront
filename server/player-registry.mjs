@@ -1,5 +1,5 @@
 import firebasePublic from '../deployment/firebase.public.json' with { type: 'json' };
-import { verifyPlayer } from './access.mjs';
+import { verifyPlayer } from './access.ts';
 import { CONFIRMED_BATTLE_VERDICTS_ONLY } from '../shared/battle-verdict-policy.mjs';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });

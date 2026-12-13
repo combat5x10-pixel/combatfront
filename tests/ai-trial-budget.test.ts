@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {withAiAccount,withAiTrial,reserveAccountAI,settleAccountAI} from '../server/ai-account-budget.mjs'
+import {withAiAccount,withAiTrial,reserveAccountAI,settleAccountAI} from '../server/ai-account-budget'
 
 function fixture(cap=600){
  const sql=new DatabaseSync(':memory:')

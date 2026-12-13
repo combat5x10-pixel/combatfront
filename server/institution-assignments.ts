@@ -1,5 +1,5 @@
-import {CURRICULUM,ALL_LESSON_KINDS,extendLessons,legacyLesson,curriculumSkill,namedSkills} from '../src/game/academy/curriculum'
-import {ACADEMY_RULES,ACADEMY_DIFFICULTY,commanderName,tuningFingerprint, type AcademyLesson, type AcademyState, type CommanderId, type Institution, type LessonKind, type AcademyJob, type InstitutionMessage} from '../src/game/academy/domain'
+import {extendLessons} from '../src/game/academy/curriculum'
+import {ACADEMY_RULES,ACADEMY_DIFFICULTY,commanderName,tuningFingerprint, type AcademyLesson, type AcademyState, type CommanderId, type Institution, type StoredInstitution, type LessonKind, type AcademyJob, type InstitutionMessage} from '../src/game/academy/domain'
 import type {EnemyNumericField,EnemyTuning} from '../src/core/enemy-ai'
 import type {TrainingDifficulty} from '../src/core/training'
 import {lessonCandidates} from '../src/game/academy/training'
@@ -56,7 +56,7 @@ export const TRAINING_DUTIES:Record<LessonKind,{objective:string;requiredAction:
  recon:{objective:'Продвигаться с разведкой',requiredAction:'Отработать разведку направления до ввода основных сил и выбор продвижения по доступным сведениям.',successCriterion:'На незнакомых контрольных позициях улучшить результат разведки без роста поражений и потерь орудия.'},
 },s=>({objective:s.title,requiredAction:s.action,successCriterion:s.criterion}))
 export const institutionEnabled=(state:AcademyState,institution:Institution)=>state.institutionPolicies?.[institution]?.enabled!==false
-export function assignmentFor(issuer:Institution,kind:LessonKind,now:number):NonNullable<AcademyLesson['assignment']>{return {issuer,...TRAINING_DUTIES[kind],assignedAt:now}}
+export function assignmentFor(issuer:StoredInstitution,kind:LessonKind,now:number):NonNullable<AcademyLesson['assignment']>{return {issuer,...TRAINING_DUTIES[kind],assignedAt:now}}
 export function assignmentReceipt(lesson:AcademyLesson,job:AcademyJob|undefined):string{
  const duty=lesson.assignment??assignmentFor('academy',lesson.kind,lesson.at)
  const command=commanderName(job?.commander??lesson.source.commander)

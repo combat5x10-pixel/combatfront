@@ -1,6 +1,6 @@
 import {recordInstitutionMessage} from '../src/game/academy/communication'
 import {extendLessons} from '../src/game/academy/curriculum'
-import { ACADEMY_RULES, commanderName, currentBehavior, type AcademyState, type Institution, type InstitutionMessage, type LessonKind, type AcademyJob, type Verification } from '../src/game/academy/domain'
+import { ACADEMY_RULES, commanderName, currentBehavior, type AcademyState, type StoredInstitution, type InstitutionMessage, type LessonKind, type AcademyJob, type Verification } from '../src/game/academy/domain'
 import { championshipTable } from '../src/game/academy/championship'
 import type { AcademyTournament, TournamentBout } from '../src/game/academy/benchmarks'
 import {verificationExplanation} from '../src/game/academy/trial-presentation'
@@ -59,7 +59,6 @@ export function verificationMessage(state:AcademyState,job:AcademyJob,verificati
  const accepted=currentRules&&verification.accepted&&!!currentBehavior(state.commanders[job.commander].versions[job.difficulty])?.lessonIds.includes(job.lessonId)
  const explanation=verificationExplanation(verification,job.checkpoint?.rows)
  const facts=explanation.facts.filter(f=>!['Средняя прочность орудия','Средние потери войск'].includes(f.label)).map(f=>`${f.label}: ${f.before} → ${f.after}.`).join('\n')
- const modes=verification.modes?Object.entries(verification.modes).map(([mode,p])=>`${mode==='brigade'?'Под приказом комбрига':'Самостоятельный бой'}: ${p.pairs} контрольных пар; ${p.safe?'ухудшения по проверенным условиям нет':'проверка выявила ухудшение или недостаток данных'}.`).join('\n'):''
  return {id:`verification-result:${job.id}`,at:now,role:'assistant',presentation:'generated',delivery:accepted?{kind:'important',key:`learned:${job.commander}:${job.difficulty}:${currentBehavior(state.commanders[job.commander].versions[job.difficulty])?.version}`}:{kind:'internal'},text:accepted?`${commanderName(job.commander)} освоил: ${skill}.\n${facts.split('\n').slice(0,2).join('\n')}\nПроверенный приём применяется в следующих боях. Сравнение и запись отработки — в карточке.`:`${commanderName(job.commander)}: ${skill}. ${!currentRules?'Испытание проведено по прежним правилам; нужна новая проверка.':verification.accepted?'Испытание показало улучшение, но эта версия сейчас не применяется.':'Устойчивое улучшение не подтверждено. Прежнее поведение сохранено.'}\n${explanation.decision}`,card:{title:accepted?'Урок освоен':'Испытание завершено',action:'academy',actionLabel:'Посмотреть результат обучения',section:'learning',commander:job.commander,difficulty:job.difficulty,lessonId:job.lessonId}}
 
 }
@@ -83,7 +82,7 @@ export function serviceCaseMessage(c:any,now:number,battle?:BattleCard):Institut
 }
 
 /** Known automatic legacy templates are projected, never written over their source audit record. */
-export async function presentInstitutionMessages(db:any,uid:string,state:AcademyState,institution:Institution,messages:InstitutionMessage[]):Promise<InstitutionMessage[]>{
+export async function presentInstitutionMessages(db:any,uid:string,state:AcademyState,institution:StoredInstitution,messages:InstitutionMessage[]):Promise<InstitutionMessage[]>{
  const battles=new Map<string,Promise<ResolvedBattle|undefined>>(),caseCache=new Map<string,Promise<any[]>>()
  const battle=(id:string,source?:'reports'|'enemy-reports')=>{const key=`${source}:${id}`;if(!battles.has(key))battles.set(key,readInstitutionBattle(db,uid,id,source));return battles.get(key)!}
  const cases=(id:string,source?:'reports'|'enemy-reports')=>{const key=`${source}:${id}`;if(!caseCache.has(key))caseCache.set(key,(async()=>{try{return ((await db.prepare(`SELECT payload FROM service_investigations WHERE uid=? AND battle_id=?${source?' AND mode=?':''} ORDER BY updated_at DESC LIMIT 8`).bind(uid,id,...(source?[source==='reports'?'brigade':'battalion']:[])).all()).results??[]).map((r:any)=>JSON.parse(r.payload))}catch{return []}})());return caseCache.get(key)!}
@@ -127,7 +126,7 @@ export async function presentInstitutionMessages(db:any,uid:string,state:Academy
    const text=details.length?`Выделил задачи для проверки: ${details.join('; ')}.\nМатериалы переданы Академии. Пока это рабочие гипотезы; результат будет виден после сравнения поведения до и после обучения.\nОткройте бой и укажите момент, который считаете решающим: сопоставим его с записью.`:'Разбор боя сохранён, но по доступной записи пока нельзя выделить подтверждённый учебный вывод для конкретного комбата.\nОткройте бой и укажите решающий эпизод: проверим приказ, действие и его последствия.'
    return {...message,presentation:'generated',reportId,...(resolvedSource?{reportSource:resolvedSource}:{}),text,card:{title:'Разбор Генштаба',battle:metadata,...(resolvedSource?{action:'report',actionLabel:'Открыть бой и разобрать'}:{})}} as InstitutionMessage
   }
-  if(message.reportId&&!message.card?.battle)return {...message,card:{...message.card,title:message.card?.title??'Обсуждение боя',battle:await battle(message.reportId,message.reportSource)}}
+  if(message.reportId)return {...message,card:{title:'Обсуждение боя',battle:await battle(message.reportId,message.reportSource)}}
   return message
  }))
 }
