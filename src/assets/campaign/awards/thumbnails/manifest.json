@@ -11,7 +11,7 @@
   "items": [
     {
       "path": "src/assets/campaign/awards/thumbnails/defender@1x.webp",
-      "source": "src/assets/campaign/awards/defender.webp",
+      "source": "assets/campaign-awards/defender.webp",
       "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
       "dpr": 1,
       "size": [
@@ -23,7 +23,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/defender@2x.webp",
-      "source": "src/assets/campaign/awards/defender.webp",
+      "source": "assets/campaign-awards/defender.webp",
       "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
       "dpr": 2,
       "size": [
@@ -35,7 +35,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/defender@3x.webp",
-      "source": "src/assets/campaign/awards/defender.webp",
+      "source": "assets/campaign-awards/defender.webp",
       "sourceSha256": "6823992b8c3da9d7b01b4ddb1bdf4666bca9d087b891bef16cac2a762ca01636",
       "dpr": 3,
       "size": [
@@ -47,7 +47,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/iron@1x.webp",
-      "source": "src/assets/campaign/awards/iron.webp",
+      "source": "assets/campaign-awards/iron.webp",
       "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
       "dpr": 1,
       "size": [
@@ -59,7 +59,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/iron@2x.webp",
-      "source": "src/assets/campaign/awards/iron.webp",
+      "source": "assets/campaign-awards/iron.webp",
       "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
       "dpr": 2,
       "size": [
@@ -71,7 +71,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/iron@3x.webp",
-      "source": "src/assets/campaign/awards/iron.webp",
+      "source": "assets/campaign-awards/iron.webp",
       "sourceSha256": "1658eefcb6ea46ebe21e57ee92a9db03396faaedf2cf46de5c33fde3640c018a",
       "dpr": 3,
       "size": [
@@ -83,7 +83,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/merit@1x.webp",
-      "source": "src/assets/campaign/awards/merit.webp",
+      "source": "assets/campaign-awards/merit.webp",
       "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
       "dpr": 1,
       "size": [
@@ -95,7 +95,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/merit@2x.webp",
-      "source": "src/assets/campaign/awards/merit.webp",
+      "source": "assets/campaign-awards/merit.webp",
       "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
       "dpr": 2,
       "size": [
@@ -107,7 +107,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/merit@3x.webp",
-      "source": "src/assets/campaign/awards/merit.webp",
+      "source": "assets/campaign-awards/merit.webp",
       "sourceSha256": "039ea4711ea3bf9b233fb4f5bad211ea5161d3dddff91f9f14f8c3519e5f3167",
       "dpr": 3,
       "size": [
@@ -119,7 +119,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/silver@1x.webp",
-      "source": "src/assets/campaign/awards/silver.webp",
+      "source": "assets/campaign-awards/silver.webp",
       "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
       "dpr": 1,
       "size": [
@@ -131,7 +131,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/silver@2x.webp",
-      "source": "src/assets/campaign/awards/silver.webp",
+      "source": "assets/campaign-awards/silver.webp",
       "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
       "dpr": 2,
       "size": [
@@ -143,7 +143,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/silver@3x.webp",
-      "source": "src/assets/campaign/awards/silver.webp",
+      "source": "assets/campaign-awards/silver.webp",
       "sourceSha256": "1048c71b6acd8e6b295773c229042c73e41832e6bd929ca93e97f79231940dd0",
       "dpr": 3,
       "size": [
@@ -155,7 +155,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/steel@1x.webp",
-      "source": "src/assets/campaign/awards/steel.webp",
+      "source": "assets/campaign-awards/steel.webp",
       "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
       "dpr": 1,
       "size": [
@@ -167,7 +167,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/steel@2x.webp",
-      "source": "src/assets/campaign/awards/steel.webp",
+      "source": "assets/campaign-awards/steel.webp",
       "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
       "dpr": 2,
       "size": [
@@ -179,7 +179,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/steel@3x.webp",
-      "source": "src/assets/campaign/awards/steel.webp",
+      "source": "assets/campaign-awards/steel.webp",
       "sourceSha256": "abac43fbb96f4d907046d0903210aacd6c86be3b22963f9e926145ebecde0073",
       "dpr": 3,
       "size": [
@@ -191,7 +191,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/trident@1x.webp",
-      "source": "src/assets/campaign/awards/trident.webp",
+      "source": "assets/campaign-awards/trident.webp",
       "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
       "dpr": 1,
       "size": [
@@ -203,7 +203,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/trident@2x.webp",
-      "source": "src/assets/campaign/awards/trident.webp",
+      "source": "assets/campaign-awards/trident.webp",
       "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
       "dpr": 2,
       "size": [
@@ -215,7 +215,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/trident@3x.webp",
-      "source": "src/assets/campaign/awards/trident.webp",
+      "source": "assets/campaign-awards/trident.webp",
       "sourceSha256": "aa726492ff5630bfe8baba1f6fbdf87ac0c221dee4b1cb743710a426cb6ff470",
       "dpr": 3,
       "size": [
@@ -227,7 +227,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/war@1x.webp",
-      "source": "src/assets/campaign/awards/war.webp",
+      "source": "assets/campaign-awards/war.webp",
       "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
       "dpr": 1,
       "size": [
@@ -239,7 +239,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/war@2x.webp",
-      "source": "src/assets/campaign/awards/war.webp",
+      "source": "assets/campaign-awards/war.webp",
       "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
       "dpr": 2,
       "size": [
@@ -251,7 +251,7 @@
     },
     {
       "path": "src/assets/campaign/awards/thumbnails/war@3x.webp",
-      "source": "src/assets/campaign/awards/war.webp",
+      "source": "assets/campaign-awards/war.webp",
       "sourceSha256": "4a0862a31e840373b7efb6a2d33fc880dc451c1dfa26246e75fca811b8df0d97",
       "dpr": 3,
       "size": [

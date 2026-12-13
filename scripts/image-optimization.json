@@ -1,0 +1,243 @@
+{
+ "files": {
+  "battlefield-highlands-v1.webp": {
+   "source": "battlefield-highlands-v1.webp",
+   "sourceSha256": "e91f02b6574ce0ed698249e61f88b147094c01d75d24a103eadc8270bff5b1d0",
+   "width": 887,
+   "height": 1774,
+   "sha256": "43f06ce4eb42c4c1c92b00c17f606ffaa813001301b587574240369e159c56f2"
+  },
+  "brigade/enemy-rear-v44.webp": {
+   "source": "brigade/enemy-rear-v44.png",
+   "sourceSha256": "b25c24b01e92d26eb87bf09dcbc74c8cc67463d6ca515f8d650a5bc34c83a6b7",
+   "width": 1137,
+   "height": 1383,
+   "sha256": "224e0ac51d4283f1985a7c202a9dc636aa0d266b4f080008f7077ad483a1ade2"
+  },
+  "brigade/rear.webp": {
+   "source": "brigade/rear.webp",
+   "sourceSha256": "dc8e0577fea6d03f87e9a0b55522584ca22e86f5f307191d88fbf66523a99e88",
+   "width": 916,
+   "height": 1717,
+   "sha256": "f250c520272fea379e0aaea407c60c170b2bd38595f277ba95ed61bf8af55535"
+  },
+  "brigade/tactical-v42/district-01.webp": {
+   "source": "brigade/tactical-v42/district-01.webp",
+   "sourceSha256": "ae7a442e191294eafed702a794bd19fc532798a3f5db0fab105e7477b57919ac",
+   "width": 844,
+   "height": 1863,
+   "sha256": "0bcc9e65bdefe03c2a8320abcbd0e2dd1d9620a83e6af26f6741c1c73260351d"
+  },
+  "brigade/tactical-v42/district-02.webp": {
+   "source": "brigade/tactical-v42/district-02.webp",
+   "sourceSha256": "bdd4de7582dfaa23e8cc5b1a38ba8502cb2303ade7c9fb0ad73af2aafee85718",
+   "width": 843,
+   "height": 1866,
+   "sha256": "300d7e13b6ac58524fdb4caaf3ff4b2952379dc1411861f20c2417eae0fa69da"
+  },
+  "brigade/tactical-v42/district-03.webp": {
+   "source": "brigade/tactical-v42/district-03.webp",
+   "sourceSha256": "29059359d5664f89e34d8ff13f275e43d95c3b3e1f1173be6755e6f778283562",
+   "width": 844,
+   "height": 1863,
+   "sha256": "2db9dcbb1dbe2ffa57f69340f603644d830f878d166e88bd4f39d0ee71de689e"
+  },
+  "brigade/tactical-v42/district-04.webp": {
+   "source": "brigade/tactical-v42/district-04.webp",
+   "sourceSha256": "e6bce5d826202f8b9eebce3b1f16dcee32ead038b1385e4a5ddc2cecdb639479",
+   "width": 843,
+   "height": 1866,
+   "sha256": "a19f5b668a7df373ca692bd8bedc7989a236420b03b8e1be69d265f5549827b7"
+  },
+  "brigade/tactical-v42/district-05.webp": {
+   "source": "brigade/tactical-v42/district-05.webp",
+   "sourceSha256": "38950384cf7c3b94ac5d3b6987c972169d0958f638aaf8cb6123655eac76f822",
+   "width": 845,
+   "height": 1862,
+   "sha256": "598927f088df5473bff71fdb909c0b77194b42b8090e03969285374fb0369578"
+  },
+  "brigade/tactical-v42/district-06.webp": {
+   "source": "brigade/tactical-v42/district-06.webp",
+   "sourceSha256": "7e61122317e3e0513e1218080274da369e5dcd0fc9ff7fe63ce4b4591ac6ce8d",
+   "width": 843,
+   "height": 1866,
+   "sha256": "00f287527f1b79568f3c96966f04146df390c1231ed44f58d5ba70558fe9b472"
+  },
+  "brigade/tactical-v42/district-07.webp": {
+   "source": "brigade/tactical-v42/district-07.webp",
+   "sourceSha256": "0832a1aeae837fe2c2de4833bb90d592a2e31b84e7e970d63759d22694c01695",
+   "width": 844,
+   "height": 1863,
+   "sha256": "46b60eba46ec7e149d4313011dcb78a9a5cffd06f67499b5296da202f19db237"
+  },
+  "brigade/tactical-v42/district-08.webp": {
+   "source": "brigade/tactical-v42/district-08.webp",
+   "sourceSha256": "685db2fc80431029098590b7e4c48e8873021a84f962935c96cc04943bfaaf60",
+   "width": 844,
+   "height": 1863,
+   "sha256": "e2d1700532b5db1a76ef4ef58a8d0baf939a875d1499368c9e2557ad6c1c620e"
+  },
+  "brigade/tactical-v42/district-09.webp": {
+   "source": "brigade/tactical-v42/district-09.webp",
+   "sourceSha256": "d46cff90275c6595e66a95521ea5e49e82de0fc0f4d10260f8372a4d57fd10af",
+   "width": 844,
+   "height": 1863,
+   "sha256": "b078705786f492d3c2007271b919033db83cb7d2c1379b92692ae53d9b3d458f"
+  },
+  "brigade/world-extension-v47.webp": {
+   "source": "brigade/world-extension-v47.png",
+   "sourceSha256": "eafaf7aca57a4f80b296c578b703e120dbb81ddb45532c47936e833244de21a4",
+   "width": 1254,
+   "height": 1254,
+   "sha256": "892333300721ba6c199690d3125f18acce955e281c51275d91da95fe2837c218"
+  },
+  "brigade/world-v41/band-01@1x.webp": {
+   "source": "brigade/world-v41/band-01.webp",
+   "sourceSha256": "0a18990a4a6d1775f3d162d380696b6e74e1d645aa3bc6d04b683e80faeeb113",
+   "width": 940,
+   "height": 419,
+   "sha256": "d3d3410f00dc217c3e216ea707101b81bab2d20f97a1d1fcd40ae9352343be55"
+  },
+  "brigade/world-v41/band-01@2x.webp": {
+   "source": "brigade/world-v41/band-01.webp",
+   "sourceSha256": "0a18990a4a6d1775f3d162d380696b6e74e1d645aa3bc6d04b683e80faeeb113",
+   "width": 1879,
+   "height": 837,
+   "sha256": "613d1a49027bee19287e5373f0b801f117cc16dbed8504c279e8c505266d89e0"
+  },
+  "brigade/world-v41/band-02@1x.webp": {
+   "source": "brigade/world-v41/band-02.webp",
+   "sourceSha256": "b2a4e621eacb48467cb184d15b64aa0ff6e4a94c5132329f05072d7398658096",
+   "width": 940,
+   "height": 419,
+   "sha256": "2ac8f60d6933cfd8088f8300704c7d00c9904f93becbc0ba7c18a40218f0c7f5"
+  },
+  "brigade/world-v41/band-02@2x.webp": {
+   "source": "brigade/world-v41/band-02.webp",
+   "sourceSha256": "b2a4e621eacb48467cb184d15b64aa0ff6e4a94c5132329f05072d7398658096",
+   "width": 1879,
+   "height": 837,
+   "sha256": "50956c7cfa1b3d5d5e321592478c375e6b668395cfa5066f0f98b95a1b38cd56"
+  },
+  "brigade/world-v41/band-03@1x.webp": {
+   "source": "brigade/world-v41/band-03.webp",
+   "sourceSha256": "70b5b662b777403064c9ce03cb75d5d7dac3ded5d098953031ba026928967c6e",
+   "width": 940,
+   "height": 419,
+   "sha256": "c1d0429b73a25961ac881bacad73c2f97491540f699109e8b8cf9b55e0387286"
+  },
+  "brigade/world-v41/band-03@2x.webp": {
+   "source": "brigade/world-v41/band-03.webp",
+   "sourceSha256": "70b5b662b777403064c9ce03cb75d5d7dac3ded5d098953031ba026928967c6e",
+   "width": 1880,
+   "height": 837,
+   "sha256": "fd81b2c2bc8d58eeac8d71a2cbb9d584cb32d0b065d01c619d8e46ae2ae8e3e4"
+  },
+  "brigade/world-v41/band-04@1x.webp": {
+   "source": "brigade/world-v41/band-04.webp",
+   "sourceSha256": "917c75d058c235378a26ca0c6c4e4fa7a3c45b7ef8da511b0319e2ba482fb434",
+   "width": 940,
+   "height": 419,
+   "sha256": "4e9d02fd3fea8956c54cf71da69ef33064f99d92b1aca34a30aa63f545384abb"
+  },
+  "brigade/world-v41/band-04@2x.webp": {
+   "source": "brigade/world-v41/band-04.webp",
+   "sourceSha256": "917c75d058c235378a26ca0c6c4e4fa7a3c45b7ef8da511b0319e2ba482fb434",
+   "width": 1879,
+   "height": 837,
+   "sha256": "b45699e63fe8bcfe85443c20363d8288720fd5f95b34aac96cf466162dc553d3"
+  },
+  "brigade/world-v41/band-05@1x.webp": {
+   "source": "brigade/world-v41/band-05.webp",
+   "sourceSha256": "b7ab3ef38fd34f09354b716d4b6733aad1c2b432c54506e0fd5131e227698bd1",
+   "width": 940,
+   "height": 419,
+   "sha256": "b84a04297aba614ae599c6474f5d2851b827b54e5b7eb818a9547d9dfb996b1b"
+  },
+  "brigade/world-v41/band-05@2x.webp": {
+   "source": "brigade/world-v41/band-05.webp",
+   "sourceSha256": "b7ab3ef38fd34f09354b716d4b6733aad1c2b432c54506e0fd5131e227698bd1",
+   "width": 1879,
+   "height": 837,
+   "sha256": "052814ed7acca8e9aeb40c084b9bdb19acc0ebbbbee5325f04ee1e0fd4bfedcf"
+  },
+  "brigade/world-v41/band-06@1x.webp": {
+   "source": "brigade/world-v41/band-06.webp",
+   "sourceSha256": "8c82e19bd91a371cbbcc27ac0f2a59a96a9af9456aa9ecb66ccf2f5c3e948f03",
+   "width": 940,
+   "height": 419,
+   "sha256": "f1719f805d83d3b9eb9e3cc495ae03b9fc2dfc3a0fb0a50e91571995d69758e1"
+  },
+  "brigade/world-v41/band-06@2x.webp": {
+   "source": "brigade/world-v41/band-06.webp",
+   "sourceSha256": "8c82e19bd91a371cbbcc27ac0f2a59a96a9af9456aa9ecb66ccf2f5c3e948f03",
+   "width": 1880,
+   "height": 837,
+   "sha256": "516c70c3278e116bd56e8d5fb55ab2339602b219c8842dd2e7bc3f4421aad7ca"
+  },
+  "brigade/world-v41/band-07@1x.webp": {
+   "source": "brigade/world-v41/band-07.webp",
+   "sourceSha256": "51575be5e0976575bc785401ab65d815aabacc529fdbcc10bc417260e8bcc647",
+   "width": 940,
+   "height": 419,
+   "sha256": "fbab5aae2e3d608c9c879bc9384e18e7a0bf1e14fe7647a322e9e006fa62041f"
+  },
+  "brigade/world-v41/band-07@2x.webp": {
+   "source": "brigade/world-v41/band-07.webp",
+   "sourceSha256": "51575be5e0976575bc785401ab65d815aabacc529fdbcc10bc417260e8bcc647",
+   "width": 1879,
+   "height": 837,
+   "sha256": "c9a9d2a500da3815e42bba96c54a142bd24c302864d8aecbe102c6b7842a3aee"
+  },
+  "brigade/world-v41/band-08@1x.webp": {
+   "source": "brigade/world-v41/band-08.webp",
+   "sourceSha256": "60447314f6b800f64de5ef9ddd2e107383f0a2cfbbf0364a20286a9567530a64",
+   "width": 940,
+   "height": 419,
+   "sha256": "d969d54c055008e3691d8c9bbd1bae871de9d8ed3410063be52bfa0841ae5060"
+  },
+  "brigade/world-v41/band-08@2x.webp": {
+   "source": "brigade/world-v41/band-08.webp",
+   "sourceSha256": "60447314f6b800f64de5ef9ddd2e107383f0a2cfbbf0364a20286a9567530a64",
+   "width": 1879,
+   "height": 837,
+   "sha256": "e1c90d449af6d30dfdd1fb356dea29f6ea3d324651ff1596573274e333a92f95"
+  },
+  "brigade/world-v41/band-09@1x.webp": {
+   "source": "brigade/world-v41/band-09.webp",
+   "sourceSha256": "631c9c276ca624c0a02388162fabbc30a98f668e1f447912161243de3fc941fa",
+   "width": 939,
+   "height": 419,
+   "sha256": "4a5e98d01701a79e510aa5963408517e13ae33bc84d92824ba36d4673b71453e"
+  },
+  "brigade/world-v41/band-09@2x.webp": {
+   "source": "brigade/world-v41/band-09.webp",
+   "sourceSha256": "631c9c276ca624c0a02388162fabbc30a98f668e1f447912161243de3fc941fa",
+   "width": 1877,
+   "height": 838,
+   "sha256": "80fd515525fd6525229ebaadc4c604e2d993aa11195a4fc17472136e9b53b175"
+  },
+  "campaign/commander.webp": {
+   "source": "campaign/commander.webp",
+   "sourceSha256": "f94a546a1702b746fb488680060bd0a9e789293fb9638d26a12a719b56df3544",
+   "width": 1400,
+   "height": 758,
+   "sha256": "a9950370640f83650c8b82ed75484d206d119d87a9c86b61c825c20c62f01920"
+  },
+  "campaign/theater.webp": {
+   "source": "campaign/theater.webp",
+   "sourceSha256": "17ac1a2093a59df0746f587aebd7bfb36786b68ce2217430f2801f43170b8214",
+   "width": 1122,
+   "height": 1402,
+   "sha256": "f7c937104b7b4a3a984c6ff78294aa4443e9d4d4e5c9eb8d2507a7e3377fec37"
+  }
+ },
+ "encoder": {
+  "format": "webp",
+  "quality": 80,
+  "effort": 6,
+  "sharp": "0.35.6",
+  "libwebp": "1.6.0",
+  "wide": 1600
+ }
+}

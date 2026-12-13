@@ -1,19 +1,32 @@
-import extensionUrl from '../../assets/brigade/world-extension-v47.png'
+import extensionUrl from '../../assets/brigade/world-extension-v47.webp'
 import {projectWorld,worldProjection,worldViewBounds,worldRoadGraph} from './world'
-import enemyRearUrl from '../../assets/brigade/enemy-rear-v44.png'
+import enemyRearUrl from '../../assets/brigade/enemy-rear-v44.webp'
 import { districtTextureUrls } from './district-texture'
 import masterUrl from '../../assets/brigade/rear.webp'
-import band01 from '../../assets/brigade/world-v41/band-01.webp'
-import band02 from '../../assets/brigade/world-v41/band-02.webp'
-import band03 from '../../assets/brigade/world-v41/band-03.webp'
-import band04 from '../../assets/brigade/world-v41/band-04.webp'
-import band05 from '../../assets/brigade/world-v41/band-05.webp'
-import band06 from '../../assets/brigade/world-v41/band-06.webp'
-import band07 from '../../assets/brigade/world-v41/band-07.webp'
-import band08 from '../../assets/brigade/world-v41/band-08.webp'
-import band09 from '../../assets/brigade/world-v41/band-09.webp'
+import band01x1 from '../../assets/brigade/world-v41/band-01@1x.webp'
+import band01x2 from '../../assets/brigade/world-v41/band-01@2x.webp'
+import band02x1 from '../../assets/brigade/world-v41/band-02@1x.webp'
+import band02x2 from '../../assets/brigade/world-v41/band-02@2x.webp'
+import band03x1 from '../../assets/brigade/world-v41/band-03@1x.webp'
+import band03x2 from '../../assets/brigade/world-v41/band-03@2x.webp'
+import band04x1 from '../../assets/brigade/world-v41/band-04@1x.webp'
+import band04x2 from '../../assets/brigade/world-v41/band-04@2x.webp'
+import band05x1 from '../../assets/brigade/world-v41/band-05@1x.webp'
+import band05x2 from '../../assets/brigade/world-v41/band-05@2x.webp'
+import band06x1 from '../../assets/brigade/world-v41/band-06@1x.webp'
+import band06x2 from '../../assets/brigade/world-v41/band-06@2x.webp'
+import band07x1 from '../../assets/brigade/world-v41/band-07@1x.webp'
+import band07x2 from '../../assets/brigade/world-v41/band-07@2x.webp'
+import band08x1 from '../../assets/brigade/world-v41/band-08@1x.webp'
+import band08x2 from '../../assets/brigade/world-v41/band-08@2x.webp'
+import band09x1 from '../../assets/brigade/world-v41/band-09@1x.webp'
+import band09x2 from '../../assets/brigade/world-v41/band-09@2x.webp'
 
-const urls=[band01,band02,band03,band04,band05,band06,band07,band08,band09]
+// Bands wider than 1600 px ship as @2x (full) and @1x (half width). The atlas
+// canvas and its coordinates are unchanged; only the source resolution follows
+// the screen: full detail for screens wider than 1600 device pixels.
+const fullBands=typeof screen==='undefined'||Math.max(screen.width,screen.height)*(globalThis.devicePixelRatio||1)>1600
+const urls=fullBands?[band01x2,band02x2,band03x2,band04x2,band05x2,band06x2,band07x2,band08x2,band09x2]:[band01x1,band02x1,band03x1,band04x1,band05x1,band06x1,band07x1,band08x1,band09x1]
 const tops=[0,83,274,464,655,846,1037,1227,1309]
 // Texture transitions follow matching landscape, independently of district borders.
 const cuts=[0,1717/9,1717*2/9,1717*3/9,1717*4/9,910,1717*6/9,1717*7/9,1717*8/9,1717]
