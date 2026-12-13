@@ -1727,6 +1727,73 @@
             }
           }
         },
+        "journal": {
+          "$epochId": {
+            ".validate": "root.child('rooms').child($roomId).child('status').val() == 'playing' && $epochId.matches(/^[A-Za-z0-9_-]+$/) && $epochId.length <= 128",
+            "h": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('status').val() == 'playing' && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid))",
+              ".validate": "newData.hasChildren(['v','t','b','r','x','k','a','at']) && newData.child('v').val() == 1 && newData.child('t').isNumber() && newData.child('t').val() % 1 == 0 && newData.child('t').val() >= 0 && newData.child('t').val() <= 10000000 && newData.child('b').isNumber() && newData.child('b').val() % 1 == 0 && newData.child('b').val() >= 0 && newData.child('b').val() <= 10000000 && newData.child('r').isNumber() && newData.child('r').val() % 1 == 0 && newData.child('r').val() >= 0 && newData.child('r').val() <= 10000000 && (newData.child('x').val() == 0 || newData.child('x').val() == 1) && (newData.child('k').val() == 0 || newData.child('k').val() == 1) && (newData.child('a').val() == 0 || newData.child('a').val() == 1) && newData.child('at').val() == now",
+              "v": {
+                ".validate": true
+              },
+              "t": {
+                ".validate": true
+              },
+              "b": {
+                ".validate": true
+              },
+              "r": {
+                ".validate": true
+              },
+              "x": {
+                ".validate": true
+              },
+              "k": {
+                ".validate": true
+              },
+              "a": {
+                ".validate": true
+              },
+              "at": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "e": {
+              "$entry": {
+                ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('status').val() == 'playing' && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid)) && newData.parent().parent().child('h').exists()",
+                ".validate": "$entry.matches(/^[0-9][0-9][0-9][0-9][0-9][0-9]$/) && newData.hasChildren(['m','t']) && newData.child('m').isString() && newData.child('m').val().matches(/^[A-Za-z0-9_-]+$/) && newData.child('m').val().length <= 128 && newData.parent().parent().parent().parent().child('moves').child(newData.child('m').val()).exists() && newData.child('t').isNumber() && newData.child('t').val() % 1 == 0 && newData.child('t').val() >= 0 && newData.child('t').val() <= 10000000 && newData.child('t').val() >= newData.parent().parent().child('h/t').val()",
+                "m": {
+                  ".validate": true
+                },
+                "t": {
+                  ".validate": true
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "f": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('status').val() == 'playing' && ((root.child('rooms').child($roomId).child('config/hostSide').val() == 'blue' && root.child('rooms').child($roomId).child('players/blue/uid').val() == auth.uid) || (root.child('rooms').child($roomId).child('config/hostSide').val() == 'red' && root.child('rooms').child($roomId).child('players/red/uid').val() == auth.uid)) && newData.parent().child('h').exists()",
+              ".validate": "newData.hasChildren(['t','h']) && newData.child('t').isNumber() && newData.child('t').val() % 1 == 0 && newData.child('t').val() >= 0 && newData.child('t').val() <= 10000000 && newData.child('h').isString() && newData.child('h').val().matches(/^[0-9a-f]+$/) && newData.child('h').val().length == 64",
+              "t": {
+                ".validate": true
+              },
+              "h": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "$other": {
           ".validate": false
         }
@@ -2850,6 +2917,11 @@
         ".validate": false
       },
       "artilleryMetricsV1": {
+        ".read": "auth != null",
+        ".write": false,
+        ".validate": false
+      },
+      "battleJournalV1": {
         ".read": "auth != null",
         ".write": false,
         ".validate": false
