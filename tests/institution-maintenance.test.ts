@@ -52,7 +52,7 @@ test('anonymous and unrelated identities cannot reach any database or worker met
  let accesses=0
  const forbidden=()=>{accesses++;throw new Error('Must not reach private data')}
  const env={...configured,DB:{prepare:forbidden}},deps:any={readAcademyProgress:forbidden,ensureChampionship:forbidden,runAcademyWork:forbidden}
- for(const name of ['institutional_progress','advance_institution_training','check_map_generation','test_map_generation','check_map_photorealism']){
+ for(const name of ['institutional_progress','advance_institution_training','check_map_generation','test_map_generation','check_map_photorealism','battle_verdict_report']){
   const anonymous=await handleInstitutionMaintenance(request(rpc('tools/call',{name,arguments:{}}),null),env,deps)
   assert.equal(anonymous.status,401)
   const unrelated=await handleInstitutionMaintenance(request(rpc('tools/call',{name,arguments:{}}),'other@example.test'),env,deps)
@@ -88,7 +88,7 @@ test('discover, initialize and tool schemas expose no account data and do not re
   if(method==='server/discover'){assert.deepEqual(json.result.supportedVersions,['2026-07-28']);assert.deepEqual(json.result.capabilities,{tools:{}})}
   if(method==='initialize')assert.equal(json.result.protocolVersion,'2026-07-28')
   if(method==='tools/list'){
-   assert.deepEqual(json.result.tools.map((tool:any)=>tool.name),['institutional_progress','advance_institution_training','check_map_generation','test_map_generation','check_map_photorealism'])
+   assert.deepEqual(json.result.tools.map((tool:any)=>tool.name),['institutional_progress','advance_institution_training','check_map_generation','test_map_generation','check_map_photorealism','battle_verdict_report'])
    assert.equal(json.result.tools[0].annotations.readOnlyHint,true)
    assert.equal(json.result.tools[1].annotations.readOnlyHint,false)
    assert.deepEqual(json.result.tools[2].annotations,{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false})

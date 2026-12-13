@@ -7,6 +7,7 @@ import {developmentSummary} from './development-registry'
 import {INTERNAL_LEARNING_ENABLED} from '../src/game/tactics/domain'
 import type {readAcademyProgress,ensureChampionship,runAcademyWork,recoverAcademyStorage} from './academy'
 import {readBackgroundWorkStatus} from './work-scheduling.mjs'
+import {readBattleVerdictReport} from './battle-verdict-report'
 
 type Db=any
 type Environment={DB?:Db;REPLAYS?:any;OPENAI_API_KEY?:string;INSTITUTION_OWNER_EMAIL?:string;INSTITUTION_ACCOUNT_UID?:string}
@@ -21,6 +22,7 @@ const tools=[
  {name:'check_map_generation',description:'Read the latest actual owner map image, stored job status, immutable authored source and existing cached review. Reports the exact stored description and submitted semantic plan when recorded, omitting source image data. Storage-only: never calls a provider, recovers a job, starts a review or writes data.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}},
  {name:'test_map_generation',description:'Explicitly run the current release’s one paid photorealism regression on a fixed snapshot copy of the owner-authored plateau-before-settlements project, with all 15 regions and 14 routes. Uses the v181-refined semantic recipe and Flare with only a photographic style atlas as image input; the saved guide is used only for review. The snapshot is not the current live user map. Saves only in an isolated regression namespace; never changes the editor’s maps. Subsequent calls read the same image attempt and resume only its saved background review; failed or interrupted attempts never buy an automatic replacement image or review. Returns the complete saved WebP, snapshot identity, input digest and measured timing.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:true}},
  {name:'check_map_photorealism',description:'Read only the saved current authored-snapshot photorealism regression, or the most recent saved historical regression if the current revision has no record. Returns its exact revision, fixture origin, whether it belongs to the current fixture, complete saved WebP and already-cached review verdicts. Older synthetic fixture results do not verify the current authored snapshot. Never starts, resumes or repeats image generation or model review; never makes a provider request or changes stored records.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}},
+ {name:'battle_verdict_report',description:'Read the honest-network-battle report: online battles per day, shares of server-confirmed, disputed and failed (non-reproducible) verdicts, pending queue, measured order/duration limits, re-simulation cost and recent failures. Read-only apart from expiring overdue verdicts; never re-simulates.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}
 ]
 const object=(value:unknown):value is Record<string,any>=>!!value&&typeof value==='object'&&!Array.isArray(value)
 const reply=(id:RpcId,result:unknown,status=200)=>Response.json({jsonrpc:'2.0',id,result},{status,headers})
@@ -166,6 +168,10 @@ export async function handleInstitutionMaintenance(request:Request,env:Environme
   catch{return reply(id,toolResult({status:'unavailable',message:'Could not verify the existing map generation.'},true))}
  }
  const db=env.DB,clock=dependencies.now??Date.now,now=clock(),readAcademy=dependencies.readAcademyProgress
+ if(params.name==='battle_verdict_report'){
+  try{return reply(id,toolResult(await readBattleVerdictReport(db,now)))}
+  catch{return reply(id,toolResult({status:'unavailable',message:'Could not read battle verdicts.'},true))}
+ }
  try{
   const before=await readInstitutionProgress(db,uid,now,readAcademy)
   if(params.name==='institutional_progress'){

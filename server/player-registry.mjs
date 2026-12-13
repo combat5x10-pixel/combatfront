@@ -1,5 +1,6 @@
 import firebasePublic from '../deployment/firebase.public.json' with { type: 'json' };
 import { verifyPlayer } from './access.mjs';
+import { CONFIRMED_BATTLE_VERDICTS_ONLY } from '../shared/battle-verdict-policy.mjs';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
@@ -155,9 +156,11 @@ export async function syncPlayerRegistry(db, uid, token, body, now = Date.now(),
   return { synced: true, partial: profileResult.status === 'rejected' || trainingResult.status === 'rejected' };
 }
 
-export async function listPlayerRegistry(db, params, migrating = false) {
+export async function listPlayerRegistry(db, params, migrating = false, confirmedOnly = CONFIRMED_BATTLE_VERDICTS_ONLY) {
   const mode = params.get('mode') ?? 'online', sort = params.get('sort') ?? 'battles', direction = params.get('direction') ?? 'desc';
-  const scope=params.get('scope')??'all',verified=scope==='verified';
+  const scope=params.get('scope')??'all';
+  // Online standings are built only from server-confirmed verdicts once the stage-3 switch is on.
+  const verified=scope==='verified'||(mode==='online'&&confirmedOnly);
   if(!['all','verified'].includes(scope))fail(400,'Недопустимый источник результатов.');
   if (!modes.includes(mode) || !Object.hasOwn(sortColumns, sort) || !['asc', 'desc'].includes(direction)
       || (mode === 'brigade' && !['battles', 'victories', 'defeats'].includes(sort))) fail(400, 'Недопустимая сортировка.');
@@ -207,7 +210,7 @@ export async function handlePlayerRegistryRequest(request, env, dependencies = {
       await backfillRegistry(db,now,20);
       return json(result);
     }
-    return json(await listPlayerRegistry(db, url.searchParams, false));
+    return json(await listPlayerRegistry(db, url.searchParams, false, dependencies.confirmedOnly ?? CONFIRMED_BATTLE_VERDICTS_ONLY));
   } catch (error) {
     return json({ error: error.status ? error.message : 'Не удалось загрузить реестр. Повторите попытку.' }, error.status || 503);
   }

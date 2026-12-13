@@ -5,7 +5,10 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const { registryRecord, registryReport, syncPlayerRegistry, syncRegistryReport, backfillRegistry, listPlayerRegistry, handlePlayerRegistryRequest } = await import(pathToFileURL(resolve('server/player-registry.mjs')).href)
+const { registryRecord, registryReport, syncPlayerRegistry, syncRegistryReport, backfillRegistry, listPlayerRegistry: listConfirmedOrAll, handlePlayerRegistryRequest } = await import(pathToFileURL(resolve('server/player-registry.mjs')).href)
+// These suites cover the personal (host-claim and imported) aggregation; the stage-3
+// switch that limits online standings to server verdicts is tested in battle-verdicts-server.
+const listPlayerRegistry = (db: any, params: URLSearchParams) => listConfirmedOrAll(db, params, false, false)
 const NOW = Date.UTC(2026, 9, 15), UID = 'captain-a'
 
 function database() {
