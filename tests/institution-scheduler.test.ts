@@ -3,7 +3,7 @@ import test from 'node:test'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {handleInstitutionScheduler,readInstitutionSchedulerStatus,verifyInstitutionSchedulerToken} from '../server/institution-scheduler'
-import {withAiAccount,withAiTrial,hasAiAccount} from '../server/ai-account-budget.mjs'
+import {withAiAccount,withAiTrial,hasAiAccount} from '../server/ai-account-budget'
 import {createSchedulerIdentity,SCHEDULER_TEST_UID as UID} from './institution-scheduler-fixture.mjs'
 
 const NOW=Date.UTC(2026,11,13,12,0,10),MINUTE=60000,HOUR=60*MINUTE,DAY=24*HOUR

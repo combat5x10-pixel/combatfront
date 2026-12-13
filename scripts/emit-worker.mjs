@@ -110,7 +110,7 @@ const aiStreamSource=readSource(join(root,'server/ai-stream.mjs'))
 const aiContextSource=readSource(join(root,'server/ai-context.mjs'));
 const staffTacticsSource=readSource(join(root,'shared/staff-tactics.mjs'));
 const staffSelectorSource=readSource(join(root,'server/staff-selector.mjs')).replace(/^import .*;\n/gm,'');
-const withoutAccountBudgetImport=s=>s.replace(/^(?:import|export) .* from '\.\/ai-account-budget\.mjs';\n/gm,'');
+const withoutAccountBudgetImport=s=>s.replace(/^(?:import|export) .* from '\.\/ai-account-budget\.(?:mjs|ts)';\n/gm,'');
 const aiRouterSource=withoutAccountBudgetImport(readSource(join(root,'server/ai-router.mjs'))).replace(/^import .* from '\.\/ai-stream\.mjs';\n/m,'')
 const memorySource=readSource(join(root,'server/commander-memory.mjs')).replace(/^import .* from '\.\.\/shared\/academy-provenance\.mjs';\n/m,'')
 const withoutStreamImport=s=>s.replace(/^import .* from '\.\/commander-report-context\.mjs';\n/m,'').replace(/^import .* from '\.\/academy-battle-archive\.ts';\n/m,'').replace(/^import .* from '\.\/commander-archive-dialogue\.mjs';\n/m,'').replace(/^import .* from '\.\/battle-radio\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-battle\.mjs';\n/m,'').replace(/^import .* from '\.\.\/shared\/commander-settings\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-context\.mjs';\n/m,'').replace(/^import .* from '\.\/staff-selector\.mjs';\n/m,'').replace(/^import .* from '\.\/ai-router\.mjs';\n/m,'').replace(/^import .* from '\.\.\/shared\/operations\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-memory\.mjs';\n/m,'').replace(/^import \{(?:readAIResponse|streamDialogue)\} from '\.\/ai-stream\.mjs';\n/m,'')

@@ -2,10 +2,10 @@ import {mechanismEvidence} from '../src/game/academy/mechanism-evidence'
 import {startExternalEvaluation,advanceExternalEvaluation,externalEvaluationSummary,trainingSeedsForExternal} from '../src/game/academy/external-evaluation'
 import {validReportId} from '../shared/report-schema.mjs';
 import {runReportProjectionMaintenance} from './report-projections.mjs'
-import {withAiAccount} from './ai-account-budget.mjs'
+import {withAiAccount} from './ai-account-budget'
 // The composed Worker shares these exact module instances with its outer
 // authenticated dispatch and chat router; the private scope must not fork.
-export {withAiAccount,withAiTrial,hasAiAccount,reserveAccountAI,settleAccountAI} from './ai-account-budget.mjs'
+export {withAiAccount,withAiTrial,hasAiAccount,reserveAccountAI,settleAccountAI} from './ai-account-budget'
 import {ensureCounterbatteryReferral} from './counterbattery-referral'
 import {claimAcademyWork,releaseAcademyWork} from './academy-work-lease'
 import {registerAcademyArchiveStorage,recoverAcademyStorage,isAcademyStorageCapacityError} from './academy-storage-recovery.mjs'

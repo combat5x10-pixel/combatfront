@@ -1,7 +1,7 @@
 import {gameLanguageInstructions} from '../shared/language.mjs';
 import {readAIResponse} from './ai-stream.mjs';
-import {hasAiAccount,reserveAccountAI,settleAccountAI} from './ai-account-budget.mjs';
-export {withAiAccount} from './ai-account-budget.mjs';
+import {hasAiAccount,reserveAccountAI,settleAccountAI} from './ai-account-budget.ts';
+export {withAiAccount} from './ai-account-budget.ts';
 
 // Standard short-context prices, USD / million tokens (2026-10-01).
 // Never enable an unpriced model: reservations must cover its worst-case cost.

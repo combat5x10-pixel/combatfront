@@ -4,7 +4,7 @@ import {withRequestGameLocale} from '../shared/language.mjs';
 import {measureNetworkRequest} from './network-timing.mjs';
 import {enforceAdmission} from './admission.mjs';
 import {handleTrainingReplayArchive} from './training-replays.mjs';
-import {withAiAccount} from './ai-account-budget.mjs';
+import {withAiAccount} from './ai-account-budget.ts';
 import {MAX_REPORT_REQUEST_BYTES,reportByteLength} from '../shared/report-schema.mjs';
 import {validDoctrine} from '../shared/commander-settings.mjs';
 import {validOperations,validDecisionMs,directOperationOrders,operationSummary} from '../shared/operations.mjs';
