@@ -311,7 +311,7 @@ test('intensive launch preserves evidence, covers all 18, raises only teaching a
  assert.ok(after.computeBudget.used>320,'already exhausted teaching is resumed without resetting its counter')
  assert.ok(after.tournaments[0].checkpoint?.ticks>0||after.tournaments[0].completed>3,'the due battle also gets CPU')
  assert.ok(after.scheduling.sequence>0,'the dispatcher persists real teaching turns')
- assert.ok(after.jobs.some((j:any)=>j.checkpoint?.completedScenarios>0||j.checkpoint?.active?.scenario?.ticks>0),'actual exercise progress has been saved')
+ assert.ok(after.jobs.some((j:any)=>[j.checkpoint,...(j.race?.entries??[]).map((e:any)=>e.checkpoint)].some((cp:any)=>cp?.completedScenarios>0||cp?.active?.scenario?.ticks>0)),'actual exercise progress has been saved (admission or racing entry)')
  assert.ok(after.jobs.filter((j:any)=>j.state==='done').every((j:any)=>j.checkpoint?.result&&j.checkpoint.rows.length===20),'only complete verdicts may be counted')
  after.background=false;after.institutionPolicies.academy.enabled=false
  f.sqlite.prepare('UPDATE academy_accounts SET payload=? WHERE uid=?').run(JSON.stringify(after),UID)

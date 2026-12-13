@@ -19,7 +19,7 @@ import {watchChampionship,appendReturnDigest,previewReturnDigest,readDigestRepla
 import {appendWaitingMatchNotices} from './championship-notice'
 import {championshipCheckpointDiagnostics} from './championship-diagnostics'
 import {institutionInbox} from './institution-inbox'
-import {INTERNAL_LEARNING_ENABLED,LESSONS_ENABLED,tacticTuning} from '../src/game/tactics/domain'
+import {INTERNAL_LEARNING_ENABLED,LESSONS_ENABLED,tacticTuning,withLearnedPlans} from '../src/game/tactics/domain'
 import {readTacticalPlans,processTacticalReviews,enqueueTacticalReview,tacticalTables,handleTactics} from './tactics'
 import {editLesson} from './lesson-editor'
 import {lessonContract} from '../src/game/academy/lesson-contract'
@@ -48,6 +48,13 @@ import {hydrateTournamentEvidence,retainTournamentEvidence} from './academy-tour
 import {institutionReports} from './institution-reports.mjs'
 import {ACADEMY_RULES,ACADEMY_DIFFICULTY,COMMANDERS,INSTITUTIONS,emptyAcademy,validCommander,commanderName,proposeLesson,operationalAcademy,acceptVerification,academyTuning,activeBehavior,currentBehavior,tuningFingerprint,tacticalContextFingerprint,type AcademyState,type AcademyJob,type Institution,type LessonKind,type CommanderId} from '../src/game/academy/domain'
 import {startVerification,advanceVerification,finalizeVerification} from '../src/game/academy/training'
+import {freezeLadder,LADDER_IDS,type FrozenLadder} from '../src/game/academy/elo'
+import {archivePolicy,opponentSchedule} from '../src/game/academy/opponent-pool'
+import {startRace,advanceRace,raceFinished,stageDifferences,shareLadderBaseline} from '../src/game/academy/racing'
+import {nullCandidate,nullControlDue,startNullControl,settleNullControl,learningPaused,pruneNullControl} from '../src/game/academy/null-control'
+import {holdoutDue,startHoldout,advanceHoldout,holdoutFinished,holdoutResult,recordHoldout} from '../src/game/academy/holdout'
+import {advanceLeague,createLeague,ladderParticipants,type LeagueParticipant} from '../src/game/academy/league'
+import {readCommanderRatings,writeCommanderRatings,commanderRatingBoard} from './commander-rating'
 import {enqueueTournamentDirectives,createBenchmark,advanceBenchmark,createCurrentTournament as createTournament,advanceTournament,mentoringCandidates,continueUnlearnedTournament,validateTournamentCheckpoint,tournamentFixtures} from '../src/game/academy/benchmarks'
 import {previousPlainCombatRules,tournamentRulesCompatible,tournamentCompatibilityDiagnostics} from '../src/game/academy/tournament-compatibility'
 import {championshipTable,nextChampionshipAt,tournamentDue,championshipActivity} from '../src/game/academy/championship'
@@ -58,7 +65,7 @@ import {DEFAULT_DECISION_MS} from '../shared/operations.mjs'
 import {applyDoctrineTuning,explicitEnemyFields} from '../shared/commander-settings.mjs'
 import {institutionalDialogue} from './institutional-dialogue.mjs'
 import {advanceServiceInvestigations,acknowledgeServiceCorrectiveTask,reconcileServiceAccountability} from './service-investigations.mjs'
-import {assignmentFor,assignmentReceipt,academyHandoffMessage,institutionEnabled,nextTrainingJob,selectTrainingCandidate,rejectedTrainingPolicies,markTrainingTurn} from './institution-assignments'
+import {trainingCandidates,assignmentFor,assignmentReceipt,academyHandoffMessage,institutionEnabled,nextTrainingJob,selectTrainingCandidate,rejectedTrainingPolicies,markTrainingTurn} from './institution-assignments'
 
 import {parseInstitutionProgram,institutionMessageTargets,institutionProgramClarification,registerInstitutionProgram,dispatchInstitutionPrograms,institutionProgramMessage,programSummary} from '../src/game/academy/programs'
 import {recordTournamentCareer,recordBattleCareer,bootstrapCareerHistory,commanderCareer,academyOpponentRecommendation} from '../src/game/academy/career'
@@ -114,6 +121,25 @@ async function baselines(db:Db,uid:string,knownState?:AcademyState){
   result[p.id][difficulty]=p.faction==='enemy'?{...enemyDefaults(difficulty),...level?.staff,...level?.officers?.[p.officer]}:applyDoctrineTuning(enemyDefaults(difficulty),{decisionMs:DEFAULT_DECISION_MS,...doctrine})
   locked[p.id][difficulty]=academyTrainingAuthority(settingsState)==='all'?[]:p.faction==='enemy'?[...explicit.staff,...(explicit.officers[p.officer]??[])]:Object.keys(doctrine)
  }}return {values:result,locked,tacticalPlans:await readTacticalPlans(db,uid),brigadier:{...enemyDefaults('exam'),...enemy?.levels?.brigade?.exam?.staff}}
+}
+/** Policy a commander fields today: assigned tactics plus its accepted learned plans. */
+function trainedPolicy(state:AcademyState,bases:Awaited<ReturnType<typeof baselines>>,id:CommanderId):EnemyTuning{
+ const tuned=academyTuning(bases.values[id][ACADEMY_DIFFICULTY],operationalAcademayWithBaselines(state,bases.values,bases.locked,bases.tacticalPlans),id,ACADEMY_DIFFICULTY)
+ return {...tuned,tacticalPlans:withLearnedPlans(bases.tacticalPlans.filter(p=>p.commander===id),tuned.tacticalPlans)}
+}
+/** Ladder frozen per rules version; calibrated once from league ratings and
+ * never recalibrated while an admission against it is in progress. */
+function admissionLadder(state:AcademyState,control:EnemyTuning,ratings:Record<string,{rating:number}>,now:number):FrozenLadder{
+ const ladder=state.eloLadder
+ const measured=Object.fromEntries(LADDER_IDS.flatMap(id=>ratings[`${id}@0`]?[[id,ratings[`${id}@0`].rating]]:[]))
+ const busy=state.jobs.some(j=>['pending','running'].includes(j.state)&&(j.checkpoint?.ladder||j.race))
+ if(ladder?.rulesVersion===ACADEMY_RULES&&(ladder.calibrated||busy||Object.keys(measured).length<LADDER_IDS.length))return ladder
+ return state.eloLadder=freezeLadder(ACADEMY_RULES,ladder?.rulesVersion===ACADEMY_RULES?ladder.opponents.find(o=>o.id==='ladder:control')!.policy:control,measured,now)
+}
+/** Pool of 20 pair opponents: control / frozen archive / other roster commanders. */
+function admissionOpponents(state:AcademyState,bases:Awaited<ReturnType<typeof baselines>>,id:CommanderId,seed:number){
+ const roster=COMMANDERS.filter(c=>c.id!==id).map(c=>({id:c.id,policy:trainedPolicy(state,bases,c.id)}))
+ return opponentSchedule(seed,20,enemyDefaults(ACADEMY_DIFFICULTY),state.commanders[id].archive??[],roster)
 }
 function withCurrentBaselines(state:AcademyState,base:Record<string,Record<string,EnemyTuning>>,locked?:Record<string,Record<string,string[]>>,plans?:import('../src/game/tactics/domain').TacticalPlan[]):AcademyState{
  return {...state,commanders:Object.fromEntries(Object.entries(state.commanders).map(([id,c])=>[id,{...c,versions:Object.fromEntries(Object.entries(c.versions).map(([difficulty,versions])=>[difficulty,versions?.map(v=>({...v,applicable:(v.tacticalFingerprint===undefined||v.tacticalFingerprint===tacticalContextFingerprint(plans,id as CommanderId))&&v.baseline===tuningFingerprint(base[id][difficulty])&&!Object.entries(v.patch).some(([field,value])=>locked?.[id]?.[difficulty]?.includes(field)&&value!==base[id][difficulty][field as EnemyNumericField])}))]))}]))}
@@ -235,6 +261,10 @@ export function academyInstitutionState(state:AcademyState,now:number){
    const metric=(m:import('../src/game/academy/domain').TrialMetric)=>({metricVersion:m.task?.metricVersion,pendingShells:m.task?.pendingShells,resolvedShells:m.task?.resolvedShells,score:m.score,losses:m.losses,won:m.won,defeats:m.defeats,gunLost:m.gunLost,errors:m.errors,mode:m.task?.mode,skill:m.task?.skill})
    return {commander:j.commander,state:j.state,kind:cp.kind,metricVersion:cp.metricVersion??4,brigadePolicyRevision:cp.brigadePolicyRevision??0,defenseRules:cp.defenseRules??0,mechanismEvidence:j.mechanismEvidence??null,base:cp.base,candidate:cp.candidate,seeds:cp.seeds,rows:cp.rows.map((r,i)=>({index:i,holdout:r.holdout,before:metric(r.before),after:metric(r.after)})),fullBattles:cp.fullBattleRows.length,active:cp.active?{phase:cp.active.phase,side:cp.active.side,ticks:cp.active.scenario?.ticks??cp.active.battle?.ticks}:null}
   }),
+  // Admission self-test (30 days), frozen Elo ladder and closed-holdout queue.
+  nullControl:{paused:state.nullControl?.paused??null,warning:state.nullControl?.paused?'Контроль пустышкой не пройден: приёмка приняла изменение без изменения. Обучение остановлено до разбора.':null,runs:(state.nullControl?.runs??[]).map(r=>({id:r.id,day:r.day,commander:r.commander,kind:r.kind,status:r.status,accepted:r.accepted??null,reason:r.reason??null,eloGain:r.elo?.gain??null,finishedAt:r.finishedAt??null}))},
+  eloLadder:state.eloLadder?{rulesVersion:state.eloLadder.rulesVersion,calibrated:state.eloLadder.calibrated,frozenAt:state.eloLadder.frozenAt,opponents:state.eloLadder.opponents.map(o=>({id:o.id,rating:o.rating}))}:null,
+  holdoutRuns:(state.holdoutRuns??[]).map(r=>({commander:r.commander,version:r.version,games:r.results.length,startedAt:r.startedAt})),league:state.league?{cycle:state.league.cycle,played:state.league.played,lastAt:state.league.lastAt??null}:null,
   externalEvaluations:(state.externalEvaluations??[]).map(externalEvaluationSummary),workStatus:state.workStatus??null,workDiagnostics:state.workDiagnostics??null,programs:(state.programs??[]).map(p=>({id:p.id,institution:p.institution,commanders:p.commanders.length,tasks:p.children.length,assigned:p.children.filter(c=>c.jobId).length})),
   policies:Object.fromEntries((['staff','academy','service'] as Institution[]).map(i=>[i,institutionPreferences(state,i)])),trainingAuthority:academyTrainingAuthority(state),
   interruptedJobs:state.jobs.filter(j=>j.state==='failed'&&(!j.checkpoint||j.checkpoint.rulesVersion===ACADEMY_RULES)).slice(-6).map(j=>({commander:j.commander,difficulty:j.difficulty,error:j.error??null,at:j.finishedAt??j.at})),
@@ -245,7 +275,8 @@ export async function runAcademyQueue(db:Db,uid:string,now=Date.now(),dependenci
  let state=await read(db,uid)
  if((state.evaluationLeaseUntil??0)>now)return
  if(!institutionEnabled(state,'academy'))return
- const job=nextTrainingJob(state,now,teachingAllowance(state,now)>0)
+ const runnable=learningPaused(state)?state.jobs.filter(j=>j.nullControl):undefined
+ const job=runnable?runnable.find(j=>['pending','running'].includes(j.state)&&(j.state==='pending'||j.leaseUntil<now)):nextTrainingJob(state,now,teachingAllowance(state,now)>0)
  if(!job||state.jobs.some(j=>j.state==='running'&&j.leaseUntil>=now))return
  // New scenarios consume the independent teaching reservation below. Counting
  // finished proofs again would strand already paid work and saved verdicts.
@@ -255,16 +286,33 @@ export async function runAcademyQueue(db:Db,uid:string,now=Date.now(),dependenci
   const bases=await baselines(db,uid),original=bases.values[job.commander][job.difficulty],lesson=state.lessons.find(l=>l.id===job.lessonId)
   if(!lesson)throw new Error('Материал урока отсутствует')
   const testedVersion=activeBehavior(state.commanders[job.commander].versions[job.difficulty])?.version??0
-  if(!job.checkpoint){
-   const before={...academyTuning(original,operationalAcademayWithBaselines(state,bases.values,bases.locked,bases.tacticalPlans),job.commander,job.difficulty),tacticalPlans:bases.tacticalPlans.filter(p=>p.commander===job.commander)},plan=verificationPlan(job.commander,job.difficulty,lesson.kind,before),candidate=selectTrainingCandidate(lesson.kind,before,bases.locked[job.commander][job.difficulty],job.candidateIndex??0,plan.key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,before))
+  if(!job.checkpoint&&!job.race){
+   const tuned=academyTuning(original,operationalAcademayWithBaselines(state,bases.values,bases.locked,bases.tacticalPlans),job.commander,job.difficulty)
+   const before={...tuned,tacticalPlans:withLearnedPlans(bases.tacticalPlans.filter(p=>p.commander===job.commander),tuned.tacticalPlans)},plan=verificationPlan(job.commander,job.difficulty,lesson.kind,before),excluded=rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,before)
+   const acceptance={ladder:admissionLadder(state,bases.brigadier,await readCommanderRatings(db,uid),now),opponents:admissionOpponents(state,bases,job.commander,plan.seed)}
+   const priorKinds=[...new Set((currentBehavior(withCurrentBaselines(state,bases.values,bases.locked,bases.tacticalPlans).commanders[job.commander].versions[job.difficulty])?.lessonIds??[]).flatMap(id=>{const prior=state.lessons.find(l=>l.id===id);return prior?[prior.kind]:[]}))]
+   const begin=(patch:Partial<EnemyTuning>)=>shareLadderBaseline(startVerification(before,{...before,...patch},job.difficulty,lesson.kind,plan.seed,priorKinds,acceptance),state.jobs.map(j=>j.checkpoint))
+   if(job.nullControl){
+    // Daily admission self-test: the candidate is the base itself.
+    const candidate=nullCandidate(before);job.original={...original};job.patch={};job.testedVersion=testedVersion;job.tacticalFingerprint=tacticalContextFingerprint(bases.tacticalPlans,job.commander)
+    job.checkpoint=shareLadderBaseline(startVerification(before,candidate,job.difficulty,lesson.kind,plan.seed,priorKinds,acceptance),state.jobs.map(j=>j.checkpoint))
+   }else{
+   // Racing: with several distinct methods, short nested seed prefixes pick
+   // which ones earn a full admission; one method goes straight to admission.
+   const field=dependencies.advance?[]:trainingCandidates(lesson.kind,before,bases.locked[job.commander][job.difficulty],job.candidateIndex??0,plan.key,excluded,job.commander)
+   if(field.length>1){job.race=startRace(field,begin);job.original={...original};job.patch={};job.testedVersion=testedVersion;job.tacticalFingerprint=tacticalContextFingerprint(bases.tacticalPlans,job.commander)}
+   else{
+   const candidate=field[0]??selectTrainingCandidate(lesson.kind,before,bases.locked[job.commander][job.difficulty],job.candidateIndex??0,plan.key,excluded,job.commander)
    if(!candidate)throw new Error(rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,before).length?'Доступные способы выполнения этой задачи уже проверены и отклонены для текущего профиля. Нужен другой приём.':'Доступный вариант не меняет поведение: настройки уже применены или закреплены явными приказами. Уточните задание либо разрешите Академии менять эти настройки.')
    const patch=candidate.patch;job.candidateIndex=candidate.index
    job.original={...original};job.patch={...patch};job.testedVersion=testedVersion;job.tacticalFingerprint=tacticalContextFingerprint(bases.tacticalPlans,job.commander)
-   const priorKinds=[...new Set((currentBehavior(withCurrentBaselines(state,bases.values,bases.locked,bases.tacticalPlans).commanders[job.commander].versions[job.difficulty])?.lessonIds??[]).flatMap(id=>{const prior=state.lessons.find(l=>l.id===id);return prior?[prior.kind]:[]}))]
-   job.checkpoint=startVerification(before,{...before,...patch},job.difficulty,lesson.kind,plan.seed,priorKinds)
+   job.checkpoint=begin(patch)
+   }}
   }
   if(job.tacticalFingerprint!==undefined&&job.tacticalFingerprint!==tacticalContextFingerprint(bases.tacticalPlans,job.commander))throw new Error('Тактическая схема изменена во время испытания; требуется новая проверка.')
   if(!job.original||!job.patch||job.testedVersion!==testedVersion||tuningFingerprint(job.original)!==tuningFingerprint(original))throw new Error('Профиль изменён во время испытания; требуется новая проверка.')
+  // Racing slices pass the same plan and profile guards as the admission they feed.
+  if(job.race&&!job.checkpoint){claimed=await runRaceSlice(db,uid,state,job,token,now,dependencies);return}
   if(job.checkpoint.difficulty!==job.difficulty||job.checkpoint.kind!==lesson.kind||tuningFingerprint(job.checkpoint.candidate)!==tuningFingerprint({...job.checkpoint.base,...job.patch}))throw new Error('Сохранённый план испытания повреждён')
   if(job.checkpoint.defenseRules!==2){
    // Keep the entire old proof under its original id. Requeue the same lesson
@@ -310,13 +358,25 @@ export async function runAcademyQueue(db:Db,uid:string,now=Date.now(),dependenci
    }else if(advanced.result){
     const verification=advanced.result
     if(advanced.rows.length!==20||verification.pairs!==20)throw new Error('Неполное испытание не может изменить поведение')
+    if(live.nullControl){
+     // Never becomes a behavior version; acceptance only proves admission broken.
+     state.nullControl=settleNullControl(state.nullControl??{runs:[]},live.nullControl,verification,Date.now())
+     live.state=verification.accepted?'failed':'done';live.finishedAt=Date.now();if(verification.accepted)live.error='Контроль пустышкой: пустой патч принят. Обучение приостановлено.'
+     action(state,'academy','train',verification.accepted?'rejected':'executed',verification.accepted?'Контроль пустышкой не пройден: приёмка приняла изменение без изменения. Обучение остановлено до разбора.':'Контроль пустышкой пройден: пустой патч отклонён.',Date.now(),job.id,false)
+     try{await save(db,uid,state,Date.now());return}catch(error){if((error as any)?.status!==409||attempt===2)throw error;continue}
+    }
     acceptVerification(state,live,job.original,job.patch,verification,Date.now());
-    if(verification.accepted){const version=currentBehavior(state.commanders[job.commander].versions[job.difficulty]);if(version){const external=startExternalEvaluation(job.commander,version.version,advanced.base,advanced.candidate,trainingSeedsForExternal(advanced),Date.now());state.externalEvaluations??=[];if(!state.externalEvaluations.some(e=>e.id===external.id))state.externalEvaluations.push(external)}}
+    if(verification.accepted){const version=currentBehavior(state.commanders[job.commander].versions[job.difficulty]);if(version){
+     const commander=state.commanders[job.commander],at=Date.now()
+     if(!commander.archive?.length)commander.archive=archivePolicy([],{version:0,rulesVersion:ACADEMY_RULES,fingerprint:tuningFingerprint(advanced.base),policy:advanced.base,at})
+     commander.archive=archivePolicy(commander.archive,{version:version.version,rulesVersion:ACADEMY_RULES,fingerprint:tuningFingerprint(advanced.candidate),policy:advanced.candidate,at})
+     if(holdoutDue(state.commanders[job.commander].versions[job.difficulty],version)&&advanced.ladder){state.holdoutRuns??=[];const baseline={...job.original,tacticalPlans:currentBases.tacticalPlans.filter(p=>p.commander===job.commander)};const run=startHoldout(job.commander,version.version,baseline,advanced.candidate,advanced.ladder,at);if(!state.holdoutRuns.some(r=>r.id===run.id))state.holdoutRuns.push(run)}const external=startExternalEvaluation(job.commander,version.version,advanced.base,advanced.candidate,trainingSeedsForExternal(advanced),Date.now());state.externalEvaluations??=[];if(!state.externalEvaluations.some(e=>e.id===external.id))state.externalEvaluations.push(external)}}
     live.state='done';live.finishedAt=Date.now();state.cycles++
     action(state,'academy','train','executed',`${commanderName(job.commander)}: ${verification.reason} Отложенная проверка: ${verification.holdout.before.score.toFixed(1)} → ${verification.holdout.after.score.toFixed(1)}; ${verification.pairs} пар, ${verification.pairs*2} симуляций.`,Date.now(),job.id,false)
     appendInstitutionMessage(state,'academy',verificationMessage(state,live,verification,live.finishedAt!))
     if(lesson.assignment&&lesson.assignment.issuer!=='academy'){const receipt=verificationMessage(state,live,verification,live.finishedAt!);appendInstitutionMessage(state,lesson.assignment.issuer,{...receipt,delivery:{kind:'internal'},id:`assignment-result:${job.id}`,text:`Академия представила отчёт об отработке. ${lesson.assignment.issuer==='service'?(verification.accepted?'Проверяю выполнение условия ответственности по подтверждённому результату.':'Условие исправления пока не выполнено; отработка остаётся под контролем ВСП.'):'Сопоставлю проверенное изменение с результатом следующего боя.'}\n${receipt.text}`,card:{...receipt.card,title:lesson.assignment.issuer==='service'?'Доклад Академии для ВСП':'Проверка персонального задания'}})}
-    const nextCandidate=selectTrainingCandidate(lesson.kind,advanced.base,currentBases.locked[job.commander][job.difficulty],(job.candidateIndex??0)+1,verificationPlan(job.commander,job.difficulty,lesson.kind,advanced.base).key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,advanced.base))
+    const runnerUp=live.race?.finalists?.find(i=>i!==job.candidateIndex)
+    const nextCandidate=selectTrainingCandidate(lesson.kind,advanced.base,currentBases.locked[job.commander][job.difficulty],runnerUp??(job.candidateIndex??0)+1,verificationPlan(job.commander,job.difficulty,lesson.kind,advanced.base).key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,advanced.base),job.commander)
     if(!verification.accepted&&!verification.baselineFinding&&state.background&&queueHasRoom(state)&&nextCandidate){
      const retry=queue(state,job.commander,job.difficulty,lesson.id,Date.now());retry.candidateIndex=nextCandidate.index;retry.requestedByPlayer=job.requestedByPlayer
      appendInstitutionMessage(state,'academy',{id:`assignment-retry:${job.id}`,at:Date.now(),role:'assistant',presentation:'generated',text:`${commanderName(job.commander)}: проверенный подход не принят. Назначил другой способ — «${nextCandidate.label}». Он пройдёт ту же фиксированную контрольную серию; прежний результат сохранён. Внешняя оценка проводится отдельно после допуска.`,card:{title:'Отработка продолжается',action:'academy',actionLabel:'Ход персонального задания',section:'learning',commander:job.commander,difficulty:job.difficulty,lessonId:lesson.id}})
@@ -336,12 +396,101 @@ export async function runAcademyQueue(db:Db,uid:string,now=Date.now(),dependenci
   }
  }
 }
+/** Daily admission self-test, scheduled by the timer: one null-patch job on a
+ * rotating commander and the latest lesson. Results are kept for 30 days. */
+export async function scheduleNullControl(db:Db,uid:string,now:number):Promise<boolean>{
+ for(let attempt=0;attempt<3;attempt++){
+  const state=await read(db,uid)
+  if(state.nullControl)state.nullControl=pruneNullControl(state.nullControl,now)
+  if(!INTERNAL_LEARNING_ENABLED||!institutionEnabled(state,'academy')||!queueHasRoom(state)||!nullControlDue(state.nullControl,now)||state.jobs.some(j=>j.nullControl&&['pending','running'].includes(j.state)))return false
+  const lesson=state.lessons.at(-1);if(!lesson)return false
+  const commander=COMMANDERS[Math.floor(now/86400000)%COMMANDERS.length].id,started=startNullControl(state.nullControl,now,commander,lesson.kind);state.nullControl=started.state
+  state.jobs.push({id:started.run.id,commander,difficulty:ACADEMY_DIFFICULTY,lessonId:lesson.id,state:'pending',at:now,leaseUntil:0,nullControl:started.run.id})
+  try{await save(db,uid,state,now);return true}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
+ }
+ return false
+}
+/** One racing slice: nested seed prefixes 3/10/20 over the same frozen corpus.
+ * It only narrows the field; the chosen finalist continues as an ordinary full
+ * admission checkpoint with its prefix rows reused. Returns whether it claimed. */
+async function runRaceSlice(db:Db,uid:string,state:AcademyState,job:AcademyJob,token:string,now:number,dependencies:{budgetMs?:number;maxNewScenarios?:number}):Promise<boolean>{
+ const race=job.race!,workSize=Math.max(1,Math.min(8,Math.floor(dependencies.maxNewScenarios??4)))
+ const reserved=race.workCredits||race.entries.some(e=>e.checkpoint.active)?0:reserveAcademyCompute(state,now,Math.min(workSize,teachingAllowance(state,now)))
+ race.workCredits+=reserved
+ if(!race.workCredits&&!race.entries.some(e=>e.checkpoint.active))return false
+ job.state='running';job.leaseUntil=now+120000;job.leaseToken=token;markTrainingTurn(state,job)
+ try{await save(db,uid,state,now)}catch(error){if((error as any)?.status===409)return false;throw error}
+ const done=(r:typeof race)=>r.entries.reduce((n,e)=>n+(e.checkpoint.completedScenarios??0),0)
+ const advanced=advanceRace(race,{budgetMs:Math.max(1,Math.min(1500,dependencies.budgetMs??1500)),maxNewScenarios:Math.min(workSize,race.workCredits),useWorkCredits:true})
+ for(let attempt=0;attempt<3;attempt++){
+  state=await read(db,uid);const live=state.jobs.find(j=>j.id===job.id)
+  if(!live||live.state!=='running'||live.leaseToken!==token||!live.race||done(live.race)!==done(race))return true
+  live.race=advanced;live.leaseUntil=0;delete live.leaseToken;live.state='pending';state.simulations+=done(advanced)-done(race);state.lastBackgroundKind='training';state.lastTeachingKind='training'
+  if(raceFinished(advanced)){
+   const finalists=advanced.entries.filter(e=>advanced.finalists?.includes(e.index)).sort((a,b)=>{const m=(e:typeof a)=>{const d=stageDifferences(e,1);return d.reduce((x,y)=>x+y,0)/Math.max(1,d.length)};return m(b)-m(a)||a.index-b.index})
+   const best=finalists[0]
+   if(!best){live.state='failed';live.error='Отбор не оставил кандидатов';live.finishedAt=Date.now()}
+   else{live.checkpoint={...best.checkpoint,workCredits:(best.checkpoint.workCredits??0)+advanced.workCredits};live.patch=structuredClone(best.patch);live.candidateIndex=best.index}
+   action(state,'academy','train','executed',`${commanderName(job.commander)}: отбор ${advanced.entries.length} способов на 3/10 сидах; к полной приёмке допущен «${best?.label??'—'}».`,Date.now(),job.id,false)
+  }
+  try{await save(db,uid,state,Date.now());return true}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
+ }
+ return true
+}
+/** Closed holdout: promoted versions on maps no search or admission ever saw. */
+async function runHoldout(db:Db,uid:string,now:number,budgetMs:number,workScale:number):Promise<boolean>{
+ let state=await read(db,uid)
+ const run=state.holdoutRuns?.find(r=>r.rulesVersion===ACADEMY_RULES);if(!run)return false
+ if(!run.active&&!run.results.length&&!reserveAcademyCompute(state,now,1))return false
+ const token=crypto.randomUUID();state.evaluationLeaseUntil=now+120000;state.evaluationLeaseToken=token
+ try{await save(db,uid,state,now)}catch(error){if((error as any)?.status===409)return true;throw error}
+ const advanced=advanceHoldout(run,1200*Math.max(1,Math.min(2,workScale)),budgetMs)
+ for(let attempt=0;attempt<3;attempt++){
+  state=await read(db,uid);const index=state.holdoutRuns?.findIndex(r=>r.id===run.id)??-1
+  if(state.evaluationLeaseToken!==token||index<0||state.holdoutRuns![index].results.length!==run.results.length)return true
+  state.evaluationLeaseUntil=0;delete state.evaluationLeaseToken;state.lastBackgroundKind='benchmark';state.simulations+=advanced.results.length-run.results.length
+  if(holdoutFinished(advanced)){
+   const result=holdoutResult(advanced,now),versions=state.commanders[run.commander]?.versions[run.difficulty],at=versions?.findIndex(v=>v.version===run.version&&v.rulesVersion===run.rulesVersion)??-1
+   if(versions&&at>=0)versions[at]=recordHoldout(versions[at],result)
+   state.holdoutRuns!.splice(index,1)
+   action(state,'academy','train',result.passed?'executed':'rejected',`${commanderName(run.commander)}: закрытый тест v${run.version} — Эло ${Math.round(result.elo)} против исходного ${Math.round(result.baselineElo)}, побед ${Math.round(result.winRate*100)}%.${result.passed?'':' Версия помечена неприменимой до разбора; автоматического отката нет.'}`,now,run.id,false)
+  }else state.holdoutRuns![index]=advanced
+  try{await save(db,uid,state,now);return true}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
+ }
+ return true
+}
+/** League slice: current versions move, archive and ladder anchors are frozen. */
+async function runLeague(db:Db,uid:string,now:number,budgetMs:number,workScale:number):Promise<boolean>{
+ let state=await read(db,uid)
+ // Idle-time only: the league never competes with admissions for credits.
+ if(!INTERNAL_LEARNING_ENABLED||!state.league?.active&&(teachingAllowance(state,now)<=0||state.jobs.some(j=>['pending','running'].includes(j.state))))return false
+ const bases=await baselines(db,uid,state),participants:LeagueParticipant[]=[]
+ for(const c of COMMANDERS){
+  const current=currentBehavior(withCurrentBaselines(state,bases.values,bases.locked,bases.tacticalPlans).commanders[c.id].versions[ACADEMY_DIFFICULTY])
+  participants.push({id:c.id,version:current?.version??0,policy:trainedPolicy(state,bases,c.id),frozen:false})
+  for(const a of state.commanders[c.id].archive??[])if(a.rulesVersion===ACADEMY_RULES&&a.version!==(current?.version??0))participants.push({id:c.id,version:a.version,policy:a.policy,frozen:true})
+ }
+ participants.push(...ladderParticipants(state.eloLadder??freezeLadder(ACADEMY_RULES,bases.brigadier),true))
+ const league=state.league??createLeague()
+ if(!league.active&&!reserveAcademyCompute(state,now,1))return false
+ const token=crypto.randomUUID();state.evaluationLeaseUntil=now+120000;state.evaluationLeaseToken=token
+ try{await save(db,uid,state,now)}catch(error){if((error as any)?.status===409)return true;throw error}
+ const ratings=await readCommanderRatings(db,uid),step=advanceLeague(league,participants,ratings,now,1200*Math.max(1,Math.min(2,workScale)),budgetMs)
+ for(let attempt=0;attempt<3;attempt++){
+  state=await read(db,uid)
+  if(state.evaluationLeaseToken!==token)return true
+  state.league=step.league;state.evaluationLeaseUntil=0;delete state.evaluationLeaseToken;state.lastBackgroundKind='benchmark';if(step.finished)state.simulations++
+  try{await save(db,uid,state,now);break}catch(error){if((error as any)?.status!==409||attempt===2)throw error}
+ }
+ if(step.finished)await writeCommanderRatings(db,uid,Object.values(step.ratings).filter(e=>[step.finished!.a,step.finished!.b].some(p=>p.id===e.id&&p.version===e.version)))
+ return true
+}
 /** External transfer shares the existing benchmark lane, daily allowance and
  * work lease. One invocation advances one real bout; no admission status changes. */
 async function runExternalEvaluation(db:Db,uid:string,now:number,budgetMs:number,workScale:number){
  let state=await read(db,uid)
  if((state.evaluationLeaseUntil??0)>now||state.jobs.some(j=>j.state==='running'&&j.leaseUntil>now))return
- const run=state.externalEvaluations?.find(r=>['queued','running'].includes(r.status));if(!run)return
+ const run=state.externalEvaluations?.find(r=>['queued','running'].includes(r.status));if(!run){if(!await runHoldout(db,uid,now,budgetMs,workScale))await runLeague(db,uid,now,budgetMs,workScale);return}
  if(!run.checkpoint&&!reserveAcademyCompute(state,now,1))return
  const token=crypto.randomUUID();state.evaluationLeaseUntil=now+120000;state.evaluationLeaseToken=token
  try{await save(db,uid,state,now)}catch(error){if((error as any)?.status===409)return;throw error}
@@ -597,7 +746,7 @@ async function migrateAcademyRules(db:Db,uid:string,now:number):Promise<void>{
    if((oldCompleted||outdatedCheckpoint)&&queueHasRoom(state)&&!state.jobs.some(j=>j.id!==job.id&&j.commander===job.commander&&j.difficulty===ACADEMY_DIFFICULTY&&j.lessonId===job.lessonId&&(!j.checkpoint||j.checkpoint.rulesVersion===ACADEMY_RULES))){queue(state,job.commander,job.difficulty,job.lessonId,now).requestedByPlayer=job.requestedByPlayer;changed=true}
    if(job.state==='failed'&&!job.checkpoint&&job.error?.startsWith('Доступный вариант не меняет поведение')&&queueHasRoom(state)&&!state.jobs.slice(state.jobs.indexOf(job)+1).some(j=>j.commander===job.commander&&j.difficulty===job.difficulty&&j.lessonId===job.lessonId)){
     const lesson=state.lessons.find(l=>l.id===job.lessonId),base=await baselines(db,uid),before=academyTuning(base.values[job.commander][job.difficulty],operationalAcademy(state),job.commander,job.difficulty)
-    const candidate=lesson&&selectTrainingCandidate(lesson.kind,before,base.locked[job.commander][job.difficulty],job.candidateIndex??0,verificationPlan(job.commander,job.difficulty,lesson.kind,before).key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,before))
+    const candidate=lesson&&selectTrainingCandidate(lesson.kind,before,base.locked[job.commander][job.difficulty],job.candidateIndex??0,verificationPlan(job.commander,job.difficulty,lesson.kind,before).key,rejectedTrainingPolicies(state,job.commander,job.difficulty,lesson.kind,before),job.commander)
     if(candidate){const retry=queue(state,job.commander,job.difficulty,job.lessonId,now);retry.candidateIndex=candidate.index;retry.requestedByPlayer=job.requestedByPlayer;changed=true}
    }
   }
@@ -670,6 +819,7 @@ async function runClaimedAcademyWork(db:Db,uid:string,now:number,options:Academy
  const stage=async<T>(name:string,work:()=>Promise<T>):Promise<T>=>{const at=Date.now();try{return await work()}finally{const entry=stages[name]??={ms:0,runs:0};entry.ms+=Math.max(0,Date.now()-at);entry.runs++}}
  let workerSlices=0,completedScenarios=0,trainingTicks=0,workingBytes=0
  if(options.scheduled&&!options.nativeScheduler)await stage('activation',()=>activateIntensiveTraining(db,uid,now))
+ if(options.scheduled||options.nativeScheduler)await stage('null-control',()=>scheduleNullControl(db,uid,now))
  await stage('saved-actions',()=>drainPendingChatActions(db,uid,now,deadline))
  if(remaining()>100)await stage('rules',()=>migrateAcademyRules(db,uid,now))
  if(remaining()>100)await stage('recovery',()=>recoverAcceptedVersions(db,uid,now))
@@ -813,7 +963,8 @@ export async function readAcademyProgress(db:Db,uid:string,now=Date.now()){
  const archived=historyExists?(await db.prepare("SELECT id,payload,archived_at FROM academy_history WHERE uid=? AND kind='job' AND id LIKE 'tournaments:%' ORDER BY archived_at DESC LIMIT 3").bind(uid).all()).results??[]:[]
  const seasons=[...(state.tournaments??[]).map(run=>({run,source:'live',archiveId:null as string|null,archivedAt:null as number|null})),...archived.map((row:any)=>({run:JSON.parse(row.payload) as AcademyTournament,source:'archive',archiveId:row.id,archivedAt:row.archived_at}))]
  await hydrateTournamentEvidence(db,uid,{tournaments:seasons.filter(s=>s.source==='archive').map(s=>s.run)})
- return {...progress,...(digestPreview?{digestPreview}:{}),verificationDiagnostics:state.jobs.filter(j=>j.state==='pending'||j.state==='running').map(j=>({jobId:j.id,commander:j.commander,lessonId:j.lessonId,...verificationProgress(j.checkpoint)})),championshipDiagnostics:seasons.slice(-6).map(({run,source,archiveId,archivedAt})=>{
+ const commanderRatings=await commanderRatingBoard(db,uid)
+ return {...progress,commanderRatings,...(digestPreview?{digestPreview}:{}),verificationDiagnostics:state.jobs.filter(j=>j.state==='pending'||j.state==='running').map(j=>({jobId:j.id,commander:j.commander,lessonId:j.lessonId,...verificationProgress(j.checkpoint)})),championshipDiagnostics:seasons.slice(-6).map(({run,source,archiveId,archivedAt})=>{
   if(source==='live'&&tournamentRulesCompatible(run))return {id:run.id,source,archiveId,archivedAt,startedAt:run.startedAt??null,status:run.status,reason:'compatible',completed:run.completed,total:run.total,rulesVersion:run.rulesVersion,currentRules:ACADEMY_RULES,checkpointTicks:run.checkpoint?.ticks??null,field:championshipCheckpointDiagnostics(run.checkpoint)}
   let validationError:string|null=null
   try{if(run.checkpoint)validateTournamentCheckpoint(run.checkpoint)}catch(error){validationError=String((error as Error).message).slice(0,160)}

@@ -51,15 +51,17 @@ test('a real internal drill is idempotent, freezes both tactical modes and canno
  const version=(await f.read()).version
  await runAcademyQueue(f.db,UID,NOW,{budgetMs:250,maxNewScenarios:1})
  const after=(await f.read()),job=after.jobs[0]
- assert.ok(after.version>version);assert.ok(job.checkpoint,job.error);assert.ok(job.checkpoint.startedScenarios>0)
- assert.deepEqual(job.checkpoint.base.tacticalPlans.map((p:any)=>p.mode).sort(),['battalion','brigade'])
- assert.equal(job.tacticalFingerprint,tacticalContextFingerprint(job.checkpoint.base.tacticalPlans,'enemy:4'));assert.equal(after.cycles,0,'starting a drill is not a successful proof')
- const priorCheckpoint=structuredClone(job.checkpoint)
+ // Several methods race first; the running entry carries the same frozen plan.
+ const proof=job.checkpoint??job.race?.entries.find((e:any)=>e.checkpoint.startedScenarios>0)?.checkpoint
+ assert.ok(after.version>version);assert.ok(proof,job.error);assert.ok(proof.startedScenarios>0)
+ assert.deepEqual(proof.base.tacticalPlans.map((p:any)=>p.mode).sort(),['battalion','brigade'])
+ assert.equal(job.tacticalFingerprint,tacticalContextFingerprint(proof.base.tacticalPlans,'enemy:4'));assert.equal(after.cycles,0,'starting a drill is not a successful proof')
+ const priorCheckpoint=structuredClone(job.checkpoint),priorRace=structuredClone(job.race)
  const plans=await readTacticalPlans(f.db,UID),plan=plans.find(p=>p.commander==='enemy:4'&&p.mode==='brigade')!
  plan.settings.reservePercent=45;await saveTacticalPlan(f.db,UID,plan,plan.version)
  await runAcademyQueue(f.db,UID,NOW+120001,{budgetMs:250,maxNewScenarios:1})
  const failed=(await f.read()).jobs.find((j:any)=>j.id===job.id)
- assert.equal(failed.state,'failed');assert.match(failed.error,/Тактическая схема изменена/);assert.deepEqual(failed.checkpoint,priorCheckpoint)
+ assert.equal(failed.state,'failed');assert.match(failed.error,/Тактическая схема изменена/);assert.deepEqual(failed.checkpoint,priorCheckpoint);assert.deepEqual(failed.race,priorRace)
  assert.equal((await readOperationalAcademy(f.db,UID)).profiles['enemy:4'].exam,undefined)
 })
 

@@ -4,20 +4,43 @@ import type {BotCtx,BotControl} from '../../core/mechanics/mechanic1/bot'
 import type {PlayerAction} from '../../core/types'
 import {getMapCell} from '../../core/maps/terrain'
 import {reinforcementRemaining} from '../../core/mechanics/mechanic1/battle-limits'
-import {CONDITIONS,type TacticalMemory,type TacticalPlan,type TacticalEvent} from './domain'
+import {CONDITIONS,type TacticalBranch,type TacticalMemory,type TacticalPlan,type TacticalEvent} from './domain'
 
 type Force={id:string;x:number;y:number;troops:number}
 const push=(m:TacticalMemory,event:TacticalEvent)=>{m.events.push(event);if(m.events.length>600){m.events.shift();m.dropped++}}
+type Situation={side:'blue'|'red';depth:(y:number)=>number;gun:GameState['redArt'];own:Array<{id:string;x:number;y:number;troops:number;withdrawalLocked?:boolean}>;total:number;known:number;near:Force[];knownGun?:{x:number;y:number};visibleGun:boolean;losses:number}
+/** Facts for branch conditions, from own state and visibility-filtered contacts only. */
+function tacticalSituation(game:GameState,enemies:Force[],control:BotControl):Situation{
+ const side=control.side??'red',depth=(y:number)=>side==='red'?y:19-y
+ const gun=side==='red'?game.redArt:game.blueArt,other=side==='red'?game.blueArt:game.redArt
+ const own=[...(side==='red'?game.redBases:game.blueBases),...game.outposts.filter(p=>p.side===side&&p.ready)]
+ const total=own.reduce((n,p)=>n+p.troops,0)+game.columns.filter(p=>p.side===side&&!p.arrived).reduce((n,p)=>n+p.troops,0),known=enemies.reduce((n,p)=>n+p.troops,0)
+ const near=enemies.filter(p=>Math.hypot(p.x-gun.x,p.y-gun.y)<=5)
+ // Enemy artillery may only be used if the controller actually sees it.
+ const knownGun=experimental(game)?reportedGun(game,side):other.visible&&other.hp>0?other:undefined
+ return {side,depth,gun,own,total,known,near,knownGun,visibleGun:!!knownGun,losses:game.stats.casualties[side]}
+}
+function conditionHolds(game:GameState,b:TacticalBranch,s:Situation,enemies:Force[],lastProgress:number):boolean{
+ const budget=game.battleBudget as any
+ switch(b.when){case 'rear':return s.near.length>0||s.gun.suppressed;case 'flank':return enemies.some(e=>(e.x<2||e.x>7)&&s.depth(e.y)<10);case 'pressure':return s.known>s.total*b.threshold/100;case 'opening':return game.time<=b.threshold;case 'no_contact':return !enemies.length;case 'losses':return s.losses>=(s.total+s.losses)*b.threshold/100;case 'stalled':return game.time-lastProgress>=b.threshold;case 'advantage':return s.known>0&&s.total>=s.known*b.threshold/100;case 'gun_seen':return s.visibleGun;case 'exhausted':return game.match.scenario?reinforcementRemaining(game,s.side)===0:!!budget&&budget.used?.[s.side]>=300;default:return true}
+}
+const activePlan=(game:GameState,control:BotControl)=>{const plans=control.tuning?.tacticalPlans?.filter(p=>p.mode===(control.tacticalMode??'battalion'));return plans?.find(p=>p.mapId===game.match.mapId)??plans?.find(p=>p.mapId==='any')}
+/** The branch whose conditional values apply to this decision: the first
+ * branch carrying values whose condition holds now. Pure, evaluated once per
+ * decision; plans without conditional values return undefined without work. */
+export function activeConditionalBranch(game:GameState,bot:BotCtx,enemies:Force[],control:BotControl):TacticalBranch|undefined{
+ const plan=activePlan(game,control)
+ if(!plan||!plan.branches.some(b=>b.settings&&Object.keys(b.settings).length))return undefined
+ const s=tacticalSituation(game,enemies,control),m=bot.tactics,lastProgress=m&&m.planId===plan.id&&m.version===plan.version?m.lastProgress:game.time
+ return plan.branches.find(b=>!!b.settings&&Object.keys(b.settings).length>0&&game.time>=b.after&&conditionHolds(game,b,s,enemies,lastProgress))
+}
 /** Runs on the existing decision clock, after emergency and explicit orders.
  * Enemy inputs are already visibility-filtered by the canonical controller. */
 export function tacticalDecision(game:GameState,bot:BotCtx,enemies:Force[],control:BotControl,deploy:(source:any,x:number,y:number,percent:number)=>PlayerAction|null):PlayerAction|null|undefined {
- const plans=control.tuning?.tacticalPlans?.filter(p=>p.mode===(control.tacticalMode??'battalion')),plan=plans?.find(p=>p.mapId===game.match.mapId)??plans?.find(p=>p.mapId==='any')
+ const plan=activePlan(game,control)
  if(!plan||control.holdPosition)return undefined
- const side=control.side??'red',depth=(y:number)=>side==='red'?y:19-y,world=(d:number)=>side==='red'?d:19-d
- const gun=side==='red'?game.redArt:game.blueArt,other=side==='red'?game.blueArt:game.redArt
- const own=[...(side==='red'?game.redBases:game.blueBases),...game.outposts.filter(p=>p.side===side&&p.ready)]
+ const situation=tacticalSituation(game,enemies,control),{side,depth,gun,own,near,knownGun,visibleGun}=situation,world=(d:number)=>side==='red'?d:19-d
  const mobile=own.filter(p=>p.troops>1&&!p.withdrawalLocked&&(!control.allowedSourceIds||control.allowedSourceIds.has(p.id)))
- const total=own.reduce((n,p)=>n+p.troops,0)+game.columns.filter(p=>p.side===side&&!p.arrived).reduce((n,p)=>n+p.troops,0),known=enemies.reduce((n,p)=>n+p.troops,0)
  let m=bot.tactics
  if(!m||m.planId!==plan.id||m.version!==plan.version)m=bot.tactics={side,planId:plan.id,version:plan.version,lastDecision:-1,lastProgress:game.time,progress:0,lastOrders:{},events:[],dropped:0}
  if(m.lastDecision===game.time)return undefined
@@ -26,10 +49,6 @@ export function tacticalDecision(game:GameState,bot:BotCtx,enemies:Force[],contr
  const progress=Math.max(0,...own.filter(p=>p.troops>=4).map(p=>depth(p.y)))
  if(progress>m.progress+.5){m.progress=progress;m.lastProgress=game.time}
  if(m.pending&&own.some(p=>p.id===m!.pending!.columnId+':outpost'&&p.troops>0&&Math.hypot(p.x-m!.pending!.target.x,p.y-m!.pending!.target.y)<.6)){emit(m.pending.branch,'reached','Отправленный отряд занял назначенную клетку.',m.pending.target);delete m.pending}
- const near=enemies.filter(p=>Math.hypot(p.x-gun.x,p.y-gun.y)<=5)
- // Enemy artillery may only be used if the controller actually sees it.
- const knownGun=experimental(game)?reportedGun(game,side):other.visible&&other.hp>0?other:undefined
- const visibleGun=!!knownGun
  // A new scout branch may reserve ordinary manoeuvre slots until the scout
  // arrives. Fire, emergency defence and explicit orders precede this decision.
  const pending=m.pending
@@ -45,11 +64,7 @@ export function tacticalDecision(game:GameState,bot:BotCtx,enemies:Force[],contr
   delete pending.observeUntil
  }
 
- const losses=game.stats.casualties[side]
- const budget=game.battleBudget as any
- const match=(b:TacticalPlan['branches'][number])=>{
- switch(b.when){case 'rear':return near.length>0||gun.suppressed;case 'flank':return enemies.some(e=>(e.x<2||e.x>7)&&depth(e.y)<10);case 'pressure':return known>total*b.threshold/100;case 'opening':return game.time<=b.threshold;case 'no_contact':return !enemies.length;case 'losses':return losses>=(total+losses)*b.threshold/100;case 'stalled':return game.time-m!.lastProgress>=b.threshold;case 'advantage':return known>0&&total>=known*b.threshold/100;case 'gun_seen':return visibleGun;case 'exhausted':return game.match.scenario?reinforcementRemaining(game,side)===0:!!budget&&budget.used?.[side]>=300;default:return true}
- }
+ const match=(b:TacticalPlan['branches'][number])=>conditionHolds(game,b,situation,enemies,m!.lastProgress)
  const branch=plan.branches.find(b=>game.time>=b.after&&game.time-(m!.lastOrders[b.id]??-Infinity)>=b.cooldown&&match(b))
  if(!branch)return undefined
  m.lastOrders[branch.id]=game.time

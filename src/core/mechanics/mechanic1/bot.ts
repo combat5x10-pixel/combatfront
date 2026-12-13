@@ -1,6 +1,7 @@
 import { reinforcementRemaining } from './battle-limits'
 import {observeFiringLine,type CounterBatteryMemory} from '../../../game/tactics/counterbattery'
-import {tacticalDecision} from '../../../game/tactics/runtime'
+import {tacticalDecision,activeConditionalBranch} from '../../../game/tactics/runtime'
+import {resolveField,type TacticalBranch} from '../../../game/tactics/domain'
 import {academyDecision,type AcademyDecisionMemory} from './academy-policy'
 import {troopsToTier} from './unit-tier'
 import {enemyDefaults,enemyDecisionSeconds,enemyPlanning,type EnemyTuning,type EnemyAdvice} from '../../enemy-ai'
@@ -42,6 +43,8 @@ export interface BotControl {
   /** Decision-time facts from this controller, never hidden enemy state. */
   onArtilleryDecision?: (decision: BotArtilleryDecision) => void
   tuning?:EnemyTuning
+  /** Active plan branch for this decision; its six conditional values override the global ones. */
+  conditionalBranch?:TacticalBranch
   sourceKeep?:ReadonlyMap<string,number>
   /** Captured once per v2 decision; never supplied by a player or serialized. */
   movementSafety?:{enemies:ReadonlyArray<Enemy>;pressure:Map<string,number>}
@@ -242,6 +245,9 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   // One shared command clock for infantry, firing, gun movement and rescue.
   // Reset to now, never catch up by issuing orders missed during a pause.
   bot.lastAction = state.time
+  // Determined once per decision from visible state; read via resolveField.
+  const conditionalBranch=activeConditionalBranch(state,bot,enemies,control)
+  if(conditionalBranch)control={...control,conditionalBranch}
   if(bot.tactics?.pending?.observeUntil!==undefined&&(enemies.length||observedGun(state,control)||gun.suppressed||control.objective||control.holdPosition))delete bot.tactics.pending.observeUntil
   if(control.ordersFirst&&(gunNeedsEvacuation(bot,gun)||gun.suppressed)){
     // Gun rescue gets the same command clock as ordinary attack/assembly orders.
@@ -404,7 +410,7 @@ function safeAdvance(state:GameState,source:Position,target:Cell,count:number,co
   const own=(count+support)/Math.max(.25,getDirectDamageTakenMultiplier(state.match.mapId,cell.col,cell.row))
   // Local numerical equality in open ground is not an excuse for repeatedly
   // feeding small groups into a prepared defender; assemble or change axis.
-  if(pressure*Math.max(1.1,(control.tuning?.concentration??110)/100)>own)return false
+  if(pressure*Math.max(1.1,(resolveField(control.tuning,'concentration',control.conditionalBranch)??110)/100)>own)return false
  }
  return true
 }
@@ -543,7 +549,7 @@ function perimeterDefense(state:GameState,bot:BotCtx,enemies:Enemy[],control:Bot
  const remembered=bot.rearThreat&&bot.rearThreat.until>state.time?bot.rearThreat:undefined
  // A quiet flank keeps a screen, not the entire initial contingent forever.
  // Release surplus for the current maneuver; restore the full screen on a real raid.
- if(!remembered&&tuning.aggression>=65&&state.time>12)for(const a of assignments)a.troops=Math.min(a.troops,Math.max(8,Math.floor(a.troops*.4)))
+ if(!remembered&&resolveField(tuning,'aggression',control.conditionalBranch)>=65&&state.time>12)for(const a of assignments)a.troops=Math.min(a.troops,Math.max(8,Math.floor(a.troops*.4)))
  // Once no more troops can arrive, four reserve-producing base garrisons and
  // full flank screens cannot remain untouchable. Keep small lookouts while the
  // rest can regroup and pursue the objective. A seen raid restores defence.
@@ -619,7 +625,7 @@ function doAction(state: GameState, bot: BotCtx, enemies: Enemy[], control: BotC
       const support = ready.filter(p => p.id !== source.id && Math.hypot(p.x - source.x, p.y - source.y) <= 2)
         .reduce((sum, p) => sum + p.troops, 0)
       if (!source.withdrawalLocked && source.troops >= 8 && isGroundPositionInContact(state, source)
-        && nearby.reduce((sum, p) => sum + p.troops, 0) > (source.troops + support) * (2.05-tuning.caution/100)) {
+        && nearby.reduce((sum, p) => sum + p.troops, 0) > (source.troops + support) * (2.05-resolveField(tuning,'caution',control.conditionalBranch)/100)) {
         const retreat = deployFrom(state, source, source.x, worldRow(Math.max(4, depth(source.y, control) - 2), control), 75, control)
         if (retreat) return retreat
       }
@@ -665,7 +671,7 @@ function doAction(state: GameState, bot: BotCtx, enemies: Enemy[], control: BotC
     }
   }
 
-  if (level.planning > 0 || tuning.flank>=40 || tuning.recon>=40) {
+  if (level.planning > 0 || tuning.flank>=40 || resolveField(tuning,'recon',control.conditionalBranch)>=40) {
     const planned = maneuverAction(state,bot,enemies,control)
     if (planned) return planned
   }
@@ -713,7 +719,7 @@ function doAction(state: GameState, bot: BotCtx, enemies: Enemy[], control: BotC
       if (friendly && friendly.troops >= source.troops) continue
       if (state.columns.some(c => c.side === botSide(control) && !c.arrived && c.tx === x && c.ty === y)) continue
       // Keep a field group together; repeated splits exhaust a finite battalion.
-      const commitment = 'lastRegen' in source ? 100-(control.tuning?.reservePercent??25) : control.tactical || level.planning>0 ? 100 : level.commitment
+      const commitment = 'lastRegen' in source ? 100-(resolveField(control.tuning,'reservePercent',control.conditionalBranch)??25) : control.tactical || level.planning>0 ? 100 : level.commitment
       const action = deployFrom(state, source, x, y, commitment, control)
       if (action) return action
     }
@@ -873,7 +879,7 @@ function relocateArtillery(state: GameState, bot: BotCtx, enemies: Enemy[], cont
   }
   const known = (p: Cell) => bot.artillery.compromised.some(cell => cell.x === Math.round(p.x) && cell.y === Math.round(p.y))
   const exposed = gunNeedsEvacuation(bot,gun)
-  const advanced = (control.tuning?.caution??0)>=60 || control.tactical || bot.difficulty === 'adaptive' || bot.difficulty === 'exam'
+  const advanced = (resolveField(control.tuning,'caution',control.conditionalBranch)??0)>=60 || control.tactical || bot.difficulty === 'adaptive' || bot.difficulty === 'exam'
   if (!exposed && !(advanced && enemies.some(p => Math.hypot(p.x - gun.x, p.y - gun.y) <= 4))) return null
   const positions: Cell[] = Array.from({ length: GRID.cols }, (_, x) => ({ x, y: worldRow(0, control) }))
   const [left, right] = getMapDefinition(state.match.mapId).artilleryFlankCols ?? [0, GRID.cols - 1]
@@ -998,7 +1004,7 @@ function artilleryValue(state:GameState,enemy:Enemy,own:Position[],control:BotCo
  if(!planning)return enemy.troops
  const gun=ownArt(state,control),danger=Math.hypot(enemy.x-gun.x,enemy.y-gun.y)<5?80:0
  const pinning=own.filter(p=>Math.max(Math.abs(p.x-enemy.x),Math.abs(p.y-enemy.y))<=1.1).reduce((n,p)=>n+p.troops,0)
- return Math.min(enemy.troops,40)*getDirectDamageTakenMultiplier(state.match.mapId,enemy.x,enemy.y)+danger+Math.min(100,pinning)*((control.tuning?.artillery??60)/100)
+ return Math.min(enemy.troops,40)*getDirectDamageTakenMultiplier(state.match.mapId,enemy.x,enemy.y)+danger+Math.min(100,pinning)*((resolveField(control.tuning,'artillery',control.conditionalBranch)??60)/100)
 }
 
 /** Sweep legal enemy rear positions after a breakthrough instead of orbiting
@@ -1038,7 +1044,7 @@ function maneuverAction(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
   const contact=isGroundPositionInContact(state,source),near=pressure(source.x,source.y)
   if(contact&&skill<2)continue
   const probing=bot.advice?.plan.posture==='probe'&&bot.advice.until>state.time
-  const fraction=contact?(near<source.troops*.5?75:near>source.troops?25:50):probing?35:'lastRegen'in source?100-tuning.reservePercent:100
+  const fraction=contact?(near<source.troops*.5?75:near>source.troops?25:50):probing?35:'lastRegen'in source?100-resolveField(tuning,'reservePercent',control.conditionalBranch):100
   const contingent=Math.min(Math.floor(source.troops*fraction/100),Math.floor(source.troops-(control.sourceKeep?.get(source.id)??0)))
   if(contingent<6)continue
   const candidates:Array<{x:number;y:number;score:number}>=[]
@@ -1050,12 +1056,12 @@ function maneuverAction(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
    const supporting=own.filter(p=>p.id!==source.id&&Math.hypot(p.x-x,p.y-y)<=2.5).reduce((n,p)=>n+p.troops,0)
    const arriving=state.columns.filter(c=>c.side===side&&!c.arrived&&c.tx===x&&c.ty===y).reduce((n,c)=>n+c.troops,0)
    const defender=pressure(x,y)
-   if(own.some(p=>p.id!==source.id&&p.x===x&&p.y===y&&p.troops>=Math.max(10,defender*tuning.concentration/100)))continue
-   if(defender*tuning.concentration/100>(contingent+supporting*.5+arriving)&&advance>0)continue
+   if(own.some(p=>p.id!==source.id&&p.x===x&&p.y===y&&p.troops>=Math.max(10,defender*resolveField(tuning,'concentration',control.conditionalBranch)/100)))continue
+   if(defender*resolveField(tuning,'concentration',control.conditionalBranch)/100>(contingent+supporting*.5+arriving)&&advance>0)continue
    if(arriving>Math.max(40,defender*1.4))continue
    const goal=control.objective?Math.abs(x-control.objective.x)+Math.abs(y-control.objective.y):20-depth(y,control)
-   const unknown=canSideObserveCell(state,side,x,y)?0:tuning.recon/100
-   const score=goal*(.65+tuning.aggression/100)+unknown*2+getDirectDamageTakenMultiplier(state.match.mapId,x,y)*5-cell.elevationM/120
+   const unknown=canSideObserveCell(state,side,x,y)?0:resolveField(tuning,'recon',control.conditionalBranch)/100
+   const score=goal*(.65+resolveField(tuning,'aggression',control.conditionalBranch)/100)+unknown*2+getDirectDamageTakenMultiplier(state.match.mapId,x,y)*5-cell.elevationM/120
     +defender/Math.max(1,contingent+supporting*.5)*12+dist*.2+Math.abs(x-bot.maneuver.axis)*tuning.flank/100
     -(defender>0?Math.min(supporting,contingent)*.025:0)
    candidates.push({x,y,score})
@@ -1071,7 +1077,7 @@ function maneuverAction(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
    // during our march; reject a locally empty square whose approaches are dominated.
    const response=enemies.reduce((n,e)=>n+(Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=Math.min(5,route.length)?e.troops:0),0)
    const support=own.filter(o=>o.id!==source.id&&Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<=3).reduce((n,o)=>n+o.troops,0)
-   const exposure=Math.max(0,response-(contingent+support)*100/tuning.concentration)/Math.max(10,contingent)
+   const exposure=Math.max(0,response-(contingent+support)*100/resolveField(tuning,'concentration',control.conditionalBranch))/Math.max(10,contingent)
    const key=`${source.x},${source.y}>${p.x},${p.y}`
    const reverse=`${p.x},${p.y}>${source.x},${source.y}`
    const cycle=bot.recentManeuvers!.some(m=>m.key===key||m.key===reverse)?20:0

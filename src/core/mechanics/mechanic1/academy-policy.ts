@@ -1,4 +1,5 @@
 import type {GameState,Base,Outpost} from './game-types'
+import {resolveField} from '../../../game/tactics/domain'
 import type {BotControl,BotCtx} from './bot'
 import type {PlayerAction} from '../../types'
 import {canSideObserveCell,isGroundPositionInContact} from './update'
@@ -25,7 +26,7 @@ function assemble(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotControl,
  const side=control.side??'red',mem=bot.academy??={},same=(a:{x:number;y:number},b:{x:number;y:number})=>a.x===b.x&&a.y===b.y
  const own=[...(side==='red'?state.redBases:state.blueBases),...state.outposts.filter(p=>p.side===side&&p.troops>0)]
  const available=(p:Position)=>!control.allowedSourceIds||control.allowedSourceIds.has(p.id)
- const keep=(p:Position)=>Math.max(control.sourceKeep?.get(p.id)??0,mem.assembly?.keepers?.[p.id]??0,'lastRegen'in p?Math.ceil(p.troops*control.tuning!.reservePercent/100):0)
+ const keep=(p:Position)=>Math.max(control.sourceKeep?.get(p.id)??0,mem.assembly?.keepers?.[p.id]??0,'lastRegen'in p?Math.ceil(p.troops*resolveField(control.tuning!,'reservePercent',control.conditionalBranch)/100):0)
  const free=(p:Position)=>Math.max(0,Math.floor(p.troops-keep(p)))
  const usable=(p:Position)=>available(p)&&(!('ready'in p)||p.ready)&&!p.withdrawalLocked&&!isGroundPositionInContact(state,p)
  const threat=(p:{x:number;y:number})=>enemies.some(e=>Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y))<=2)
@@ -120,7 +121,7 @@ export function academyDecision(state:GameState,bot:BotCtx,enemies:Enemy[],contr
  const entries=Object.entries(learned).filter(([id,v])=>curriculumSkill(id)&&Number.isInteger(v)&&v!>=1&&v!<=3)
  entries.sort(([a],[b])=>{const priority=(id:string)=>contact&&['skill-07','skill-23','skill-32','skill-52'].includes(id)?-100:mem.applied?.[id]??-1;return priority(a)-priority(b)||a.localeCompare(b)})
  for(const [id,variant] of entries.slice(0,8)){
-  const n=Number(id.slice(6)),v=variant!,skill=curriculumSkill(id)!,reserve=Math.max(6,control.tuning!.reservePercent/2)
+  const n=Number(id.slice(6)),v=variant!,skill=curriculumSkill(id)!,reserve=Math.max(6,resolveField(control.tuning!,'reservePercent',control.conditionalBranch)/2)
   if(n===13){const action=assemble(state,bot,enemies,control,objective,v,deploy);if(action!==undefined)return action;continue}
   let target={...objective},small=false,retreat=false,merge=false,wait=false,active=true,mainAdvance=false,reason=skill.title,selectedSource:string|undefined
   const strongest=available.slice().sort((a,b)=>b.troops-a.troops)[0];if(!strongest)continue
@@ -194,7 +195,7 @@ export function academyDecision(state:GameState,bot:BotCtx,enemies:Enemy[],contr
       const arrived=advance?.id&&state.outposts.find(p=>p.side===side&&(p.id===advance.id||p.id===`${advance.id}:outpost`)&&p.troops>0)
       if(moving||arrived&&!arrived.ready)active=false
       else{
-       const keep=(p:Position)=>Math.max(control.sourceKeep?.get(p.id)??0,'lastRegen'in p?Math.ceil(p.troops*control.tuning!.reservePercent/100):0)
+       const keep=(p:Position)=>Math.max(control.sourceKeep?.get(p.id)??0,'lastRegen'in p?Math.ceil(p.troops*resolveField(control.tuning!,'reservePercent',control.conditionalBranch)/100):0)
        const candidates=available.filter(p=>p.id!==observer?.id&&!p.withdrawalLocked&&(!isGroundPositionInContact(state,p)||!!advance&&p.id===(arrived&&arrived.id)&&Math.floor(p.troops*.75)>=12)&&p.troops-keep(p)>=12&&(!advance||p.id===(arrived&&arrived.id)))
         .sort((a,b)=>distance(a,objective)-distance(b,objective)||b.troops-a.troops)
        const main=candidates[0]
@@ -235,7 +236,7 @@ export function academyDecision(state:GameState,bot:BotCtx,enemies:Enemy[],contr
    }).reduce((total,e)=>total+e.troops,0)
   }
   for(const source of available.slice().sort((a,b)=>b.troops-a.troops).slice(0,8)){
-   const keep=Math.max(control.sourceKeep?.get(source.id)??0,'lastRegen'in source?(mainAdvance?Math.ceil(source.troops*control.tuning!.reservePercent/100):reserve):0)
+   const keep=Math.max(control.sourceKeep?.get(source.id)??0,'lastRegen'in source?(mainAdvance?Math.ceil(source.troops*resolveField(control.tuning!,'reservePercent',control.conditionalBranch)/100):reserve):0)
    if(selectedSource&&source.id!==selectedSource)continue
    if(source.troops-keep<(small?(retreat?1:3):8)||merge&&(n===13?source.x===target.x&&source.y===target.y:source.id===strongest.id&&n!==15&&n!==24))continue
    if(retreat&&!selectedSource&&source.id!==front.id)continue

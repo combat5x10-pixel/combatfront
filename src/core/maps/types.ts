@@ -1,7 +1,8 @@
 export type WorkshopMapId = `workshop-map-${string}`
 export const isWorkshopMapId = (value: unknown): value is WorkshopMapId =>
   typeof value === 'string' && /^workshop-map-[a-f0-9]{64}$/.test(value)
-export type MapId = WorkshopMapId | 'workshop-preview' | 'flat-v1' | 'valley-v1' | 'highlands-v1' | 'ravines-v1' | 'mining-v1' | 'floodplain-v1' | `brigade-${0|1|2|3|4|5|6|7|8}`
+export type AcademyMapId = 'academy-fields-v1' | 'academy-ridges-v1' | 'academy-steppe-v1' | 'academy-woodland-v1' | 'academy-uplands-v1' | 'academy-township-v1' | 'academy-marsh-v1'
+export type MapId = WorkshopMapId | AcademyMapId | 'workshop-preview' | 'flat-v1' | 'valley-v1' | 'highlands-v1' | 'ravines-v1' | 'mining-v1' | 'floodplain-v1' | `brigade-${0|1|2|3|4|5|6|7|8}`
 
 export type TerrainKind = 'open' | 'forest' | 'ruins' | 'wetland'
 export type BarrierKind = 'river' | 'ravine' | 'steep-slope'

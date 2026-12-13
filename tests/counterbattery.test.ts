@@ -6,7 +6,8 @@ import {inferFiringCell,observeFiringLine} from '../src/game/tactics/counterbatt
 import {initGameState} from '../src/core/mechanics/mechanic1/init'
 import {createMatchConfig} from '../src/core/match'
 import {defaultTactic,validateTactic} from '../src/game/tactics/domain'
-import {emptyAcademy} from '../src/game/academy/domain'
+import {emptyAcademy,ACADEMY_RULES} from '../src/game/academy/domain'
+import {tacticalContentHash} from '../src/game/tactics/fingerprint'
 import {ensureCounterbatteryReferral} from '../server/counterbattery-referral'
 import {archiveAcademyState} from '../server/academy-history.mjs'
 import {submitTacticalCandidate} from '../server/tactical-candidates'
@@ -63,6 +64,7 @@ test('authorized owner replay yields one fresh lab-priority recheck beside an or
  assert.equal(receipt().status,'submitted');assert.equal(receipt().reason,undefined)
  assert.equal(p.candidate.mapId,'flat-v1');assert.equal(p.candidate.mode,'battalion')
  assert.equal(row.status,'queued');assert.equal(p.turnAt,0);assert.equal(p.checkpoint.rows.length,0);assert.equal(p.checkpoint.result,undefined)
- assert.equal(p.reviewed.labProof.comparisonHash,certificate.comparisonHash);assert.equal(p.reviewed.labProof.digest,certificate.digest);assert.equal(p.reviewed.matchId,'legacy-season-layout:84');assert.match(p.reviewed.evidenceIds[0],/9.5:artillery/)
+ // The certificate binds the policy:11 measurement; a fresh recheck is bound to the current rules.
+ assert.equal(p.reviewed.labProof.comparisonHash,tacticalContentHash([{...frozen.base,mapId:'flat-v1',version:1,basedOn:frozen.base.id},frozen.candidate.branches,frozen.candidate.settings,ACADEMY_RULES]));assert.notEqual(certificate.comparisonHash,p.reviewed.labProof.comparisonHash);assert.equal(p.reviewed.labProof.digest,certificate.digest);assert.equal(p.reviewed.matchId,'legacy-season-layout:84');assert.match(p.reviewed.evidenceIds[0],/9.5:artillery/)
  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM tactical_plans WHERE uid=?').get(uid)!.n,0)
 })

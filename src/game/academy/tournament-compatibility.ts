@@ -13,7 +13,9 @@ export const PREVIOUS_UNLIMITED_RULES='rules:12:terrain:2:logistics:1:artillery:
 export const PREVIOUS_FINITE_RESERVE_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:9:policy:8'
 export const PREVIOUS_SCOUTING_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:10:policy:9'
 export const PREVIOUS_TACTICAL_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:10'
-const COMPATIBLE_COMBAT_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11'
+/** Before conditional branch settings, Elo admission and three map tiers. */
+export const PREVIOUS_SCALAR_ADMISSION_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11'
+const COMPATIBLE_COMBAT_RULES='rules:12:terrain:2:logistics:1:artillery:1:academy:12:policy:12'
 const PARTICIPANTS=[...Array.from({length:9},(_,i)=>`friendly:${i}`),...Array.from({length:9},(_,i)=>`enemy:${i}`),'brigadier-ai','player'] as TournamentParticipantId[]
 export interface TournamentContinuation {
  fingerprintEncoding?:'sha256-v1'
@@ -22,8 +24,11 @@ export interface TournamentContinuation {
  policyFingerprints:Record<TournamentParticipantId,string>
  resultPolicyFingerprints?:Array<[string,string]>
 }
-export const previousPlainCombatRules=(rules:string)=>[PREVIOUS_ACADEMY_COMBAT_RULES,PREVIOUS_ACADEMY_LEARNING_RULES,PREVIOUS_UNLIMITED_RULES,PREVIOUS_FINITE_RESERVE_RULES,PREVIOUS_SCOUTING_RULES,PREVIOUS_TACTICAL_RULES].includes(rules)&&ACADEMY_RULES===COMPATIBLE_COMBAT_RULES
-const exactTransition=(from:string,to:string)=>{const order=[PREVIOUS_ACADEMY_COMBAT_RULES,PREVIOUS_ACADEMY_LEARNING_RULES,PREVIOUS_UNLIMITED_RULES,PREVIOUS_FINITE_RESERVE_RULES,PREVIOUS_SCOUTING_RULES,PREVIOUS_TACTICAL_RULES,COMPATIBLE_COMBAT_RULES];return order.indexOf(from)>=0&&order.indexOf(to)>order.indexOf(from)}
+export const previousPlainCombatRules=(rules:string)=>[PREVIOUS_ACADEMY_COMBAT_RULES,PREVIOUS_ACADEMY_LEARNING_RULES,PREVIOUS_UNLIMITED_RULES,PREVIOUS_FINITE_RESERVE_RULES,PREVIOUS_SCOUTING_RULES,PREVIOUS_TACTICAL_RULES,PREVIOUS_SCALAR_ADMISSION_RULES].includes(rules)&&ACADEMY_RULES===COMPATIBLE_COMBAT_RULES
+const exactTransition=(from:string,to:string)=>{const order=[PREVIOUS_ACADEMY_COMBAT_RULES,PREVIOUS_ACADEMY_LEARNING_RULES,PREVIOUS_UNLIMITED_RULES,PREVIOUS_FINITE_RESERVE_RULES,PREVIOUS_SCOUTING_RULES,PREVIOUS_TACTICAL_RULES,PREVIOUS_SCALAR_ADMISSION_RULES,COMPATIBLE_COMBAT_RULES];return order.indexOf(from)>=0&&order.indexOf(to)>order.indexOf(from)}
+/** Releases whose completed matches may carry frozen learned-policy results. */
+const LEARNED_RESULT_SOURCES=[PREVIOUS_TACTICAL_RULES,PREVIOUS_SCALAR_ADMISSION_RULES]
+const learnedTransition=(from:string,to:string)=>LEARNED_RESULT_SOURCES.includes(from)&&exactTransition(from,to)
 const plainPolicy=(policy:EnemyTuning|undefined)=>!!policy&&(!policy.academySkills||Object.keys(policy.academySkills).length===0)&&validFrozenTactics(policy.tacticalPlans)
  &&Object.entries(ENEMY_FIELDS).every(([key,range])=>Number.isFinite(policy[key as EnemyNumericField])&&policy[key as EnemyNumericField]>=range.min&&policy[key as EnemyNumericField]<=range.max)
 function validFrozenTactics(plans:unknown):boolean{
@@ -75,7 +80,7 @@ export function legacyTournamentContinuation(run:AcademyTournament):TournamentCo
  // Each fingerprint contains the complete numeric policy. Keep the actual
  // per-match values when an owner changed plain settings between old matches.
  const resultPolicyFingerprints=run.results.map(bout=>[bout.policyFingerprints?.[bout.fixture.blue],bout.policyFingerprints?.[bout.fixture.red]])
- const allowLearnedResults=from===PREVIOUS_TACTICAL_RULES
+ const allowLearnedResults=LEARNED_RESULT_SOURCES.includes(from)
  if(resultPolicyFingerprints.some(pair=>!pair.every(allowLearnedResults?learnedResultFingerprint:plainFingerprint)))return
  const encode=(value:string)=>allowLearnedResults?certificateDigest(value):value
  const continuation: TournamentContinuation={...(allowLearnedResults?{frozenLearnedResults:true as const,fingerprintEncoding:'sha256-v1' as const}:{}),fromRulesVersion:from,toRulesVersion:ACADEMY_RULES,completed:run.completed,policyFingerprints:Object.fromEntries(Object.entries(run.policyFingerprints).map(([id,fp])=>[id,encode(fp)])) as Record<TournamentParticipantId,string>,resultPolicyFingerprints:resultPolicyFingerprints.map(pair=>pair.map(value=>encode(value!))) as Array<[string,string]>}
@@ -86,7 +91,7 @@ export function legacyTournamentContinuation(run:AcademyTournament):TournamentCo
 const certificateDigest=(fingerprint:string)=>'sha256:'+tacticalContentHash(fingerprint)
 const digestValue=(value:unknown):value is string=>typeof value==='string'&&/^sha256:[0-9a-f]{64}$/.test(value)
 function prefixMatches(run:AcademyTournament,continuation:TournamentContinuation):boolean{
- const latestTransition=continuation.fromRulesVersion===PREVIOUS_TACTICAL_RULES&&continuation.toRulesVersion===COMPATIBLE_COMBAT_RULES
+ const latestTransition=learnedTransition(continuation.fromRulesVersion,continuation.toRulesVersion)
  const fingerprint=continuation.frozenLearnedResults&&latestTransition?learnedResultFingerprint:plainFingerprint
  if(continuation.frozenLearnedResults&&fingerprint===plainFingerprint)return false
  const compact=continuation.fingerprintEncoding==='sha256-v1'
@@ -128,7 +133,7 @@ export function preferredTournament(runs:AcademyTournament[]|undefined):AcademyT
 export function tournamentCompatibilityDiagnostics(run:AcademyTournament){
  const chain=[run.combatContinuation,...run.combatContinuationExtensions??[]].filter((c):c is TournamentContinuation=>!!c)
  const policies=PARTICIPANTS.flatMap(id=>{const policy=run.policies?.[id],fp=run.policyFingerprints?.[id];if(plainPolicy(policy)&&tuningFingerprintMatches(policy!,fp))return [];return [{id,present:!!policy,skills:Object.keys(policy?.academySkills??{}),tactics:policy?.tacticalPlans?.length??0,tacticsValid:validFrozenTactics(policy?.tacticalPlans),numericInvalid:policy?Object.entries(ENEMY_FIELDS).filter(([key,range])=>!Number.isFinite(policy[key as EnemyNumericField])||policy[key as EnemyNumericField]<range.min||policy[key as EnemyNumericField]>range.max).map(([key])=>key):[],fingerprintMatches:!!policy&&tuningFingerprintMatches(policy,fp),fingerprintLength:fp?.length??0,fingerprintTail:fp?.slice(-100)??null}]})
- const resultFingerprint=continuationTarget(run)===PREVIOUS_TACTICAL_RULES||chain.some(c=>c.frozenLearnedResults&&c.fromRulesVersion===PREVIOUS_TACTICAL_RULES&&c.toRulesVersion===COMPATIBLE_COMBAT_RULES)?learnedResultFingerprint:plainFingerprint
+ const resultFingerprint=LEARNED_RESULT_SOURCES.includes(continuationTarget(run)??'')||chain.some(c=>c.frozenLearnedResults&&learnedTransition(c.fromRulesVersion,c.toRulesVersion))?learnedResultFingerprint:plainFingerprint
  const invalidResults=run.results.flatMap((bout,index)=>(['blue','red'] as const).filter(side=>!resultFingerprint(bout.policyFingerprints?.[bout.fixture[side]])).map(side=>({index,side,hasFingerprint:typeof bout.policyFingerprints?.[bout.fixture[side]]==='string',hasSkills:bout.policyFingerprints?.[bout.fixture[side]]?.includes('|skills:')??false,hasTactics:bout.policyFingerprints?.[bout.fixture[side]]?.includes('|tactics')??false,length:bout.policyFingerprints?.[bout.fixture[side]]?.length??0,tail:bout.policyFingerprints?.[bout.fixture[side]]?.slice(-100)??null})))
  const from=continuationTarget(run),cp=run.checkpoint
  const checkpoint=cp?{rulesVersion:cp.rulesVersion,compatible:tournamentCheckpointRulesCompatible(cp),fixtureIndex:cp.fixture.index,ticks:cp.ticks,policies:(['blue','red'] as const).map(side=>({side,skills:Object.keys(cp.policies?.[side]?.academySkills??{}),tactics:cp.policies?.[side]?.tacticalPlans?.length??0,fingerprintMatches:!!cp.policies?.[side]&&tuningFingerprintMatches(cp.policies[side],cp.policyFingerprints?.[side]),matchesSeason:cp.policyFingerprints?.[side]===run.policyFingerprints?.[cp.fixture[side]]}))}:null

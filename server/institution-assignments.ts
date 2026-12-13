@@ -9,10 +9,10 @@ export {nextTrainingJob,markTrainingTurn} from '../src/game/academy/scheduling'
  * Filtering can collapse different approaches into the same patch; skip those
  * already considered, including earlier indices when resuming after a refusal.
  * Selection only proposes a change: the full independent trial is still required. */
-export function selectTrainingCandidate(kind:LessonKind,base:EnemyTuning,locked:readonly string[],startIndex=0,personalKey?:string,excludedPolicies:readonly string[]=[]):{index:number;label:string;patch:Partial<EnemyTuning>}|undefined{
+export function selectTrainingCandidate(kind:LessonKind,base:EnemyTuning,locked:readonly string[],startIndex=0,personalKey?:string,excludedPolicies:readonly string[]=[],commander?:CommanderId):{index:number;label:string;patch:Partial<EnemyTuning>}|undefined{
  if(!Number.isInteger(startIndex)||startIndex<0)return undefined
  const protectedFields=new Set(locked),seen=new Set([tuningFingerprint(base),...excludedPolicies])
- const candidates=lessonCandidates(kind,base,personalKey?{personalKey}:undefined)
+ const candidates=lessonCandidates(kind,base,personalKey||commander?{...(personalKey?{personalKey}:{}),...(commander?{commander,locked}:{})}:undefined)
  for(let index=0;index<candidates.length;index++){
   const candidate=candidates[index]
   const entries=Object.entries(candidate.patch).filter(([field,value])=>!protectedFields.has(field)&&value!==base[field as EnemyNumericField]).sort(([a],[b])=>a.localeCompare(b))
@@ -27,6 +27,12 @@ export function selectTrainingCandidate(kind:LessonKind,base:EnemyTuning,locked:
  return undefined
 }
 
+/** Racing field: up to `limit` distinct executable candidates from `startIndex`. */
+export function trainingCandidates(kind:LessonKind,base:EnemyTuning,locked:readonly string[],startIndex=0,personalKey?:string,excludedPolicies:readonly string[]=[],commander?:CommanderId,limit=20){
+ const out:Array<{index:number;label:string;patch:Partial<EnemyTuning>}>=[]
+ for(let next=startIndex;out.length<limit;){const c=selectTrainingCandidate(kind,base,locked,next,personalKey,excludedPolicies,commander);if(!c)break;out.push(c);next=c.index+1}
+ return out
+}
 /** A new report is new evidence for the task, not permission to draw another
  * trial for a policy already rejected on this commander's exact baseline. */
 export function rejectedTrainingPolicies(state:AcademyState,commander:CommanderId,difficulty:TrainingDifficulty,kind:LessonKind,base:EnemyTuning):string[]{

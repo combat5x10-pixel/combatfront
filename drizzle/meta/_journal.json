@@ -232,6 +232,13 @@
       "when": 1797120000002,
       "tag": "0032_tactical_coaching_continuations",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1797120000004,
+      "tag": "0034_commander_rating",
+      "breakpoints": true
     }
   ]
 }
