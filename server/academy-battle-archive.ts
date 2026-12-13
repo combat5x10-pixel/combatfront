@@ -8,7 +8,7 @@ import {hydrateTournamentEvidence} from './academy-tournament-history'
 import {commanderName} from '../src/game/academy/domain'
 import type {AcademyBattleRef} from '../src/game/academy/archive'
 
-const reject=(status:number,message:string,code?:string):never=>{throw Object.assign(new Error(message),{status,...(code?{code}:{})})}
+function reject(status:number,message:string,code?:string):never{throw Object.assign(new Error(message),{status,...(code?{code}:{})})}
 export function validateAcademyBattle(value:any):AcademyBattleRef{
  if(!value||!['reports','enemy-reports','championship'].includes(value.source)||typeof value.id!=='string'||!(value.source==='championship'?/^[a-zA-Z0-9:_-]{5,220}$/.test(value.id):validReportId(value.id)))reject(400,'Выберите сохранённый бой.')
  return {source:value.source,id:value.id}
@@ -407,6 +407,7 @@ function mentionedSecond(text:string){
  if(timestamp)return Number(timestamp[1])*60+Number(timestamp[2])
  const seconds=text.match(/(\d{1,5})(?:-?[а-яё]*)?\s*секунд/iu)
  if(seconds)return Number(seconds[1])
+ return undefined
 }
 function briefReplay(page:any){
  if(page.available===false)return page

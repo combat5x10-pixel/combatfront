@@ -100,7 +100,7 @@ export async function readInstitutionProgress(db:Db,uid:string,now:number,readAc
    })
   }
  }
- return {observedAt:now,tactics,championshipWatch:await watchSummary(db,uid),development:await developmentSummary(db,uid),academy:{...academy,recentVerifications:academy.recentVerifications.map(({verification,...trial})=>({...trial,verification:{accepted:verification.accepted,reason:verification.reason,pairs:verification.pairs,improvement:verification.improvement,holdoutBefore:verification.holdout.before.score,holdoutAfter:verification.holdout.after.score}}))},service:{total:Number(counts?.total??0),awaitingExplanation:Number(counts?.awaiting??0),reviewing:Number(counts?.reviewing??0),
+ return {observedAt:now,tactics,championshipWatch:await watchSummary(db,uid),development:await developmentSummary(db,uid),academy:{...academy,recentVerifications:academy.recentVerifications.map(({verification,...trial})=>({...trial,verification:{accepted:verification!.accepted,reason:verification!.reason,pairs:verification!.pairs,improvement:verification!.improvement,holdoutBefore:verification!.holdout.before.score,holdoutAfter:verification!.holdout.after.score}}))},service:{total:Number(counts?.total??0),awaitingExplanation:Number(counts?.awaiting??0),reviewing:Number(counts?.reviewing??0),
   closedTrainingRequired:Number(counts?.training_required??0),closedNoViolation:Number(counts?.no_violation??0),archivedLegacy:Number(counts?.archived??0),malformed:Number(counts?.malformed??0),correctiveTasks},maintenance}
 }
 

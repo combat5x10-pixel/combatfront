@@ -1,0 +1,1 @@
+export function runReportProjectionMaintenance(db:any,uid:string,options?:{now?:number;limit?:number;reportId?:string;kind?:'staff'|'enemy';readModels?:boolean}):Promise<{completed:number;failed:number;pending:number}>

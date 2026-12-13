@@ -46,6 +46,7 @@ async function sourceBout(db:any,uid:string,state:AcademyState){
  if(!saved)return
  const e=JSON.parse(saved.evidence)
  if(matches(e.result))return {bout:{...e.result,visual:e.visual,tacticalExecution:e.traces},matchId:saved.id}
+ return undefined
 }
 
 /** Called only for the configured owner in the already-authorized scheduled
