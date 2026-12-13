@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { buildSync } from 'esbuild'
+import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { extname, join, relative, resolve, sep } from 'node:path'
@@ -94,11 +94,38 @@ for (const absolute of portable?[]:listFiles(dist)) {
     type: mimeTypes[extname(absolute)] || 'application/octet-stream',
   }
   const moduleName='asset-'+assetModules.length+'.js'
-  assetModules.push({name:moduleName,source:'export default '+JSON.stringify(asset)+';\n'})
+  assetModules.push({name:moduleName,asset})
   files[pathname] = moduleName
 }
 
 execFileSync(process.execPath,[join(root,'scripts/build-advisor-context.mjs')],{cwd:root,stdio:'inherit'})
+// Immutable data sets are separate Worker modules, imported only by the routes
+// that use them and cached for the life of the isolate (TZ 2026-12-13, task 2).
+// The brigade terrain import is replaced by a lazy view of that module.
+const brigadeTerrainImport="import terrain from './terrain-world.json'"
+const lazyBrigadeTerrain={name:'lazy-brigade-terrain',setup(build){
+  build.onLoad({filter:/[\\/]src[\\/]game[\\/]brigade[\\/]terrain\.ts$/},({path})=>{
+    const source=readSource(path)
+    if(!source.includes(brigadeTerrainImport))throw new Error('Brigade terrain import changed; update the Worker data module')
+    return {loader:'ts',contents:source.replace(brigadeTerrainImport,"const terrain={[Symbol.iterator](){const data=globalThis.__COMBAT_BRIGADE_TERRAIN;if(!data)throw new Error('Brigade terrain data is not loaded');return data[Symbol.iterator]()}}")}
+  })
+}}
+// UTF-8 output keeps Cyrillic at two bytes instead of six-byte \uXXXX escapes;
+// the line limit keeps every emitted line far below 100 KB.
+// Asynchronous: esbuild accepts plugins only in its asynchronous API.
+const serverBuild=options=>build({charset:'utf8',lineLimit:4000,...options,plugins:[lazyBrigadeTerrain,...(options.plugins??[])]})
+const DATA_LINE=16384
+// Compact JavaScript data literal (no indentation, no escaping of Cyrillic)
+// broken between elements, or within long strings, before DATA_LINE characters.
+function dataLiteral(value){
+  const json=JSON.stringify(value)
+  if(json===undefined||json.length<=DATA_LINE)return json
+  if(Array.isArray(value))return '[\n'+value.map(dataLiteral).join(',\n')+'\n]'
+  if(value&&typeof value==='object')return '{\n'+Object.entries(value).map(([key,item])=>JSON.stringify(key)+':'+dataLiteral(item)).join(',\n')+'\n}'
+  if(typeof value==='string'){const parts=[];for(let i=0;i<value.length;i+=DATA_LINE)parts.push(JSON.stringify(value.slice(i,i+DATA_LINE)));return '(\n'+parts.join('+\n')+'\n)'}
+  return json
+}
+const dataModule=value=>'export default '+dataLiteral(value)+';\n'
 const commanderSettingsSource=readSource(join(root,'shared/commander-settings.mjs')).replace(/^import presets .*;$/m,`const presets=${readFileSync(join(root,'src/core/enemy-presets.json'),'utf8')};`).replace(/\bpresets\b/g,'commanderPresets')
 const operationsSource=readSource(join(root,'shared/operations.mjs'))
 const gameLanguageSource=readSource(join(root,'shared/language.mjs'));
@@ -115,9 +142,12 @@ const enemyReportsSource=readSource(join(root,'server/enemy-reports.mjs'))
 const enemySource=readSource(join(root,'server/enemy-advisor.mjs')).replace(/^import \{enemySelectedReport\}.*;$/m,'').replace(/^import enemyPresets .*;$/m,`const enemyPresets=${readFileSync(join(root,'src/core/enemy-presets.json'),'utf8')};`)
 const archiveSource=readSource(join(root,'server/messenger-archive.mjs')).replace(/^import .* from '\.\/academy-storage-recovery\.mjs';\n/m,'').replace(/^import .* from '\.\/commander-report-context\.mjs';\n/m,'').replace(/^import .* from '\.\/messenger-unread\.mjs';\n/m,'')
 const advisorSource=readSource(join(root,'server/brigade-advisor.mjs')).replace(/^import \{validStaffBattalionReport\}.*;$/m,'')
-const advisorContext=readFileSync(join(root,'server/advisor-context.json'),'utf8')
+const dataModules={
+  'data/brigade-terrain.js':dataModule(JSON.parse(readFileSync(join(root,'src/game/brigade/terrain-world.json'),'utf8'))),
+  'data/advisor-context.js':dataModule(JSON.parse(readFileSync(join(root,'server/advisor-context.json'),'utf8'))),
+}
 const accessSource = readSource(join(root, 'server/access.mjs')).replace(/^import firebasePublic .*?;$/m,`const firebasePublic = ${JSON.stringify(firebasePublic)};`)
-const brigadeSnapshotSource=buildSync({entryPoints:[join(root,'src/game/brigade/snapshot.ts')],bundle:true,write:false,format:'iife',globalName:'BrigadeSnapshot',platform:'browser',target:'es2022'}).outputFiles[0].text;
+const brigadeSnapshotSource=(await serverBuild({entryPoints:[join(root,'src/game/brigade/snapshot.ts')],bundle:true,write:false,format:'iife',globalName:'BrigadeSnapshot',platform:'browser',target:'es2022'})).outputFiles[0].text;
 const brigadeSource = withoutAccountBudgetImport(readSource(join(root, 'server/brigade.mjs'))).replace(/^import .* from '\.\/academy-storage-recovery\.mjs';\n/m,'').replace(/^import .* from '\.\/network-timing\.mjs';\n/m,'').replace("import {compactBrigadeSnapshot,restoreBrigadeSnapshot} from '../src/game/brigade/snapshot';",'const {compactBrigadeSnapshot,restoreBrigadeSnapshot}=BrigadeSnapshot;')
 // Keep module-private helper names scoped when composing the single-file Worker.
 const scopedSource=(file,exports)=>`const {${exports.join(',')}}=(()=>{${readSource(join(root,file)).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {${exports.join(',')}};})();`;
@@ -132,45 +162,52 @@ const academyProvenanceSource=scopedSource('shared/academy-provenance.mjs',['nor
 const reportSchemaModule=await import(pathToFileURL(join(root,'shared/report-schema.mjs')).href);
 const reportSchemaSource=scopedSource('shared/report-schema.mjs',Object.keys(reportSchemaModule));
 const reportStorageSource=scopedSource('server/report-storage.mjs',['encodeStoredReport','decodeStoredReport','mergeReportEvidence','saveStoredReport']);
-const replayChecksumSource=buildSync({entryPoints:[join(root,'src/game/replayChunks.ts')],bundle:true,write:false,format:'iife',globalName:'ReplayChecksums',platform:'browser',target:'es2022'}).outputFiles[0].text+'\nconst {replayChecksum}=ReplayChecksums;';
+const replayChecksumSource=(await serverBuild({entryPoints:[join(root,'src/game/replayChunks.ts')],bundle:true,write:false,format:'iife',globalName:'ReplayChecksums',platform:'browser',target:'es2022'})).outputFiles[0].text+'\nconst {replayChecksum}=ReplayChecksums;';
 const reportCatalogSource=scopedSource('server/report-catalog.mjs',['readReportCatalog']);
 const reportProjectionsSource=scopedSource('server/report-projections.mjs',['runReportProjectionMaintenance']);
 const trainingReplaysSource=scopedSource('server/training-replays.mjs',['handleTrainingReplayArchive']);
 const campaignCareerSource=scopedSource('server/campaign-career.mjs',['syncCampaignCareer']);
 // Compile artwork and sketch handlers independently. Serving either endpoint
 // must not initialize the game simulation, Academy, or institutional data.
-const workshopModule = file => buildSync({
+const workshopModule = async file => (await serverBuild({
   entryPoints: [join(root, 'server', file)], bundle: true, write: false,
   format: 'esm', platform: 'browser', target: 'es2022',
-}).outputFiles[0].text
+})).outputFiles[0].text
 const fixtureImage = name => 'data:image/jpeg;base64,'+readFileSync(join(root,'qa/map-edit',name)).toString('base64')
 const mapFixtureMetadata=JSON.parse(readFileSync(join(root,'qa/map-edit/owner-composition-fixture.json'),'utf8'))
 const mapTestFixture={layout:mapFixtureMetadata.layout,generationRecipe:mapFixtureMetadata.generationRecipe,guideRole:mapFixtureMetadata.guideRole,guide:fixtureImage('owner-composition-guide.jpg'),
   style:fixtureImage('style-atlas-v5.jpg'),description:mapFixtureMetadata.description}
-const mapArtSource=workshopModule('map-art.mjs')
-const mapSketchSource=workshopModule('map-sketch.mjs')
+const mapArtSource=await workshopModule('map-art.mjs')
+const mapSketchSource=await workshopModule('map-sketch.mjs')
+const workshopRoomsSource=await workshopModule('workshop-rooms.ts')
+const workshopProjectsSource=await workshopModule('workshop-projects.ts')
 const registrySource=scopedSource('server/player-registry.mjs',['handlePlayerRegistryRequest','syncRegistryReport','backfillRegistry']);
 const baseSupplySource=scopedSource('shared/base-supply.mjs',['validBaseSupplyMemory']);
 const admissionSource=scopedSource('server/admission.mjs',['handleAdmissionRequest','enforceAdmission']);
 const brigadeArtillerySource=scopedSource('shared/brigade-artillery.mjs',['validBrigadeArtilleryState','validBrigadeArtilleryEvent']);
 // Bundle the complete investigation workflow so new domain transitions and
 // evidence helpers cannot silently disappear from the emitted Worker.
-const serviceSource=buildSync({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text+'\nconst {handleServiceInvestigations,syncServiceInvestigations,maintainServiceReadModels}=ServiceServer;';
+const serviceSource=(await serverBuild({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text+'\nconst {handleServiceInvestigations,syncServiceInvestigations,maintainServiceReadModels}=ServiceServer;';
 const assetLoaders='{'+Object.entries(files).map(([path,name])=>JSON.stringify(path)+':()=>import('+JSON.stringify('./assets/'+name)+')').join(',')+'}'
 const withoutRegistryImport=s=>withoutStreamImport(s).replace(/^import .* from '\.\/(?:player-registry|service-investigations)\.mjs';\n/gm,'');
-const academySource=buildSync({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;
-const maintenanceSource=buildSync({entryPoints:[join(root,'server/institution-maintenance.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionMaintenance',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;
-const schedulerSource=buildSync({entryPoints:[join(root,'server/institution-scheduler.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionScheduler',platform:'browser',target:'es2022'}).outputFiles[0].text;
-const gameSource = `${gameLanguageSource}\n${playerLanguageSource}\n${networkTimingSource}\n${admissionSource}\n${brigadeSnapshotSource}\n${maintenanceSource}\n${schedulerSource}\n${academySource}\nconst {readAcademyState,archiveAcademyState,academyArchiveReader,withAiAccount,hasAiAccount,reserveAccountAI,settleAccountAI,withAiTrial,writeWithAcademyStorageRecovery,isAcademyStorageCapacityError}=AcademyServer;\n${reportSchemaSource}\n${reportCatalogSource}\n${reportProjectionsSource}\n${replayChecksumSource}\n${reportStorageSource}\n${aiContextSource}\n${commanderBattleSource}\n${battleRadioSource}\n${staffTacticsSource}\n${staffSelectorSource}\n${aiRouterSource}\n${commanderArchiveSource}\n${commanderReportContextSource}\n${operationsSource}\n${commanderSettingsSource}\n${academyProvenanceSource}\n${memorySource}\n${aiStreamSource}\n${accessSource}\n${registrySource}\n${campaignCareerSource}\n${baseSupplySource}\n${brigadeArtillerySource}\n${serviceSource}\nconst BRIGADE_ADVISOR_CONTEXT=${advisorContext};\n${withoutRegistryImport(advisorSource)}\n${withoutRegistryImport(enemyReportsSource)}\n${withoutStreamImport(enemySource)}\n${inboxPolicySource}\n${messengerUnreadSource}\n${archiveSource}\n${trainingReplaysSource}\n${withoutStreamImport(brigadeSource).replace("import {validBaseSupplyMemory} from '../shared/base-supply.mjs';\n",'').replace("import {validBrigadeArtilleryState} from '../shared/brigade-artillery.mjs';\n",'').replace(/^import .* from '\.\/training-replays\.mjs';\n/m,'').replace(/^import .* from '\.\/admission\.mjs';\n/m,'')}
+const academySource=(await serverBuild({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text;
+const maintenanceSource=(await serverBuild({entryPoints:[join(root,'server/institution-maintenance.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionMaintenance',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text;
+const schedulerSource=(await serverBuild({entryPoints:[join(root,'server/institution-scheduler.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionScheduler',platform:'browser',target:'es2022'})).outputFiles[0].text;
+const gameSource = `${gameLanguageSource}\n${playerLanguageSource}\n${networkTimingSource}\n${admissionSource}\n${brigadeSnapshotSource}\n${maintenanceSource}\n${schedulerSource}\n${academySource}\nconst {readAcademyState,archiveAcademyState,academyArchiveReader,withAiAccount,hasAiAccount,reserveAccountAI,settleAccountAI,withAiTrial,writeWithAcademyStorageRecovery,isAcademyStorageCapacityError}=AcademyServer;\n${reportSchemaSource}\n${reportCatalogSource}\n${reportProjectionsSource}\n${replayChecksumSource}\n${reportStorageSource}\n${aiContextSource}\n${commanderBattleSource}\n${battleRadioSource}\n${staffTacticsSource}\n${staffSelectorSource}\n${aiRouterSource}\n${commanderArchiveSource}\n${commanderReportContextSource}\n${operationsSource}\n${commanderSettingsSource}\n${academyProvenanceSource}\n${memorySource}\n${aiStreamSource}\n${accessSource}\n${registrySource}\n${campaignCareerSource}\n${baseSupplySource}\n${brigadeArtillerySource}\n${serviceSource}\nlet brigadeTerrainLoad,advisorContextLoad;
+// One import and parse per isolate; failures are retried by the next request.
+function loadBrigadeTerrain(){return brigadeTerrainLoad??=import('./data/brigade-terrain.js').then(module=>{globalThis.__COMBAT_BRIGADE_TERRAIN=module.default;},error=>{brigadeTerrainLoad=undefined;throw error;});}
+function loadAdvisorContext(){return advisorContextLoad??=import('./data/advisor-context.js').then(module=>module.default,error=>{advisorContextLoad=undefined;throw error;});}
+${withoutRegistryImport(advisorSource)}\n${withoutRegistryImport(enemyReportsSource)}\n${withoutStreamImport(enemySource)}\n${inboxPolicySource}\n${messengerUnreadSource}\n${archiveSource}\n${trainingReplaysSource}\n${withoutStreamImport(brigadeSource).replace("import {validBaseSupplyMemory} from '../shared/base-supply.mjs';\n",'').replace("import {validBrigadeArtilleryState} from '../shared/brigade-artillery.mjs';\n",'').replace(/^import .* from '\.\/training-replays\.mjs';\n/m,'').replace(/^import .* from '\.\/admission\.mjs';\n/m,'')}
 export async function handleGameRequest(request,env,ctx,url) {
     AcademyServer.registerAcademyArchiveStorage(env.DB,env.REPLAYS);
     ServiceServer.registerAcademyArchiveStorage(env.DB,env.REPLAYS);
+    if (url.pathname.startsWith('/api/institution-scheduler/') || url.pathname === '/mcp') await loadBrigadeTerrain();
     if (url.pathname.startsWith('/api/institution-scheduler/')) return InstitutionScheduler.handleInstitutionScheduler(request,env,{...AcademyServer});
     if (url.pathname === '/mcp') return InstitutionMaintenance.handleInstitutionMaintenance(request,env,{...AcademyServer,readInstitutionSchedulerStatus:InstitutionScheduler.readInstitutionSchedulerStatus,loadMapFixture:async()=>(await import('./map-test-fixture.js')).default,generateMap:async(uid,key,input,settings,storage)=>(await import('./workshop-art.js')).generateDirectMapArt(storage?{OPENAI_API_KEY:env.OPENAI_API_KEY,REPLAYS:storage}:env,uid,key,input,settings),inspectMapGeneration:async object=>(await import('./workshop-art.js')).inspectExistingMapArt(env,object,{checkModelAccess:true}),reviewMapGeneration:async object=>(await import('./workshop-art.js')).reviewStoredArtwork(env,object.key,object),runAcademyWork:(db,uid,now,options)=>AcademyServer.runAcademyWork(db,uid,now,{...options,env})});
     if (url.pathname === '/api/admission') return handleAdmissionRequest(request,env,{verifyPlayer});
     if (url.pathname === '/api/player-registry' || url.pathname.startsWith('/api/player-registry/')) return handlePlayerRegistryRequest(request, env, {verifyPlayer});
     if (url.pathname === '/api/service-investigations') return handleServiceInvestigations(request, env, {verifyPlayer});
-    if (url.pathname.startsWith('/api/brigade/')) { const response = handleBrigadeRequest(request, env, { campaignCareer:syncCampaignCareer, development:AcademyServer.readDevelopmentTasks, tactics:AcademyServer.handleTactics, academy:AcademyServer.handleAcademy, academyWake:(db,uid)=>AcademyServer.wakeBattleRadio(db,uid,env), academyAfterBattle:AcademyServer.academyAfterBattle, academyOperational:AcademyServer.readOperationalAcademy, academyEnemyProfile:AcademyServer.readAcademyEnemyProfile, verifyPlayer, waitUntil: task=>ctx?.waitUntil(task), validateBriefing:validateAdvisorPlans,advisor:handleBrigadeAdvisor,enemy:handleEnemyAdvisor,enemyReports:handleEnemyReports,archive:readMessengerArchive,archiveConversation:archiveAdvisorConversation, advisorContext:BRIGADE_ADVISOR_CONTEXT }); ctx?.waitUntil(response.then(()=>{})); return response; }
+    if (url.pathname.startsWith('/api/brigade/')) { const response = Promise.all([loadBrigadeTerrain(),loadAdvisorContext()]).then(([,advisorContext])=>handleBrigadeRequest(request, env, { campaignCareer:syncCampaignCareer, development:AcademyServer.readDevelopmentTasks, tactics:AcademyServer.handleTactics, academy:AcademyServer.handleAcademy, academyWake:(db,uid)=>AcademyServer.wakeBattleRadio(db,uid,env), academyAfterBattle:AcademyServer.academyAfterBattle, academyOperational:AcademyServer.readOperationalAcademy, academyEnemyProfile:AcademyServer.readAcademyEnemyProfile, verifyPlayer, waitUntil: task=>ctx?.waitUntil(task), validateBriefing:validateAdvisorPlans,advisor:handleBrigadeAdvisor,enemy:handleEnemyAdvisor,enemyReports:handleEnemyReports,archive:readMessengerArchive,archiveConversation:archiveAdvisorConversation, advisorContext })); ctx?.waitUntil(response.then(()=>{})); return response; }
     return handleAccessRequest(request, env);
 }
 `.replace(/^import .* from '(?:\.\/report-storage|\.\/report-catalog|\.\/report-projections|\.\/player-language|\.\.\/shared\/report-schema|\.\.\/shared\/language)\.mjs';\n/gm,'')
@@ -295,7 +332,8 @@ export default {
 
 async function writeWorker(directory) {
   mkdirSync(directory,{recursive:true})
-  const modules={'index.js':source,'game-api.js':gameSource,'workshop-art.js':mapArtSource,'workshop-smoke.js':readSource(join(root,'server/map-generation-smoke.mjs')),'workshop-room-smoke.js':readSource(join(root,'server/workshop-room-smoke.mjs')),'workshop-sketch.js':mapSketchSource,'workshop-rooms.js':workshopModule('workshop-rooms.ts'),'workshop-projects.js':workshopModule('workshop-projects.ts'),'map-test-fixture.js':'export default '+JSON.stringify(mapTestFixture)+';'}
+  mkdirSync(join(directory,'data'),{recursive:true})
+  const modules={...dataModules,'index.js':source,'game-api.js':gameSource,'workshop-art.js':mapArtSource,'workshop-smoke.js':readSource(join(root,'server/map-generation-smoke.mjs')),'workshop-room-smoke.js':readSource(join(root,'server/workshop-room-smoke.mjs')),'workshop-sketch.js':mapSketchSource,'workshop-rooms.js':workshopRoomsSource,'workshop-projects.js':workshopProjectsSource,'map-test-fixture.js':dataModule(mapTestFixture)}
   for(const [name,contents] of Object.entries(modules)) writeFileSync(join(directory,name),contents)
   // Import every emitted route during the build; production only imports the
   // one needed for the incoming request.
@@ -307,7 +345,7 @@ if(portable){
 mkdirSync(join(dist, '.openai'), { recursive: true })
 await writeWorker(join(dist,'server'))
 mkdirSync(join(dist,'server','assets'),{recursive:true})
-for(const module of assetModules)writeFileSync(join(dist,'server','assets',module.name),module.source)
+for(const module of assetModules)writeFileSync(join(dist,'server','assets',module.name),dataModule(module.asset))
 writeFileSync(join(dist, '.openai', 'hosting.json'), readFileSync(join(root, '.openai', 'hosting.json')))
 
 cpSync(join(root, 'drizzle'), join(dist, '.openai', 'drizzle'), { recursive: true })

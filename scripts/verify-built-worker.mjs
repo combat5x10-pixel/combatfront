@@ -9,6 +9,16 @@ import {pathToFileURL} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 const entry=resolve('dist/server/index.js'),source=readFileSync(entry,'utf8');
+// Script-size and line-length budgets (TZ 2026-12-13, task 2). Immutable data
+// lives in lazily imported modules; every emitted line stays below 100 KB.
+const serverDirectory=dirname(entry),gameApiBytes=readFileSync(resolve(serverDirectory,'game-api.js')).length;
+assert.ok(gameApiBytes<=4_000_000,`game-api.js is ${gameApiBytes} bytes, budget 4000000`);
+const emittedModules=(function list(directory){return readdirSync(directory,{withFileTypes:true}).flatMap(item=>item.isDirectory()?list(resolve(directory,item.name)):item.name.endsWith('.js')?[resolve(directory,item.name)]:[])})(serverDirectory);
+let longestLine=0;
+for(const path of emittedModules)for(const line of readFileSync(path,'utf8').split('\n')){const length=Buffer.byteLength(line);if(length>longestLine)longestLine=length;assert.ok(length<=100_000,`${path} has a ${length}-byte line`)}
+for(const name of ['data/brigade-terrain.js','data/advisor-context.js'])assert.ok(emittedModules.includes(resolve(serverDirectory,name)),'lazy data module missing: '+name);
+const gameApiSource=readFileSync(resolve(serverDirectory,'game-api.js'),'utf8');
+assert.ok(!gameApiSource.includes('BRIGADE_ADVISOR_CONTEXT=')&&!/terrain_world_default\s*=/.test(gameApiSource),'immutable data must not be compiled into game-api.js');
 const worker=(await import(pathToFileURL(entry).href)).default;
 const photorealismMcpMockPipeline=await verifyMapPhotorealismWorker(worker);
 // Test a cold art request with no game modules or map asset files available.
@@ -19,6 +29,12 @@ try{
  const isolatedWorker=(await import(pathToFileURL(resolve(isolated,'index.js')).href)).default;
  const unauth=await isolatedWorker.fetch(new Request('https://fixture.test/api/map-art/'+'a'.repeat(64)),{},{waitUntil:()=>{}});
  assert.equal(unauth.status,401,'art auth must run independently of simulation and static assets');
+ // game-api.js without its data modules: routes that do not need the data
+ // still work, so the data sets are genuinely outside the script.
+ copyFileSync(resolve(dirname(entry),'game-api.js'),resolve(isolated,'game-api.js'));
+ const admission=await isolatedWorker.fetch(new Request('https://fixture.test/api/admission'),{MULTIPLAYER_MAX_SESSIONS:'2'},{waitUntil:()=>{}});
+ assert.equal(admission.status,200,'admission must not load immutable data modules');
+ await assert.rejects(isolatedWorker.fetch(new Request('https://fixture.test/api/brigade/briefing'),{},{waitUntil:task=>task.catch(()=>{})}),/brigade-terrain|advisor-context|Cannot find|not find/i,'brigade routes import the lazy data modules');
 }finally{rmSync(isolated,{recursive:true,force:true})}
 const table=source.slice(source.indexOf('const FILES = '),source.indexOf('function decodeBase64'));
 let files=0,bytes=0;
@@ -45,6 +61,7 @@ assert.equal(navigation.status,200,'SPA navigation fallback must remain availabl
 assert.match(navigation.headers.get('content-type'),/^text\/html/);
 const api=await worker.fetch(new Request('https://fixture.test/api/brigade/briefing'),{},{waitUntil:()=>{}});
 assert.equal(api.status,503,'missing database must fail clearly');
+assert.equal(globalThis.__COMBAT_BRIGADE_TERRAIN?.length,9,'brigade routes load the terrain module');
 // Verify the production emitter actually routes the new admission API. Its
 // public configuration read must not accidentally fall through to SPA HTML.
 for(const limit of [0,2]){
@@ -67,7 +84,10 @@ for(const limit of [0,2]){
 // Exercise the composed service route, including helpers exported from its
 // separately scoped domain module. Source-module tests cannot catch a missing
 // binding in the single-file production Worker.
-const composed=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(resolve(dirname(entry),'game-api.js'),'utf8')+'\nexport {handleServiceInvestigations,maintainServiceReadModels,AcademyServer,InstitutionScheduler,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot};').toString('base64'));
+// Written beside game-api.js so its lazy ./data imports resolve as in production.
+const composedPath=resolve(serverDirectory,'game-api.verify-composed.js');
+writeFileSync(composedPath,gameApiSource+'\nexport {handleServiceInvestigations,maintainServiceReadModels,AcademyServer,InstitutionScheduler,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot};');
+let composed;try{composed=await import(pathToFileURL(composedPath).href)}finally{rmSync(composedPath,{force:true})}
 const {handleServiceInvestigations,maintainServiceReadModels,handleBrigadeRequest,AcademyServer,syncCampaignCareer,compactBrigadeSnapshot,restoreBrigadeSnapshot}=composed;
 await verifyReportAttachments(composed);
 await verifyEmittedReportStorageRecovery(composed);
@@ -114,5 +134,5 @@ try{
  const archived=data.cases.find(item=>item.id===legacy.id);
  assert.equal(archived.status,'archived_legacy');assert.deepEqual(archived.explanations,legacy.explanations);
 }finally{sqlite.close()}
-const result={files,bytes,workerBytes:Buffer.byteLength(source),byteIdentical:true,syntheticAuthAbsent:true,missingDatabaseStatus:api.status,serviceSubjectsAndArchive:true,developmentOwnerIsolation:true,campaignOwnerIsolation:true,brigadeCheckpointCodec:true,reportAttachments:true,accountBudgetAcrossBundles:true,brigadeCloudPlayback:true,photorealismMcpMockPipeline};
+const result={files,bytes,workerBytes:Buffer.byteLength(source),gameApiBytes,longestLine,byteIdentical:true,syntheticAuthAbsent:true,missingDatabaseStatus:api.status,serviceSubjectsAndArchive:true,developmentOwnerIsolation:true,campaignOwnerIsolation:true,brigadeCheckpointCodec:true,reportAttachments:true,accountBudgetAcrossBundles:true,brigadeCloudPlayback:true,photorealismMcpMockPipeline};
 console.log(JSON.stringify(result));if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(result,null,2));
