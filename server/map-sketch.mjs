@@ -1,6 +1,6 @@
 import { CATALOG } from '../src/core/maps/workshopCatalog.ts';
 import { verifyPlayer } from './access.ts';
-import { aiModelFor } from './ai-router.mjs';
+import { aiModelFor } from './ai-router.ts';
 
 const catalog = Object.fromEntries(['features','infrastructure','settlements'].map(layer =>
   [layer,CATALOG[layer].map(tool => ({id:tool.id,label:tool.label,linear:tool.linear}))]));

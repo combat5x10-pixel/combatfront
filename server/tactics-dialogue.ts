@@ -1,5 +1,5 @@
 import {gameLocale,gameLocalizedText} from '../shared/language.mjs'
-import {callGameAI} from './ai-router.mjs'
+import {callGameAI} from './ai-router'
 import {CONDITIONS,ACTIONS} from '../src/game/tactics/domain'
 import {lessonContract} from '../src/game/academy/lesson-contract'
 import {tacticalContentHash} from '../src/game/tactics/fingerprint'

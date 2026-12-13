@@ -17,7 +17,7 @@ export interface AiEnv {
 }
 export interface AiReservation {id:string;acquired:boolean}
 export interface AiBudgetMetadata {model?:unknown;task?:unknown;inputPrice?:unknown;outputPrice?:unknown}
-export interface AiSettlementMetadata {providerResponseId?:unknown;chargeKind?:unknown}
+export interface AiSettlementMetadata {providerResponseId?:unknown;chargeKind?:unknown;model?:unknown}
 export interface AiUsage {input_tokens?:unknown;output_tokens?:unknown}
 const failure=(status:number,message:string):StatusError=>Object.assign(new Error(message),{status});
 const exhausted=()=>failure(429,'Достигнут бюджет ИИ на сегодня. Сохранённые приказы и локальное управление продолжают работать.');

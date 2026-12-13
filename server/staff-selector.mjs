@@ -1,4 +1,4 @@
-import {aiReserve,aiSettle} from './ai-router.mjs';
+import {aiReserve,aiSettle} from './ai-router.ts';
 import {aiMemory} from './ai-context.mjs';
 import {staffTacticPlan,validStaffCandidate,STAFF_SELECTOR_TIMEOUT_MS} from '../shared/staff-tactics.mjs';
 // Fixed, published model price. No free-text generation or unbounded retry chain.

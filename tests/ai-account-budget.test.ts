@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
-import {aiReserve,aiSettle,callGameAI,withAiAccount} from '../server/ai-router.mjs'
+import {aiReserve,aiSettle,callGameAI,withAiAccount} from '../server/ai-router'
 import {handleBrigadeRequest} from '../server/brigade.mjs'
 
 import {decodeMapBase64,handleMapArt,generateDirectMapArt,storeMapWebP,inspectExistingMapArt} from '../server/map-art.mjs'

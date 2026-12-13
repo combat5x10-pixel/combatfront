@@ -4,7 +4,7 @@ import {LESSONS_ENABLED} from '../src/game/tactics/domain';
 import {validateLessonEdit} from './lesson-editor';
 import {readInstitutionSettings} from '../src/game/academy/preferences';
 import {ALL_LESSON_KINDS,CURRICULUM} from '../src/game/academy/curriculum.ts';
-import {callGameAI,aiHistory} from './ai-router.mjs';
+import {callGameAI,aiHistory} from './ai-router.ts';
 import {strengthAnalysisInstructions} from './ai-context.mjs';
 import {institutionContext} from './institution-context.mjs';
 import {parseInstitutionProgram,programIntentText,institutionProgramClarification} from '../src/game/academy/programs';

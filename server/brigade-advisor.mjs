@@ -11,7 +11,7 @@ import {staffReportProblem,reportProblemDetails,validReportId} from '../shared/r
 import {decodeStoredReport,saveStoredReport} from './report-storage.mjs';
 import {readReportCatalog} from './report-catalog.mjs';
 import {runReportProjectionMaintenance} from './report-projections.mjs';
-import {callGameAI,aiHistory,aiTerrain} from './ai-router.mjs';
+import {callGameAI,aiHistory,aiTerrain} from './ai-router.ts';
 import {aiMemory,aiReport,strengthAnalysisInstructions,commanderAIInput,commanderContextDistrict} from './ai-context.mjs';
 // The model is a fictional staff interlocutor. Rules and account writes stay in application code.
 const advisorFail=(status,message)=>{throw Object.assign(new Error(message),{status})};

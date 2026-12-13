@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {institutionReportEvidence,institutionContext} from '../server/institution-context.mjs'
 import {institutionalDialogue} from '../server/institutional-dialogue.mjs'
-import {aiEvidence} from '../server/ai-router.mjs'
+import {aiEvidence} from '../server/ai-router'
 
 const size=(value:any)=>Buffer.byteLength(JSON.stringify(value))
 function report(id='brigade-single'){
