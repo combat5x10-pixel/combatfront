@@ -2,13 +2,8 @@ import { PROTOCOL_REVISION, type Side, type GameMove, type IMechanic, type Playe
 import type { GameState } from './game-types'
 import type { BotCtx } from './bot'
 import { initGameState } from './init'
-import {
-  updateGameState,
-  applyOpponentDeploy,
-  applyOpponentFire,
-  applyOpponentArtMove,
-  resolveArtilleryTargetType,
-} from './update'
+import { updateGameState } from './update'
+import { applyRemoteMove } from './remote-move'
 import { renderGameState } from './render'
 import { createDefenseBotCtx, updateBot } from './bot'
 import { showHud, hideHud, updateHud } from './hud'
@@ -65,47 +60,7 @@ export const mechanic1: IMechanic<GameState, BotCtx> = {
     }
   },
 
-  applyOpponentMove(state: GameState, move: GameMove): boolean {
-    const { type, payload, side } = move
-    if (type === 'deploy') {
-      const p = payload as {
-        fromX: number
-        fromY: number
-        toX: number
-        toY: number
-        percentage: number
-        posture?: import('./terrain-experiment').Posture
-      }
-      return applyOpponentDeploy(
-        state,
-        side,
-        p.fromX,
-        p.fromY,
-        p.toX,
-        p.toY,
-        p.percentage,
-        move.id ? `${move.id}:column` : undefined,
-        p.posture,
-      )
-    } else if (type === 'artillery') {
-      const p = payload as { fromX: number; fromY: number; toX: number; toY: number }
-      const targetType = resolveArtilleryTargetType(state, side, p.toX, p.toY)
-      return applyOpponentFire(
-        state,
-        side,
-        p.fromX,
-        p.fromY,
-        p.toX,
-        p.toY,
-        targetType,
-        move.id ? `${move.id}:projectile` : undefined,
-      )
-    } else if (type === 'art_move') {
-      const p = payload as { toX: number; toY: number }
-      return applyOpponentArtMove(state, side, p.toX, p.toY)
-    }
-    return false
-  },
+  applyOpponentMove: (state: GameState, move: GameMove): boolean => applyRemoteMove(state, move),
 
   createSnapshot: state => createGameSnapshot(state),
   hydrateSnapshot: (state, snapshot, side) => hydrateGameSnapshot(state, snapshot, side),
