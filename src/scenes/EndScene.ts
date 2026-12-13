@@ -17,6 +17,7 @@ import type { Unsubscribe } from 'firebase/database'
 import { artillerySummaryHtml } from '../ui/artilleryHud'
 import { auth } from '../firebase/config'
 import { pendingReport,REPORT_DELIVERY_EVENT } from '../game/reportDelivery'
+import { advanceBattleVerdict, readBattleVerdicts, submitBattleVerdict, verdictNote, verdictPending } from '../game/battleVerdicts'
 
 export class EndScene implements Scene {
   private abort: AbortController | null = null
@@ -60,6 +61,7 @@ export class EndScene implements Scene {
       <div class="result-kicker">${isTraining ? 'Учебная сессия завершена' : 'Бой завершён'}</div>
       <h1 class="command-title result ${resultClass}">${resultText}</h1>
       <div class="result-meta">${escapeHtml(map.shortName)} · ${formatDuration(d.summary.durationSeconds)} · ${escapeHtml(opponent)}</div>
+      <p id="end-verdict" class="result-note" role="status" hidden></p>
 
       <section class="command-card result-loss-card">
         <div class="responsibility">
@@ -198,6 +200,32 @@ export class EndScene implements Scene {
     shell.querySelector<HTMLButtonElement>('#end-lobby')!.addEventListener('click', () => {
       void ctx.manager.goTo('lobby')
     }, { signal })
+    if (!isTraining && d.roomCode) void this.followVerdict(d.roomCode, shell.querySelector<HTMLElement>('#end-verdict')!, signal)
+  }
+
+  /** ТЗ: the result is shown at once and marked preliminary until the server re-simulation confirms it. */
+  private async followVerdict(code: string, note: HTMLElement, signal: AbortSignal): Promise<void> {
+    const wait = (ms: number) => new Promise<void>(resolve => { const timer = setTimeout(resolve, ms); signal.addEventListener('abort', () => { clearTimeout(timer); resolve() }, { once: true }) })
+    const show = (text: string) => { if (!signal.aborted) { note.textContent = text; note.hidden = false } }
+    try {
+      // The room may still be closing for a moment after the last shot (409).
+      let submitted: { status: string } | null = null
+      for (let attempt = 0; !submitted && attempt < 5 && !signal.aborted; attempt++) {
+        submitted = await submitBattleVerdict(code).catch(async error => { if ((error as { status?: number }).status !== 409) throw error; await wait(2000); return null })
+      }
+      if (!submitted) return
+      if (submitted.status === 'unverifiable' || signal.aborted) return
+      show(verdictNote(undefined))
+      for (let round = 0; round < 40 && !signal.aborted; round++) {
+        const view = (await readBattleVerdicts([code])).get(code)
+        if (view && !verdictPending(view.status)) { show(verdictNote(view)); return }
+        await advanceBattleVerdict(code).catch(() => undefined)
+        await wait(1500)
+      }
+    } catch (error) {
+      // Verification is background work: it never interrupts the end screen.
+      console.warn('[EndScene] Battle verdict deferred', error)
+    }
   }
 
   unmount(): void {

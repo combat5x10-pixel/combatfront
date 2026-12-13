@@ -149,6 +149,7 @@ const mapTestFixture={layout:mapFixtureMetadata.layout,generationRecipe:mapFixtu
   style:fixtureImage('style-atlas-v5.jpg'),description:mapFixtureMetadata.description}
 const mapArtSource=workshopModule('map-art.mjs')
 const mapSketchSource=workshopModule('map-sketch.mjs')
+const verdictPolicySource=scopedSource('shared/battle-verdict-policy.mjs',['CONFIRMED_BATTLE_VERDICTS_ONLY']);
 const registrySource=scopedSource('server/player-registry.mjs',['handlePlayerRegistryRequest','syncRegistryReport','backfillRegistry']);
 const baseSupplySource=scopedSource('shared/base-supply.mjs',['validBaseSupplyMemory']);
 const admissionSource=scopedSource('server/admission.mjs',['handleAdmissionRequest','enforceAdmission']);
@@ -160,8 +161,10 @@ const assetLoaders='{'+Object.entries(files).map(([path,name])=>JSON.stringify(p
 const withoutRegistryImport=s=>withoutStreamImport(s).replace(/^import .* from '\.\/(?:player-registry|service-investigations)\.mjs';\n/gm,'');
 const academySource=buildSync({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;
 const maintenanceSource=buildSync({entryPoints:[join(root,'server/institution-maintenance.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionMaintenance',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;
+// The verdict module re-simulates battles with the real engine; map art is presentation only.
+const battleVerdictsSource=buildSync({entryPoints:[join(root,'server/battle-verdicts.ts')],bundle:true,write:false,format:'esm',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}}).outputFiles[0].text;
 const schedulerSource=buildSync({entryPoints:[join(root,'server/institution-scheduler.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionScheduler',platform:'browser',target:'es2022'}).outputFiles[0].text;
-const gameSource = `${gameLanguageSource}\n${playerLanguageSource}\n${networkTimingSource}\n${admissionSource}\n${brigadeSnapshotSource}\n${maintenanceSource}\n${schedulerSource}\n${academySource}\nconst {readAcademyState,archiveAcademyState,academyArchiveReader,withAiAccount,hasAiAccount,reserveAccountAI,settleAccountAI,withAiTrial,writeWithAcademyStorageRecovery,isAcademyStorageCapacityError}=AcademyServer;\n${reportSchemaSource}\n${reportCatalogSource}\n${reportProjectionsSource}\n${replayChecksumSource}\n${reportStorageSource}\n${aiContextSource}\n${commanderBattleSource}\n${battleRadioSource}\n${staffTacticsSource}\n${staffSelectorSource}\n${aiRouterSource}\n${commanderArchiveSource}\n${commanderReportContextSource}\n${operationsSource}\n${commanderSettingsSource}\n${academyProvenanceSource}\n${memorySource}\n${aiStreamSource}\n${accessSource}\n${registrySource}\n${campaignCareerSource}\n${baseSupplySource}\n${brigadeArtillerySource}\n${serviceSource}\nconst BRIGADE_ADVISOR_CONTEXT=${advisorContext};\n${withoutRegistryImport(advisorSource)}\n${withoutRegistryImport(enemyReportsSource)}\n${withoutStreamImport(enemySource)}\n${inboxPolicySource}\n${messengerUnreadSource}\n${archiveSource}\n${trainingReplaysSource}\n${withoutStreamImport(brigadeSource).replace("import {validBaseSupplyMemory} from '../shared/base-supply.mjs';\n",'').replace("import {validBrigadeArtilleryState} from '../shared/brigade-artillery.mjs';\n",'').replace(/^import .* from '\.\/training-replays\.mjs';\n/m,'').replace(/^import .* from '\.\/admission\.mjs';\n/m,'')}
+const gameSource = `${gameLanguageSource}\n${playerLanguageSource}\n${networkTimingSource}\n${admissionSource}\n${brigadeSnapshotSource}\n${maintenanceSource}\n${schedulerSource}\n${academySource}\nconst {readAcademyState,archiveAcademyState,academyArchiveReader,withAiAccount,hasAiAccount,reserveAccountAI,settleAccountAI,withAiTrial,writeWithAcademyStorageRecovery,isAcademyStorageCapacityError}=AcademyServer;\n${reportSchemaSource}\n${reportCatalogSource}\n${reportProjectionsSource}\n${replayChecksumSource}\n${reportStorageSource}\n${aiContextSource}\n${commanderBattleSource}\n${battleRadioSource}\n${staffTacticsSource}\n${staffSelectorSource}\n${aiRouterSource}\n${commanderArchiveSource}\n${commanderReportContextSource}\n${operationsSource}\n${commanderSettingsSource}\n${academyProvenanceSource}\n${memorySource}\n${aiStreamSource}\n${accessSource}\n${verdictPolicySource}\n${registrySource}\n${campaignCareerSource}\n${baseSupplySource}\n${brigadeArtillerySource}\n${serviceSource}\nconst BRIGADE_ADVISOR_CONTEXT=${advisorContext};\n${withoutRegistryImport(advisorSource)}\n${withoutRegistryImport(enemyReportsSource)}\n${withoutStreamImport(enemySource)}\n${inboxPolicySource}\n${messengerUnreadSource}\n${archiveSource}\n${trainingReplaysSource}\n${withoutStreamImport(brigadeSource).replace("import {validBaseSupplyMemory} from '../shared/base-supply.mjs';\n",'').replace("import {validBrigadeArtilleryState} from '../shared/brigade-artillery.mjs';\n",'').replace(/^import .* from '\.\/training-replays\.mjs';\n/m,'').replace(/^import .* from '\.\/admission\.mjs';\n/m,'')}
 export async function handleGameRequest(request,env,ctx,url) {
     AcademyServer.registerAcademyArchiveStorage(env.DB,env.REPLAYS);
     ServiceServer.registerAcademyArchiveStorage(env.DB,env.REPLAYS);
@@ -259,6 +262,10 @@ export default {
       const {handleMapSketch}=await import('./workshop-sketch.js');
       return handleMapSketch(request, env);
     }
+    if (url.pathname === '/api/battle-verdicts' || url.pathname.startsWith('/api/battle-verdicts/')) {
+      const {handleBattleVerdicts}=await import('./battle-verdicts.js');
+      return handleBattleVerdicts(request,env);
+    }
     if (url.pathname === '/mcp' || url.pathname.startsWith('/api/')) {
       const {handleGameRequest}=await import('./game-api.js');
       return handleGameRequest(request,env,ctx,url);
@@ -295,7 +302,7 @@ export default {
 
 async function writeWorker(directory) {
   mkdirSync(directory,{recursive:true})
-  const modules={'index.js':source,'game-api.js':gameSource,'workshop-art.js':mapArtSource,'workshop-smoke.js':readSource(join(root,'server/map-generation-smoke.mjs')),'workshop-room-smoke.js':readSource(join(root,'server/workshop-room-smoke.mjs')),'workshop-sketch.js':mapSketchSource,'workshop-rooms.js':workshopModule('workshop-rooms.ts'),'workshop-projects.js':workshopModule('workshop-projects.ts'),'map-test-fixture.js':'export default '+JSON.stringify(mapTestFixture)+';'}
+  const modules={'index.js':source,'game-api.js':gameSource,'workshop-art.js':mapArtSource,'workshop-smoke.js':readSource(join(root,'server/map-generation-smoke.mjs')),'workshop-room-smoke.js':readSource(join(root,'server/workshop-room-smoke.mjs')),'workshop-sketch.js':mapSketchSource,'workshop-rooms.js':workshopModule('workshop-rooms.ts'),'workshop-projects.js':workshopModule('workshop-projects.ts'),'battle-verdicts.js':battleVerdictsSource,'map-test-fixture.js':'export default '+JSON.stringify(mapTestFixture)+';'}
   for(const [name,contents] of Object.entries(modules)) writeFileSync(join(directory,name),contents)
   // Import every emitted route during the build; production only imports the
   // one needed for the incoming request.

@@ -1,0 +1,1 @@
+export declare const CONFIRMED_BATTLE_VERDICTS_ONLY: boolean

@@ -5,6 +5,9 @@
 export const BACKGROUND_WORK_LEASE_MS=120000;
 export const BACKGROUND_WORK_WAITING_MS=120000;
 const KIND='academy';
+/** Server battle verdicts share the same slots and are admitted before Academy work:
+ * a player waits for a rating, bot training can wait (ТЗ «честный сетевой бой»). */
+export const BATTLE_WORK_KIND='battle';
 
 export function configuredBackgroundLimit(env={}) {
   const raw=env.ACADEMY_GLOBAL_WORK_LIMIT;
@@ -26,7 +29,8 @@ async function effectiveLimit(db,env,now,limit) {
   return limit;
 }
 
-export async function claimBackgroundWork(db,uid,now,env={}) {
+export async function claimBackgroundWork(db,uid,now,env={},kind=KIND) {
+  if(kind!==KIND&&kind!==BATTLE_WORK_KIND)throw new Error('Unknown background work kind');
   const configured=configuredBackgroundLimit(env);
   if(!configured)return {enabled:false,token:null,limit:0};
   if(typeof uid!=='string'||!uid||!Number.isFinite(now))throw new Error('Background work requires an account and timestamp');
@@ -37,24 +41,25 @@ export async function claimBackgroundWork(db,uid,now,env={}) {
     ON CONFLICT(kind,uid) DO UPDATE SET
       queued_at=CASE WHEN background_work_slots.lease_until<=? AND (background_work_slots.token<>'' OR background_work_slots.last_seen<?) THEN excluded.queued_at ELSE background_work_slots.queued_at END,
       token=CASE WHEN background_work_slots.lease_until<=? THEN '' ELSE background_work_slots.token END,
-      last_seen=excluded.last_seen`).bind(KIND,uid,now,now,now,freshAfter,now).run();
+      last_seen=excluded.last_seen`).bind(kind,uid,now,now,now,freshAfter,now).run();
   const token=crypto.randomUUID();
   // Capacity check, FIFO eligibility and acquisition are ONE SQLite statement.
   // Two Workers cannot both reserve the last slot after separate COUNT reads.
   const result=await db.prepare(`UPDATE background_work_slots SET token=?,lease_until=?
     WHERE kind=? AND uid=? AND lease_until<=?
-      AND (SELECT COUNT(*) FROM background_work_slots a WHERE a.kind=? AND a.lease_until>?)<?
-      AND (SELECT COUNT(*) FROM background_work_slots q WHERE q.kind=? AND q.lease_until<=? AND q.last_seen>=?
-        AND (q.queued_at<background_work_slots.queued_at OR (q.queued_at=background_work_slots.queued_at AND q.uid<background_work_slots.uid)))
-        < ?-(SELECT COUNT(*) FROM background_work_slots a WHERE a.kind=? AND a.lease_until>?)`)
-    .bind(token,now+BACKGROUND_WORK_LEASE_MS,KIND,uid,now,KIND,now,limit,KIND,now,freshAfter,limit,KIND,now).run();
+      AND (SELECT COUNT(*) FROM background_work_slots a WHERE a.lease_until>?)<?
+      AND (SELECT COUNT(*) FROM background_work_slots q WHERE q.lease_until<=? AND q.last_seen>=?
+        AND ((q.kind=background_work_slots.kind AND (q.queued_at<background_work_slots.queued_at OR (q.queued_at=background_work_slots.queued_at AND q.uid<background_work_slots.uid)))
+          OR (background_work_slots.kind='academy' AND q.kind='battle')))
+        < ?-(SELECT COUNT(*) FROM background_work_slots a WHERE a.lease_until>?)`)
+    .bind(token,now+BACKGROUND_WORK_LEASE_MS,kind,uid,now,now,limit,now,freshAfter,limit,now).run();
   return {enabled:true,token:result.meta?.changes?token:null,limit};
 }
 
-export async function releaseBackgroundWork(db,uid,token) {
+export async function releaseBackgroundWork(db,uid,token,kind=KIND) {
   if(!token)return;
   // A stale finally must not remove a replacement's ticket or active lease.
-  await db.prepare('DELETE FROM background_work_slots WHERE kind=? AND uid=? AND token=?').bind(KIND,uid,token).run();
+  await db.prepare('DELETE FROM background_work_slots WHERE kind=? AND uid=? AND token=?').bind(kind,uid,token).run();
 }
 
 /** Read-only operations diagnostics: no tokens or other account identities. */

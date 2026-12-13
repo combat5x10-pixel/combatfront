@@ -1,0 +1,11 @@
+[
+  ["Предварительный итог. Ожидает подтверждения сервера.","Попередній підсумок. Очікує підтвердження сервера.","Preliminary result. Awaiting server confirmation."],
+  ["Итог подтверждён сервером.","Підсумок підтверджено сервером.","Result confirmed by the server."],
+  ["Бой сыгран до проверки на сервере и не учитывается в рейтинге.","Бій зіграно до перевірки на сервері, і він не враховується в рейтингу.","This battle was played before server checks and does not count toward the rating."],
+  ["Проверка боя не завершилась. Бой не учтён в рейтинге.","Перевірку бою не завершено. Бій не враховано в рейтингу.","The battle check did not complete. The battle does not count toward the rating."],
+  ["Результат боя не подтвердился и не учтён в рейтинге.","Результат бою не підтвердився і не врахований у рейтингу.","The battle result was not confirmed and does not count toward the rating."],
+  ["Проверка боя временно недоступна.","Перевірка бою тимчасово недоступна.","Battle check is temporarily unavailable."],
+  ["Бой ещё не завершён.","Бій ще не завершено.","The battle has not finished yet."],
+  ["Проверка доступна участникам боя.","Перевірка доступна учасникам бою.","Only battle participants can request the check."],
+  ["Неверный код боя.","Неправильний код бою.","Invalid battle code."]
+]

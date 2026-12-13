@@ -214,3 +214,13 @@ export const institutionSchedulerQuanta=sqliteTable('institution_scheduler_quant
  id:text('id').primaryKey(),trialId:text('trial_id').notNull().references(()=>institutionSchedulerTrials.id),uid:text('uid').notNull(),slot:integer('slot').notNull(),sequence:integer('sequence').notNull(),deliveryKey:text('delivery_key').notNull(),
  startedAt:integer('started_at').notNull(),finishedAt:integer('finished_at'),leaseUntil:integer('lease_until').notNull(),token:text('token').notNull(),status:text('status').notNull(),reason:text('reason'),beforeJson:text('before_json'),afterJson:text('after_json'),
 },t=>[uniqueIndex('institution_scheduler_quantum_slot').on(t.trialId,t.slot,t.sequence),uniqueIndex('institution_scheduler_quantum_delivery').on(t.trialId,t.deliveryKey),index('institution_scheduler_quantum_owner').on(t.uid,t.status,t.leaseUntil)]);
+
+// Server re-simulation verdicts for online battles (migration 0033).
+export const battleVerdicts=sqliteTable('battle_verdicts',{
+ roomCode:text('room_code').primaryKey(),status:text('status').notNull(),seed:integer('seed').notNull(),mapId:text('map_id').notNull(),rulesVersion:text('rules_version').notNull(),
+ hostSide:text('host_side').notNull(),blueUid:text('blue_uid').notNull(),redUid:text('red_uid').notNull(),winner:text('winner'),reason:text('reason'),endTick:integer('end_tick'),stateHash:text('state_hash'),
+ blueOrders:integer('blue_orders').notNull().default(0),redOrders:integer('red_orders').notNull().default(0),claimedWinner:text('claimed_winner'),claimedReason:text('claimed_reason'),claimedTick:integer('claimed_tick'),claimedAt:integer('claimed_at'),
+ detail:text('detail'),hostHashMatch:integer('host_hash_match'),frozen:text('frozen').notNull(),checkpoint:text('checkpoint'),leaseUntil:integer('lease_until').notNull().default(0),leaseToken:text('lease_token').notNull().default(''),
+ attempts:integer('attempts').notNull().default(0),portions:integer('portions').notNull().default(0),steps:integer('steps').notNull().default(0),computeMs:integer('compute_ms').notNull().default(0),
+ submittedBy:text('submitted_by').notNull(),queuedAt:integer('queued_at').notNull(),startedAt:integer('started_at'),finishedAt:integer('finished_at'),deadlineAt:integer('deadline_at').notNull(),
+},t=>[index('battle_verdicts_queue').on(t.status,t.queuedAt),index('battle_verdicts_finished').on(t.finishedAt),index('battle_verdicts_blue').on(t.blueUid),index('battle_verdicts_red').on(t.redUid)]);
