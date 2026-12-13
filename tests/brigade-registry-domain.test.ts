@@ -30,6 +30,7 @@ async function registry(records: unknown[], loadArchive: (owner: string, id: str
     '../ui/nickname': { readStoredNickname: () => 'Комбриг' },
     '../ui/commandContacts': { mountCommandMessenger() {}, institutionEntryMarkup: () => '', bindInstitutionEntries() {} },
     '../game/registryLoading': { observeRegistryRead },
+    '../game/battleVerdicts': { readBattleVerdicts: async () => new Map(), advanceBattleVerdict: async () => ({}), verdictNote: () => '', verdictPending: () => false },
     '../ui/commandUi': {
       commandHeader: () => '', escapeHtml: (value: string) => String(value), formatBattleDate: String,
       formatDuration: String, pluralRu: () => 'записей', hideCommandScreen() {},

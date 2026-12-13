@@ -32,6 +32,8 @@ import { validScenarioSnapshot } from '../game/campaign/scenarios'
 import type { Unsubscribe } from 'firebase/database'
 import type { Scene, SceneCtx } from '../engine/scene'
 import { onMovesAfter, sendMove, newMoveId } from '../firebase/moves'
+import { HostJournalWriter, battleJournalReady } from '../firebase/battleJournalSync'
+import { battleStateHash, guestOrderAcceptable, loggedHostPayload } from '../game/battleJournal'
 import {OrderedOutbox} from '../game/orderedOutbox'
 import {SnapshotFreshness} from '../game/snapshotFreshness'
 import {networkSnapshotReceived,presentCommandTimings} from '../game/networkDiagnostics'
@@ -208,6 +210,13 @@ export class GameScene implements Scene {
   private hostRecoveryNotice=false
   private checkpointErrorShown = false
   private pendingCommands: GameMove[] = []
+  /** Online host: application schedule for the server verdict (null if rules lack it). */
+  private journal: HostJournalWriter | null = null
+  private guestLastIssued = 0
+  private localIssuedTick = 0
+  private restoredArtillery = false
+  /** No engine step may precede the epoch header: its tick and cursors start the schedule. */
+  private journalPending = false
   private commandOutbox:OrderedOutbox<Omit<GameMove,'id'>>|null=null
   private checkpointFreshness=new SnapshotFreshness()
   private staleNotice=false
@@ -307,6 +316,7 @@ export class GameScene implements Scene {
     this.mechanic = this.campaign ? createCampaignMechanic(this.campaign.mission) : d.mechanic ?? mechanic1
     this.config = !this.campaign&&!this.academyPlay&&this.mechanic.id==='mechanic1'?{...d.config,battleLimits:1}:d.config
     this.isHost = this.isOffline || this.config.hostSide === this.mySide
+    this.journalPending = !this.isOffline && this.isHost && this.mechanic.id === 'mechanic1' && !isWorkshopRoomCode(d.roomCode)
     this.myNickname = (d.nickname ?? readStoredNickname(auth.currentUser?.uid)) || 'Комбат'
     this.opponentNickname = this.isOffline ? getTrainingLevel(this.trainingDifficulty).shortLabel : ''
     this.profileUid = this.campaign && IS_CAMPAIGN_PREVIEW ? 'campaign-preview' : auth.currentUser?.uid ?? 'local-qa'
@@ -444,6 +454,7 @@ export class GameScene implements Scene {
         this.readStoredMoveSeq(),
       )
       if(!this.isHost){
+        this.localIssuedTick=Math.max(0,Number.parseInt(localStorage.getItem(this.sequenceStorageKey()+':issued')??'0',10)||0)
         try{
           this.commandOutbox=new OrderedOutbox(`combat:commands:v1:${this.profileUid}:${this.roomCode}:${this.config.seed}:${this.mySide}`,localStorage,'Комбат',(text,error)=>this.showCommandNotice(text,error))
           this.localMoveSeq=Math.max(this.localMoveSeq,...this.commandOutbox.entries.map(e=>e.payload.sideSeq))
@@ -451,6 +462,15 @@ export class GameScene implements Scene {
           void this.flushCommandOutbox()
         }catch(error){this.showCommandNotice((error as Error).message,true)}
       }
+      if(this.journalPending&&await battleJournalReady()){
+        // The exhaustion rule is part of the reproducible schedule: resolve it before stepping.
+        this.exhaustionDrawReady=await firebaseExhaustionDrawReady()
+        if (this.abort !== activation || activation.signal.aborted || !this.gameState) return
+        try{this.journal=HostJournalWriter.open(this.roomCode,{t:this.gameState.tick??0,b:this.lastSideSeq.blue,r:this.lastSideSeq.red,x:this.exhaustionDrawReady,k:checkpointStatus==='restored',a:this.restoredArtillery})}
+        catch(error){console.warn('[GameScene] Battle journal unavailable',error)}
+      }
+      if (this.abort !== activation || activation.signal.aborted) return
+      this.journalPending = false
       this.setupFirebase(this.myNickname)
       this.inputReady = true
     } else {
@@ -500,6 +520,7 @@ export class GameScene implements Scene {
     if (!this.gameState || this.isEnding) { interruptBattleMeasurement?.('Бой завершён.'); return }
     if (this.menuPaused || this.finishingRequested) interruptBattleMeasurement?.('Бой приостановлен.')
     if(this.academyPlay){this.updateAcademyPlayer(dt);return}
+    if(this.journalPending){this.accumulator=0;this.renderFrame();return}
 
     // Freeze the canonical simulation while a result transaction is pending.
     // If Firebase rejects the transaction, `finishingRequested` is cleared and
@@ -655,6 +676,7 @@ export class GameScene implements Scene {
     this.checkpointErrorShown = false
     this.hostLastConfirmed=performance.now();this.hostLastRecoveryAttempt=0;this.hostRecoveryNotice=false
     this.pendingCommands = []
+    this.journal = null;this.journalPending = false;this.guestLastIssued = 0;this.localIssuedTick = 0;this.restoredArtillery = false
     this.opponentConnected = true
     this.opponentNickname = ''
     this.replayFrames = []
@@ -913,17 +935,30 @@ export class GameScene implements Scene {
 
   private submitPlayerAction(action: PlayerAction): void {
     if(this.academyPlay){this.academyPlay.issue(action);return}
+    if (!this.isOffline && this.isHost) this.logHostOrder(action)
     if (this.isOffline || this.isHost) return
 
     if(!this.checkpointFreshness.fresh){this.showCommandNotice('Приказ не отправлен: ожидаем свежие данные ведущего.',true);return}
     try{
       if(!this.commandOutbox)throw Error('Очередь приказов недоступна. Перезайдите в бой.')
       const seq=Math.max(this.localMoveSeq,this.readStoredMoveSeq())+1
-      const move=this.mechanic.encodeMove(action,this.mySide,{sideSeq:seq,issuedTick:this.gameState?.tick??0})
+      // issuedTick never decreases within a side, even after a checkpoint rewind or reload.
+      const issuedTick=Math.max(this.localIssuedTick,this.gameState?.tick??0,...this.commandOutbox.entries.map(e=>e.payload.issuedTick))
+      const move=this.mechanic.encodeMove(action,this.mySide,{sideSeq:seq,issuedTick})
+      this.localIssuedTick=issuedTick;localStorage.setItem(this.sequenceStorageKey()+':issued',String(issuedTick))
       this.commandOutbox.enqueue(newMoveId(this.roomCode),move)
       this.localMoveSeq=seq;this.storeMoveSeq(seq)
       void this.flushCommandOutbox()
     }catch(error){this.showCommandNotice((error as Error).message,true)}
+  }
+
+  /** The host applied its own order at the current tick; log it with its schedule entry. */
+  private logHostOrder(action: PlayerAction): void {
+    if (!this.journal || !this.gameState || this.gameState.phase !== 'playing') return
+    const tick=this.gameState.tick??0,seq=this.lastSideSeq[this.mySide]+1
+    const move=this.mechanic.encodeMove({type:action.type,payload:loggedHostPayload(action.type,action.payload as unknown as Record<string,unknown>)} as PlayerAction,this.mySide,{sideSeq:seq,issuedTick:tick})
+    this.lastSideSeq[this.mySide]=seq
+    this.journal.hostOrder(move,tick)
   }
 
   private async flushCommandOutbox():Promise<void>{
@@ -1372,10 +1407,13 @@ export class GameScene implements Scene {
     let acceptedAny = false
     for (const command of commands) {
       if(command.sideSeq<=this.lastSideSeq[command.side])continue
+      // ТЗ п.1: an order with a lower issuedTick than the last accepted one is rejected.
+      if(!guestOrderAcceptable(command,{seq:this.lastSideSeq[command.side],issued:this.guestLastIssued}))continue
       const payload = command.payload as unknown as Record<string, number>
       const accepted = this.mechanic.applyOpponentMove(this.gameState, command) !== false
       // The persisted cursor acknowledges processing, never merely receipt.
-      this.lastSideSeq[command.side]=command.sideSeq
+      this.lastSideSeq[command.side]=command.sideSeq;this.guestLastIssued=command.issuedTick
+      if(command.id)this.journal?.guestOrder(command.id,this.gameState.tick??0)
       if(command.id&&(!this.lastMoveKey||command.id>this.lastMoveKey))this.lastMoveKey=command.id
       acceptedAny ||= accepted
       recordReplayCommand(
@@ -1445,6 +1483,7 @@ export class GameScene implements Scene {
       ?hydrateOnlineBattleSnapshot(this.gameState,checkpoint.state,this.mySide)
       :this.mechanic.hydrateSnapshot?.(this.gameState,checkpoint.state,this.mySide)
     if (!hydrated) return false
+    this.restoredArtillery=JSON.stringify(checkpoint.state).includes('"artilleryMetrics"')
     this.presentation.reset()
     this.lastCheckpointTick = checkpoint.tick
     this.lastMoveKey = checkpoint.lastMoveKey ?? null
@@ -1635,6 +1674,10 @@ export class GameScene implements Scene {
     // sealed only after Firebase returns the accepted canonical result.
     void this.storeLocalReplayFrames(true)
     void this.publishCheckpointNow(true)
+    if (this.journal && this.gameState) {
+      const journal=this.journal
+      await settleWithin(battleStateHash(this.gameState).then(hash=>journal.final(tick,hash)),1500).catch(()=>undefined)
+    }
     try {
       const result = await finishRoom(
         roomCode,

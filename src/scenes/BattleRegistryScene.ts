@@ -32,6 +32,7 @@ import { readStoredNickname } from '../ui/nickname'
 import { mountCommandMessenger, institutionEntryMarkup, bindInstitutionEntries } from '../ui/commandContacts'
 
 import {observeRegistryRead,type RegistryReadState} from '../game/registryLoading'
+import {advanceBattleVerdict,readBattleVerdicts,verdictNote,verdictPending,type BattleVerdictView} from '../game/battleVerdicts'
 
 type RegistryFilter = 'all' | 'victory' | 'defeat'
 type BrigadeRegistryRecord = StaffReportItem & Partial<Pick<BrigadeArchiveMeta, 'live' | 'casualties'>>
@@ -53,6 +54,8 @@ export class BattleRegistryScene implements Scene {
   private brigadeRecords:BrigadeRegistryRecord[]=[]
   private closeBrigadeReview:(()=>void)|null=null
   private officialRecords: BattleRecord[] = []
+  /** Server verdicts by room code; absent until loaded (the list never waits for them). */
+  private verdicts = new Map<string, BattleVerdictView>()
   private trainingRecords: BattleRecord[] = []
   private loadWarnings: string[] = []
   private sources:Record<string,RegistryReadState>={}
@@ -77,6 +80,7 @@ export class BattleRegistryScene implements Scene {
     this.filter = this.views.get(this.viewKey())?.filter??'all'
     this.restoring=true
     this.officialRecords = []
+    this.verdicts = new Map()
     this.trainingRecords = []
     this.loadWarnings = []
     ctx.app.resizeViewport(540, 960)
@@ -99,12 +103,24 @@ export class BattleRegistryScene implements Scene {
     const serials:Record<string,number>={}
     const source=<T,>(kind:string,load:()=>Promise<T>,apply:(value:T)=>void)=>()=>{const serial=serials[kind]=(serials[kind]??0)+1;observeRegistryRead(load(),{signal:activation.signal,active:()=>active()&&serials[kind]===serial,state:state(kind),apply})}
     this.retrySources={
-      online:source('online',()=>getCombatProfile({waitForRemote:true}),profile=>{const serial=serials.online;this.officialRecords=battleRecords(profile);this.displayName=profile.displayName;void reconcileBattleReplayAvailability(profile).then(fresh=>{if(!active()||serials.online!==serial)return;this.officialRecords=battleRecords(fresh);this.render(this.displayName)}).catch(error=>console.warn('[registry] Replay status refresh deferred',error))}),
+      online:source('online',()=>getCombatProfile({waitForRemote:true}),profile=>{const serial=serials.online;this.officialRecords=battleRecords(profile);void this.loadVerdicts(active);this.displayName=profile.displayName;void reconcileBattleReplayAvailability(profile).then(fresh=>{if(!active()||serials.online!==serial)return;this.officialRecords=battleRecords(fresh);this.render(this.displayName)}).catch(error=>console.warn('[registry] Replay status refresh deferred',error))}),
       training:source('training',getTrainingRecords,records=>{this.trainingRecords=records}),
       brigade:source('brigade',()=>availableStaffReports(auth.currentUser?.uid??'local'),records=>{this.brigadeRecords=records}),
     }
     Object.values(this.retrySources).forEach(load=>load())
 
+  }
+
+  /** Show the server verdict next to online records; also lends one background portion to pending checks. */
+  private async loadVerdicts(active:()=>boolean):Promise<void>{
+    const codes=this.officialRecords.filter(r=>r.mode!=='training'&&r.roomCode).map(r=>r.roomCode)
+    if(!codes.length)return
+    try{
+      let views=await readBattleVerdicts(codes)
+      if([...views.values()].some(v=>verdictPending(v.status))){await advanceBattleVerdict().catch(()=>undefined);views=await readBattleVerdicts(codes)}
+      if(!active())return
+      this.verdicts=views;this.render(this.displayName)
+    }catch(error){console.warn('[registry] Battle verdicts deferred',error)}
   }
 
   private render(displayName: string): void {
@@ -215,6 +231,14 @@ export class BattleRegistryScene implements Scene {
     return `<article class="command-card battle-record brigade-record"><div class="battle-record-body"><div class="battle-record-head"><div class="battle-record-outcome ${record.title==='ПОБЕДА'?'':'defeat'}">${escapeHtml(record.title)}</div><div class="battle-record-time">${formatDuration(record.durationSeconds)}</div></div><div class="battle-record-copy">Комбриг · ${record.count} РО<br>${formatBattleDate(record.finishedAt)}</div>${losses}<button class="command-button" data-brigade-review="${escapeHtml(record.id)}">Открыть разбор</button></div></article>`
   }
 
+  private verdictMarkup(record: BattleRecord): string {
+    if (record.mode === 'training') return ''
+    const view = this.verdicts.get(record.roomCode)
+    // Only a server answer that differs, or a pending check, is worth a line; confirmed records stay quiet.
+    if (!view || (view.status === 'confirmed' && !view.differs)) return ''
+    return `<div class="battle-record-copy battle-verdict-note" role="note">${escapeHtml(verdictNote(view))}</div>`
+  }
+
   private recordMarkup(record: BattleRecord): string {
     const map = getMapDefinition(record.mapId)
     const cssOutcome = record.outcome === 'victory' ? '' : record.outcome
@@ -230,6 +254,7 @@ export class BattleRegistryScene implements Scene {
             <div class="battle-record-time">${formatDuration(record.durationSeconds)}</div>
           </div>
           <div class="battle-record-copy">${escapeHtml(modeLabel)} · ${escapeHtml(map.shortName)}<br>${formatBattleDate(record.finishedAt)}</div>
+          ${this.verdictMarkup(record)}
           <div class="battle-losses">
             <div class="own"><strong>${record.ownLosses}</strong><span>Погибло своих</span></div>
             <div><strong>${record.enemyLosses}</strong><span>Убито противников</span></div>

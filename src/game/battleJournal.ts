@@ -125,10 +125,12 @@ export function buildVerdictPlan(frozen:FrozenBattle):PlanResult{
    ops.push({t:entry.t,k:'o',host:move.side===hostSide,move})
   }
  }
- const kept=ops.filter((o):o is Extract<PlanOp,{k:'o'}>=>o.k==='o').map(o=>({t:o.t,move:o.move}))
  // Host may only schedule authentic guest orders, once, in order, within the delay bound.
  const seen=new Set<string>(),last={seq:0,issued:0}
- for(const a of kept){
+ for(const o of ops){
+  // A reloaded host restarts its issuedTick watermark; the sequence cursor survives.
+  if(o.k==='r'){last.issued=0;continue}
+  const a={t:o.t,move:o.move}
   if(seen.has(a.move.id!))return {ok:false,status:'disputed',reason:'order_repeated',orders}
   seen.add(a.move.id!)
   if(a.move.side!==guestSide)continue

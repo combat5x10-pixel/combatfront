@@ -88,7 +88,7 @@ export function playHostedBattle(seed:number,options:{ticks:number;rewindAt?:num
    reloaded=true;rewinds++
    const fresh=initGameState(hostSide,{match:config});assert.equal(hydrateOnlineBattleSnapshot(fresh,structuredClone(checkpoint.state),hostSide),true)
    state=fresh;lastSideSeq.blue=checkpoint.seq.blue;lastSideSeq.red=checkpoint.seq.red
-   guestLast.seq=lastSideSeq[guestSide];guestLast.issued=Math.max(0,...Object.values(moves).filter(m=>m.side===guestSide&&m.sideSeq<=guestLast.seq).map(m=>m.issuedTick))
+   guestLast.seq=lastSideSeq[guestSide];guestLast.issued=0 // GameScene starts a new activation with no issuedTick watermark
    for(const f of inflight)if(f.move.sideSeq>lastSideSeq[guestSide])f.arrive=Math.min(f.arrive,state.tick+5)
    openEpoch(checkpoint.tick,1,checkpoint.a)
    continue
