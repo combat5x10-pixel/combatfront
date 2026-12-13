@@ -1,0 +1,49 @@
+name: Import verified v207 source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-v207
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'combat5x10-pixel/combatfront' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import checksum-verified public source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -f package.json
+          curl --fail --location --retry 2 https://github.com/combat5x10-pixel/combatfront/releases/download/v207/CombatFront-v207-source.zip -o "$RUNNER_TEMP/v207.zip"
+          echo "4957c4e79b9c061bbf586f0399365224c09998a85684898eb2c38f2872f5b7e5  $RUNNER_TEMP/v207.zip" | sha256sum --check
+          python3 - <<'PY'
+          import os, pathlib, stat, zipfile, json
+          root = pathlib.Path.cwd()
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "v207.zip") as z:
+              files = [i for i in z.infolist() if not i.is_dir()]
+              assert len(files) == 1377
+              for item in files:
+                  p = pathlib.PurePosixPath(item.filename)
+                  assert p.parts[0] == "CombatFront-v207" and ".." not in p.parts
+                  rel = pathlib.PurePosixPath(*p.parts[1:])
+                  assert not rel.is_absolute() and rel.parts[0] != ".git"
+                  assert not stat.S_ISLNK(item.external_attr >> 16)
+                  if rel.as_posix().startswith(".github/workflows/"):
+                      continue
+                  out = root / str(rel)
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(z.read(item))
+                  out.chmod((item.external_attr >> 16) & 0o777 or 0o644)
+          meta = json.loads((root / "EXPORT_PROVENANCE.json").read_text())
+          assert meta["sourceCommit"] == "588a64140747f64d35bcfc73356e7c1d1791d559"
+          print("Verified source imported; workflow installed separately through GitHub UI.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ":!.github/workflows"
+          git commit -m "Import complete verified CombatFront v207 source"
+          git push origin HEAD:main
