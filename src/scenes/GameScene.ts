@@ -317,6 +317,7 @@ export class GameScene implements Scene {
     this.config = !this.campaign&&!this.academyPlay&&this.mechanic.id==='mechanic1'?{...d.config,battleLimits:1}:d.config
     this.isHost = this.isOffline || this.config.hostSide === this.mySide
     this.journalPending = !this.isOffline && this.isHost && this.mechanic.id === 'mechanic1' && !isWorkshopRoomCode(d.roomCode)
+    if (this.journalPending) void battleJournalReady() // probe during checkpoint restore, not after it
     this.myNickname = (d.nickname ?? readStoredNickname(auth.currentUser?.uid)) || 'Комбат'
     this.opponentNickname = this.isOffline ? getTrainingLevel(this.trainingDifficulty).shortLabel : ''
     this.profileUid = this.campaign && IS_CAMPAIGN_PREVIEW ? 'campaign-preview' : auth.currentUser?.uid ?? 'local-qa'
