@@ -1,6 +1,7 @@
 import type {AcademyState} from '../src/game/academy/domain'
 import {ACADEMY_RULES,tuningFingerprint} from '../src/game/academy/domain'
 import {tacticalContentHash} from '../src/game/tactics/fingerprint'
+import {PREVIOUS_SCALAR_ADMISSION_RULES} from '../src/game/academy/tournament-compatibility'
 import {hydrateTournamentEvidence} from './academy-tournament-history'
 import {readTacticalPlans} from './tactics'
 import {currentTuning,submitTacticalCandidate} from './tactical-candidates'
@@ -13,7 +14,9 @@ const kind='lab-referral',requestId='counterbattery-'+certificate.digest.slice(0
 
 // The reference is only a reason to prioritize a fresh experiment. It is not
 // a saved production checkpoint, an assignment, or a player's match result.
-const validReference=record.status==='applied'&&record.engine===ACADEMY_RULES&&record.pairs.length===8
+// policy:12 changed admission, not combat: plans without conditional values
+// play bit-identically, so a policy:11 reference still justifies the recheck.
+const validReference=record.status==='applied'&&[ACADEMY_RULES,PREVIOUS_SCALAR_ADMISSION_RULES].includes(record.engine)&&record.pairs.length===8
  &&record.checks.length===68&&record.checks.every(check=>check.passed)&&record.improvedHoldout===certificate.improvedPairs&&record.improvedHoldout>=2
  &&record.followup.newOrder?.condition==='observed_shell'&&record.baselineFingerprint===experiment.baselineFingerprint
  &&record.fixtureHash===tacticalContentHash(experiment.fixtures)

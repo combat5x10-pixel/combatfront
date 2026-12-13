@@ -55,5 +55,5 @@ test('same-transaction archived predecessor restores only an untouched replaceme
  assert.equal(sql.prepare('SELECT payload FROM academy_history WHERE uid=? AND id=?').get('owner',id)!.payload,original)
  assert.equal(await recoverArchivedTournament(db,'owner',state,NOW+2),false)
  for(const alter of [(s:any)=>s.tournaments[0].startedAt++, (s:any)=>s.tournaments[0].playerSessionId='human-started', (s:any)=>s.evaluationLeaseUntil=NOW+1000]){const blocked=emptyAcademy(),next=createTournament('exam',78,4);next.startedAt=NOW;blocked.tournaments=[next];alter(blocked);const before=structuredClone(blocked);assert.equal(await recoverArchivedTournament(db,'owner',blocked,NOW+1),false);assert.deepEqual(blocked,before)}
- assert.equal(ACADEMY_RULES.endsWith('policy:11'),true)
+ assert.equal(ACADEMY_RULES.endsWith('policy:12'),true)
 })

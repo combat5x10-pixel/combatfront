@@ -224,3 +224,9 @@ export const battleVerdicts=sqliteTable('battle_verdicts',{
  attempts:integer('attempts').notNull().default(0),portions:integer('portions').notNull().default(0),steps:integer('steps').notNull().default(0),computeMs:integer('compute_ms').notNull().default(0),
  submittedBy:text('submitted_by').notNull(),queuedAt:integer('queued_at').notNull(),startedAt:integer('started_at'),finishedAt:integer('finished_at'),deadlineAt:integer('deadline_at').notNull(),
 },t=>[index('battle_verdicts_queue').on(t.status,t.queuedAt),index('battle_verdicts_finished').on(t.finishedAt),index('battle_verdicts_blue').on(t.blueUid),index('battle_verdicts_red').on(t.redUid)]);
+// Elo league (academy rules 12): one row per commander version and rules version.
+// Frozen rows are ladder/archive anchors; 'player' moves only on real battles.
+export const commanderRating=sqliteTable('commander_rating',{
+ uid:text('uid').notNull(),commander:text('commander').notNull(),version:integer('version').notNull(),rulesVersion:text('rules_version').notNull(),
+ rating:real('rating').notNull().default(1500),played:integer('played').notNull().default(0),frozen:integer('frozen').notNull().default(0),updatedAt:integer('updated_at').notNull(),
+},t=>[primaryKey({columns:[t.uid,t.commander,t.version,t.rulesVersion]}),index('commander_rating_board').on(t.uid,t.rulesVersion,t.rating)]);

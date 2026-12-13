@@ -8,6 +8,7 @@ import { CHAMPIONSHIP_INTERVAL_MS, nextChampionshipAt, championshipTable } from 
 import { emptyAcademy, proposeLesson, ACADEMY_RULES, type AcademyState, type TrialMetric } from '../src/game/academy/domain'
 import { lessonCandidates, startAcademyScenario, type VerificationCheckpoint } from '../src/game/academy/training'
 import { verificationPlan } from '../src/game/academy/verification-plan'
+import { trainingCandidates } from '../server/institution-assignments'
 import { defaultEnemyProfile, enemyDefaults } from '../src/core/enemy-ai'
 
 const now = 1800000000000
@@ -57,6 +58,8 @@ test('championship resumes exact battle state and commits rating evidence only a
  assert.equal(fixture.state().simulations,1)
 })
 
+/** The admission proof of a job: its checkpoint, or the racing entry that ran. */
+function proofOf(job: AcademyState['jobs'][number]) { return job.checkpoint ?? job.race?.entries.find(e => e.checkpoint.completedScenarios > 0 || e.checkpoint.active)?.checkpoint }
 function seedState(): AcademyState {
   const state = emptyAcademy(); state.version = 1
   proposeLesson(state, { id: 'lesson', kind: 'flank', summary: 'Проверка прикрытия', source: { type: 'exercise', id: 'fixed', commander: 'enemy:4' }, evidenceIds: [], at: now })
@@ -161,7 +164,7 @@ test('slow durable championship saves cannot starve training or benchmarks acros
  assert.equal(first.jobs[0].checkpoint,undefined);assert.equal(first.benchmarks![0].completed,0)
  assert.equal(first.benchmarks![0].checkpoint,undefined)
  await runAcademyWork(f.db,'owner',clock)
- const second=f.state(),proof=second.jobs[0].checkpoint!
+ const second=f.state(),proof=proofOf(second.jobs[0])!
  assert.equal(second.lastBackgroundKind,'training');assert.ok(proof)
  assert.ok(proof.completedScenarios>0||(proof.active?.scenario?.ticks??0)>0)
  assert.deepEqual(second.tournaments![0],match,'teaching has its own turn and does not rerun the match')
@@ -170,14 +173,14 @@ test('slow durable championship saves cannot starve training or benchmarks acros
  const third=f.state(),benchmark=third.benchmarks![0]
  assert.equal(third.lastBackgroundKind,'benchmark');assert.equal(benchmark.status,'running',benchmark.error)
  assert.ok(benchmark.completed>0||(benchmark.checkpoint?.ticks??0)>0)
- assert.deepEqual(third.jobs[0].checkpoint,proof);assert.deepEqual(third.tournaments![0],match)
+ assert.deepEqual(proofOf(third.jobs[0]),proof);assert.deepEqual(third.tournaments![0],match)
  assert.equal(third.computeBudget!.used,5)
  await runAcademyWork(f.db,'owner',clock)
  const fourth=f.state(),resumed=fourth.tournaments![0]
  assert.equal(fourth.lastBackgroundKind,'tournament');assert.ok(resumed.checkpoint!.ticks>match.checkpoint!.ticks)
  assert.deepEqual(resumed.results,initial.tournaments[0].results)
  assert.equal(fourth.computeBudget!.used,5,'championship never charges teaching credits')
- assert.deepEqual(fourth.jobs[0].checkpoint,proof);assert.deepEqual(fourth.benchmarks![0],benchmark)
+ assert.deepEqual(proofOf(fourth.jobs[0]),proof);assert.deepEqual(fourth.benchmarks![0],benchmark)
  assert.equal(fourth.cycles,0,'dispatch progress is not a verified lesson')
 })
 
@@ -375,13 +378,14 @@ test('eight recent verdicts allow a charged partial exercise to resume at zero r
 test('one production batch persists a bounded actual engine checkpoint without fabricating completion', async () => {
   const f = database(), started = Date.now()
   await runAcademyQueue(f.db, 'owner', now)
-  const state = f.state(), job = state.jobs[0]
-  assert.equal(job.state,'pending',job.error);assert.ok(job.checkpoint!.active||job.checkpoint!.rows.length>0)
-  assert.ok(job.checkpoint!.rows.length<=2);assert.equal(state.simulations,job.checkpoint!.completedScenarios);assert.equal(state.cycles,0)
-  for (const pair of job.checkpoint!.rows) for (const row of [pair.before, pair.after]) {
+  const state = f.state(), job = state.jobs[0], proof = proofOf(job)!
+  // Several distinct methods race on nested seed prefixes before one admission.
+  assert.equal(job.state,'pending',job.error);assert.ok(proof.active||proof.rows.length>0)
+  assert.ok(proof.rows.length<=2);assert.equal(state.simulations,job.race?job.race.entries.reduce((n,e)=>n+e.checkpoint.completedScenarios,0):proof.completedScenarios);assert.equal(state.cycles,0)
+  for (const pair of proof.rows) for (const row of [pair.before, pair.after]) {
     assert.equal(row.errors, 0); assert.equal(row.scenarios, 1); assert.ok(row.actions > 0)
   }
-  console.log(JSON.stringify({ academyVerificationBatch: 'actual engine', pairs:job.checkpoint!.rows.length,simulations:state.simulations,horizonSeconds:60, elapsedMs: Date.now() - started }))
+  console.log(JSON.stringify({ academyVerificationBatch: 'actual engine', pairs:proof.rows.length,simulations:state.simulations,horizonSeconds:60, elapsedMs: Date.now() - started }))
 })
 
 test('teaching can spend its last credit and championship still starts',async()=>{
@@ -420,12 +424,15 @@ test('automatic alternatives stop after the finite curriculum and retain every r
   else{assert.equal(cp.rows.length,0);plans.set(running.id,{candidate:structuredClone(cp.candidate),seeds:[...cp.seeds]})}
   return simulatedBatch(cp,pairs)
  }
- const variants=lessonCandidates('flank',enemyDefaults('exam'),{personalKey:verificationPlan('enemy:4','exam','flank',enemyDefaults('exam')).key}).length
- assert.ok(variants>=3&&variants<=9,'personal adaptations remain a finite curriculum')
- for(let batch=0;batch<variants*10;batch++)await runAcademyQueue(f.db,'owner',now+batch+Math.floor(batch/80)*86400000,{advance})
- const state=f.state()
+ // Scalar methods plus the conditional kinds (new branch for the lesson's condition).
+ for(let batch=0;batch<260;batch++)await runAcademyQueue(f.db,'owner',now+batch+Math.floor(batch/80)*86400000,{advance})
+ const state=f.state(),base=state.jobs[0].checkpoint!.base
+ // Distinct executable methods: scalars plus conditional values in the commander's
+ // assigned plan branches and a new branch for the lesson's condition.
+ const field=trainingCandidates('flank',base,[],0,verificationPlan('enemy:4','exam','flank',base).key,[],'enemy:4',100),variants=field.length
+ assert.ok(variants>=3&&variants<=24,'personal adaptations remain a finite curriculum')
  assert.equal(state.jobs.length,variants);assert.equal(state.jobs.filter(job=>job.state==='done').length,variants)
- assert.deepEqual(state.jobs.map(job=>job.candidateIndex??0),Array.from({length:variants},(_,i)=>i))
+ assert.deepEqual(state.jobs.map(job=>job.candidateIndex??0),field.map(c=>c.index))
  assert.equal(new Set(state.jobs.map(job=>job.id)).size,variants)
  assert.equal(new Set([...plans.values()].map(plan=>JSON.stringify(plan.seeds))).size,1,'a rejected approach cannot redraw its examination')
  assert.equal(new Set([...plans.values()].map(plan=>JSON.stringify(plan.candidate))).size,variants)

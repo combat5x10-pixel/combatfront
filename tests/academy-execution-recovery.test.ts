@@ -200,7 +200,10 @@ test('the public work endpoint commits a complete rejected diagnostic with zero 
  state.lessons.push({id:'finished-proof',kind:'rear',summary:'Защита орудия',source:{type:'exercise',id:'fixture',commander:'enemy:4'},evidenceIds:[],at:NOW,status:'candidate',rulesVersion:ACADEMY_RULES,verifiedBy:[]})
  state.jobs.push({id:'finished-job',lessonId:'finished-proof',commander:'enemy:4',difficulty:'exam',state:'pending',at:NOW,leaseUntil:0})
  await f.save(state);await runAcademyQueue(f.db,UID,NOW,{budgetMs:1})
- const pending=(await f.read()),cp=pending.jobs[0].checkpoint!
+ const pending=(await f.read()),job=pending.jobs[0]
+ // Racing narrows several methods first; promote its first entry as the finalist.
+ if(job.race&&!job.checkpoint){const entry=job.race.entries[0];job.checkpoint=entry.checkpoint;job.patch=entry.patch;job.candidateIndex=entry.index;job.race.stage=2;job.race.finalists=[entry.index]}
+ const cp=job.checkpoint!
  assert.ok(cp)
  cp.rows=cp.seeds.map((_,i)=>{const metric={score:60,losses:4,gunHp:9,actions:4,errors:0,won:0,defeats:0,gunLost:0,scenarios:1,task:{kind:'rear' as const,mode:i%2?'brigade' as const:'battalion' as const,objective:'fixture',seconds:60,gunMoves:1,successfulEvasions:1,incomingShells:1,breachSeconds:0,enemyLosses:1,forwardTroops:0,observedCells:1}};return {holdout:i>=12,before:metric,after:structuredClone(metric)}})
  delete cp.active;delete cp.pendingBefore;delete cp.result

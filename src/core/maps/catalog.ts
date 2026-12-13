@@ -1,6 +1,7 @@
 import { isWorkshopMapId } from './types'
 import { NEW_LANDSCAPES } from './landscapes'
 import { applyVisualAudit } from './visualAudit'
+import academyMapData from './academy-map-data.json'
 import flatBackgroundUrl from '../../assets/combat/expressive-v1/flat-v1.webp'
 import highlandsBackgroundUrl from '../../assets/battlefield-highlands-v1.webp'
 import valleyBackgroundUrl from '../../assets/combat/expressive-v1/valley-v1.webp'
@@ -208,8 +209,17 @@ const VALLEY_MAP: MapDefinition = {
 
 export const MAP_CATALOG: readonly MapDefinition[] = [FLAT_MAP, VALLEY_MAP, ...NEW_LANDSCAPES].map(applyVisualAudit)
 
+/** Academy tiers: constructor-generated maps committed by scripts/generate-academy-maps.mjs.
+ * Installed for simulation only; never offered in the lobby. Holdout maps are
+ * read solely by the closed promotion test, never by candidate search. */
+export const ACADEMY_MAP_TIERS: ReadonlyArray<{ id: MapId; tier: 'training' | 'holdout'; terrain: string }> =
+  academyMapData.map(entry => ({ id: entry.map.id as MapId, tier: entry.tier as 'training' | 'holdout', terrain: entry.terrain }))
+const ACADEMY_MAPS: readonly MapDefinition[] = academyMapData.map(entry => ({
+  ...entry.map, cells: entry.map.cells.map(cell => ({ ...cell, knowledge: KNOWN_FROM_BRIEFING })),
+}) as unknown as MapDefinition)
+
 const definitions = new Map<MapId, MapDefinition>(
-  [...MAP_CATALOG, HIGHLANDS_MAP].map(map => [map.id, map]),
+  [...MAP_CATALOG, HIGHLANDS_MAP, ...ACADEMY_MAPS].map(map => [map.id, map]),
 )
 // Old revisions stay installed for saved matches and replays. The lobby shows
 // one released version per original map, independently of restoration order.

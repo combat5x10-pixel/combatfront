@@ -6,6 +6,7 @@ import {hasVerificationVerdict} from './verification-evidence'
 // the new trial. These are the published curricula since that queue existed.
 const CURRICULUM_SOURCES=new Set([
  `curriculum:${ACADEMY_RULES}`,
+ 'curriculum:rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:11',
  'curriculum:rules:12:terrain:2:logistics:1:artillery:1:academy:11:policy:10',
  'curriculum:rules:12:terrain:2:logistics:1:artillery:1:academy:10:policy:9',
  'curriculum:rules:12:terrain:2:logistics:1:artillery:1:academy:6:policy:5',

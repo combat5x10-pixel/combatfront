@@ -1,6 +1,6 @@
 import {BRIGADE_TACTICAL_RULES} from '../brigade/policy'
 import {enableTrainingLimits} from '../../core/mechanics/mechanic1/battle-limits'
-import {TASK_OBJECTIVES,verificationResult,nextVerificationWork,finalizeVerification,type FullBattleEvidence,type VerificationPair} from './verification-evidence'
+import {TASK_OBJECTIVES,verificationResult,nextVerificationWork,finalizeVerification,acceptanceOf,type FullBattleEvidence,type VerificationPair} from './verification-evidence'
 export {TASK_OBJECTIVES,VERIFICATION_CRITERION,verificationResult,finalizeVerification,type FullBattleEvidence,type VerificationPair} from './verification-evidence'
 import {createCommandExercise,observeCommandTransfers,commandExerciseControl,verifyCommandActions,type CommandExercise} from './command-exercise'
 import {createSkillEvidence,observeSkill,observeSkillTransfers,observeReconnaissance,skillAchievement,type SkillEvidence} from './skill-evidence'
@@ -23,11 +23,22 @@ import type {BrigadeState} from '../brigade/model'
 import type {BotCtx} from '../../core/mechanics/mechanic1/bot'
 import {deterministicHash} from '../../core/deterministic'
 import {startTournamentBout,advanceTournamentBout,type TournamentBoutCheckpoint} from './benchmarks'
-import {ACADEMY_RULES,ACADEMY_DIFFICULTY,tuningFingerprint,type LessonKind,type TrialMetric,type Verification,type TrialTaskEvidence} from './domain'
+import {conditionalCandidates} from './conditional-search'
+import {TRAINING_MAPS,VALIDATION_MAPS,TERRAIN_TRAINING_MAPS} from './map-tiers'
+import {LADDER_PAIRS,ladderFixtures,ladderFingerprint,boutScore,type FrozenLadder,type LadderOutcome,type LadderPair} from './elo'
+import type {PoolOpponent} from './opponent-pool'
+import {ACADEMY_RULES,ACADEMY_DIFFICULTY,tuningFingerprint,type CommanderId,type LessonKind,type TrialMetric,type Verification,type TrialTaskEvidence} from './domain'
 /** A timed exercise measures one task. It never declares a championship winner. */
 export const ACADEMY_TASK_HORIZON_SECONDS=60
 /** Frozen alternatives, not parameter bonuses. Each still needs its own complete trials. */
-export function lessonCandidates(kind:LessonKind,base:EnemyTuning,context:{personalKey?:string}={}):Array<{label:string;patch:Partial<EnemyTuning>}>{
+export function lessonCandidates(kind:LessonKind,base:EnemyTuning,context:{personalKey?:string;commander?:CommanderId;locked?:readonly string[]}={}):Array<{label:string;patch:Partial<EnemyTuning>}>{
+ // Three patch kinds: global scalars (historical order, first), then a
+ // conditional value in an existing plan branch and a new conditional branch.
+ // The conditional kinds need the commander identity of the plan they extend.
+ const scalar=scalarCandidates(kind,base,context)
+ return context.commander?[...scalar,...conditionalCandidates(kind,base,context.commander,context.personalKey??tuningFingerprint(base),context.locked)]:scalar
+}
+function scalarCandidates(kind:LessonKind,base:EnemyTuning,context:{personalKey?:string}):Array<{label:string;patch:Partial<EnemyTuning>}>{
  const lesson=curriculumSkill(kind)
  if(lesson){
   const proposals:Array<{label:string;patch:Partial<EnemyTuning>}>= [1,2,3].map(variant=>({label:`${lesson.title} · вариант ${variant}`,patch:{...(lesson.direction===8?{artilleryEarlyMove:1,rearDefense:100,caution:Math.min(100,70+variant*10)}:{}),academySkills:{...base.academySkills,[lesson.id]:variant}}}))
@@ -133,14 +144,16 @@ export interface AcademyScenarioCheckpoint {
  skill?:SkillEvidence
  visual?:AcademyVisualTrace
  metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;
+ /** 2: disjoint academy map tiers (training / validation); absent on historical exercises. */
+ mapTiers?:2
  revision:1;kind:LessonKind;mode:'battalion'|'brigade';seed:number;holdout:boolean;limitTicks:number;ticks:number
  game:GameState;bot:BotCtx;opponent:BotCtx;brigade?:BrigadeState
  initial:number;initialEnemy:number;startingGun:{x:number;y:number};observed:string[]
  actions:number;errors:number;gunMoves:number;incomingShells:number;successfulEvasions:number;breachSeconds:number;nextShellAt:number
  threats:Record<string,{x:number;y:number;hp:number}>
 }
-export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonKind,holdout=false,controlTuning?:EnemyTuning,durationSeconds=ACADEMY_TASK_HORIZON_SECONDS,mode:'battalion'|'brigade'=seed%2?'brigade':'battalion',versions:{metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2}={}):AcademyScenarioCheckpoint{
- const difficulty=ACADEMY_DIFFICULTY,maps:MapId[]=curriculumSkill(kind)?.direction===3?(holdout?['valley-v1','floodplain-v1']:['mining-v1','ravines-v1']):holdout?['highlands-v1','valley-v1']:['flat-v1','mining-v1']
+export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonKind,holdout=false,controlTuning?:EnemyTuning,durationSeconds=ACADEMY_TASK_HORIZON_SECONDS,mode:'battalion'|'brigade'=seed%2?'brigade':'battalion',versions:{metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;mapTiers?:2}={}):AcademyScenarioCheckpoint{
+ const difficulty=ACADEMY_DIFFICULTY,maps:readonly MapId[]=versions.mapTiers===2?(holdout?VALIDATION_MAPS:curriculumSkill(kind)?.direction===3?TERRAIN_TRAINING_MAPS:TRAINING_MAPS):curriculumSkill(kind)?.direction===3?(holdout?['valley-v1','floodplain-v1']:['mining-v1','ravines-v1']):holdout?['highlands-v1','valley-v1']:['flat-v1','mining-v1']
  const match=createMatchConfig(maps[Math.floor(seed/2)%maps.length],'blue',seed),game=initGameState('blue',{match});game.stats.gameStartTime=0
  const defenseRules=versions.defenseRules??2,create=(difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules?{defenseRules}:undefined)
  const bot=create(difficulty),opponent=create(difficulty);bot.tuning={...tuning};opponent.tuning={...(controlTuning??enemyDefaults(difficulty))}
@@ -160,7 +173,7 @@ export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonK
  }
  allocateExerciseForces(game)
  if(['skill-01','skill-08','skill-18'].includes(kind))Object.assign(target,reconnaissanceTarget(game,target))
- const cp:AcademyScenarioCheckpoint={defenseRules,metricVersion:versions.metricVersion??5,brigadePolicyRevision:versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,revision:1,kind,mode,seed,holdout,limitTicks:Math.round(Math.max(20,Math.min(60,durationSeconds))*20),ticks:0,game,bot,opponent,
+ const cp:AcademyScenarioCheckpoint={...(versions.mapTiers===2?{mapTiers:2 as const}:{}),defenseRules,metricVersion:versions.metricVersion??5,brigadePolicyRevision:versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,revision:1,kind,mode,seed,holdout,limitTicks:Math.round(Math.max(20,Math.min(60,durationSeconds))*20),ticks:0,game,bot,opponent,
   ...(mode==='brigade'?{brigade:brigadeExercise(game,tuning,difficulty,versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,defenseRules)}:{}),initial:armyStrength(game,'red').total,initialEnemy:armyStrength(game,'blue').total,
   startingGun:{x:game.redArt.x,y:game.redArt.y},observed:[],actions:0,errors:0,gunMoves:0,incomingShells:0,successfulEvasions:0,breachSeconds:0,nextShellAt:.5+(seed%8)*.35,threats:{}}
  if(descriptor){
@@ -197,7 +210,7 @@ export function scenarioMetric(cp:AcademyScenarioCheckpoint):TrialMetric{
   :Math.min(1,cp.observed.length/60)*55+Math.min(1,forwardTroops/25)*30+survival*15
  const skill=cp.skill?skillAchievement(kind,cp.skill,game):undefined
  const compactSkill=skill?{score:skill.score,opportunity:skill.opportunity,fulfilled:skill.fulfilled,facts:skill.facts}:undefined
- const task:TrialTaskEvidence={policyFingerprint:tuningFingerprint(cp.bot.tuning!),...(compactSkill?{skill:compactSkill}:{}),kind,mode:cp.mode,objective:TASK_OBJECTIVES[kind],seconds:game.time,...(cp.metricVersion===5?{metricVersion:5 as const,pendingShells,resolvedShells}:{}),gunMoves:cp.gunMoves,successfulEvasions:cp.successfulEvasions,incomingShells:cp.incomingShells,breachSeconds:cp.breachSeconds,enemyLosses,forwardTroops,observedCells:cp.observed.length,survivalFraction:survival}
+ const task:TrialTaskEvidence={policyFingerprint:tuningFingerprint(cp.bot.tuning!),...(compactSkill?{skill:compactSkill}:{}),kind,mode:cp.mode,...(cp.mapTiers===2?{mapId:game.match.mapId}:{}),objective:TASK_OBJECTIVES[kind],seconds:game.time,...(cp.metricVersion===5?{metricVersion:5 as const,pendingShells,resolvedShells}:{}),gunMoves:cp.gunMoves,successfulEvasions:cp.successfulEvasions,incomingShells:cp.incomingShells,breachSeconds:cp.breachSeconds,enemyLosses,forwardTroops,observedCells:cp.observed.length,survivalFraction:survival}
  return {visual:cp.visual?finishVisualTrace(cp.visual,game):undefined,score:safe?Math.max(0,Math.min(100,taskScore)):0,losses,gunHp:game.redArt.hp,actions:cp.actions,errors:cp.errors,won:Number(game.winner==='red'),defeats:Number(game.winner==='blue'),gunLost:Number(!safe),scenarios:1,task,...(game.winner==='red'?{victorySeconds:game.time}:{})}
 }
 export function advanceAcademyScenario(input:AcademyScenarioCheckpoint,maxTicks=1200,budgetMs=1500,options:{human?:boolean;inPlace?:boolean}={}):{checkpoint:AcademyScenarioCheckpoint;result?:TrialMetric}{
@@ -238,25 +251,33 @@ export function runAcademyScenario(tuning:EnemyTuning,_difficulty:TrainingDiffic
  while(!step.result)step=advanceAcademyScenario(step.checkpoint,1200,Infinity)
  return step.result
 }
-interface VerificationActive {phase:'primary'|'regression'|'battle';kind:LessonKind;index:number;side:'before'|'after';scenario?:AcademyScenarioCheckpoint;battle?:TournamentBoutCheckpoint}
+interface VerificationActive {phase:'primary'|'ladder'|'regression'|'battle';kind:LessonKind;index:number;side:'before'|'after';scenario?:AcademyScenarioCheckpoint;battle?:TournamentBoutCheckpoint}
 /** Reservation credits are consumed once when a simulation starts, never per
  * resume. A partial pair, its exact policy and engine memory are durable. */
 export interface VerificationCheckpoint {
  executedTicks?:number;
  metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;
+ /** 5: Elo ladder decision, 10/10 training/validation split, map tiers and opponent pool. */
+ suite?:5
+ opponents?:PoolOpponent[];opponentPolicies?:Record<string,EnemyTuning>
+ ladder?:FrozenLadder;ladderRows?:LadderPair[];pendingLadderBefore?:LadderOutcome
+ /** Base-side ladder outcomes shared by candidates of one race (same base, seeds and ladder). */
+ ladderBaseCache?:LadderOutcome[]
  revision:4;rulesVersion:string;horizonSeconds:60;control:EnemyTuning;planFingerprint:string;base:EnemyTuning;candidate:EnemyTuning;difficulty:TrainingDifficulty;kind:LessonKind
  seeds:number[];rows:VerificationPair[];priorKinds:LessonKind[];regressionRows:Partial<Record<LessonKind,VerificationPair[]>>;fullBattleRows:VerificationPair[]
  active?:VerificationActive;pendingBefore?:TrialMetric;pendingBeforeTerminal?:FullBattleEvidence;startedScenarios:number;completedScenarios:number;workCredits:number;durationMs:number;result?:Verification
 }
-const verificationFingerprint=(p:Omit<VerificationCheckpoint,'planFingerprint'>)=>JSON.stringify([p.revision,p.rulesVersion,p.horizonSeconds,p.difficulty,p.kind,p.seeds,p.priorKinds,tuningFingerprint(p.base),tuningFingerprint(p.candidate),tuningFingerprint(p.control),...(p.metricVersion!==undefined||p.brigadePolicyRevision!==undefined?[p.metricVersion??4,p.brigadePolicyRevision??0]:[]),...(p.defenseRules!==undefined?[p.defenseRules]:[])])
-export function startVerification(base:EnemyTuning,candidate:EnemyTuning,_difficulty:TrainingDifficulty,kind:LessonKind,seedBase:number,priorKinds:LessonKind[]=[]):VerificationCheckpoint{
- const checkpoint:Omit<VerificationCheckpoint,'planFingerprint'>={defenseRules:2,metricVersion:5,brigadePolicyRevision:BRIGADE_TACTICAL_RULES,revision:4,rulesVersion:ACADEMY_RULES,horizonSeconds:60,control:enemyDefaults(ACADEMY_DIFFICULTY),base:{...base},candidate:{...candidate},difficulty:ACADEMY_DIFFICULTY,kind,seeds:Array.from({length:20},(_,i)=>(seedBase+i*97)>>>0),rows:[],priorKinds:[...new Set(priorKinds)].filter(k=>k!==kind).sort(),regressionRows:{},fullBattleRows:[],startedScenarios:0,completedScenarios:0,workCredits:0,durationMs:0}
+const verificationFingerprint=(p:Omit<VerificationCheckpoint,'planFingerprint'>)=>JSON.stringify([p.revision,p.rulesVersion,p.horizonSeconds,p.difficulty,p.kind,p.seeds,p.priorKinds,tuningFingerprint(p.base),tuningFingerprint(p.candidate),tuningFingerprint(p.control),...(p.metricVersion!==undefined||p.brigadePolicyRevision!==undefined?[p.metricVersion??4,p.brigadePolicyRevision??0]:[]),...(p.defenseRules!==undefined?[p.defenseRules]:[]),...(p.suite===5?[p.suite,p.opponents?.map(o=>[o.kind,o.source,o.fingerprint])??[],p.ladder?ladderFingerprint(p.ladder):null]:[])])
+/** Index of the first validation pair: suite 5 splits 10/10 (sign test n=10), older suites 12/8. */
+export const validationStart=(cp:Pick<VerificationCheckpoint,'suite'>)=>cp.suite===5?10:12
+export function startVerification(base:EnemyTuning,candidate:EnemyTuning,_difficulty:TrainingDifficulty,kind:LessonKind,seedBase:number,priorKinds:LessonKind[]=[],acceptance?:{ladder:FrozenLadder;opponents?:{opponents:PoolOpponent[];policies:Record<string,EnemyTuning>}}):VerificationCheckpoint{
+ const checkpoint:Omit<VerificationCheckpoint,'planFingerprint'>={...(acceptance?{suite:5 as const,ladder:structuredClone(acceptance.ladder),ladderRows:[],...(acceptance.opponents?{opponents:structuredClone(acceptance.opponents.opponents),opponentPolicies:structuredClone(acceptance.opponents.policies)}:{})}:{}),defenseRules:2,metricVersion:5,brigadePolicyRevision:BRIGADE_TACTICAL_RULES,revision:4,rulesVersion:ACADEMY_RULES,horizonSeconds:60,control:enemyDefaults(ACADEMY_DIFFICULTY),base:{...base},candidate:{...candidate},difficulty:ACADEMY_DIFFICULTY,kind,seeds:Array.from({length:20},(_,i)=>(seedBase+i*97)>>>0),rows:[],priorKinds:[...new Set(priorKinds)].filter(k=>k!==kind).sort(),regressionRows:{},fullBattleRows:[],startedScenarios:0,completedScenarios:0,workCredits:0,durationMs:0}
  return {...checkpoint,planFingerprint:verificationFingerprint(checkpoint)}
 }
 /** Work slices stop at engine tick boundaries. No deadline or exercise horizon
  * is a full-match result; full controls retain their checkpoint until artillery
  * loss is confirmed by the normal engine. */
-export function advanceVerification(input:VerificationCheckpoint,pairs=2,options:{budgetMs?:number;maxNewScenarios?:number;useWorkCredits?:boolean}={}):VerificationCheckpoint{
+export function advanceVerification(input:VerificationCheckpoint,pairs=2,options:{budgetMs?:number;maxNewScenarios?:number;useWorkCredits?:boolean;primaryLimit?:number}={}):VerificationCheckpoint{
  const cp=structuredClone(input)
  if(cp.rulesVersion!==ACADEMY_RULES||cp.revision!==4||cp.horizonSeconds!==60||cp.difficulty!==ACADEMY_DIFFICULTY||cp.seeds.length!==20||cp.rows.length>20||cp.planFingerprint!==verificationFingerprint(cp))throw new Error('План учебного испытания изменился; результаты нельзя объединять')
  if(cp.result)return cp
@@ -269,16 +290,28 @@ export function advanceVerification(input:VerificationCheckpoint,pairs=2,options
   // also bound actual engine work across exercises, including resumed ones.
   if(engineTicks>=2400)break
   const work=nextVerificationWork(cp)
-  if(!work){cp.result=verificationResult(cp.rows,cp.seeds,cp.durationMs,cp.kind,cp.regressionRows,cp.priorKinds,cp.fullBattleRows,false,cp.metricVersion??4,cp.defenseRules??0);break}
+  if(!work){cp.result=verificationResult(cp.rows,cp.seeds,cp.durationMs,cp.kind,cp.regressionRows,cp.priorKinds,cp.fullBattleRows,false,cp.metricVersion??4,cp.defenseRules??0,acceptanceOf(cp));break}
+  // Racing stages stop at a nested seed prefix; they never settle a verdict.
+  if(!cp.active&&work.phase==='primary'&&options.primaryLimit!==undefined&&work.index>=options.primaryLimit)break
+  const fixtures=cp.ladder?ladderFixtures(cp.seeds[0],LADDER_PAIRS):[]
+  if(!cp.active&&work.phase==='ladder'&&!cp.pendingLadderBefore){
+   // The base policy's ladder result is remembered: an identical base, fixture
+   // and frozen ladder reuse it instead of replaying the same deterministic bout.
+   const cached=cp.ladderBaseCache?.[work.index]
+   if(cached&&JSON.stringify(cached.fixture)===JSON.stringify(fixtures[work.index])){cp.pendingLadderBefore=structuredClone(cached);continue}
+  }
   if(!cp.active){
    if(startedHere>=maxNew||options.useWorkCredits&&cp.workCredits<1)break
-   cp.active={...work,side:cp.pendingBefore?'after':'before'}
+   cp.active={...work,side:(work.phase==='ladder'?cp.pendingLadderBefore:cp.pendingBefore)?'after':'before'}
    const tuning=cp.active.side==='before'?cp.base:cp.candidate
    const seed=work.phase==='primary'?cp.seeds[work.index]:deterministicHash(cp.seeds[0],`${work.phase}:${work.kind}:${work.index}`)
-   if(work.phase==='battle'){
+   if(work.phase==='ladder'){
+    const f=fixtures[work.index],opponent=cp.ladder!.opponents[f.opponent].policy
+    cp.active.battle=startTournamentBout({index:f.index,pair:f.index,leg:0,seed:f.seed,mapId:f.mapId,blue:'friendly:0',red:'enemy:0'},{'friendly:0':f.side==='blue'?tuning:opponent,'enemy:0':f.side==='red'?tuning:opponent} as Parameters<typeof startTournamentBout>[1],ACADEMY_DIFFICULTY,cp.defenseRules??0)
+   }else if(work.phase==='battle'){
     const testSide=work.index%2?'blue':'red',fixture={index:work.index,pair:work.index,leg:0 as const,seed,mapId:(work.index%2?'valley-v1':'flat-v1') as MapId,blue:'friendly:0' as const,red:'enemy:0' as const}
     cp.active.battle=startTournamentBout(fixture,{'friendly:0':testSide==='blue'?tuning:cp.control,'enemy:0':testSide==='red'?tuning:cp.control} as Parameters<typeof startTournamentBout>[1],ACADEMY_DIFFICULTY,cp.defenseRules??0)
-   }else cp.active.scenario=startAcademyScenario(tuning,seed,work.kind,work.phase==='regression'||work.index>=12,cp.control,60,work.index%2?'brigade':'battalion',{metricVersion:cp.metricVersion??4,brigadePolicyRevision:cp.brigadePolicyRevision??0,defenseRules:cp.defenseRules??0})
+   }else cp.active.scenario=startAcademyScenario(tuning,seed,work.kind,work.phase==='regression'||work.index>=validationStart(cp),work.phase==='primary'&&cp.opponents?cp.opponentPolicies![cp.opponents[work.index].fingerprint]:cp.control,60,work.index%2?'brigade':'battalion',{metricVersion:cp.metricVersion??4,brigadePolicyRevision:cp.brigadePolicyRevision??0,defenseRules:cp.defenseRules??0,...(cp.suite===5?{mapTiers:2 as const}:{})})
    startedHere++;cp.startedScenarios++;if(options.useWorkCredits)cp.workCredits--
   }
   const active=cp.active
@@ -293,6 +326,13 @@ export function advanceVerification(input:VerificationCheckpoint,pairs=2,options
    if(battleTicks>=1200)break
    const ticks=active.battle.ticks,step=advanceTournamentBout(active.battle,1200-battleTicks,Math.max(1,deadline-Date.now()))
    active.battle=step.checkpoint;battleTicks+=active.battle.ticks-ticks;engineTicks+=active.battle.ticks-ticks
+   if(step.result&&active.phase==='ladder'){
+    const f=fixtures[active.index],outcome:LadderOutcome={fixture:f,winner:step.result.winner as LadderOutcome['winner'],endReason:step.result.endReason!,seconds:step.result.seconds,score:boutScore(step.result.winner,f.side)}
+    cp.completedScenarios++
+    if(active.side==='before')cp.pendingLadderBefore=outcome
+    else{if(!cp.pendingLadderBefore)throw new Error('Утеряна исходная половина пары лестницы');(cp.ladderRows??=[]).push({before:cp.pendingLadderBefore,after:outcome});delete cp.pendingLadderBefore}
+    delete cp.active;continue
+   }
    if(step.result){const side=active.index%2?'blue':'red';metric={...step.result[side],visual:step.result.visual};terminal={seed:step.result.fixture.seed,mapId:step.result.fixture.mapId,side,winner:step.result.winner!,endReason:step.result.endReason!,seconds:step.result.seconds}}
   }
   else if(active.scenario){const ticks=active.scenario.ticks,step=advanceAcademyScenario(active.scenario,Math.min(1200,2400-engineTicks),Math.max(1,deadline-Date.now()));active.scenario=step.checkpoint;engineTicks+=active.scenario.ticks-ticks;metric=step.result}
@@ -303,7 +343,7 @@ export function advanceVerification(input:VerificationCheckpoint,pairs=2,options
   if(active.side==='before'){cp.pendingBefore=metric;if(terminal)cp.pendingBeforeTerminal=terminal}
   else{
    if(!cp.pendingBefore)throw new Error('Утеряна исходная половина контрольной пары')
-   const row:VerificationPair={holdout:active.phase!=='primary'||active.index>=12,before:cp.pendingBefore,after:metric,...(terminal&&cp.pendingBeforeTerminal?{terminal:{before:cp.pendingBeforeTerminal,after:terminal}}:{})}
+   const row:VerificationPair={holdout:active.phase!=='primary'||active.index>=validationStart(cp),before:cp.pendingBefore,after:metric,...(terminal&&cp.pendingBeforeTerminal?{terminal:{before:cp.pendingBeforeTerminal,after:terminal}}:{})}
    if(active.phase==='primary')cp.rows.push(row)
    else if(active.phase==='regression')(cp.regressionRows[active.kind]??=[]).push(row)
    else cp.fullBattleRows.push(row)
@@ -323,5 +363,5 @@ export function verifyLesson(base:EnemyTuning,candidate:EnemyTuning,difficulty:T
  while(!cp.result&&Date.now()<deadline)cp=advanceVerification(cp,2,{budgetMs:Math.min(1500,deadline-Date.now()),maxNewScenarios:4})
  // This offline convenience cannot return durable work. Hosted callers use
  // advanceVerification directly and retain every unfinished control match.
- return cp.result??{...verificationResult(cp.rows,cp.seeds,cp.durationMs,cp.kind,cp.regressionRows,cp.priorKinds,cp.fullBattleRows,false,cp.metricVersion??4,cp.defenseRules??0),accepted:false,reason:'Контрольная серия ещё не завершена; изменение поведения не подтверждено. Продолжение требует сохранённого плана испытания.'}
+ return cp.result??{...verificationResult(cp.rows,cp.seeds,cp.durationMs,cp.kind,cp.regressionRows,cp.priorKinds,cp.fullBattleRows,false,cp.metricVersion??4,cp.defenseRules??0,acceptanceOf(cp)),accepted:false,reason:'Контрольная серия ещё не завершена; изменение поведения не подтверждено. Продолжение требует сохранённого плана испытания.'}
 }

@@ -1,13 +1,13 @@
 import { getMapDefinition } from './catalog'
 import { getCellMovementMultiplier, getDirectDamageTakenMultiplier, getArtilleryDamageTakenMultiplier, getTraversalInfo } from './terrain'
-import { isWorkshopMapId, type MapCell, type MapId, type WorkshopMapId } from './types'
+import { isWorkshopMapId, type MapCell, type MapId, type WorkshopMapId, type AcademyMapId } from './types'
 
 export const cellReference = (index: number): string => `${String.fromCharCode(65 + index % 10)}${Math.floor(index / 10) + 1}`
 const indices = (references: string): number[] => references.split(' ').map(ref => (Number(ref.slice(1)) - 1) * 10 + ref.charCodeAt(0) - 65)
 
 /** Editorial context only. Coordinates, modifiers and the complete inventory
  * below are resolved from the same audited map used by the simulation. */
-type CatalogLegendId = Exclude<MapId, `brigade-${number}` | WorkshopMapId>
+type CatalogLegendId = Exclude<MapId, `brigade-${number}` | WorkshopMapId | AcademyMapId>
 const LEGENDS: Record<CatalogLegendId, { story: string; priorities: Array<[string, string, string]> }> = {
   'flat-v1': {
     story: 'Поля и поселения разрезаны речной ложбиной с северо-запада на юго-восток. Здесь маршрут определяется выходами к переправам и участками укрытия. Перепад игровых высот меньше 20 м: усиления прямого огня за высоту на этой карте нет.',
@@ -97,7 +97,7 @@ export function getOperationalBriefing(mapId: MapId) {
     ['Дороги', c => c.layers.road !== 'none'],
   ]
   const districtPriorities=categories.slice(0,9).map(([title,test])=>({title,meaning:'Сравните действующие свойства этих квадратов и открытые входы. Указанные значения используются в бою.',points:map.cells.flatMap((c,i)=>test(c)?[point(i)]:[]).slice(0,12)})).filter(g=>g.points.length)
-  const legend=LEGENDS[isWorkshopMapId(mapId)?'workshop-preview':brigade?'mining-v1':mapId as CatalogLegendId]
+  const legend=LEGENDS[isWorkshopMapId(mapId)||mapId.startsWith('academy-')?'workshop-preview':brigade?'mining-v1':mapId as CatalogLegendId]
   return {
     story: brigade?districtStories[Number(mapId.split('-')[1])]:legend.story,
     priorities: brigade?districtPriorities:legend.priorities.map(([title, references, meaning]) => ({ title, meaning, points: indices(references).map(point) })),

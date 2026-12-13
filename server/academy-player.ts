@@ -1,6 +1,7 @@
 import {readTacticalPlans} from './tactics'
 import {tacticTuning} from '../src/game/tactics/domain'
-import {ACADEMY_RULES,academyTuning,operationalAcademy,validCommander,type AcademyState} from '../src/game/academy/domain'
+import {ACADEMY_RULES,ACADEMY_DIFFICULTY,academyTuning,currentBehavior,operationalAcademy,validCommander,type AcademyState} from '../src/game/academy/domain'
+import {recordPlayerBout} from './commander-rating'
 import {ALL_LESSON_KINDS} from '../src/game/academy/curriculum'
 import {tournamentFixtures,playerFixture,rebuildStandings,validBout} from '../src/game/academy/benchmarks'
 import {createPlayerLesson,createPlayerChampionship,strongestAcademyCommander,verifyPlayerSlice,playerGameState,playerRulesCompatible,type AcademyPlayerGame} from '../src/game/academy/player-runtime'
@@ -22,7 +23,7 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
  if(body.institution!=='academy')fail(400,'Занятия игрока проводит Академия')
  for(let attempt=0;attempt<3;attempt++){
   const state=await deps.read(db,uid);state.playerGames??=[]
-  let run:AcademyPlayerGame|undefined
+  let run:AcademyPlayerGame|undefined,finishedBout:import('../src/game/academy/benchmarks').TournamentBout|undefined
   if(body.action==='player-start'){
    if(!['lesson','championship'].includes(body.mode))fail(400,'Выберите урок или матч')
    run=state.playerGames.find(r=>r.mode===body.mode&&r.status==='active')
@@ -71,13 +72,15 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
       if(!season||season.suiteVersion!==4||!['queued','running'].includes(season.status)||season.playerSessionId!==run!.id||season.completed!==run!.fixtureIndex||!bout||!validBout(bout,tournamentFixtures(season.seedOffset,4,season.calendarVersion)[season.completed]))fail(409,'Чемпионат изменился; повторный результат не начислен')
       bout!.completedAt=now;season!.results.push(bout!);season!.completed++;season!.lastMatchAt=now;season!.nextMatchAt=nextChampionshipAt(now);delete season!.playerSessionId;rebuildStandings(season!)
       if(season!.completed===season!.total)season!.status='done'
-      deps.completed(state,season,bout,now)
+      deps.completed(state,season,bout,now);finishedBout=bout
      }
      delete run!.runtime
     }
    }else fail(400,'Неизвестное действие игрока')
   }
   try{await deps.save(db,uid,state,now)}catch(e){if((e as any)?.status===409&&attempt<2)continue;throw e}
+  // League Elo: a real championship battle moves only the player's rating.
+  if(finishedBout){const opponent=finishedBout.fixture.blue==='player'?finishedBout.fixture.red:finishedBout.fixture.blue;await recordPlayerBout(db,uid,finishedBout,validCommander(opponent)?currentBehavior(state.commanders[opponent].versions[ACADEMY_DIFFICULTY])?.version??0:0,now)}
   // save() replaces the account with its atomically archived representation.
   const saved=state.playerGames!.find(r=>r.id===run!.id)??await (deps.archived??archivedPlayerGame)(db,uid,run!.id)
   if(!saved)fail(503,'Не удалось прочитать подтверждение сохранения. Повторите запрос.')
