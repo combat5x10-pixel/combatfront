@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 
 const read=(file:string)=>readFileSync(file,'utf8')
-const uk=JSON.parse(read('src/i18n/generated/uk.json')),en=JSON.parse(read('src/i18n/generated/en.json'))
+// Translations ship as per-screen packs of [source, translation, position] rows.
+const catalog=(lang:string)=>Object.fromEntries(readdirSync('src/i18n/generated').filter(n=>n.startsWith(lang+'-')&&n.endsWith('.json')).flatMap(n=>JSON.parse(read('src/i18n/generated/'+n)).map(([source,text]:[string,string])=>[source,text])))
+const uk=catalog('uk'),en=catalog('en')
 const sources=['src/game/battleVerdicts.ts','src/scenes/EndScene.ts','src/scenes/BattleRegistryScene.ts','server/battle-verdicts.ts']
 
 test('battle verdict wording is short, neutral and localized in RU/UK/EN',()=>{
