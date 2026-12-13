@@ -4,6 +4,9 @@ import { missionReward } from './campaignAwards'
 import { campaignDialog } from './campaignDialog'
 import { escapeHtml, formatDuration } from './commandUi'
 import { companyNumber, isCompanyMission } from '../game/campaign/company'
+import { requireLocalePack } from '../i18n'
+// Report sentences are a separate translation pack, loaded with any screen that renders a report.
+void requireLocalePack('reports')
 
 /** Reused after completion, from campaign history, and when returning from the recording. */
 export function campaignReportContent(result: CampaignResult, completed: readonly string[], includeReward = true): string {

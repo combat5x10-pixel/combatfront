@@ -271,6 +271,19 @@ export function withVerificationMap<T>(map:MapDefinition, step:()=>T):T {
   }
 }
 
+// Brigade districts register on their first lookup. The data set is large and
+// the Worker loads it per isolate only for requests that can reach it.
+let brigadeMapSource: (() => void) | null = null
+export function provideBrigadeMaps(register: () => void): void {
+  brigadeMapSource = register
+}
+function loadBrigadeMaps(id: unknown): void {
+  if (!brigadeMapSource || typeof id !== 'string' || !id.startsWith('brigade-')) return
+  const register = brigadeMapSource
+  register()
+  brigadeMapSource = null
+}
+
 export function registerBrigadeMap(map: MapDefinition): void {
   if (!map.id.startsWith('brigade-')) throw new Error('Invalid brigade map id')
   validateMapDefinition(map)
@@ -290,10 +303,12 @@ export function mountWorkshopPreview(map: MapDefinition, signal: AbortSignal): v
 }
 
 export function isMapId(value: unknown): value is MapId {
+  loadBrigadeMaps(value)
   return value !== 'workshop-preview' && definitions.has(value as MapId)
 }
 
 export function getMapDefinition(id: MapId): MapDefinition {
+  loadBrigadeMaps(id)
   const map = definitions.get(id)
   if (!map) throw new Error(`Unknown map: ${String(id)}`)
   return map

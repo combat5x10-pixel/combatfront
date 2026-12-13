@@ -1,6 +1,6 @@
 import {captureRoomInvite,takeRoomInvite} from './game/roomInvite'
 import {installMessengerUnread} from './ui/messengerUnread'
-import { IS_CAMPAIGN_PREVIEW } from './game/campaign/progress'
+import { IS_CAMPAIGN_PREVIEW } from './game/campaign/preview'
 import { bootApp } from './engine/app'
 import { installViewportLock } from './engine/lockedViewport'
 import { runStartup } from './ui/startup'
@@ -19,24 +19,19 @@ import {
   recordBattle,
   syncPendingBattleRecords,
 } from './firebase/battles'
-import { syncPendingTrainingRecords } from './firebase/training'
 import { auth } from './firebase/config'
-import {
-  completePendingOnlineReplaySync,
-  ONLINE_REPLAY_SYNCED_EVENT,
-  syncPendingOnlineReplays,
-  TRAINING_REPLAY_SYNCED_EVENT,
-} from './firebase/replays'
+// Replay and training synchronisation load on first use, not with the lobby.
+import { ONLINE_REPLAY_SYNCED_EVENT, TRAINING_REPLAY_SYNCED_EVENT } from './firebase/replayEvents'
+const syncPendingTrainingRecords = () => import('./firebase/training').then(m => m.syncPendingTrainingRecords())
 import { getRoomRuntime } from './firebase/rooms'
 import { createTrainingReplaySyncHandler } from './game/trainingReplaySync'
 import { BACKGROUND_WORK_READY, canRunBackgroundWork } from './game/backgroundWork'
 import { announceReplayReady } from './game/replayReady'
 import { onAuthStateChanged } from 'firebase/auth'
-import { syncPendingReportUploads } from './game/reportDelivery'
 import { installServiceReviewNotice } from './ui/serviceReviewNotice'
 import {loadAcademyWorkStatus,continueAcademyWork} from './game/academy/store'
 import {ACADEMY_FOREGROUND_INTERVAL_MS,ACADEMY_FOREGROUND_IDLE_MS,academyBackgroundSceneAllowed,createAcademyForegroundPump} from './game/academy/foreground-work'
-import {initializeLocale} from './i18n'
+import {initializeLocale,requireLocalePack,type LocalePack} from './i18n'
 import {installDomLocalization} from './i18n/dom'
 import {installLocaleRequests,installLocalePreferenceSync} from './i18n/requests'
 
@@ -156,7 +151,7 @@ if (!qaScreen && !IS_CAMPAIGN_PREVIEW) {
       queueBattleRecord(record, uid, true)
       await recordBattle(record, uid, { authoritative: true })
       await syncPendingBattleRecords()
-      await completePendingOnlineReplaySync(uid, id, token, queuedAt)
+      await (await import('./firebase/replays')).completePendingOnlineReplaySync(uid, id, token, queuedAt)
     })().catch(error => console.error('[replays] Online replay follow-up sync failed', error))
   })
   const syncBackgroundQueues = (): void => {
@@ -165,8 +160,8 @@ if (!qaScreen && !IS_CAMPAIGN_PREVIEW) {
       syncPendingBattleRecords(),
       import('./game/campaign/career-cloud').then(m=>m.syncPendingCampaignCareers()),
       syncPendingTrainingRecords(),
-      syncPendingOnlineReplays(),
-      syncPendingReportUploads(),
+      import('./firebase/replays').then(m => m.syncPendingOnlineReplays()),
+      import('./game/reportDelivery').then(m=>m.syncPendingReportUploads()),
       import('./game/academy/replay-mirror-queue').then(m=>m.syncPendingCommanderReplays()),
     ])
   }
@@ -209,15 +204,19 @@ const manager = new SceneManager(handles)
 installServiceReviewNotice()
 installMessengerUnread()
 
-manager.register('brigade', new DeferredScene(() => import('./scenes/BrigadeScene').then(module => new module.BrigadeScene())))
-manager.register('campaign', new DeferredScene(() => import('./scenes/CampaignScene').then(module => new module.CampaignScene())))
+// Each screen group loads its code chunk and its translation pack together
+// (TZ 2026-12-13, task 3); only the lobby and start-up code ship in the entry.
+const screen = <T,>(load: () => Promise<T>, packs: LocalePack[]): Promise<T> =>
+  Promise.all([load(), ...packs.map(requireLocalePack)]).then(([module]) => module)
+manager.register('brigade', new DeferredScene(() => screen(() => import('./scenes/BrigadeScene'), ['battle','brigade','reports']).then(module => new module.BrigadeScene())))
+manager.register('campaign', new DeferredScene(() => screen(() => import('./scenes/CampaignScene'), ['battle','campaign','reports']).then(module => new module.CampaignScene())))
 manager.register('lobby', new LobbyScene())
-manager.register('waiting', new DeferredScene(() => import('./scenes/WaitingScene').then(module => new module.WaitingScene())))
-manager.register('game', new DeferredScene(() => import('./scenes/GameScene').then(module => new module.GameScene())))
-manager.register('end', new DeferredScene(() => import('./scenes/EndScene').then(module => new module.EndScene())))
-manager.register('profile', new DeferredScene(() => import('./scenes/ProfileScene').then(module => new module.ProfileScene())))
-manager.register('academy', new DeferredScene(() => import('./scenes/AcademyScene').then(module => new module.AcademyScene())))
-manager.register('report', new DeferredScene(() => import('./scenes/SavedReportScene').then(module => new module.SavedReportScene())))
+manager.register('waiting', new DeferredScene(() => screen(() => import('./scenes/WaitingScene'), ['battle']).then(module => new module.WaitingScene())))
+manager.register('game', new DeferredScene(() => screen(() => import('./scenes/GameScene'), ['battle']).then(module => new module.GameScene())))
+manager.register('end', new DeferredScene(() => screen(() => import('./scenes/EndScene'), ['battle','reports']).then(module => new module.EndScene())))
+manager.register('profile', new DeferredScene(() => screen(() => import('./scenes/ProfileScene'), ['battle']).then(module => new module.ProfileScene())))
+manager.register('academy', new DeferredScene(() => screen(() => import('./scenes/AcademyScene'), ['battle','academy','reports']).then(module => new module.AcademyScene())))
+manager.register('report', new DeferredScene(() => screen(() => import('./scenes/SavedReportScene'), ['battle','academy','reports']).then(module => new module.SavedReportScene())))
 window.addEventListener('combat-open-academy',event=>void manager.goTo('academy',(event as CustomEvent).detail))
 window.addEventListener('combat-open-report',event=>{
   const detail=(event as CustomEvent).detail
@@ -230,9 +229,9 @@ window.addEventListener('combat-open-investigations',event=>{
   const route=serviceCaseRoute((event as CustomEvent).detail,auth.currentUser?.uid)
   if(route)void manager.goTo('profile',route)
 })
-manager.register('battles', new DeferredScene(() => import('./scenes/BattleRegistryScene').then(module => new module.BattleRegistryScene())))
-manager.register('replay', new DeferredScene(() => import('./scenes/ReplayScene').then(module => new module.ReplayScene())))
-manager.register('map-briefing', new DeferredScene(() => import('./scenes/MapBriefingScene').then(module => new module.MapBriefingScene())))
+manager.register('battles', new DeferredScene(() => screen(() => import('./scenes/BattleRegistryScene'), ['battle']).then(module => new module.BattleRegistryScene())))
+manager.register('replay', new DeferredScene(() => screen(() => import('./scenes/ReplayScene'), ['battle','reports']).then(module => new module.ReplayScene())))
+manager.register('map-briefing', new DeferredScene(() => screen(() => import('./scenes/MapBriefingScene'), ['battle','workshop']).then(module => new module.MapBriefingScene())))
 
 if (qaScreen === 'brigade') {
   const qaParams=new URLSearchParams(location.search),qaSector=Number(qaParams.get('seat')??-1)
@@ -267,6 +266,9 @@ if (qaScreen === 'brigade') {
   if(inviteCode){const url=new URL(location.href);url.searchParams.delete('battle');history.replaceState(null,'',url.href)}
   await manager.goTo('lobby',inviteCode?{inviteCode}:undefined)
 }
+// The rest of the core group's translations (battle, replay, map texts) are
+// fetched once the first screen is shown, not before it.
+void requireLocalePack('battle')
 
 })
 }

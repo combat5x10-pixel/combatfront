@@ -1,6 +1,15 @@
 name = "kombat"
 main = "portable/server/index.js"
 compatibility_date = "2026-09-01"
+# Upload the lazily imported route and data modules (game-api.js, workshop-*.js,
+# data/*.js) as separate Worker modules instead of inlining them into index.js,
+# so immutable data sets are parsed only by the requests that import them.
+base_dir = "portable/server"
+find_additional_modules = true
+
+[[rules]]
+type = "ESModule"
+globs = ["game-api.js", "workshop-*.js", "map-test-fixture.js", "data/*.js"]
 
 [assets]
 directory = "portable/public"

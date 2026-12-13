@@ -3,6 +3,9 @@ import type { TacticalDebrief, TacticalEpisode } from '../game/tacticalDebrief'
 import { battleLocation } from '../game/battleLocation'
 import { escapeHtml as esc, formatDuration as time } from './commandUi'
 import { artillerySummaryHtml } from './artilleryReport'
+import { requireLocalePack } from '../i18n'
+// Report sentences are a separate translation pack, loaded with any screen that renders a report.
+void requireLocalePack('reports')
 
 /** Keep the explanation's evidence, then the most useful lesson. The full
  * analysis remains attached to the report for institutional review. */

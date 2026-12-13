@@ -1,4 +1,4 @@
-import { localeTag } from '../i18n'
+import { localeTag, requireLocalePack } from '../i18n'
 import {mountBattlePerformancePanel} from '../ui/battlePerformancePanel'
 import type { Scene, SceneCtx } from '../engine/scene'
 import { getCombatProfile } from '../firebase/battles'
@@ -173,7 +173,7 @@ export class ProfileScene implements Scene {
           title.textContent = workshopTitle
           shell.querySelector<HTMLElement>('#profile-section-description')!.textContent = ''
           scroll.scrollTop = 0; title.focus({ preventScroll: true })
-          void import('../ui/mapWorkshopBriefing').then(({mountWorkshopEntry}) => {
+          void Promise.all([import('../ui/mapWorkshopBriefing'),requireLocalePack('workshop')]).then(([{mountWorkshopEntry}]) => {
             if (!localAbort.signal.aborted) mountWorkshopEntry(content, ctx, localAbort.signal)
           }).catch(() => {
             if (!localAbort.signal.aborted) content.textContent = 'Не удалось загрузить конструктор. Откройте раздел ещё раз.'

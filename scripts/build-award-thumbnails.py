@@ -4,8 +4,9 @@ from hashlib import sha256
 import json
 from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / 'src/assets/campaign/awards'
-TARGET = BASE / 'thumbnails'
+# Full-size originals are source art only; the client receives the thumbnails.
+BASE = ROOT / 'assets/campaign-awards'
+TARGET = ROOT / 'src/assets/campaign/awards/thumbnails'
 TARGET.mkdir(exist_ok=True)
 manifest = {'version': 1, 'sourceCrop': [620, 240, 1300, 1040],
     'method': 'Pillow LANCZOS; WebP quality 90; alpha preserved',

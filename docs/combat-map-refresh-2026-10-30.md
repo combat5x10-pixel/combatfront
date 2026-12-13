@@ -13,7 +13,7 @@
 | Лесная пойма | `floodplain-v1` | `floodplain-v1.webp` | 887×1774 → 887×1774 | Активна |
 | Каменный рубеж | `highlands-v1` | Без изменений: `src/assets/battlefield-highlands-v1.webp` | 887×1774 | Ранее выведена из выбора; не возвращена |
 
-Все новые фоны имеют точное отношение сторон 1:2. Размер и масштаб игрового поля не изменены. Новый набор занимает 2 005 808 байт WebP. Старые активные файлы сохранены побайтно в `src/assets/combat/legacy-v1/` с исходными именами.
+Все новые фоны имеют точное отношение сторон 1:2. Размер и масштаб игрового поля не изменены. Новый набор занимает 2 005 808 байт WebP. Старые активные файлы сохранены побайтно в `src/assets/combat/legacy-v1/` (с 13 декабря 2026 — `assets/combat-legacy-v1/`, вне бюджета `src/assets`) с исходными именами.
 
 ## Происхождение и ограничения
 
@@ -56,7 +56,7 @@ for item in manifest['maps']:
     backup = root / item['backupPath']
     assert hashlib.sha256(backup.read_bytes()).hexdigest() == item['backupSha256']
     active_import = '../../assets/' + item['activePath'].removeprefix('src/assets/')
-    backup_import = '../../assets/' + item['backupPath'].removeprefix('src/assets/')
+    backup_import = '../../../' + item['backupPath']
     assert sum(text.count(active_import) + text.count(backup_import) for text in updated.values()) == 1
     updated = {p: text.replace(active_import, backup_import) for p, text in updated.items()}
 for path, text in updated.items():

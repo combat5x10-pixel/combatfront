@@ -1,15 +1,10 @@
 import {bindGameInstallVisibility,requestGameInstall} from '../ui/pwaPrompt'
 import { setLocalizedText } from '../engine/ui'
 import {waitForOnlineAdmission,releaseOnlineAdmission} from '../game/admission'
-import {assessWorkshopPlayability} from '../core/maps/workshopDiagnostics'
-import {showWorkshopPlayabilityWarning} from '../ui/workshopPlayabilityWarning'
 import {activateModalFocus} from '../ui/modalFocus'
 import {validInviteCode} from '../game/roomInvite'
 import {firebaseTerrainReady} from '../firebase/terrainCapability'
-import {battleEnemyProfile} from '../game/enemy/store'
 import { mountCommandMessenger } from '../ui/commandContacts'
-import { battleBriefing } from '../game/brigade/briefing-store'
-import { chooseBrigade, brigadeJoinCode } from '../ui/brigadeSetup'
 import { brigadeApi } from '../game/brigade/network'
 import { assertMapAccess } from '../core/access'
 import type { BattleScenario } from '../core/scenario'
@@ -64,12 +59,16 @@ import {
   getReplayDraft,
   putPendingOnlineReplay,
 } from '../game/replayStore'
-import { syncPendingOnlineReplays } from '../firebase/replays'
 import { buildRecoveredOnlineReplay } from '../game/replayRecovery'
 import { selectNewestReplayDraft } from '../game/replayDraftSelection'
 import { readStoredNickname, writeStoredNickname } from '../ui/nickname'
 
 import { TRAINING_LEVELS, getTrainingLevel, type TrainingDifficulty } from '@core/training'
+import { requireLocalePack } from '../i18n'
+
+// The brigade group (model, briefings, terrain) loads only when the player
+// opens brigade mode, never with the lobby (TZ 2026-12-13, task 3).
+const brigadeSetup=()=>Promise.all([import('../ui/brigadeSetup'),requireLocalePack('battle'),requireLocalePack('brigade')]).then(([module])=>module)
 
 const MAP_KEY = 'bc_map_id'
 
@@ -474,6 +473,8 @@ export class LobbyScene implements Scene {
 
   private async startBrigade(offline: boolean): Promise<void> {
     const activation=this.abort,owner=auth.currentUser?.uid
+    const {chooseBrigade}=await brigadeSetup()
+    if(this.abort!==activation || activation?.signal.aborted) return
     const selected = await chooseBrigade(offline, this.trainingDifficulty,this.abort?.signal)
     if(!selected || !this.ctx || this.abort!==activation || activation?.signal.aborted || auth.currentUser?.uid!==owner) return
     this.isLoading = true
@@ -481,6 +482,7 @@ export class LobbyScene implements Scene {
     try {
       const nickname = this.nickname || 'Комбриг'
       if(offline){
+        const [{battleEnemyProfile},{battleBriefing}]=await Promise.all([import('../game/enemy/store'),import('../game/brigade/briefing-store')])
         const [enemyProfile,briefing]=await Promise.all([battleEnemyProfile(),battleBriefing()])
         if(!active())return
         await ctx.manager.goTo('brigade',{offline:true,nickname,seat:selected.seat,config:{...selected.config,worldLayout:2,enemyProfile,briefings:{[selected.seat.side]:{...briefing,chats:{}}},seed:crypto.getRandomValues(new Uint32Array(1))[0]}})
@@ -491,6 +493,8 @@ export class LobbyScene implements Scene {
     const activation=this.abort,ctx=this.ctx,owner=auth.currentUser?.uid
     if(!activation||!ctx)return
     const active=()=>this.abort===activation&&!activation.signal.aborted&&this.ctx===ctx&&auth.currentUser?.uid===owner
+    const {brigadeJoinCode}=await brigadeSetup()
+    if(!active())return
     const code = await brigadeJoinCode(activation.signal)
     try{if(code&&active()&&await waitForOnlineAdmission(activation.signal)&&active())await this.goOnline(ctx,'brigade',{offline:false,code,nickname:this.nickname||'Комбат'})}
     catch(error){if(active())this.setError((error as Error).message,true)}
@@ -924,7 +928,7 @@ export class LobbyScene implements Scene {
     if (existingPending && existingObservedUntil >= recoveredObservedUntil) return true
     try {
       await putPendingOnlineReplay(uid, session.roomCode, recording)
-      await syncPendingOnlineReplays().catch(error => {
+      await import('../firebase/replays').then(m => m.syncPendingOnlineReplays()).catch(error => {
         console.warn('[LobbyScene] Recovered replay remains in the durable queue', error)
       })
       const refreshed = await getRoomRuntime(session.roomCode).catch(() => null)
@@ -1237,6 +1241,9 @@ export class LobbyScene implements Scene {
     this.isLoading = true
     try {
       if(isWorkshopMapId(this.selectedMapId)){
+        // Workshop diagnostics belong to the workshop group; load them on use.
+        const [{assessWorkshopPlayability},{showWorkshopPlayabilityWarning}]=await Promise.all([import('../core/maps/workshopDiagnostics'),import('../ui/workshopPlayabilityWarning')])
+        if(this.abort!==activation||activation.signal.aborted)return false
         const check=assessWorkshopPlayability(getMapDefinition(this.selectedMapId),{seed,scenario})
         if(check.issues.length){
           const choice=await showWorkshopPlayabilityWarning(check.issues,activation.signal)

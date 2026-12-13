@@ -14,6 +14,9 @@ import './brigadeDebrief.css'
 
 import type {PreparedReview} from '../game/brigade/finish-review'
 import { brigadeGameSpeed } from '../game/brigade/speed'
+import { requireLocalePack } from '../i18n'
+// Report sentences are a separate translation pack, loaded with any screen that renders a report.
+void requireLocalePack('reports')
 
 interface Options {prepared?:PreparedReview;onClose:()=>void;exitLabel?:string;archiveStatus?:string;archiveReady?:Promise<unknown>;startSeconds?:number;startSector?:number;recordingNotice?:string}
 const num=(n:number)=>Math.max(0,Math.round(n))

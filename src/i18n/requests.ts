@@ -39,7 +39,8 @@ export function installLocalePreferenceSync():()=>void {
       }
     }finally{running=false}
   }
-  const changed=():void=>{if(!applyingRemote){pending=true;void save()}}
+  // A screen pack arriving is not a language change; only a switch is saved.
+  const changed=(event:Event):void=>{if((event as CustomEvent).detail?.pack)return;if(!applyingRemote){pending=true;void save()}}
   const online=():void=>{if(pending)void save()}
   window.addEventListener(LOCALE_CHANGED,changed)
   window.addEventListener('online',online)

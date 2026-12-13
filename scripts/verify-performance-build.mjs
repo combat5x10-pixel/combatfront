@@ -3,6 +3,7 @@
 import {readFileSync,existsSync,readdirSync} from 'node:fs'
 import {join,resolve,relative} from 'node:path'
 import {gzipSync} from 'node:zlib'
+import {pathToFileURL} from 'node:url'
 const dist=resolve(process.argv.find(arg=>arg.startsWith('--dist='))?.slice(7)??'dist')
 const assets=new Map()
 const files=directory=>readdirSync(directory,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?files(join(directory,entry.name)):[join(directory,entry.name)])
@@ -12,11 +13,9 @@ if(existsSync(join(dist,'index.html'))){
  const worker=readFileSync(join(dist,'server/index.js'),'utf8')
  const table=worker.slice(worker.indexOf('const FILES = '),worker.indexOf('function decodeBase64'))
  for(const match of table.matchAll(/"([^"\n]+)":\(\)=>import\("(\.\/assets\/asset-\d+\.js)"\)/g)){
-  assets.set(match[1],()=>{
-   const source=readFileSync(join(dist,'server',match[2]),'utf8')
-   const payload=JSON.parse(source.replace(/^export default /,'').replace(/;\s*$/,''))
-   return Buffer.from(payload.body,'base64')
-  })
+  // Asset payloads are line-limited ES modules; import them as the Worker does.
+  const payload=(await import(pathToFileURL(join(dist,'server',match[2])).href)).default
+  assets.set(match[1],()=>Buffer.from(payload.body,'base64'))
  }
 }
 const body=path=>{const load=assets.get(path==='/'?'/index.html':path);if(!load)throw Error('Built asset missing: '+path);return load()}
