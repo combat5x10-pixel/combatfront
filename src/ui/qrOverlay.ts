@@ -1,5 +1,4 @@
 import {activateModalFocus} from './modalFocus'
-import QRCode from 'qrcode'
 
 let initialized = false
 let requestId = 0
@@ -25,6 +24,8 @@ export async function show(url: string = window.location.href): Promise<void> {
   init()
   const currentRequest = ++requestId
   const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement
+  // The QR encoder loads with the invitation, not with every lobby visit.
+  const {default: QRCode} = await import('qrcode')
   await QRCode.toCanvas(canvas, url, {
     width: 280,
     margin: 2,

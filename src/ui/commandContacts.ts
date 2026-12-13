@@ -1,6 +1,7 @@
 import {INBOX_COUNTS,messengerUnread} from './messengerUnread'
 import type { Institution } from '../game/academy/domain'
 import { escapeHtml } from './commandUi'
+import { requireLocalePack } from '../i18n'
 import { INSTITUTION_CONTACTS, institutionPortrait } from './institutionContact'
 import './commandContacts.css'
 
@@ -32,7 +33,7 @@ export function mountCommandMessenger(shell: HTMLElement, signal: AbortSignal): 
     if(button.disabled)return
     clearContactError(button);button.disabled=true;button.setAttribute('aria-busy','true')
     try{
-      const {openBrigadeMessenger}=await import('./brigadeMessenger')
+      const [{openBrigadeMessenger}]=await Promise.all([import('./brigadeMessenger'),requireLocalePack('brigade'),requireLocalePack('academy'),requireLocalePack('reports')])
       if(signal.aborted)return
       close?.();close=openBrigadeMessenger()
     }catch{if(!signal.aborted){button.title='Не удалось открыть сообщения. Нажмите ещё раз.';button.setAttribute('aria-label',button.title);showContactError(button,button.title)}}
@@ -57,7 +58,7 @@ export function bindInstitutionEntries(shell: HTMLElement, signal: AbortSignal):
       if (button.disabled || role !== 'staff' && role !== 'service' && role !== 'academy') return
       clearContactError(button);button.disabled=true;button.setAttribute('aria-busy','true')
       try{
-        const {openInstitutionMessenger}=await import('./institutionMessenger')
+        const [{openInstitutionMessenger}]=await Promise.all([import('./institutionMessenger'),requireLocalePack('academy'),requireLocalePack('reports')])
         if(signal.aborted)return
         close?.();close=openInstitutionMessenger(role)
       }catch{if(!signal.aborted){button.title='Не удалось открыть чат. Нажмите ещё раз.';showContactError(button,button.title)}}

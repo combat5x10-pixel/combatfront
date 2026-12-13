@@ -37,7 +37,6 @@ import {
   type ReplayChunk,
 } from '../game/replayChunks'
 import { markRoomReplayAvailable } from './rooms'
-export { captureReplayFrame } from '../game/replayFrame'
 
 function qaReplay(id: string): ReplayRecording {
   const training = id.startsWith('TRAIN-')
@@ -290,14 +289,14 @@ function trainingSyncKey(uid: string, id: string): string {
   return `combat_training_replay_synced:${uid}:${id}`
 }
 
-export const TRAINING_REPLAY_SYNCED_EVENT = 'combat:training-replay-synced'
+import { ONLINE_REPLAY_SYNCED_EVENT, TRAINING_REPLAY_SYNCED_EVENT } from './replayEvents'
+export { ONLINE_REPLAY_SYNCED_EVENT, TRAINING_REPLAY_SYNCED_EVENT }
 
 export interface TrainingReplaySyncedDetail {
   uid: string
   id: string
 }
 
-export const ONLINE_REPLAY_SYNCED_EVENT = 'combat:online-replay-synced'
 
 export interface OnlineReplaySyncedDetail {
   uid: string

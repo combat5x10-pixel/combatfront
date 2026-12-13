@@ -1,20 +1,46 @@
 export type GameLocale = 'ru' | 'uk' | 'en'
 export const LOCALE_CHANGED = 'combat:locale-changed'
 export const LOCALE_STORAGE_KEY = 'combat:language'
+/** Translation packs by screen group (scripts/build-locales.mjs). `core` is
+ * needed before the first screen; the others load with their screen. */
+export type LocalePack = 'core' | 'battle' | 'brigade' | 'academy' | 'workshop' | 'campaign' | 'reports'
+const LOCALE_PACKS: readonly LocalePack[] = ['core','battle','brigade','academy','workshop','campaign','reports']
 // Resolve browser assets only when a pack is requested. Shared presentation
 // helpers are also imported by the Worker, where import.meta.url is absent.
-function languageUrl(language:'uk'|'en'):string {
-  return language==='uk'
-    ? new URL('./generated/uk.json', import.meta.url).href
-    : new URL('./generated/en.json', import.meta.url).href
+// Each URL is a literal so the bundler emits exactly these files.
+const packUrls: Record<'uk'|'en',Record<LocalePack,()=>string>> = {
+  uk: {
+    core: () => new URL('./generated/uk-core.json', import.meta.url).href,
+    battle: () => new URL('./generated/uk-battle.json', import.meta.url).href,
+    brigade: () => new URL('./generated/uk-brigade.json', import.meta.url).href,
+    academy: () => new URL('./generated/uk-academy.json', import.meta.url).href,
+    workshop: () => new URL('./generated/uk-workshop.json', import.meta.url).href,
+    campaign: () => new URL('./generated/uk-campaign.json', import.meta.url).href,
+    reports: () => new URL('./generated/uk-reports.json', import.meta.url).href,
+  },
+  en: {
+    core: () => new URL('./generated/en-core.json', import.meta.url).href,
+    battle: () => new URL('./generated/en-battle.json', import.meta.url).href,
+    brigade: () => new URL('./generated/en-brigade.json', import.meta.url).href,
+    academy: () => new URL('./generated/en-academy.json', import.meta.url).href,
+    workshop: () => new URL('./generated/en-workshop.json', import.meta.url).href,
+    campaign: () => new URL('./generated/en-campaign.json', import.meta.url).href,
+    reports: () => new URL('./generated/en-reports.json', import.meta.url).href,
+  },
 }
 const tags: Record<GameLocale,string> = {ru:'ru-RU',uk:'uk-UA',en:'en-US'}
 const canonical = (value:string) => value.replace(/\s+/gu,' ').trim()
 const words = (value:string) => value.toLocaleLowerCase().match(/[\p{L}]+/gu) ?? []
-interface Pattern {pieces:string[]; keys:string[]; target:string; weight:number}
-interface Catalog {exact:Map<string,string>; folded:Map<string,string>; patterns:Map<string,Pattern[]>; cache:Map<string,string>}
+// `rank` is the entry's position in the complete, ordered catalog. Packs may
+// arrive in any order; ranks keep the original tie-breaks between templates
+// of equal weight and between sources with the same canonical form.
+interface Pattern {pieces:string[]; keys:string[]; target:string; weight:number; rank:number}
+interface Catalog {exact:Map<string,string>; folded:Map<string,string>; patterns:Map<string,Pattern[]>; cache:Map<string,string>; sources:Set<string>; exactRank:Map<string,number>; foldedRank:Map<string,number>}
 const catalogs = new Map<GameLocale,Catalog>()
-const loading = new Map<GameLocale,Promise<void>>()
+const loadedPacks = new Map<GameLocale,Set<LocalePack>>()
+const loading = new Map<string,Promise<void>>()
+// Packs the current screens need; a language switch loads all of them.
+const requiredPacks = new Set<LocalePack>(['core'])
 let locale:GameLocale='ru'
 let revision=0
 let explicitSelection=false
@@ -76,11 +102,23 @@ export function hasStoredLocale():boolean {
 /** Catalogs describe presentation only. Canonical saves, commands and AI IDs
  * remain in their original form, irrespective of the selected language. */
 export function registerLocaleCatalog(language:GameLocale,entries:Record<string,string>):void {
-  const exact=new Map<string,string>(),folded=new Map<string,string>(),patterns=new Map<string,Pattern[]>()
-  for(const [source,target] of Object.entries(entries)) {
-    if(typeof target!=='string'||!target)continue
+  const catalog=emptyCatalog()
+  addCatalogEntries(catalog,Object.entries(entries).map(([source,target],rank)=>[source,target,rank] as const))
+  catalogs.set(language,catalog)
+  loadedPacks.set(language,new Set(LOCALE_PACKS))
+}
+function emptyCatalog():Catalog {
+  return {exact:new Map(),folded:new Map(),patterns:new Map(),cache:new Map(),sources:new Set(),exactRank:new Map(),foldedRank:new Map()}
+}
+function addCatalogEntries(catalog:Catalog,entries:Iterable<readonly [string,unknown,number]>):void {
+  const {exact,folded,patterns}=catalog
+  for(const [source,target,rank] of entries) {
+    if(typeof target!=='string'||!target||catalog.sources.has(source))continue
+    catalog.sources.add(source)
     let key=canonical(source),patternTarget=target
-    exact.set(key,target);folded.set(key.toLocaleLowerCase(),target)
+    const foldedKey=key.toLocaleLowerCase()
+    if((catalog.exactRank.get(key)??-1)<rank){exact.set(key,target);catalog.exactRank.set(key,rank)}
+    if((catalog.foldedRank.get(foldedKey)??-1)<rank){folded.set(foldedKey,target);catalog.foldedRank.set(foldedKey,rank)}
     // Adjacent dynamic fragments have no recoverable boundary. When the
     // translation preserves their order, treat them as one unchanged value.
     key=key.replace(/(?:\{\d+\}){2,}/g,group=>{
@@ -99,25 +137,52 @@ export function registerLocaleCatalog(language:GameLocale,entries:Record<string,
     pieces.push(key.slice(cursor))
     // Adjacent unknown values cannot be separated reliably after rendering.
     if(pieces.slice(1,-1).some(piece=>!piece))continue
-    const pattern={pieces,keys,target:patternTarget,weight:literal.length}
+    const pattern={pieces,keys,target:patternTarget,weight:literal.length,rank}
     const list=patterns.get(anchor)??[];list.push(pattern);patterns.set(anchor,list)
   }
-  for(const list of patterns.values())list.sort((a,b)=>b.weight-a.weight)
-  catalogs.set(language,{exact,folded,patterns,cache:new Map()})
+  for(const list of patterns.values())list.sort((a,b)=>b.weight-a.weight||a.rank-b.rank)
+  catalog.cache.clear()
 }
 
-async function loadLocale(language:GameLocale):Promise<void>{
-  if(language==='ru'||catalogs.has(language))return
-  const pending=loading.get(language);if(pending)return pending
+async function loadPack(language:'uk'|'en',pack:LocalePack):Promise<void>{
+  if(loadedPacks.get(language)?.has(pack))return
+  const id=language+':'+pack
+  const pending=loading.get(id);if(pending)return pending
   const request=(async()=>{
-    const response=await fetch(languageUrl(language))
+    const response=await fetch(packUrls[language][pack]())
     if(!response.ok)throw Error('Language pack could not be loaded')
     const data:unknown=await response.json()
-    if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid language pack')
-    registerLocaleCatalog(language,data as Record<string,string>)
+    if(!Array.isArray(data)||data.some(row=>!Array.isArray(row)||typeof row[0]!=='string'||typeof row[2]!=='number'))throw Error('Invalid language pack')
+    let catalog=catalogs.get(language)
+    if(!catalog){catalog=emptyCatalog();catalogs.set(language,catalog)}
+    addCatalogEntries(catalog,data as [string,unknown,number][])
+    const loaded=loadedPacks.get(language)??new Set<LocalePack>();loaded.add(pack);loadedPacks.set(language,loaded)
   })()
-  loading.set(language,request)
-  try{await request}finally{loading.delete(language)}
+  loading.set(id,request)
+  try{await request}finally{loading.delete(id)}
+}
+
+/** The start-up pack must load; a screen pack that fails leaves its text in
+ * Russian and is retried on the next request or language switch. */
+async function loadLocale(language:GameLocale):Promise<void>{
+  if(language==='ru')return
+  const packs=[...requiredPacks]
+  await loadPack(language,'core')
+  const results=await Promise.allSettled(packs.filter(pack=>pack!=='core').map(pack=>loadPack(language,pack)))
+  for(const result of results)if(result.status==='rejected')console.warn('[i18n] Language pack unavailable',result.reason)
+}
+
+/** Load a screen group's translations with its screen. Safe to call often:
+ * an already loaded pack resolves immediately. Rendered text is refreshed
+ * through the usual locale event, flagged so it is not a language change. */
+export async function requireLocalePack(pack:LocalePack):Promise<void>{
+  requiredPacks.add(pack)
+  const language=locale
+  if(language==='ru'||loadedPacks.get(language)?.has(pack))return
+  try{await loadPack(language,pack)}
+  catch(error){console.warn('[i18n] Language pack unavailable',pack,error);return}
+  if(language!==locale)return
+  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(LOCALE_CHANGED,{detail:{locale,pack}}))
 }
 
 export async function setLocale(language:GameLocale,options:{persist?:boolean}={}):Promise<void>{
@@ -130,6 +195,8 @@ export async function setLocale(language:GameLocale,options:{persist?:boolean}={
   if(options.persist!==false){try{localStorage.setItem(LOCALE_STORAGE_KEY,locale)}catch{/* The session preference still works without storage. */}}
   if(typeof document!=='undefined')document.documentElement.lang=locale
   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent(LOCALE_CHANGED,{detail:{locale}}))
+  // A screen may have asked for its pack while this switch was in flight.
+  for(const pack of requiredPacks)if(!loadedPacks.get(locale)?.has(pack))void requireLocalePack(pack)
 }
 
 export async function initializeLocale():Promise<void>{

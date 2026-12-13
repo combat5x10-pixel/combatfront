@@ -11,7 +11,8 @@ export interface CampaignResult { company?:CompanyState; attemptId:string; missi
 export interface CampaignProof {attemptId:string; seed:number; finishedAt:number}
 export interface CampaignCloudState {generation:string; pendingResets?:string[]; proofs?:Partial<Record<MissionId,CampaignProof>>}
 export interface CampaignProgress { cloud?:CampaignCloudState; revision:1; completed:string[]; active:CampaignAttempt|null; lastResult:CampaignResult|null; history?:Partial<Record<MissionId,CampaignResult>>; recentSeeds?:Partial<Record<MissionId,number[]>>; updatedMission?:MissionId; pendingReport?:string }
-export const IS_CAMPAIGN_PREVIEW=typeof __CAMPAIGN_PREVIEW__!=='undefined'&&__CAMPAIGN_PREVIEW__
+import { IS_CAMPAIGN_PREVIEW } from './preview'
+export { IS_CAMPAIGN_PREVIEW }
 export const MAIN_GAME_URL=sitePublic.mainGameUrl
 const key=(uid:string,chapter:PlayableChapter='kombat')=>`combat_campaign_v1:${uid}${chapter==='kombat'?'':':company-memories'}`
 function validResult(v:unknown):v is CampaignResult {
