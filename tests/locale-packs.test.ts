@@ -61,3 +61,11 @@ test('screen packs load on demand, survive a language switch and translate like 
     assert.deepEqual(samples.map(text => translate(text, language)), fromPacks[language], `${language} packs differ from the complete catalog`)
   }
 })
+
+test('start-up page texts translate from the core pack before any screen group loads', () => {
+  const page = readFileSync('index.html', 'utf8')
+  const core = new Set<string>(JSON.parse(readFileSync('src/i18n/generated/uk-core.json', 'utf8')).map(([source]: string[]) => source))
+  const onPage = rows.map(([source]) => source).filter(source => source.length >= 12 && !/\{\d+\}/.test(source) && page.includes(source))
+  assert.ok(onPage.length > 0)
+  for (const source of onPage) assert.ok(core.has(source), `start-up text outside the core pack: ${source}`)
+})

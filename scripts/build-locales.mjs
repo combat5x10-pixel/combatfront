@@ -47,6 +47,9 @@ for(const [group,files] of Object.entries(entries))for(const file of await stati
   groupOf.get(file).add(group)
 }
 const texts=Object.fromEntries(Object.keys(entries).map(group=>[group,'']))
+// The start-up page markup (sign-in, install, orientation notice) is translated
+// before any script group loads, so its texts belong to the core pack.
+texts.core+=readFileSync(join(root,'index.html'),'utf8')+'\n'
 for(const [file,groups] of groupOf){
   const text=readFileSync(join(root,file),'utf8')
   // Start-up code wins; otherwise every group that ships the module needs it.
