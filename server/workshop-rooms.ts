@@ -1,6 +1,6 @@
 import {enforceAdmission} from './admission.mjs'
 import {measureNetworkRequest} from './network-timing.mjs'
-import {verifyPlayer} from './access.mjs'
+import {verifyPlayer} from './access'
 import {isWorkshopRoomRecipe} from '../src/core/maps/workshopRecipeSchema'
 import {isWorkshopMapId} from '../src/core/maps/types'
 import {FREE_MAPS} from '../src/core/accessPolicy'

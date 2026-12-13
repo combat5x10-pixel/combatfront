@@ -1,5 +1,5 @@
 import { CATALOG } from '../src/core/maps/workshopCatalog.ts';
-import { verifyPlayer } from './access.mjs';
+import { verifyPlayer } from './access.ts';
 import { aiModelFor } from './ai-router.mjs';
 
 const catalog = Object.fromEntries(['features','infrastructure','settlements'].map(layer =>

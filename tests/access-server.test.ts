@@ -9,7 +9,7 @@ import { Worker } from 'node:worker_threads'
 
 // Import the production worker module and execute its SQL against real SQLite.
 // The adapter reproduces D1's transaction boundary, not the quota algorithm.
-const moduleUrl = pathToFileURL(resolve('server/access.mjs')).href
+const moduleUrl = pathToFileURL(resolve('server/access.ts')).href
 const { verifyPlayer, ownedReview, reviewQuota, handleAccessRequest } = await import(moduleUrl)
 const DAY = 86400000, NOW = Date.UTC(2026, 8, 21, 10)
 const PROJECT = 'combat-sector-5x10', UID = 'captain-a'

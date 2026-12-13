@@ -1,7 +1,7 @@
 import {withRequestGameLocale} from '../shared/language.mjs';
 import {reviewStoredArtwork} from './map-art-review.mjs';
 export {reviewStoredArtwork};
-import { verifyPlayer } from './access.mjs';
+import { verifyPlayer } from './access.ts';
 import { readMapArtEvent, storeMapArtPreview } from './map-art-events.mjs';
 import { consumeImageEdit } from './map-image-edit-stream.mjs';
 import { buildMapSemanticPlan } from './map-art-semantic-plan.mjs';
