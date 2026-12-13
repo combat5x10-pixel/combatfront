@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -25,7 +25,7 @@ try {
     loader:{'.webp':'file','.png':'file','.woff':'file','.ttf':'file'},outdir:outputDirectory})
 
   const outputs = entries.map(entry => join(outputDirectory, basename(entry).replace(/\.ts$/, '.js')))
-  const tests = spawnSync(process.execPath, ['--import',join(testsDirectory,'no-network.mjs'),'--test','--test-timeout=120000', ...outputs], {
+  const tests = spawnSync(process.execPath, ['--import',pathToFileURL(join(testsDirectory,'no-network.mjs')).href,'--test','--test-timeout=120000', ...outputs], {
     cwd: projectRoot,
     stdio: 'inherit',
   })
