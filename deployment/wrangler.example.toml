@@ -9,7 +9,7 @@ find_additional_modules = true
 
 [[rules]]
 type = "ESModule"
-globs = ["game-api.js", "workshop-*.js", "map-test-fixture.js", "data/*.js"]
+globs = ["game-api.js", "battle-verdicts.js", "workshop-*.js", "map-test-fixture.js", "data/*.js"]
 
 [assets]
 directory = "portable/public"
