@@ -17,6 +17,7 @@ import { getTrainingLevel, type TrainingDifficulty } from '../../training'
 import { findPath } from '../../maps/pathfinding'
 import { brigadeGunPath } from './artillery-mobility'
 import { currentContacts, experimental, knownForce, reportedTroops, reportedGun, fieldPath } from './terrain-experiment'
+import { FINALE_RULES, FINALE_DWELL_SECONDS, chooseFinaleMode, evaluateFinaleRace, restoreFinaleMemory, type FinaleMemory, type FinaleSource } from './finale'
 
 type Strategy = 'defensive' | 'balanced' | 'aggressive'
 type Position = Base | Outpost
@@ -67,6 +68,8 @@ export interface BotControl {
   holdPosition?: boolean
   forbiddenCells?: ReadonlySet<string>
   objective?: Cell
+  /** Internal to one finaleRules decision; never supplied by a caller. */
+  finaleRace?: true
 }
 export interface BotArtilleryDecision {
   decision:'move'|'blocked'|'cover';reason:'evacuate_exposed'|'already_moving'|'suppressed'|'redeploying'|'no_observed_route'|'engine_rejected'|'relieve_contact'|'no_available_cover';
@@ -96,6 +99,11 @@ const interval = (bot: BotCtx, control: BotControl) => Math.max(.1, Number.isFin
 
 export interface BotCtx {
   defenseRules?:1|2
+  /** Present only in controllers created for new training battles. Older saved
+   * controllers, academy proofs, championship and brigade controllers omit it. */
+  finaleRules?:1
+  /** Hysteresis memory of the gun race (finaleRules:1 only). */
+  finale?:FinaleMemory
   /** Bounded continuation memory for exhausted battalions. Progress means a
    * changed physical observation, never merely another decision or order. */
   endgameRecovery?: BotEndgameRecovery
@@ -126,7 +134,7 @@ export interface BotEndgameRecovery {
 
 /** New training battles opt in. A restored controller keeps its own revision. */
 export function createDefenseBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown):BotCtx {
-  return createBotCtx(difficulty,restored??{defenseRules:2})
+  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES})
 }
 
 export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown): BotCtx {
@@ -135,6 +143,8 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
   return {
     difficulty: getTrainingLevel(difficulty).id,
     ...([1,2].includes(saved.defenseRules??0)?{defenseRules:saved.defenseRules}:{}),
+    ...(saved.finaleRules===FINALE_RULES?{finaleRules:FINALE_RULES}:{}),
+    ...(saved.finaleRules===FINALE_RULES&&restoreFinaleMemory(saved.finale)?{finale:restoreFinaleMemory(saved.finale)}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
       &&Number.isFinite(saved.endgameRecovery.lastProgressAt)&&saved.endgameRecovery.lastProgressAt>=0
@@ -191,6 +201,8 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   control={...control,tuning:{...control.tuning!,tacticalPlans:plans}}
   const tacticalPlan=plans?.find(p=>p.mapId===state.match.mapId)??plans?.find(p=>p.mapId==='any')
   if(tacticalPlan)control={...control,tuning:{...control.tuning!,...tacticalPlan.settings}}
+  // Caller (player/commander) constraints, before staff advice adds its own.
+  const commanded:Pick<BotControl,'objective'|'forbiddenCells'>={objective:control.objective,forbiddenCells:control.forbiddenCells}
   if(bot.advice&&bot.advice.until>state.time&&!control.objective){
    const a=bot.advice.plan,defensive=a.posture==='hold'||a.posture==='support';
    if(bot.adviceStage?.until!==bot.advice.until)bot.adviceStage={until:bot.advice.until,depth:a.depth};
@@ -262,8 +274,16 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   }
   const urgent=control.urgentOrder?.();if(urgent){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [urgent]}
   if(control.ordersFirst){const directed=control.priorityOrder?.(new Set());if(directed){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [directed]}}
+  if(bot.finaleRules===FINALE_RULES){
+    // The battle ends only at a gun. Race it explicitly before a hopeless rescue
+    // can hold every command slot or a stale raid report can pull the attack away.
+    const finale=finaleDecision(state,bot,sightings,enemies,control,commanded)
+    if(finale.actions)return finale.actions
+    control=finale.control
+  }
   const protection = protectArtillery(state, bot, enemies, control)
-  if (protection !== null) return protection
+  // During a finale race an empty rescue does not freeze the battalion.
+  if (protection !== null && !(control.finaleRace&&!protection.length)) return protection
   // Consult fresh sightings before optional fire, recovery or a learned advance.
   // Brigade controllers already have their own bounded, multi-contact planner.
   if(!!bot.defenseRules&&!control.priorityOrder&&!control.ordersFirst&&(sightings.some(e=>depth(e.y,control)<=8)||bot.rearThreat&&bot.rearThreat.until>state.time)){
@@ -293,7 +313,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   // An exhausted battalion cannot wait for an impossible minimum attack
   // group forever. Re-plan through ordinary legal orders before optional
   // learned waits, while emergency rescue and explicit commands retain priority.
-  const recovery=recoverEndgame(state,bot,enemies,control)
+  const recovery=control.finaleRace?null:recoverEndgame(state,bot,enemies,control)
   if(recovery)return [recovery]
   const reconSkills=Object.fromEntries(Object.entries(control.tuning!.academySkills??{}).filter(([id])=>['skill-01','skill-08','skill-18'].includes(id)))
   if(Object.keys(reconSkills).length&&!control.holdPosition&&!control.priorityOrder&&!control.ordersFirst){
@@ -344,7 +364,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   const directed = !control.ordersFirst&&control.priorityOrder?.(perimeter.held)
   if (directed){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [directed]}
   const permitted = new Set([...ownBases(state,control),...state.outposts.filter(p=>p.side===botSide(control))].filter(p=>allowed(p,control)&&(!perimeter.held.has(p.id)||p.troops>=(perimeter.keep.get(p.id)??0)+(reservesExhausted(state,control)?1:6))).map(p=>p.id))
-  const learnedControl={...control,allowedSourceIds:permitted,sourceKeep:mergeSourceKeep(control.sourceKeep,perimeter.keep),holdPosition:control.holdPosition||!!bot.rearThreat&&bot.rearThreat.until>state.time}
+  const learnedControl={...control,allowedSourceIds:permitted,sourceKeep:mergeSourceKeep(control.sourceKeep,perimeter.keep),holdPosition:control.holdPosition||!control.finaleRace&&!!bot.rearThreat&&bot.rearThreat.until>state.time}
   const tactical=tacticalDecision(state,bot,enemies,learnedControl,(p,x,y,percent)=>deployFrom(state,p,x,y,percent,learnedControl))
   if(tactical!==undefined)return tactical?[tactical]:[]
   const learned=academyDecision(state,bot,enemies,learnedControl,(p,x,y,percent,blocked)=>deployFrom(state,p,x,y,percent,blocked?{...learnedControl,forbiddenCells:blocked}:learnedControl),(x,y)=>botFire(state,x,y,learnedControl))
@@ -534,6 +554,87 @@ function recoverEndgame(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
  return null
 }
 
+/** finaleRules:1. Orders for the gun race, or the control the ordinary logic
+ * continues with. Only visible contacts and the permitted enemy gun report are read. */
+function finaleDecision(state:GameState,bot:BotCtx,sightings:Enemy[],enemies:Enemy[],control:BotControl,commanded:Pick<BotControl,'objective'|'forbiddenCells'>):{actions?:PlayerAction[];control:BotControl} {
+ // Explicit player/commander orders keep their existing authority.
+ if(commanded.objective||control.holdPosition||control.priorityOrder||control.ordersFirst)return {control}
+ const side=botSide(control),gun=ownArt(state,control),enemyGun=observedGun(state,control)
+ const free=(p:Position)=>Math.floor(p.troops-(control.sourceKeep?.get(p.id)??0))
+ const sources:FinaleSource[]=[...ownBases(state,control),...state.outposts.filter(p=>p.side===side&&p.ready)]
+  .filter(p=>allowed(p,control)&&!p.withdrawalLocked&&p.troops>0&&free(p)>=1&&!isGroundPositionInContact(state,p))
+  .map(p=>({id:p.id,x:p.x,y:p.y,troops:p.troops,free:free(p)}))
+ const forbidden=commanded.forbiddenCells
+ const route=(source:FinaleSource,to:Cell,stopAdjacent:boolean)=>{
+  const target={col:Math.round(to.x),row:Math.round(to.y)}
+  const path=experimental(state)?fieldPath(state.match.mapId,{col:source.x,row:source.y},target,source.free,forbidden)
+   :findPath(state.match.mapId,{col:source.x,row:source.y},target,forbidden)
+  if(!path||path.length<2)return Infinity
+  const steps=path.slice(1,stopAdjacent?-1:undefined)
+  return steps.reduce((n,c)=>n+1/(CONFIG.troopSpeed*Math.max(.1,getCellMovementMultiplier(state.match.mapId,c.col,c.row))),0)
+ }
+ const approach=(enemy:Cell,to:Cell)=>Math.max(0,(experimental(state)?Math.abs(enemy.x-to.x)+Math.abs(enemy.y-to.y):Math.max(Math.abs(enemy.x-to.x),Math.abs(enemy.y-to.y)))-CONFIG.artilleryContactRange)/CONFIG.troopSpeed
+ const own=[...ownBases(state,control),...state.outposts.filter(p=>p.side===side)].filter(p=>p.troops>0).map(p=>({id:p.id,x:p.x,y:p.y,troops:p.troops}))
+ const columns=state.columns.filter(c=>c.side===side&&!c.arrived&&c.troops>0).map(c=>({x:c.x,y:c.y,tx:c.tx,ty:c.ty,troops:c.troops}))
+ const race=evaluateFinaleRace({time:state.time,gun,enemyGun:enemyGun?{x:Math.round(enemyGun.x),y:Math.round(enemyGun.y),...(!experimental(state)&&'hp'in enemyGun?{hp:(enemyGun as {hp:number}).hp}:{})}:undefined,
+  contacts:sightings,sources,own,columns,route,approach})
+ if(!race.active){
+  if(bot.finale&&state.time-bot.finale.at>FINALE_DWELL_SECONDS)delete bot.finale
+  return {control}
+ }
+ const mode=chooseFinaleMode(bot.finale,state.time,race)
+ const finite=(n:number)=>Number.isFinite(n)?Math.round(n*10)/10:null
+ if(bot.finale?.mode!==mode)bot.finale={mode,since:state.time,at:state.time,win:finite(race.win),loss:finite(race.loss)}
+ else Object.assign(bot.finale,{at:state.time,win:finite(race.win),loss:finite(race.loss)})
+ // Staff advice is not a player order: during a race its hold square and depth
+ // limit would only pull the attack away from the gun.
+ const raceControl:BotControl={...control,objective:undefined,forbiddenCells:forbidden,finaleRace:true}
+ const used=new Set<string>()
+ const order=(option:{source:FinaleSource},target:Cell,reason:string,score:number)=>{
+  const position=[...ownBases(state,control),...state.outposts].find(p=>p.id===option.source.id)
+  if(!position)return null
+  const tx=Math.round(target.x),ty=Math.round(target.y)
+  const cells:Cell[]=[{x:tx,y:ty}]
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&tx+dx>=0&&tx+dx<GRID.cols&&ty+dy>=0&&ty+dy<GRID.rows)cells.push({x:tx+dx,y:ty+dy})
+  cells.sort((a,b)=>Number(b.x===tx&&b.y===ty)-Number(a.x===tx&&a.y===ty)||Math.hypot(a.x-position.x,a.y-position.y)-Math.hypot(b.x-position.x,b.y-position.y)||a.x-b.x||a.y-b.y)
+  for(const cell of cells){
+   if(cell.x===position.x&&cell.y===position.y)continue
+   const action=deployFrom(state,position,cell.x,cell.y,100,raceControl)
+   if(action){
+    used.add(position.id);bot.lastAdvance=state.time
+    bot.decision={at:state.time,alternatives:race.attackers.length+race.interceptors.length,score,reason}
+    return action
+   }
+  }
+  return null
+ }
+ const press=()=>{
+  if(race.pressExecuting||!enemyGun)return null
+  for(const option of race.attackers)if(!used.has(option.source.id)){const a=order(option,enemyGun,'Финал: наш захват орудия противника опережает угрозу своему орудию',option.seconds);if(a)return a}
+  return null
+ }
+ const intercept=()=>{
+  if(race.interceptExecuting||!race.threat)return null
+  for(const option of race.interceptors)if(!used.has(option.source.id)){const a=order(option,race.threat,'Финал: перехват группы, угрожающей своему орудию, до завершения захвата',option.seconds);if(a)return a}
+  return null
+ }
+ // One order per command slot: the mode decides which task gets the shared group;
+ // the other task uses spare forces when they can still matter.
+ const action=mode==='press'?press()??intercept():mode==='intercept'?intercept()??press():null
+ if(action)return {actions:[action],control:raceControl}
+ // Nearby relief or evacuation of our gun stays available, never the committed attack.
+ const rescue=protectArtillery(state,bot,enemies,{...raceControl,allowedSourceIds:new Set(sources.filter(p=>!(enemyGun&&Math.max(Math.abs(p.x-enemyGun.x),Math.abs(p.y-enemyGun.y))<=2)).map(p=>p.id))})
+ if(rescue?.length)return {actions:rescue,control:raceControl}
+ if(!control.holdFire){
+  const support=doAction(state,bot,enemies,{...raceControl,holdPosition:true,allowedSourceIds:new Set()})
+  if(support)return {actions:[support],control:raceControl}
+ }
+ // The race is being run by the committed groups: no regrouping or patrols to
+ // squares that cannot affect either gun before the battle is decided.
+ if(Number.isFinite(race.loss)&&(race.pressExecuting||race.interceptExecuting))return {actions:[],control:raceControl}
+ return {control:raceControl}
+}
+
 function perimeterDefense(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotControl,threatsOnly=false):{action:PlayerAction|null;held:Set<string>;keep:Map<string,number>} {
  const tuning=control.tuning!,side=botSide(control),positions=[...ownBases(state,control),...state.outposts.filter(p=>p.side===side&&p.ready)]
  const assignments=perimeterAssignments(state,control),held=new Set<string>(),keep=new Map<string,number>()
@@ -582,13 +683,16 @@ function perimeterDefense(state:GameState,bot:BotCtx,enemies:Enemy[],control:Bot
    const covering=positions.filter(p=>near(p)).reduce((n,p)=>n+p.troops,0)+(delayed?0:incoming.reduce((n,p)=>n+p.troops,0))
    const need=Math.ceil(Math.min(120,remembered.troops*(1+tuning.rearDefense/200)+10)-covering)
    if(modern&&need<4)delete bot.rearThreat
-   if(need>=4){
+   // finaleRules: during a gun race interception is chosen by the race model;
+   // a march toward a stale report could only end on an empty square.
+   if(need>=4&&!control.finaleRace){
     const sources=positions.filter(p=>allowed(p,control)&&!near(p)&&(!delayed||Math.hypot(p.x-target.x,p.y-target.y)<=4)&&!p.withdrawalLocked&&(!held.has(p.id)||Math.abs(p.x-tx)<=3)).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y))
     for(const source of sources){const count=Math.min(need,Math.floor(source.troops*(isGroundPositionInContact(state,source)?.5:1))-(keep.get(source.id)??0));if(count<Math.min(need,modern?2:8))continue;const action=deployFrom(state,source,target.x,target.y,count/source.troops*100,control);if(action)return result(action)}
    }
   }
  }
- if(threatsOnly)return result(null)
+ // No flank screens or garrison shuffles while a gun race decides the battle.
+ if(threatsOnly||control.finaleRace)return result(null)
  const countAt=(p:Cell)=>state.outposts.filter(o=>o.side===side&&o.x===p.x&&o.y===p.y).reduce((n,o)=>n+o.troops,0)+state.columns.filter(c=>c.side===side&&!c.arrived&&c.tx===p.x&&c.ty===p.y).reduce((n,c)=>n+c.troops,0)
  const needs=assignments.map(p=>({...p,need:p.troops-countAt(p)})).filter(p=>p.need>=4).sort((a,b)=>b.need/b.troops-a.need/a.troops)
  for(const target of needs){
@@ -653,7 +757,7 @@ function doAction(state: GameState, bot: BotCtx, enemies: Enemy[], control: BotC
 
   if (control.holdPosition) return null
 
-  const assembled=consolidateFragments(state,ready,enemies,control)
+  const assembled=control.finaleRace?null:consolidateFragments(state,ready,enemies,control)
   if(assembled)return assembled
 
   // Reinforce threatened positions in either direction, including our rear.
