@@ -1,4 +1,5 @@
 import {aiInvestigation,aiStrengthTimeline,boundedAIContext} from './ai-context.mjs';
+import {doctrineReviewContext} from './doctrine-library.mjs';
 
 const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
 const list=value=>Array.isArray(value)?value:[];
@@ -17,12 +18,13 @@ export function institutionReportEvidence(report){
  const strengthTimeline=aiStrengthTimeline(report.strengthTimeline,7500);
  // Four-phase review text of a battalion battle (absent on older reports).
  const phases=report.tactical?.phases,battlePhases=phases?.revision===1&&phases.text&&bytes(phases.text)<=6000?{revision:1,text:phases.text}:null;
+ const doctrine=doctrineReviewContext(report.tactical?.doctrine),doctrineReview=doctrine&&bytes(doctrine)<=9000?doctrine:null;
  const reviewSubjects=[...list(report.reviewSubjects??report.tactical?.reviewSubjects)].sort((a,b)=>Number(b?.kind==='artillery_loss')-Number(a?.kind==='artillery_loss'));
  const subjects=boundedAIContext({reviewSubjects,reviewSubjectsRevision:report.reviewSubjectsRevision??report.tactical?.reviewSubjectsRevision},6000);
  // All districts retain exact outcomes even when bulky event trees are sampled.
  const sectors=list(report.sectors).slice(0,9).map(value=>Object.fromEntries(['sector','live','casualties','received','commands','artilleryLost'].filter(key=>typeof value?.[key]==='number'||typeof value?.[key]==='boolean').map(key=>[key,value[key]])));
- const fixed={...identity,...subjects,...(sectors.length?{sectors}:{}),...(battlePhases?{battlePhases}:{}),...(causalAnalysis?{causalAnalysis}:{}),...(strengthTimeline?{strengthTimeline}:{}),institutionEvidenceRevision:1,evidenceNote:note};
- const strip=value=>without(value,['investigation','brigadeInvestigation','reviewSubjects','strengthTimeline','terrain','phases']);
+ const fixed={...identity,...subjects,...(sectors.length?{sectors}:{}),...(battlePhases?{battlePhases}:{}),...(doctrineReview?{doctrineReview}:{}),...(causalAnalysis?{causalAnalysis}:{}),...(strengthTimeline?{strengthTimeline}:{}),institutionEvidenceRevision:1,evidenceNote:note};
+ const strip=value=>without(value,['investigation','brigadeInvestigation','reviewSubjects','strengthTimeline','terrain','phases','doctrine']);
  const general={...without(report,['terrain','strengthTimeline','brigadeInvestigation','reviewSubjects','tactical','enemyTactical','enemyDebrief']),
   ...(report.tactical?{tactical:strip(report.tactical)}:{}),...(report.enemyTactical?{enemyTactical:strip(report.enemyTactical)}:{}),...(report.enemyDebrief?{enemyDebrief:strip(report.enemyDebrief)}:{})};
  const result={...boundedAIContext(general,Math.max(2400,32000-bytes(fixed)-100)),...fixed};

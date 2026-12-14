@@ -4,6 +4,8 @@ import { battleLocation } from '../game/battleLocation'
 import { escapeHtml as esc, formatDuration as time } from './commandUi'
 import { artillerySummaryHtml } from './artilleryReport'
 import { requireLocalePack } from '../i18n'
+import { doctrinePhasePoints, doctrineSummaryHtml, hydrateDoctrineReview } from './doctrineReview'
+import type { DoctrineReview } from '../game/doctrine/detectors'
 // Report sentences are a separate translation pack, loaded with any screen that renders a report.
 void requireLocalePack('reports')
 
@@ -22,12 +24,18 @@ export function playerReportEpisodes(report: TacticalDebrief): TacticalEpisode[]
 
 /** Four-phase review of a battalion battle. Reports saved before the phase
  * review existed have no `phases` and keep their original layout. */
-export function battlePhasesHtml(phases: TacticalDebrief['phases'], level: 2 | 3 = 3, className = ''): string {
+export function battlePhasesHtml(phases: TacticalDebrief['phases'], level: 2 | 3 = 3, className = '', doctrine?: DoctrineReview): string {
   if (!phases?.text) return ''
   const heading = `h${level + 1}`
-  const part = (title: string, lines: string[]) => lines.length ? `<section class="battle-phase"><${heading}>${esc(title)}</${heading}>${lines.map(text => `<p>${esc(text)}</p>`).join('')}</section>` : ''
+  // Doctrinal points (revision 1) follow each phase; reports without them render exactly as before.
+  const review = doctrine?.revision === 1 ? doctrine : undefined
+  const part = (title: string, lines: string[], phase: 'start' | 'opening' | 'turning' | 'finale') => {
+    const points = doctrinePhasePoints(review, phase)
+    return lines.length || points ? `<section class="battle-phase"><${heading}>${esc(title)}</${heading}>${lines.map(text => `<p>${esc(text)}</p>`).join('')}${points}</section>` : ''
+  }
+  if (review && typeof window !== 'undefined') setTimeout(() => void hydrateDoctrineReview(document))
   return `<section data-i18n-system data-i18n-report class="battle-phases${className ? ` ${className}` : ""}"><h${level}>Ход боя по фазам</h${level}>
-    ${part('Начало', phases.text.start)}${part('Первое столкновение', phases.text.opening)}${part('Переломные моменты', phases.text.turningPoints)}${part('Финал', phases.text.finale)}
+    ${part('Начало', phases.text.start, 'start')}${part('Первое столкновение', phases.text.opening, 'opening')}${part('Переломные моменты', phases.text.turningPoints, 'turning')}${part('Финал', phases.text.finale, 'finale')}${doctrineSummaryHtml(review, heading)}
   </section>`
 }
 
@@ -38,7 +46,7 @@ export function battalionReportHtml(report: TacticalDebrief, record: BattleRecor
     <p class="tactical-conclusion">${esc(report.conclusion)}</p>
     <p>${esc(report.summary)}</p>
     <div data-report-strength></div>
-    ${battlePhasesHtml(report.phases)}
+    ${battlePhasesHtml(report.phases, 3, '', report.doctrine)}
     ${episodes.length ? `<section class="report-key-moments"><h3>Что изменило ход боя</h3>${episodes.map(episode => `<article class="tactical-episode ${episode.kind}">
       <p class="result-note">${time(episode.seconds)} · ${esc(battleLocation(episode.cell, record.side))}</p>
       <h3>${esc(episode.title)}</h3><p>${esc(episode.assessment || episode.consequence)}</p>

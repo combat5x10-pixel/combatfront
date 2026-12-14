@@ -678,6 +678,21 @@ body.command-ui-active #portrait-warning { display: none !important; }
 .battle-phases > h3 { margin:20px 0 8px; font-size:19px; }
 .battle-phase h4, .battle-phase h3 { margin:14px 0 6px; font-size:16px; color:#8dc2cc; }
 .battle-phase p { margin:6px 0; font-size:15px; line-height:1.5; }
+/* Doctrinal review (14 December 2026): marks per phase, enemy design, lesson, task. */
+.doctrine-points { margin:8px 0 4px; padding-left:10px; border-left:2px solid #3d5f66; }
+.doctrine-points ul, .doctrine-enemy ul { margin:4px 0; padding-left:18px; }
+.doctrine-label { margin:6px 0 2px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:#9fb3b8; }
+.doctrine-point { margin:6px 0; }
+.doctrine-point p { margin:3px 0; font-size:14px; }
+.doctrine-point-head span { color:#c8d6d9; }
+.doctrine-time { color:#9fb3b8; font-variant-numeric:tabular-nums; }
+.doctrine-complies .doctrine-mark { color:#7fd49a; }
+.doctrine-violated-costly .doctrine-mark { color:#ff8a7a; }
+.doctrine-violated-ok .doctrine-mark { color:#f0c674; }
+.doctrine-deviation-worked .doctrine-mark { color:#8dc2cc; }
+.doctrine-ref, .doctrine-history { color:#b9c7ca; font-size:14px; }
+.doctrine-summary section { margin-top:14px; }
+.doctrine-source { font-size:13px; color:#9fb3b8; }
 
 /* Whole-battle summary stays primary; detailed orders are expandable. */
 .replay-instructor > p, .replay-instructor .battle-course { font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
