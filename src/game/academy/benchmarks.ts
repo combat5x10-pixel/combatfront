@@ -235,14 +235,17 @@ export const checkpointIntegrity = (checkpoint: Omit<TournamentBoutCheckpoint, '
   const { integrity: _ignored, visual: _visual, ...body } = checkpoint as TournamentBoutCheckpoint
   return deterministicHash(0x7c29, JSON.stringify(body))
 }
-export function startTournamentBout(fixture: TournamentFixture, policies: Partial<Record<TournamentParticipantId, EnemyTuning>>, difficulty: TrainingDifficulty, defenseRules:0|1|2=2): TournamentBoutCheckpoint {
+/** `rules.tempoRules` (order budget, see mechanic1/tempo.ts) is opt-in: ladders,
+ * seasons and admission evidence keep the historical tempo until a new
+ * verification version records the marker. Both bots carry it in the checkpoint. */
+export function startTournamentBout(fixture: TournamentFixture, policies: Partial<Record<TournamentParticipantId, EnemyTuning>>, difficulty: TrainingDifficulty, defenseRules:0|1|2=2, rules:{tempoRules?:1}={}): TournamentBoutCheckpoint {
   difficulty=ACADEMY_DIFFICULTY
   const game = initGameState('blue', { match: createMatchConfig(fixture.mapId, 'blue', fixture.seed) })
   // This is metadata, not a source of engine randomness; stable values make
   // uninterrupted and persisted runs exactly comparable.
   enableTrainingLimits(game)
   game.stats.gameStartTime = 0
-  const create = (difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules?{defenseRules}:undefined)
+  const create = (difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules||rules.tempoRules?{...(defenseRules?{defenseRules}:{}),...(rules.tempoRules?{tempoRules:rules.tempoRules}:{})}:undefined)
   const blue = create(difficulty), red = create(difficulty)
   const frozen = { blue: freezePolicy(policies[fixture.blue]??enemyDefaults(difficulty)), red: freezePolicy(policies[fixture.red]??enemyDefaults(difficulty)) }
   blue.tuning = {...frozen.blue}; red.tuning = {...frozen.red}

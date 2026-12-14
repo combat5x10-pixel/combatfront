@@ -32,7 +32,8 @@ export async function readOrCreateEnemyReport(id:string,store:EnemyReportStore):
   // The analysis is versioned separately from its battle: upgrade conclusions
   // from the same replay, preserving identity, outcome and authored notes.
   const refreshed=saved.battle ? buildEnemyBattleReport(saved.battle,recording) : null
-  const enriched=refreshed ? {...saved,...refreshed,id:saved.id,title:saved.title,finishedAt:saved.finishedAt,notes:saved.notes,battle:saved.battle}
+  // A saved report keeps the order journal it was saved with (or none).
+  const enriched=refreshed ? {...saved,...refreshed,id:saved.id,title:saved.title,finishedAt:saved.finishedAt,notes:saved.notes,battle:saved.battle,orderJournal:saved.orderJournal}
     : {...saved,strengthTimeline:compactStrengthTimeline(buildBattleStrengthTimeline(recording))}
   return saveReportWithWarning(enriched,store.save)
  }

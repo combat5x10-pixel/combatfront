@@ -30,7 +30,15 @@ export function staffBattalionReportProblem(p) {
  if (!['victory', 'defeat', 'draw', 'abandoned'].includes(p.battle.outcome)) return 'Неизвестный исход боя.';
  if (p.battle.id !== p.id || p.battle.side !== p.side) return 'Отчёт и запись боя не совпадают.';
  if (!Array.isArray(p.events) || p.events.length !== 0) return 'Некорректный формат событий одиночного боя.';
+ if (p.orderJournal !== undefined && !orderJournalValid(p.orderJournal)) return 'Некорректный журнал приказов боя.';
  return null;
+}
+/** Packed order journal, revision 1 (src/game/orderJournal.ts). Optional:
+ * reports saved before 14.12.2026 have none. */
+export function orderJournalValid(j) {
+ if (!object(j) || j.revision !== 1 || !Number.isInteger(j.cols) || j.cols < 1 || typeof j.complete !== 'boolean' || !Number.isSafeInteger(j.count) || j.count < 0 || j.count > 200000) return false;
+ return ['dt', 'ms', 'k', 'f', 'to', 'p'].every(key => Array.isArray(j[key]) && j[key].length === j.count && j[key].every(n => typeof n === 'number' && Number.isFinite(n)))
+  && j.k.every(n => Number.isInteger(n) && n >= 0 && n < 16);
 }
 export function staffReportProblem(p) {
  if (p?.count === 1) return staffBattalionReportProblem(p);
@@ -60,6 +68,7 @@ export function reportProblemDetails(message, report) {
   'Неизвестный исход боя.':'report.battle.outcome',
   'Отчёт и запись боя не совпадают.':'report.battle.id|report.battle.side',
   'Некорректный формат событий одиночного боя.':'report.events',
+  'Некорректный журнал приказов боя.':'report.orderJournal',
   'Некорректное число районов обороны.':'report.count',
   'Некорректные координаты эпизодов боя.':'report.insights',
   'Учебный отчёт для противника не должен содержать штабные заметки.':'report.notes',

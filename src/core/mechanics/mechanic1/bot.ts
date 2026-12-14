@@ -17,6 +17,7 @@ import { getTrainingLevel, type TrainingDifficulty } from '../../training'
 import { findPath } from '../../maps/pathfinding'
 import { brigadeGunPath } from './artillery-mobility'
 import { currentContacts, experimental, knownForce, reportedTroops, reportedGun, fieldPath } from './terrain-experiment'
+import { TEMPO_RULES, admitOrder, beginTempoDecision, finishTempoDecision, isMergeTarget, noteTempoEvent, restoreTempoMemory, tempoExhausted, tempoHold, tempoLimit, type OrderValueHook, type TempoDecision, type TempoMemory, type TempoStage } from './tempo'
 import { FINALE_RULES, FINALE_DWELL_SECONDS, chooseFinaleMode, evaluateFinaleRace, restoreFinaleMemory, type FinaleMemory, type FinaleSource } from './finale'
 
 type Strategy = 'defensive' | 'balanced' | 'aggressive'
@@ -70,6 +71,10 @@ export interface BotControl {
   objective?: Cell
   /** Internal to one finaleRules decision; never supplied by a caller. */
   finaleRace?: true
+  /** Internal to one tempoRules decision; never supplied by a caller. */
+  tempo?: TempoDecision
+  /** Doctrine layer: re-ranks orders before tempoRules spends budget on them. */
+  orderValue?: OrderValueHook
 }
 export interface BotArtilleryDecision {
   decision:'move'|'blocked'|'cover';reason:'evacuate_exposed'|'already_moving'|'suppressed'|'redeploying'|'no_observed_route'|'engine_rejected'|'relieve_contact'|'no_available_cover';
@@ -104,6 +109,11 @@ export interface BotCtx {
   finaleRules?:1
   /** Hysteresis memory of the gun race (finaleRules:1 only). */
   finale?:FinaleMemory
+  /** Order budget per sliding 10 s window and reaction delay (see tempo.ts).
+   * Present only in controllers created for new training battles or opted in
+   * explicitly; its absence keeps the historical unlimited tempo. */
+  tempoRules?:1
+  tempo?:TempoMemory
   /** Bounded continuation memory for exhausted battalions. Progress means a
    * changed physical observation, never merely another decision or order. */
   endgameRecovery?: BotEndgameRecovery
@@ -134,7 +144,7 @@ export interface BotEndgameRecovery {
 
 /** New training battles opt in. A restored controller keeps its own revision. */
 export function createDefenseBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown):BotCtx {
-  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES})
+  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES})
 }
 
 export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown): BotCtx {
@@ -145,6 +155,7 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
     ...([1,2].includes(saved.defenseRules??0)?{defenseRules:saved.defenseRules}:{}),
     ...(saved.finaleRules===FINALE_RULES?{finaleRules:FINALE_RULES}:{}),
     ...(saved.finaleRules===FINALE_RULES&&restoreFinaleMemory(saved.finale)?{finale:restoreFinaleMemory(saved.finale)}:{}),
+    ...(saved.tempoRules===TEMPO_RULES?{tempoRules:TEMPO_RULES,tempo:restoreTempoMemory(saved.tempo)}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
       &&Number.isFinite(saved.endgameRecovery.lastProgressAt)&&saved.endgameRecovery.lastProgressAt>=0
@@ -218,10 +229,16 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   if (gun.suppressed || gun.hp < (bot.artillery.lastHp ?? 9)) {
     rememberGunPosition(bot, gun, state.time)
   }
+  const tempo=bot.tempoRules===TEMPO_RULES?bot.tempo??=restoreTempoMemory(undefined):undefined
+  // Own gun damage is a new event the moment it is felt.
+  if(tempo&&gun.hp<(bot.artillery.lastHp??gun.hp))noteTempoEvent(tempo,state.time)
   bot.artillery.lastHp = gun.hp
   const counterBranch=tacticalPlan?.branches.find(b=>b.counterBattery&&b.when==='gun_seen'&&state.time>=b.after)
   if(counterBranch)observeFiringLine(state,botSide(control),bot.artillery)
   observeIncomingArtillery(state,bot,control)
+  // An exhausted order budget leaves nothing to decide: skip observation until
+  // the oldest counted order leaves the window, then decide at once.
+  if(tempo&&tempoExhausted(tempo,tempoLimit(bot.difficulty),state.time))return []
   const level = getTrainingLevel(bot.difficulty)
   const strategyDue = state.time - bot.lastStrategy >= Math.min(level.strategyInterval,interval(bot,control))
   const actionDue = state.time - bot.lastAction + 1e-9 >= interval(bot, control)
@@ -243,6 +260,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   const targets = new Set(enemies.map(targetKey))
   if (observedGun(state,control)) targets.add(`artillery:${opposingSide(control)}`)
   bot.artillery.targets = [...targets].map(key => ({ key, seenAt: seen.get(key) ?? state.time }))
+  if(tempo&&[...targets].some(key=>!seen.has(key)))noteTempoEvent(tempo,state.time)
   if (enemies.some(p => Math.hypot(p.x - gun.x, p.y - gun.y) <= CONFIG.artilleryGroundDetectRange)) {
     rememberGunPosition(bot, gun, state.time)
   }
@@ -254,9 +272,22 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
     bot.lastStrategy = state.time
   }
   if (state.time - bot.lastAction + 1e-9 < interval(bot, control)) return []
+  // A new contact or hit is answered no earlier than the reaction delay.
+  if(tempo&&tempoHold(tempo,state.time))return []
   // One shared command clock for infantry, firing, gun movement and rescue.
   // Reset to now, never catch up by issuing orders missed during a pause.
   bot.lastAction = state.time
+  if(!tempo)return decideOrders(state,bot,control,enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
+  const decision=beginTempoDecision(tempo,tempoLimit(bot.difficulty),state.time,control.orderValue)
+  const actions=decideOrders(state,bot,{...control,tempo:decision},enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
+  finishTempoDecision(tempo,decision,actions.length,state.time)
+  return actions
+}
+
+/** Mark which branch is about to spend an order (tempoRules value ranking). */
+function tempoStage(control:BotControl,stage:TempoStage):void { if(control.tempo)control.tempo.stage=stage }
+
+function decideOrders(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy[],sightings:Enemy[],gun:ReturnType<typeof ownArt>,commanded:Pick<BotControl,'objective'|'forbiddenCells'>,tacticalPlan:NonNullable<EnemyTuning["tacticalPlans"]>[number]|undefined,counterBranch:TacticalBranch|undefined):PlayerAction[] {
   // Determined once per decision from visible state; read via resolveField.
   const conditionalBranch=activeConditionalBranch(state,bot,enemies,control)
   if(conditionalBranch)control={...control,conditionalBranch}
@@ -264,6 +295,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   if(control.ordersFirst&&(gunNeedsEvacuation(bot,gun)||gun.suppressed)){
     // Gun rescue gets the same command clock as ordinary attack/assembly orders.
     // Legacy guns need relief; mobile brigade guns can evacuate contact.
+    tempoStage(control,'rescue')
     const rescue=protectArtillery(state,bot,enemies,{...control,allowedSourceIds:control.emergencySourceIds??control.allowedSourceIds})
     if(rescue!==null){
       // A pinned gun may have no nearby stationary rescuers. Its battalion can
@@ -272,21 +304,25 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
       return rescue
     }
   }
+  tempoStage(control,'command')
   const urgent=control.urgentOrder?.();if(urgent){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [urgent]}
   if(control.ordersFirst){const directed=control.priorityOrder?.(new Set());if(directed){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [directed]}}
   if(bot.finaleRules===FINALE_RULES){
     // The battle ends only at a gun. Race it explicitly before a hopeless rescue
     // can hold every command slot or a stale raid report can pull the attack away.
+    tempoStage(control,'finale')
     const finale=finaleDecision(state,bot,sightings,enemies,control,commanded)
     if(finale.actions)return finale.actions
     control=finale.control
   }
+  tempoStage(control,'rescue')
   const protection = protectArtillery(state, bot, enemies, control)
   // During a finale race an empty rescue does not freeze the battalion.
   if (protection !== null && !(control.finaleRace&&!protection.length)) return protection
   // Consult fresh sightings before optional fire, recovery or a learned advance.
   // Brigade controllers already have their own bounded, multi-contact planner.
   if(!!bot.defenseRules&&!control.priorityOrder&&!control.ordersFirst&&(sightings.some(e=>depth(e.y,control)<=8)||bot.rearThreat&&bot.rearThreat.until>state.time)){
+    tempoStage(control,'threat')
     const threat=perimeterDefense(state,bot,sightings,control,true)
     if(threat.action)return [threat.action]
     control={...control,sourceKeep:mergeSourceKeep(control.sourceKeep,threat.keep)}
@@ -295,6 +331,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   if(counterBranch && tacticalPlan && origin && state.time-origin.at>=AIM_REACTION_SECONDS && state.time-origin.at<=10 &&
      !control.holdFire && !control.objective && !observedGun(state,control) &&
      !enemies.some(e=>Math.hypot(e.x-gun.x,e.y-gun.y)<=4)){
+    tempoStage(control,'fire')
     const action=botFire(state,origin.x,origin.y,control)
     if(action){
      const memory=bot.tactics
@@ -307,24 +344,28 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
     }
   }
   if(!control.holdFire&&!Object.keys(control.tuning!.academySkills??{}).some(k=>['skill-26','skill-27','skill-28'].includes(k))&&(enemies.length||observedGun(state,control))){
+    tempoStage(control,'fire')
     const support=doAction(state,bot,enemies,{...control,holdPosition:true,allowedSourceIds:new Set()})
     if(support){if(support.type==='artillery'){bot.academy??={};bot.academy.lastFire=state.time}return [support]}
   }
   // An exhausted battalion cannot wait for an impossible minimum attack
   // group forever. Re-plan through ordinary legal orders before optional
   // learned waits, while emergency rescue and explicit commands retain priority.
+  tempoStage(control,'recovery')
   const recovery=control.finaleRace?null:recoverEndgame(state,bot,enemies,control)
   if(recovery)return [recovery]
   const reconSkills=Object.fromEntries(Object.entries(control.tuning!.academySkills??{}).filter(([id])=>['skill-01','skill-08','skill-18'].includes(id)))
   if(Object.keys(reconSkills).length&&!control.holdPosition&&!control.priorityOrder&&!control.ordersFirst){
     // Observed raids are an immediate safety obligation. The learned scouting
     // sequence may precede routine garrison placement, but never interception.
+    tempoStage(control,'threat')
     const threat=perimeterDefense(state,bot,sightings,control,true)
     if(threat.action)return [threat.action]
     // Reconnaissance must have a command slot before routine infantry advances
     // reveal the approach themselves. Safety, fire support and explicit orders
     // retain priority; this only changes a verified reconnaissance policy.
     const reconControl={...control,sourceKeep:mergeSourceKeep(control.sourceKeep,threat.keep),holdPosition:control.holdPosition,tuning:{...control.tuning!,academySkills:reconSkills}}
+    tempoStage(control,'reconnaissance')
     const scout=reconControl.holdPosition?undefined:academyDecision(state,bot,enemies,reconControl,(p,x,y,percent,blocked)=>deployFrom(state,p,x,y,percent,blocked?{...reconControl,forbiddenCells:blocked}:reconControl),(x,y)=>botFire(state,x,y,reconControl))
     if(scout!==undefined){
       if(scout)return [scout]
@@ -334,6 +375,7 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
       const id=bot.academy?.scoutId
       const home=bot.academy?.scoutHome
       const guardControl={...control,allowedSourceIds:new Set([...ownBases(state,control),...state.outposts.filter(p=>p.side===botSide(control))].filter(p=>allowed(p,control)&&p.id!==id&&p.id!==`${id}:outpost`&&!(home&&p.x===home.x&&p.y===home.y)).map(p=>p.id))}
+      tempoStage(control,'perimeter')
       const guard=perimeterDefense(state,bot,sightings,guardControl)
       return guard.action?[guard.action]:[]
     }
@@ -349,26 +391,32 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
       // A formation already being assembled owns its rally. Routine perimeter
       // placement must not march that core away while contributors are in flight.
       // The real raid interceptor still precedes every optional assembly step.
+      tempoStage(control,'threat')
       const threat=perimeterDefense(state,bot,sightings,control,true)
       if(threat.action){assembly.phase='aborted';return [threat.action]}
       if(bot.rearThreat&&bot.rearThreat.until>state.time)assembly.phase='aborted'
       else{
+        tempoStage(control,'assembly')
         const assemblyControl={...control,sourceKeep:mergeSourceKeep(control.sourceKeep,threat.keep),tuning:{...control.tuning!,academySkills:{'skill-13':control.tuning!.academySkills['skill-13']}}}
         const action=academyDecision(state,bot,enemies,assemblyControl,(p,x,y,percent,blocked)=>deployFrom(state,p,x,y,percent,blocked?{...assemblyControl,forbiddenCells:blocked}:assemblyControl),(x,y)=>botFire(state,x,y,assemblyControl))
         if(action!==undefined)return action?[action]:[]
       }
     }
   }
+  tempoStage(control,'perimeter')
   const perimeter = !control.ordersFirst ? perimeterDefense(state,bot,sightings,control) : {action:null,held:new Set<string>(),keep:new Map<string,number>()}
   if(perimeter.action)return [perimeter.action]
+  tempoStage(control,'command')
   const directed = !control.ordersFirst&&control.priorityOrder?.(perimeter.held)
   if (directed){if(bot.tactics?.pending?.observeUntil!==undefined)delete bot.tactics.pending.observeUntil;return [directed]}
   const permitted = new Set([...ownBases(state,control),...state.outposts.filter(p=>p.side===botSide(control))].filter(p=>allowed(p,control)&&(!perimeter.held.has(p.id)||p.troops>=(perimeter.keep.get(p.id)??0)+(reservesExhausted(state,control)?1:6))).map(p=>p.id))
   const learnedControl={...control,allowedSourceIds:permitted,sourceKeep:mergeSourceKeep(control.sourceKeep,perimeter.keep),holdPosition:control.holdPosition||!control.finaleRace&&!!bot.rearThreat&&bot.rearThreat.until>state.time}
+  tempoStage(control,'plan')
   const tactical=tacticalDecision(state,bot,enemies,learnedControl,(p,x,y,percent)=>deployFrom(state,p,x,y,percent,learnedControl))
   if(tactical!==undefined)return tactical?[tactical]:[]
   const learned=academyDecision(state,bot,enemies,learnedControl,(p,x,y,percent,blocked)=>deployFrom(state,p,x,y,percent,blocked?{...learnedControl,forbiddenCells:blocked}:learnedControl),(x,y)=>botFire(state,x,y,learnedControl))
   if(learned!==undefined)return learned?[learned]:[]
+  tempoStage(control,'routine')
   const action = doAction(state, bot, enemies, learnedControl)
   return action ? [action] : []
 }
@@ -1060,7 +1108,9 @@ function deployFrom(state: GameState, source: Position, toX: number, toY: number
   // back to a floored percentage rounded twice and left 1–2 troops at every
   // waypoint, eventually scattering a battalion into immobile fragments.
   if(keep>0)percentage=Math.min(percentage,Math.ceil((Math.floor(source.troops-keep)+1)/source.troops*100-1e-8)-1)
+  if(control.tempo&&!admitOrder(state,control.tempo,{type:'deploy',side:botSide(control),from:{x:source.x,y:source.y},to:{x:toX,y:toY},count,merge:isMergeTarget(state,botSide(control),toX,toY)}))return null
   const result = deployTroops(state, source.x, source.y, toX, toY, botSide(control), percentage, undefined, undefined, control.forbiddenCells)
+  tempoResult(control,!!result)
   return result ? { type: 'deploy', payload: { fromX: source.x, fromY: source.y, toX, toY, percentage } } : null
 }
 
@@ -1070,13 +1120,26 @@ function botFire(state: GameState, toX: number, toY: number, control: BotControl
   toY = Math.round(toY)
   const fromX = Math.round(ownArt(state, control).x)
   const fromY = Math.round(ownArt(state, control).y)
-  return fireArtillery(state, botSide(control), toX, toY) ? {
+  if(control.tempo&&!admitOrder(state,control.tempo,{type:'artillery',side:botSide(control),from:{x:fromX,y:fromY},to:{x:toX,y:toY}}))return null
+  const fired=fireArtillery(state, botSide(control), toX, toY)
+  tempoResult(control,fired)
+  return fired ? {
     type: 'artillery', payload: { fromX, fromY, toX, toY },
   } : null
 }
 
 function botMoveArtillery(state: GameState, toX: number, toY: number, control: BotControl): PlayerAction | null {
-  return moveArtillery(state, botSide(control), toX, toY) ? { type: 'art_move', payload: { toX, toY } } : null
+  if(control.tempo&&!admitOrder(state,control.tempo,{type:'art_move',side:botSide(control),to:{x:toX,y:toY}}))return null
+  const moved=moveArtillery(state, botSide(control), toX, toY)
+  tempoResult(control,moved)
+  return moved ? { type: 'art_move', payload: { toX, toY } } : null
+}
+
+/** Engine verdict on an admitted order (tempoRules accounting). */
+function tempoResult(control:BotControl,accepted:boolean):void {
+  if(!control.tempo)return
+  if(accepted)control.tempo.accepted++
+  else control.tempo.rejected++
 }
 
 function botRoll(state: GameState, decision: string): number {
