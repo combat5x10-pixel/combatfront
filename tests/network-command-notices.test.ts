@@ -5,7 +5,7 @@ import {networkDiagnostics} from '../src/game/networkDiagnostics'
 
 function memory(){const rows=new Map<string,string>();return {getItem:(k:string)=>rows.get(k)??null,setItem:(k:string,v:string)=>{rows.set(k,v)}}}
 
-test('repeated online commands stay silent through queue, duplicate, delivery and host ACK while errors remain visible',async()=>{
+test('repeated online commands stay silent through queue, duplicate, delivery and host ACK while errors still reach the diagnostics sink',async()=>{
  const store=memory(),notices:{message:string;error?:boolean}[]=[]
  const box=new OrderedOutbox<{seq:number}>('quiet-orders',store,'test',(message,error)=>notices.push({message,error}))
  for(let seq=0;seq<20;seq++){

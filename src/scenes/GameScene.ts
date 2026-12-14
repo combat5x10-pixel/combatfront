@@ -36,7 +36,7 @@ import { HostJournalWriter, battleJournalReady } from '../firebase/battleJournal
 import { battleStateHash, guestOrderAcceptable, loggedHostPayload } from '../game/battleJournal'
 import {OrderedOutbox} from '../game/orderedOutbox'
 import {SnapshotFreshness} from '../game/snapshotFreshness'
-import {networkSnapshotReceived,presentCommandTimings} from '../game/networkDiagnostics'
+import {networkSnapshotReceived,presentCommandTimings,lastBattleStatus} from '../game/networkDiagnostics'
 import {activateModalFocus} from '../ui/modalFocus'
 import {
   finishRoom,
@@ -123,9 +123,10 @@ import { campaignReport, campaignReplayRecord } from '../game/campaign/report'
 import { escapeHtml } from '../ui/commandUi'
 import { companyCheckpointKey, companyCheckpointRuntime } from '../game/campaign/checkpoint'
 import { isCompanyMission } from '../game/campaign/company'
-import { battleCellAt, beginBattleGesture, moveBattleGesture, battleGestureDragged, resolveCapturedSource,
+import { battleCellAt, battleCellRect, beginBattleGesture, moveBattleGesture, battleGestureDragged, resolveCapturedSource,
   type BattleGesture, type BattleViewport } from '../core/battleGesture'
-import { onCapturedDragMove, handleCapturedDrag, rejectedMoveNotice } from '../core/mechanics/mechanic1/input'
+import { onCapturedDragMove, handleCapturedDrag, rejectedMoveReason } from '../core/mechanics/mechanic1/input'
+import { flashRejectedCell, reportBattleStatus } from '../ui/battleFeedback'
 import { drawBattleGesture } from '../ui/battleGesture'
 
 const DRAG_THRESHOLD = 12
@@ -244,7 +245,8 @@ export class GameScene implements Scene {
   private replayDraftNeedsRebase = false
   private mountGeneration = 0
   private canonicalReplayEnd: { winner: MatchWinner; tick: number; seconds: number } | null = null
-  private commandNoticeTimer: ReturnType<typeof setTimeout> | null = null
+  private linkWaiting = false
+  private statusSince = 0
   private lastHudUpdate = -1
   private lastFallbackWrite = -Infinity
   private profileUid = ''
@@ -268,6 +270,7 @@ export class GameScene implements Scene {
     const d = data as SceneGameData
     this.academyPlay=d.academyPlayer?new AcademyPlayerClient(structuredClone(d.academyPlayer),auth.currentUser?.uid??''):null
     this.academyNoticeError=''
+    this.statusSince=performance.now()
     this.academyCommandChanged=false
     if (d.campaign && (!d.offline || d.side !== 'blue' || (d.mechanic && d.mechanic.id !== 'mechanic1')
       || !isMissionId(d.campaign.mission) || d.config.mapId !== MISSIONS[d.campaign.mission].mapId || d.campaign.seed !== d.config.seed || d.campaign.id !== d.trainingId)) {
@@ -426,7 +429,7 @@ export class GameScene implements Scene {
       const checkpointStatus = await this.restoreCheckpoint(activation.signal)
       if (this.abort !== activation || activation.signal.aborted || !this.ctx || !this.gameState) return
       if (checkpointStatus === 'failed') {
-        this.showCommandNotice('Не удалось восстановить состояние боя. Повторите после восстановления связи.', true)
+        this.reportStatus('Не удалось восстановить состояние боя. Повторите после восстановления связи.', true)
         this.isEnding = true
         window.setTimeout(() => {
           if (this.abort === activation && !activation.signal.aborted) void ctx.manager.goTo('lobby')
@@ -457,11 +460,11 @@ export class GameScene implements Scene {
       if(!this.isHost){
         this.localIssuedTick=Math.max(0,Number.parseInt(localStorage.getItem(this.sequenceStorageKey()+':issued')??'0',10)||0)
         try{
-          this.commandOutbox=new OrderedOutbox(`combat:commands:v1:${this.profileUid}:${this.roomCode}:${this.config.seed}:${this.mySide}`,localStorage,'Комбат',(text,error)=>this.showCommandNotice(text,error))
+          this.commandOutbox=new OrderedOutbox(`combat:commands:v1:${this.profileUid}:${this.roomCode}:${this.config.seed}:${this.mySide}`,localStorage,'Комбат',(text,error)=>this.reportStatus(text,error))
           this.localMoveSeq=Math.max(this.localMoveSeq,...this.commandOutbox.entries.map(e=>e.payload.sideSeq))
           this.acknowledgeCommands()
           void this.flushCommandOutbox()
-        }catch(error){this.showCommandNotice((error as Error).message,true)}
+        }catch(error){this.reportStatus((error as Error).message,true)}
       }
       if(this.journalPending&&await battleJournalReady()){
         // The exhaustion rule is part of the reproducible schedule: resolve it before stepping.
@@ -498,10 +501,7 @@ export class GameScene implements Scene {
     orderLink.removeAttribute('aria-label')
     this.mountGeneration++
     this.resetPointer()
-    if (this.commandNoticeTimer !== null) clearTimeout(this.commandNoticeTimer)
-    this.commandNoticeTimer = null
-    const notice = document.getElementById('game-command-notice')
-    if (notice) notice.style.display = 'none'
+    this.setLinkWaiting(false)
     this.startFrom = null
     this.isDragging = false
     this.cleanupFirebase()
@@ -536,7 +536,8 @@ export class GameScene implements Scene {
     if(!this.isOffline&&this.isHost&&performance.now()-this.hostLastConfirmed>8000){
       this.presentation.reset()
       this.accumulator=0
-      if(!this.hostRecoveryNotice){this.hostRecoveryNotice=true;this.showCommandNotice('Передача состояния прервана. Бой приостановлен до восстановления связи.',true)}
+      this.setLinkWaiting(true)
+      if(!this.hostRecoveryNotice){this.hostRecoveryNotice=true;this.reportStatus('Передача состояния прервана. Бой приостановлен до восстановления связи.',true)}
       if(!this.checkpointPromise&&performance.now()-this.hostLastRecoveryAttempt>1000){this.hostLastRecoveryAttempt=performance.now();void this.publishCheckpointNow()}
       this.renderFrame();return
     }
@@ -545,11 +546,13 @@ export class GameScene implements Scene {
       if(!this.checkpointFreshness.fresh){
         this.presentation.reset()
         this.accumulator=0
-        if(!this.staleNotice){this.staleNotice=true;this.showCommandNotice('Ожидаем свежие данные ведущего. Бой восстановится после подключения.',true)}
+        this.setLinkWaiting(true)
+        if(!this.staleNotice){this.staleNotice=true;this.reportStatus('Ожидаем свежие данные ведущего. Бой восстановится после подключения.',true)}
         this.renderFrame();presentCommandTimings();return
       }
     }
 
+    this.setLinkWaiting(false)
     const fixedStep = this.config.tickMs / 1000
     this.accumulator += Math.min(Math.max(dt, 0), 0.25)
     let steps = 0
@@ -640,7 +643,7 @@ export class GameScene implements Scene {
     if(this.gameState.time-this.lastHudUpdate>=.1||this.lastHudUpdate<0){this.mechanic.updateHud(this.gameState,this.mySide);this.lastHudUpdate=this.gameState.time}
     this.renderFrame()
     if (!this.menuPaused && client.run.status === 'active') recordBattleFrame?.('Комбат · Академия',this.ctx!.app.gameCanvas,this.abort!.signal)
-    if(client.error!==this.academyNoticeError){this.academyNoticeError=client.error;if(client.error)this.showCommandNotice(client.error,true)}
+    if(client.error!==this.academyNoticeError){this.academyNoticeError=client.error;if(client.error)this.reportStatus(client.error,true)}
     if(client.run.status==='done'){this.isEnding=true;void this.finishAcademyPlayer()}
   }
   private async finishAcademyPlayer():Promise<void>{
@@ -651,7 +654,7 @@ export class GameScene implements Scene {
   }
   private async abandonAcademyAttempt():Promise<void>{
     const client=this.academyPlay;if(!client||client.run.mode!=='lesson')return
-    this.menuPaused=true;try{await client.flush();await abandonAcademyLesson(client.run.id);await this.ctx?.manager.goTo('academy',{section:'learning'})}catch(e){this.showCommandNotice((e as Error).message,true)}
+    this.menuPaused=true;try{await client.flush();await abandonAcademyLesson(client.run.id);await this.ctx?.manager.goTo('academy',{section:'learning'})}catch(e){this.reportStatus((e as Error).message,true)}
   }
   private resetActivationState(): void {
     this.commandOutbox?.close();this.commandOutbox=null;this.checkpointFreshness.reset();this.staleNotice=false
@@ -692,10 +695,7 @@ export class GameScene implements Scene {
     this.replayDraftClosed = false
     this.replayDraftNeedsRebase = false
     this.canonicalReplayEnd = null
-    if (this.commandNoticeTimer !== null) clearTimeout(this.commandNoticeTimer)
-    this.commandNoticeTimer = null
-    const notice = document.getElementById('game-command-notice')
-    if (notice) notice.style.display = 'none'
+    this.setLinkWaiting(false)
     this.battleMode = 'online'
     this.recordingId = ''
     this.trainingStartedAt = 0
@@ -892,11 +892,12 @@ export class GameScene implements Scene {
     const to = this.mechanic.id === 'mechanic1' ? battleCellAt(this.battlePoint(event), this.battleViewport())
       : this.mechanic.worldToGrid(x, y, this.logicalW, this.logicalH, this.mySide, this.gameState.match?.mapId)
     const previewBlocked = !!to && this.gameState.dragPathBlocked && this.gameState.dragTo?.col === to.col && this.gameState.dragTo.row === to.row
+    const rejectRect = this.pointerRect && to && this.mechanic.id === 'mechanic1' ? { rect: this.pointerRect, view: this.battleViewport() } : null
     // Complete the gesture before command/replay processing, including errors.
     this.resetPointer()
     if (!from || !to || this.menuPaused || this.isEnding) return
 
-    if(!this.isOffline&&this.isHost&&performance.now()-this.hostLastConfirmed>8000){this.showCommandNotice('Бой приостановлен до восстановления связи. Новый приказ не применён.',true);return}
+    if(!this.isOffline&&this.isHost&&performance.now()-this.hostLastConfirmed>8000){this.reportStatus('Бой приостановлен до восстановления связи. Новый приказ не применён.',true);return}
     const appliesLocally = !this.academyPlay&&(this.isOffline || this.isHost)
     const actionState = appliesLocally ? this.gameState : structuredClone(this.gameState)
     const action = dragged
@@ -905,7 +906,8 @@ export class GameScene implements Scene {
       : this.mechanic.handleTap(actionState, gesture ? from : to)
 
     if (!action && dragged && gesture && gesture.source.kind !== 'artillery' && (from.col !== to.col || from.row !== to.row)) {
-      this.showCommandNotice(rejectedMoveNotice(actionState,gesture.source,to,previewBlocked),true)
+      this.reportStatus(rejectedMoveReason(actionState,gesture.source,to,previewBlocked),true)
+      this.flashRejectedTarget(to, rejectRect)
     }
     if (!appliesLocally) {
       // Selection and percentage are presentation-only state and stay local.
@@ -939,7 +941,7 @@ export class GameScene implements Scene {
     if (!this.isOffline && this.isHost) this.logHostOrder(action)
     if (this.isOffline || this.isHost) return
 
-    if(!this.checkpointFreshness.fresh){this.showCommandNotice('Приказ не отправлен: ожидаем свежие данные ведущего.',true);return}
+    if(!this.checkpointFreshness.fresh){this.reportStatus('Приказ не отправлен: ожидаем свежие данные ведущего.',true);return}
     try{
       if(!this.commandOutbox)throw Error('Очередь приказов недоступна. Перезайдите в бой.')
       const seq=Math.max(this.localMoveSeq,this.readStoredMoveSeq())+1
@@ -950,7 +952,7 @@ export class GameScene implements Scene {
       this.commandOutbox.enqueue(newMoveId(this.roomCode),move)
       this.localMoveSeq=seq;this.storeMoveSeq(seq)
       void this.flushCommandOutbox()
-    }catch(error){this.showCommandNotice((error as Error).message,true)}
+    }catch(error){this.reportStatus((error as Error).message,true)}
   }
 
   /** The host applied its own order at the current tick; log it with its schedule entry. */
@@ -964,24 +966,32 @@ export class GameScene implements Scene {
 
   private async flushCommandOutbox():Promise<void>{
     try{await this.commandOutbox?.flush(row=>sendMove(this.roomCode,row.payload,row.id,row.attempts>1),()=>auth.currentUser?.uid===this.profileUid&&this.checkpointFreshness.fresh&&!this.finishingRequested&&!this.isEnding)}
-    catch(error){this.showCommandNotice((error as Error).message,true)}
+    catch(error){this.reportStatus((error as Error).message,true)}
   }
   private acknowledgeCommands():void{
-    try{this.commandOutbox?.acknowledge(row=>row.payload.sideSeq<=this.lastSideSeq[this.mySide])}catch(error){this.showCommandNotice((error as Error).message,true)}
+    try{this.commandOutbox?.acknowledge(row=>row.payload.sideSeq<=this.lastSideSeq[this.mySide])}catch(error){this.reportStatus((error as Error).message,true)}
   }
 
-  private showCommandNotice(message: string, error = false): void {
-    const notice = document.getElementById('game-command-notice')
-    if (!notice) return
-    if (this.commandNoticeTimer !== null) clearTimeout(this.commandNoticeTimer)
-    notice.textContent = message
-    notice.classList.toggle('error', error)
-    notice.style.display = 'block'
-    this.commandNoticeTimer = setTimeout(() => {
-      notice.style.display = 'none'
-      notice.classList.remove('error')
-      this.commandNoticeTimer = null
-    }, 2800)
+  /** Owner decision of 14 December 2026: no text over the battlefield. Statuses,
+   * refusals and sync errors go only to diagnostics the player opens (profile
+   * diagnostics and the battle menu). */
+  private reportStatus(message: string, error = false): void {
+    reportBattleStatus(this.academyPlay ? 'Комбат · Академия' : 'Комбат', message, error)
+  }
+
+  /** Wordless cue while the online battle is paused for missing host data. */
+  private setLinkWaiting(waiting: boolean): void {
+    if (this.linkWaiting === waiting) return
+    this.linkWaiting = waiting
+    const canvas = this.ctx?.app.gameCanvas
+    if (canvas?.style) canvas.style.filter = waiting ? 'saturate(.45) brightness(.82)' : ''
+  }
+
+  /** A refused order: brief outline pulse on the target cell, no text. */
+  private flashRejectedTarget(cell: GridCell, at: { rect: DOMRect; view: BattleViewport } | null): void {
+    if (!at) return
+    const box = battleCellRect(cell, at.view)
+    flashRejectedCell({ left: at.rect.left + box.x, top: at.rect.top + box.y, width: box.width, height: box.height })
   }
 
   // ── Game menu ─────────────────────────────────────────────────────────────
@@ -1024,6 +1034,9 @@ export class GameScene implements Scene {
       interruptBattleMeasurement?.('Открыто меню боя.')
       this.menuPaused = this.isOffline
       document.getElementById('game-menu-checkpoint')!.hidden=!this.companyCheckpoint
+      const status=document.getElementById('game-menu-status'),last=lastBattleStatus(this.academyPlay ? 'Комбат · Академия' : 'Комбат')
+      const shown=!!last?.error&&last.at>=this.statusSince
+      if(status){status.textContent=shown?last!.text:'';status.hidden=!shown}
       overlay.style.display = 'flex'
       modalCleanup?.();modalCleanup=activateModalFocus(overlay,{label:'Меню боя',onClose:closeMenu,signal})
     }, { signal })
@@ -1057,7 +1070,7 @@ export class GameScene implements Scene {
 
   private async exitToLobby(): Promise<void> {
     if (this.isEnding) return
-    if(this.academyPlay){this.menuPaused=true;try{await this.academyPlay.flush();await this.ctx?.manager.goTo('academy',{section:this.academyPlay.run.mode==='championship'?'trials':'learning'})}catch(e){this.showCommandNotice((e as Error).message,true)}return}
+    if(this.academyPlay){this.menuPaused=true;try{await this.academyPlay.flush();await this.ctx?.manager.goTo('academy',{section:this.academyPlay.run.mode==='championship'?'trials':'learning'})}catch(e){this.reportStatus((e as Error).message,true)}return}
     if (this.campaign) {
       this.isEnding = true
       this.captureReplayFrameNow(true)
@@ -1120,7 +1133,7 @@ export class GameScene implements Scene {
         console.error('[GameScene] Failed to finish abandoned room', error)
         if (this.abort === activation && !activation.signal.aborted) {
           this.isEnding = false
-          this.showCommandNotice('Не удалось завершить бой. Проверьте связь и повторите.', true)
+          this.reportStatus('Не удалось завершить бой. Проверьте связь и повторите.', true)
         }
         return
       }
@@ -1343,12 +1356,12 @@ export class GameScene implements Scene {
           && this.checkpointMatches(checkpoint)
         ) {
           if (this.applyCheckpoint(checkpoint)) this.accumulator = 0
-          else this.showCommandNotice('Не удалось обновить поле боя. Перезайдите в бой.', true)
+          else this.reportStatus('Не удалось обновить поле боя. Перезайдите в бой.', true)
         }
       }, error => {
         if (this.abort !== activation || activation.signal.aborted) return
         console.error('[GameScene] Failed to receive checkpoint', error)
-        this.showCommandNotice('Не удаётся получить состояние боя. Проверьте связь и перезайдите в бой.', true)
+        this.reportStatus('Не удаётся получить состояние боя. Проверьте связь и перезайдите в бой.', true)
       })
     }
 
@@ -1526,7 +1539,7 @@ export class GameScene implements Scene {
         console.error('[GameScene] Failed to publish checkpoint', error)
         if (this.abort === activation && !activation?.signal.aborted && !this.checkpointErrorShown) {
           this.checkpointErrorShown = true
-          this.showCommandNotice('Не удаётся передать состояние боя сопернику. Проверьте связь.', true)
+          this.reportStatus('Не удаётся передать состояние боя сопернику. Проверьте связь.', true)
         }
       })
       .finally(() => {

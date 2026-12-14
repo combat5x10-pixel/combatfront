@@ -69,7 +69,7 @@ test('production guest stops prediction after one second without snapshots and r
  const scene=new GameScene() as any,game=initGameState('red',{match:config})
  Object.assign(scene,{gameState:game,mySide:'red',isHost:false,isOffline:false,config,checkpointFreshness:freshness,ctx:{app:{gameCanvas:{}}},abort:new AbortController()})
  const notices:string[]=[]
- scene.renderFrame=()=>{};scene.showCommandNotice=(message:string)=>notices.push(message);scene.captureReplayFrameNow=()=>{};scene.mechanic={...scene.mechanic,updateHud:()=>{}}
+ scene.renderFrame=()=>{};scene.reportStatus=(message:string)=>notices.push(message);scene.captureReplayFrameNow=()=>{};scene.mechanic={...scene.mechanic,updateHud:()=>{}}
  scene.update(.05);assert.equal(game.tick,0,'no prediction before the first confirmed checkpoint')
  freshness.confirm()
  for(let i=0;i<600;i++){clock+=50;scene.update(.05)}
@@ -84,7 +84,7 @@ test('production guest stops prediction after one second without snapshots and r
 test('production host pauses after prolonged unpublished state while recovery attempts remain possible',()=>{
  const config=createFirebaseMatchConfig('flat-v1','blue',true,17,true),scene=new GameScene() as any,game=initGameState('blue',{match:config})
  Object.assign(scene,{gameState:game,mySide:'blue',isHost:true,isOffline:false,config,hostLastConfirmed:performance.now()-9000,hostLastRecoveryAttempt:-Infinity})
- let attempts=0;scene.renderFrame=()=>{};scene.showCommandNotice=()=>{};scene.publishCheckpointNow=()=>{attempts++;return Promise.resolve()}
+ let attempts=0;scene.renderFrame=()=>{};scene.reportStatus=()=>{};scene.publishCheckpointNow=()=>{attempts++;return Promise.resolve()}
  scene.update(.2);assert.equal(game.tick,0);assert.equal(attempts,1);scene.update(.2);assert.equal(attempts,1,'frozen frames do not hammer the endpoint')
 })
 

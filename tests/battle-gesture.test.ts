@@ -6,7 +6,7 @@ import { getMapDefinition } from '../src/core/maps/catalog'
 import { battleCellAt, battleCellCenter, battleCellRect, battleGestureDragged,
   beginBattleGesture, moveBattleGesture, resolveCapturedSource, capturedSourceReady,
   type BattleViewport } from '../src/core/battleGesture'
-import { handleCapturedDrag, onCapturedDragMove, rejectedMoveNotice } from '../src/core/mechanics/mechanic1/input'
+import { handleCapturedDrag, onCapturedDragMove, rejectedMoveReason } from '../src/core/mechanics/mechanic1/input'
 import type { Outpost } from '../src/core/mechanics/mechanic1/game-types'
 
 const viewport: BattleViewport = { x: 0, y: 72, width: 360, height: 720, side: 'blue' }
@@ -165,11 +165,11 @@ test('red workshop north-up keeps ownership and resolves the same map cells for 
   }finally{setWorkshopNorthUp(original)}
 })
 
-test('a refused move gives the player a reason without changing the order or simulation',()=>{
+test('a refused move records a diagnostics reason without changing the order or simulation',()=>{
   const state=initGameState('blue'),base=state.blueBases[0],source={kind:'base' as const,id:base.id,side:'blue' as const}
   const dest={col:base.x,row:base.y-1},before=JSON.stringify(state)
-  assert.match(rejectedMoveNotice(state,source,{col:base.x,row:base.y},false),/база/)
-  assert.match(rejectedMoveNotice(state,source,dest,true),/маршрута/)
-  assert.match(rejectedMoveNotice(state,{...source,id:'departed'},dest,false),/покинуло/)
+  assert.match(rejectedMoveReason(state,source,{col:base.x,row:base.y},false),/база/)
+  assert.match(rejectedMoveReason(state,source,dest,true),/маршрута/)
+  assert.match(rejectedMoveReason(state,{...source,id:'departed'},dest,false),/покинуло/)
   assert.equal(JSON.stringify(state),before)
 })

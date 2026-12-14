@@ -59,7 +59,7 @@ test('real brigade command path recovers a lost reply silently on success and re
  use('guest');await guest.poll();assert.equal(guest.commandOutbox.entries.length,0)
  assert.equal(networkDiagnostics().commands.find(x=>x.id===rejected.id)?.phase,'rejected')
  assert.equal(brigadeCommandReceipts(guest.state).find(r=>r.requestId===rejected.id)?.accepted,false)
- assert.equal(guest.messages.length,noticesBeforeAck.length+1,'an authoritative rejection still explains why the action failed')
+ assert.equal(guest.messages.length,noticesBeforeAck.length+1,'an authoritative rejection is still recorded (diagnostics only, never over the field)')
  assert.ok(guest.messages.at(-1))
  // HTTP success by itself cannot disguise a stalled host snapshot stream.
  guest.lastHostSnapshotAt=performance.now()-9000;await guest.poll()

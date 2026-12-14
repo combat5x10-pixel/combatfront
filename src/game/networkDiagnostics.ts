@@ -21,6 +21,19 @@ export function commandTiming(id:string,mode:string,phase:CommandPhase):void {
  timings.set(id,row)
  while(timings.size>200)timings.delete(timings.keys().next().value!)
 }
+/** Statuses and refusals that used to be battlefield popups (owner decision of
+ * 14 December 2026: no text over the battlefield). Kept tab-local for the
+ * diagnostics the player opens; never rendered over the field. */
+export interface BattleStatusEntry {at:number; mode:string; text:string; error:boolean}
+const battleStatuses:BattleStatusEntry[]=[]
+export function recordBattleStatus(mode:string,text:string,error=false):void {
+ const value=String(text??'').trim();if(!value)return
+ const last=battleStatuses.at(-1)
+ if(last&&last.mode===mode&&last.text===value&&now()-last.at<1000){last.at=now();return}
+ battleStatuses.push({at:now(),mode,text:value,error});while(battleStatuses.length>50)battleStatuses.shift()
+}
+export function battleStatusLog():BattleStatusEntry[] {return battleStatuses.map(x=>({...x}))}
+export function lastBattleStatus(mode?:string):BattleStatusEntry|null {for(let i=battleStatuses.length-1;i>=0;i--)if(!mode||battleStatuses[i].mode===mode)return {...battleStatuses[i]};return null}
 export function presentCommandTimings():void {for(const row of timings.values())if(row.processed!==undefined&&row.presented===undefined)row.presented=now()}
 export function networkSnapshotReceived(rewound=false):void {snapshotAt=now();if(rewound)rewindCorrections++}
 export function networkRequestStarted():()=>void {pendingRequests++;let finished=false;return ()=>{if(!finished){finished=true;pendingRequests=Math.max(0,pendingRequests-1)}}}
@@ -41,5 +54,5 @@ export function networkDiagnostics(){
   requestRoundTrip:summary(recent.map(x=>x.milliseconds)),responseBytesLastMinute:trafficRows.reduce((n,x)=>n+x.download,0),
   serializedUploadBytesLastMinute:trafficRows.reduce((n,x)=>n+x.upload,0),failedRequestsLastMinute:trafficRows.reduce((n,x)=>n+x.errors,0),
   serverSql:summary(recent.filter(x=>x.sqlMs!==undefined).map(x=>x.sqlMs!)),serverDbExecution:summary(recent.filter(x=>x.dbExecutionMs!==undefined).map(x=>x.dbExecutionMs!)),
-  commands:rows.map(x=>({...x}))}
+  commands:rows.map(x=>({...x})),statuses:battleStatusLog()}
 }

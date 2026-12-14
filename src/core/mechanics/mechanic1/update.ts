@@ -842,7 +842,7 @@ function resolveGroundContact(state: GameState, value: string): GroundContact | 
   return item && { kind, id, side: item.side, x: item.x, y: item.y }
 }
 
-function getGroundContactIds(state: GameState, source: GroundPosition): string[] {
+export function getGroundContactIds(state: GameState, source: GroundPosition): string[] {
   const candidates: GroundContact[] = [
     ...state.outposts.filter(item => item.troops > 0).map(item => ({
       kind: 'outpost' as const, id: item.id, side: item.side, x: item.x, y: item.y,
