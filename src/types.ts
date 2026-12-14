@@ -305,6 +305,10 @@ export interface SceneReplayData {
   record: BattleRecord
   campaignResult?: CampaignResult
   startSeconds?: number
+  /** Doctrinal point to open in the replay (a link from a saved report). */
+  doctrineFocus?: { rule: string; side: 'own' | 'enemy' }
+  /** Development preview only: an inline fixture recording (never set in production). */
+  devRecording?: ReplayRecording
 }
 
 export interface SceneBattleRegistryData {

@@ -14,7 +14,8 @@ import { summarizeTacticalReplay } from '../src/game/tacticalDebrief'
 import { reviewDoctrine, doctrineMechanics, DOCTRINE_DETECTORS, type DoctrineFinding } from '../src/game/doctrine/detectors'
 import { DOCTRINE_RULES, DOCTRINE_PRINCIPLES } from '../src/game/doctrine/catalog'
 import { battlePhasesHtml } from '../src/ui/battleReport'
-import { fillDoctrineReview, type DoctrineLibrary } from '../src/ui/doctrineReview'
+import { doctrineLessonHtml, doctrineReviewHtml, doctrineText, fillDoctrineReview, type DoctrineLibrary } from '../src/ui/doctrineReview'
+import { EXPLAIN } from '../src/game/doctrine/source/explain.mjs'
 import { escapeHtml as esc } from '../src/ui/commandUi'
 import { registerLocaleCatalog, translate, type GameLocale } from '../src/i18n'
 import { translateGeneratedText } from '../src/i18n/messages'
@@ -74,6 +75,21 @@ test('doctrine library: only verified examples reach the runtime library and the
   const context = doctrineReviewContext(review)!
   for (const id of Object.keys(context.library.examples)) assert.equal(EXAMPLES[id].verified, true, id)
   assert.equal(doctrineReviewContext(undefined), null)
+})
+
+test('revision 2 explanations: every template is in the library, translated with measured values, and reaches the AI context', () => {
+  const keys = Object.keys(EXPLAIN)
+  for (const rule of Object.keys(DOCTRINE_RULES).filter(id => readFileSync('src/game/doctrine/detectors.ts', 'utf8').includes(`rule('${id}'`))) {
+    assert.ok(keys.some(k => k.startsWith(`${rule}.w`)) && keys.some(k => k.startsWith(`${rule}.s`)), `${rule}: why and should templates`)
+  }
+  for (const key of keys) {
+    const text = doctrineText(library, [key, '1:05', 'на левом фланге', 7, 'E8', 'E8, F9', 12, 3, 2, '1:20', 20, 'D10'])
+    assert.ok(text, key)
+    for (const locale of ['uk', 'en'] as const) complete(text!, locale)
+  }
+  const review = { revision: 2, findings: [{ rule: 'P4.1', principle: 'P4', phase: 'start', side: 'own', mark: 'violated-costly', seconds: 60, impact: 9, text: 'x', why: ['P4.1.wv', 3, 4, 12, 'C14', 'F14', '3,2', 15, 1, '1:00', 50, 'D14'], should: ['P4.1.sv', 3, 4, 12, 'C14', 'F14', '3,2', 15, 1, '1:00', 50, 'D14'] }], enemy: { doctrine: null, text: '', mistakes: [], counterRule: null }, lesson: null, task: null }
+  const finding = doctrineReviewContext(review)!.findings[0] as { why?: string; should?: string }
+  assert.ok(finding.why?.includes('C14') && finding.should?.includes('C14') && !/\{\d+\}/u.test(finding.why + finding.should), JSON.stringify(finding))
 })
 
 test('doctrine library: every text exists in Russian, Ukrainian and English', () => {
@@ -262,7 +278,7 @@ test('engine battle: a bounded, prioritized, translated review with lesson, task
   for (const perspective of [rec, flip(rec)]) {
     const report = summarizeTacticalReplay(tape, perspective)
     const review = report.doctrine!
-    assert.ok(review && review.revision === 1 && review.library === 1)
+    assert.ok(review && review.revision === 2 && review.library === 1)
     assert.ok(review.findings.length >= 6 && review.findings.length <= DOCTRINE_DETECTORS.maxTotal, `findings: ${review.findings.length}`)
     for (const phase of ['start', 'opening', 'turning', 'finale']) assert.ok(review.findings.filter(f => f.phase === phase).length <= 3, phase)
     assert.equal(new Set(review.findings.map(f => `${f.rule}:${f.side}`)).size, review.findings.length, 'no rule repeated for a side')
@@ -276,10 +292,21 @@ test('engine battle: a bounded, prioritized, translated review with lesson, task
       for (const locale of ['uk', 'en'] as const) assertNoTautology(complete(text, locale), locale)
     }
     assert.deepEqual(reviewDoctrine(tape, perspective, report.phases!), review, 'deterministic')
-    // Rendering: points per phase, enemy design, lesson and task; all strings translated.
-    const html = battlePhasesHtml(report.phases, 2, 'command-card', review)
-    for (const f of review.findings) assert.ok(html.includes(esc(f.text)), f.rule)
-    for (const heading of ['Замысел противника', 'Главный урок', 'Задание на следующий бой', 'По доктрине']) { assert.ok(html.includes(heading)); complete(heading, 'uk'); complete(heading, 'en') }
+    // Revision 2: every point explains why and what should have been done, in RU/UK/EN, and focuses the replay.
+    for (const f of review.findings) {
+      assert.ok(f.window && f.window[0] <= f.seconds + 1e-6 && f.window[1] >= f.window[0], `${f.rule} window`)
+      for (const line of [f.why!, f.should!]) {
+        const text = doctrineText(library, line)
+        assert.ok(text && !/\{\d+\}|undefined|NaN/u.test(text), `${line[0]}: ${text}`)
+        complete(text!, 'uk'); complete(text!, 'en')
+      }
+      for (const o of f.overlay ?? []) for (const c of o.kind === 'zone' ? o.cells : o.kind === 'arrow' ? [o.from, o.to] : [o.cell]) assert.match(c, /^[A-J](?:[1-9]|1\d|20)$/u, `${f.rule} overlay ${c}`)
+    }
+    // Rendering: grouped by principle, with links, enemy design, lesson and task; all strings translated.
+    const html = doctrineReviewHtml(review) + doctrineLessonHtml(review)
+    for (const [i, f] of review.findings.entries()) { assert.ok(html.includes(esc(f.text)), f.rule); assert.ok(html.includes(`data-doctrine-focus="${i}"`)) }
+    for (const heading of ['Разбор по принципам доктрины', 'Замысел противника', 'Главный урок', 'Задание на следующий бой', 'Что было:', 'Почему такой вывод:', 'Связь с этим боем:', 'соблюдено: 1 · нарушено: 2']) { if (!/·|Связь/u.test(heading)) assert.ok(html.includes(heading), heading); complete(heading, 'uk'); complete(heading, 'en') }
+    for (const label of ['Как надо было:', 'Почему это сработало:', 'Почему отступление оправдалось:', 'Слои разбора', '← к пункту разбора', 'Ход боя, ключевые моменты и численность']) { complete(label, 'uk'); complete(label, 'en') }
     for (const f of review.findings) for (const text of [DOCTRINE_PRINCIPLES[f.principle], library.rules.find(r => r.id === f.rule)!.title]) { complete(text, 'uk'); complete(text, 'en') }
   }
 })
@@ -287,7 +314,7 @@ test('engine battle: a bounded, prioritized, translated review with lesson, task
 test('library placeholders are filled with verified texts only', () => {
   const { record: rec, recording: tape } = botBattle()
   const review = summarizeTacticalReplay(tape, rec).doctrine!
-  const html = battlePhasesHtml(summarizeTacticalReplay(tape, rec).phases, 3, '', review)
+  const html = doctrineReviewHtml(review) + doctrineLessonHtml(review)
   type Fake = { dataset: Record<string, string>; innerHTML: string; textContent: string; hidden: boolean }
   const elements: Fake[] = []
   for (const m of html.matchAll(/data-doctrine-(ref|counter|task|lesson|title)="([^"]+)"(?: data-doctrine-mark="([^"]+)" data-doctrine-index="(\d+)")?/g)) {
@@ -317,10 +344,16 @@ test('old saved reports without a doctrinal review render exactly as before', ()
   </section>`
   }
   const saved = JSON.parse(JSON.stringify({ ...report, doctrine: undefined }))
-  assert.equal(battlePhasesHtml(saved.phases, 2, 'command-card saved-report-phases', saved.doctrine), before(saved.phases, 2, 'command-card saved-report-phases'))
+  assert.equal(battlePhasesHtml(saved.phases, 2, 'command-card saved-report-phases'), before(saved.phases, 2, 'command-card saved-report-phases'))
+  assert.equal(doctrineReviewHtml(saved.doctrine), '')
   assert.equal(battlePhasesHtml(report.phases), before(report.phases))
   // An unknown future revision is ignored rather than misread.
-  assert.equal(battlePhasesHtml(report.phases, 3, '', { ...report.doctrine!, revision: 2 } as unknown as typeof report.doctrine), before(report.phases))
+  assert.equal(doctrineReviewHtml({ ...report.doctrine!, revision: 3 } as unknown as typeof report.doctrine), '')
+  // Revision 1 reviews saved before the explanations keep rendering: points without why/should lines.
+  const old = { ...report.doctrine!, revision: 1 as const, findings: report.doctrine!.findings.map(({ why, should, window, overlay, ...f }) => f) }
+  const html = doctrineReviewHtml(old)
+  for (const f of old.findings) assert.ok(html.includes(esc(f.text)))
+  assert.doesNotMatch(html, /data-doctrine-line/)
 })
 
 test('doctrine generators contain no end-condition tautology', () => {

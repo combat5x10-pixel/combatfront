@@ -6,8 +6,13 @@ import library from '../src/game/doctrine/library.json' with {type:'json'};
 export const DOCTRINE_LIBRARY_REVISION=library.revision;
 
 /** Selected library entries plus the deterministic findings that cite them; null for reports without a review. */
+/** Revision 2 explanation line rendered from the library template; absent for revision 1 or unknown keys. */
+function explainLine(name,line){
+ if(!Array.isArray(line)||typeof library.explain?.[line[0]]!=='string')return{};
+ return{[name]:library.explain[line[0]].replace(/\{(\d+)\}/g,(_,n)=>String(line[Number(n)+1]??''))};
+}
 export function doctrineReviewContext(review){
- if(!review||review.revision!==1||!Array.isArray(review.findings))return null;
+ if(!review||(review.revision!==1&&review.revision!==2)||!Array.isArray(review.findings))return null;
  const ruleIds=new Set([...review.findings.map(f=>f?.rule),review.lesson?.rule,review.task?.rule,...(Array.isArray(review.enemy?.mistakes)?review.enemy.mistakes:[])].filter(id=>typeof id==='string'));
  const rules=library.rules.filter(rule=>ruleIds.has(rule.id));
  const principleIds=new Set(rules.map(rule=>rule.principle));
@@ -18,7 +23,7 @@ export function doctrineReviewContext(review){
  const sources=Object.fromEntries([...sourceKeys].filter(key=>library.sources[key]).map(key=>{const {title,author,year}=library.sources[key];return [key,{title,author,year}]}));
  return {
   revision:1,libraryRevision:library.revision,mechanics:review.mechanics,
-  findings:review.findings.map(({rule,principle,phase,side,mark,seconds,text})=>({rule,principle,phase,side,mark,seconds,text})),
+  findings:review.findings.map(({rule,principle,phase,side,mark,seconds,text,why,should})=>({rule,principle,phase,side,mark,seconds,text,...explainLine('why',why),...explainLine('should',should)})),
   enemy:review.enemy,lesson:review.lesson,task:review.task,
   library:{principles,rules:rules.map(({id,principle,title,formulation,counter,task,source,examples,deviation})=>({id,principle,title,formulation,counter,task,source,examples,deviation})),examples,sources},
   evidenceNote:'Детерминированный доктринальный разбор: отметки вычислены по записи боя с учётом того, что сторона видела в момент решения. Исторические примеры — только проверенные записи библиотеки.',

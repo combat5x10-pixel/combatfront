@@ -34,7 +34,10 @@ import { isLocalQa } from '../ui/localQa'
 import { releaseBattlefieldLayers } from '../core/mechanics/mechanic1/render'
 import { buildBattleStrengthTimeline, compactStrengthTimeline } from '../game/strengthTimeline'
 import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
-import { battalionReportHtml } from '../ui/battleReport'
+import { battalionReportDetails, battalionReportHead, battalionReportHtml } from '../ui/battleReport'
+import { DOCTRINE_MARK_LABEL, doctrineGroups, doctrineReviewHtml, doctrineStart, readableDoctrine } from '../ui/doctrineReview'
+import { DOCTRINE_PRINCIPLES } from '../game/doctrine/catalog'
+import type { DoctrineFinding, DoctrineReview } from '../game/doctrine/detectors'
 import {
   commandHeader,
   escapeHtml,
@@ -44,6 +47,8 @@ import {
 } from '../ui/commandUi'
 
 const SIDE_LABEL: Record<Side, string> = { blue: 'Синие', red: 'Красные' }
+const MARK_COLOR: Record<string, string> = { complies: '#7fd49a', 'violated-costly': '#ff8a7a', 'violated-ok': '#f0c674', 'deviation-worked': '#8dc2cc' }
+const cellOf = (name: string) => ({ col: name.charCodeAt(0) - 65, row: Number(name.slice(1)) - 1 })
 const MAX_TIMELINE_EVENTS = 1_200
 
 function evenlySample<T>(items: readonly T[], maximum: number): T[] {
@@ -126,6 +131,11 @@ export class ReplayScene implements Scene {
   private recordData: SceneReplayData | null = null
   private strengthChart: StrengthChartHandle | null = null
   private loadStatus:ReplayLoadStatus='missing'
+  /** Doctrinal review of this replay, the finding in focus and the principle layers shown on the map. */
+  private review: DoctrineReview | undefined
+  private focus: DoctrineFinding | null = null
+  private layers = new Set<string>()
+  private returnTo: HTMLElement | null = null
 
   async mount(ctx: SceneCtx, data: unknown): Promise<void> {
     this.abort = new AbortController()
@@ -144,6 +154,7 @@ export class ReplayScene implements Scene {
     this.image = null
     this.currentSeconds = 0
     this.highlightedCell = null
+    this.review = undefined; this.focus = null; this.layers.clear(); this.returnTo = null
     this.speed = 1
     this.playing = false
     this.viewMode = 'compact'
@@ -160,7 +171,9 @@ export class ReplayScene implements Scene {
     `, 'battles', tab => this.navigate(ctx, tab))
 
     const record = this.recordData.record
-    const loaded = await getReplayWithSource(record.id || record.roomCode, record.mode ?? 'online', {
+    // Development preview only (`?qa=doctrine-report`): an inline fixture recording; absent from production builds.
+    const preview = import.meta.env.DEV ? this.recordData.devRecording : undefined
+    const loaded = preview ? { recording: preview, remoteAvailable: false, status: 'ready' as const } : await getReplayWithSource(record.id || record.roomCode, record.mode ?? 'online', {
       canContinue: () => this.abort === activation && !activation.signal.aborted,
     }).catch(error => {
       console.error('[ReplayScene] Failed to load replay', error)
@@ -181,6 +194,7 @@ export class ReplayScene implements Scene {
       }
     }
     this.renderUi(ctx)
+    this.focusWanted()
   }
 
   update(dt: number): void {
@@ -259,7 +273,12 @@ export class ReplayScene implements Scene {
           events: events.filter(event => event.seconds <= recording.recoveredFromSeconds!),
         }
     const report = summarizeTacticalReplay(instructorRecording, record)
-    if (!isWorkshopMapId(record.mapId) && !this.recordData.campaignResult) void syncOpenedBattleReport(record, instructorRecording)
+    const preview = import.meta.env.DEV && !!this.recordData.devRecording
+    const campaign = this.campaignSummary()
+    const review = this.review = campaign ? undefined : readableDoctrine(report.doctrine)
+    const groups = review ? doctrineGroups(review) : []
+    for (const [id] of groups) this.layers.add(id)
+    if (!preview && !isWorkshopMapId(record.mapId) && !this.recordData.campaignResult) void syncOpenedBattleReport(record, instructorRecording)
       .catch(error => console.warn('[ReplayScene] Review subjects synchronization deferred', error))
     const strengthTimeline = buildBattleStrengthTimeline(recording)
     const shell = showCommandScreen(`
@@ -267,13 +286,14 @@ export class ReplayScene implements Scene {
         ${commandHeader('КОМБАТ', record.mode === 'training' ? 'УЧЕБНЫЙ САМОПИСЕЦ' : 'БОЕВОЙ САМОПИСЕЦ')}
         <h1 class="command-title compact">Разбор боя</h1><button data-staff-discuss class="command-button">Обсудить со штабом</button>
         <div class="result-meta">${escapeHtml(map.shortName)} · ${escapeHtml(record.opponentName)} · ${formatDuration(record.durationSeconds)}</div>
-        ${this.campaignSummary() || this.instructorMarkup(report)}
+        ${campaign || battalionReportHead(report, record)}
         <section id="staff-experience" class="command-card briefing-section" hidden><h2>Опыт на этой карте</h2><div></div></section>
         ${recording.recoveredFromSeconds == null ? '' : `
           <section class="command-card replay-status">Связь с самописцем прервалась на ${formatDuration(recording.recoveredFromSeconds)}. Дальнейшие перемещения не восстановлены; финальные потери и исход взяты из итоговой сводки.</section>
         `}
 
         ${this.loadStatus==='pending-sync'?`<p role="status">${replayLoadMessage('pending-sync')}</p>`:''}
+        <div class="report-workspace"><div class="report-stage">
         <div class="replay-mode-switch" role="group" aria-label="Размер карты">
           <button type="button" data-view-mode="compact" class="active">Мини-карта</button>
           <button type="button" data-view-mode="full">Полный вид</button>
@@ -284,6 +304,10 @@ export class ReplayScene implements Scene {
           <div class="replay-grid-rows" aria-hidden="true">${Array.from({length:20}, (_,i) => `<span>${i + 1}</span>`).join('')}</div>
           <canvas id="replay-canvas" width="400" height="800" aria-label="Интерактивный повтор боя"></canvas>
         </div>
+        ${groups.length ? `<section class="doctrine-legend" data-i18n-system aria-label="Слои разбора"><p class="doctrine-label">Слои разбора</p>
+          ${groups.map(([id, list]) => `<label><input type="checkbox" checked data-doctrine-layer="${id}"> <span>${escapeHtml(DOCTRINE_PRINCIPLES[id] ?? id)}</span> <small>${list.length}</small></label>`).join('')}
+          <p class="doctrine-marks">${Object.entries(DOCTRINE_MARK_LABEL).map(([mark, label]) => `<span><i style="background:${MARK_COLOR[mark]}"></i>${label}</span>`).join('')}</p>
+          <p id="doctrine-caption" class="doctrine-caption" hidden></p></section>` : ''}
 
         <section class="command-card replay-controls">
           <div class="replay-perspective" role="group" aria-label="Перспектива">
@@ -298,6 +322,7 @@ export class ReplayScene implements Scene {
             <span><i class="order"></i>Вектор приказа</span>
           </div>
           <div class="replay-time"><span id="replay-current">0:00</span><span>${formatDuration(recording.durationSeconds)}</span></div>
+          ${review ? `<div class="doctrine-ticks">${review.findings.map((f, i) => `<button type="button" class="doctrine-tick" style="left:${(Math.min(1, doctrineStart(f) / Math.max(1, recording.durationSeconds)) * 100).toFixed(2)}%;background:${MARK_COLOR[f.mark]}" data-doctrine-focus="${i}" aria-label="${formatDuration(doctrineStart(f))} · ${escapeHtml(DOCTRINE_PRINCIPLES[f.principle] ?? '')}"></button>`).join('')}</div>` : ''}
           <input id="replay-range" type="range" min="0" max="${Math.max(1, recording.durationSeconds)}" step="0.05" value="0" aria-label="Позиция повтора">
           <div class="replay-buttons">
             <button id="replay-toggle" type="button">▶ Старт</button>
@@ -309,6 +334,8 @@ export class ReplayScene implements Scene {
           <div id="replay-active-event" class="replay-active-event">Начало записи</div>
           <div id="replay-strength-chart"></div>
         </section>
+        </div><div class="report-reading">
+        ${campaign ? '' : doctrineReviewHtml(review, 'command-card') + battalionReportDetails(report, record)}
 
         ${events.length > 0 ? `
           <details class="command-card replay-event-card"><summary>Журнал событий</summary>
@@ -324,10 +351,12 @@ export class ReplayScene implements Scene {
         ` : `<section class="command-card replay-status">Эта запись содержит кадры боя, но не содержит журнала приказов.</section>`}
 
         <button id="replay-back" class="command-button" type="button" style="margin-top:12px">${this.backLabel()}</button>
+        </div></div>
+        <button id="doctrine-return" class="command-button doctrine-return" type="button" hidden>← к пункту разбора</button>
       </div>
     `, 'battles', tab => this.navigate(ctx, tab))
 
-    if (!this.recordData.campaignResult) void loadStaffExperience(instructorRecording, record, report.staffFacts, signal, lines => {
+    if (!preview && !this.recordData.campaignResult) void loadStaffExperience(instructorRecording, record, report.staffFacts, signal, lines => {
       if (signal.aborted) return
       const section = shell.querySelector<HTMLElement>('#staff-experience')!
       section.hidden = lines.length === 0
@@ -346,8 +375,6 @@ export class ReplayScene implements Scene {
     this.image.src = map.backgroundUrl
     this.image.onload = () => this.renderFrame()
     this.renderFrame()
-    const reportStrength = shell.querySelector<HTMLElement>('[data-report-strength]')
-    if (reportStrength) reportStrength.append(shell.querySelector<HTMLElement>('#replay-strength-chart')!)
     this.strengthChart = mountStrengthChart(
       shell.querySelector<HTMLElement>('#replay-strength-chart')!,
       strengthTimeline,
@@ -445,6 +472,94 @@ export class ReplayScene implements Scene {
     shell.querySelector<HTMLButtonElement>('#replay-back')!.addEventListener('click', () => {
       this.backToReport(ctx)
     }, { signal })
+    // Doctrinal links: times, cells, slider ticks and the lesson seek the replay to the point.
+    shell.addEventListener('click', event => {
+      const link = (event.target as HTMLElement).closest<HTMLElement>('[data-doctrine-focus]')
+      if (link) this.focusDoctrine(Number(link.dataset.doctrineFocus), link.dataset.doctrineCell)
+    }, { signal })
+    shell.addEventListener('change', event => {
+      const box = event.target as HTMLInputElement
+      if (!box.dataset.doctrineLayer) return
+      if (box.checked) this.layers.add(box.dataset.doctrineLayer); else this.layers.delete(box.dataset.doctrineLayer)
+      this.renderFrame()
+    }, { signal })
+    const back = shell.querySelector<HTMLButtonElement>('#doctrine-return')!
+    back.addEventListener('click', () => { this.returnTo?.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.hidden = true }, { signal })
+  }
+
+  /** A saved report opened the replay at one of its doctrinal points. */
+  private focusWanted(): void {
+    const wanted = this.recordData?.doctrineFocus
+    const index = wanted ? this.review?.findings.findIndex(f => f.rule === wanted.rule && f.side === wanted.side) ?? -1 : -1
+    if (index >= 0) this.focusDoctrine(index)
+  }
+
+  /** Seek to a doctrinal point: pause at its window, highlight its cells and layer, bring the map into view. */
+  private focusDoctrine(index: number, cell?: string): void {
+    const f = this.review?.findings[index]
+    if (!f || !this.recording) return
+    this.focus = f
+    this.layers.add(f.principle)
+    document.querySelectorAll<HTMLInputElement>(`[data-doctrine-layer="${f.principle}"]`).forEach(box => { box.checked = true })
+    this.currentSeconds = Math.max(0, Math.min(this.recording.durationSeconds, doctrineStart(f)))
+    this.playing = false
+    this.highlightedCell = cell ? cellOf(cell) : null
+    document.querySelectorAll('.doctrine-point.active').forEach(item => item.classList.remove('active'))
+    const point = document.getElementById(`doctrine-point-${index}`)
+    point?.classList.add('active')
+    const caption = document.getElementById('doctrine-caption')
+    if (caption) {
+      caption.hidden = false
+      caption.innerHTML = `<strong style="color:${MARK_COLOR[f.mark]}">${escapeHtml(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span>${formatDuration(this.currentSeconds)}</span> <span>${escapeHtml(DOCTRINE_PRINCIPLES[f.principle] ?? '')}</span><br><span>${escapeHtml(f.text)}</span>`
+    }
+    this.renderFrame()
+    this.updateControls()
+    const wide = matchMedia('(min-width: 1100px)').matches
+    document.getElementById('replay-canvas-wrap')?.scrollIntoView({ behavior: 'smooth', block: wide ? 'nearest' : 'start' })
+    const back = document.getElementById('doctrine-return')
+    this.returnTo = point
+    if (back) back.hidden = wide || !point
+  }
+
+  /** Doctrinal layers: cells of the points whose window covers the current time (enabled principles only) and the layer of the point in focus. Fog: the opponent's anchors are drawn only where the perspective sees. */
+  private drawDoctrine(context: CanvasRenderingContext2D, frame: ReplayFrame, cellW: number, cellH: number): void {
+    if (!this.review) return
+    const side = this.recordData!.record.side
+    const seen = (name: string, rel?: 'own' | 'enemy') => {
+      if (this.perspective === 'full' || !rel || (rel === 'own') === (side === this.perspective)) return true
+      const { col, row } = cellOf(name)
+      return !!frame.visibleCells?.[this.perspective]?.includes(`${col},${row}`)
+    }
+    const centre = (name: string) => { const { col, row } = cellOf(name); return [(col + .5) * cellW, (this.screenRow(row) + .5) * cellH] }
+    const box = (name: string, color: string, fill: number, line: number) => {
+      const { col, row } = cellOf(name), x = col * cellW, y = this.screenRow(row) * cellH
+      context.globalAlpha = fill; context.fillStyle = color; context.fillRect(x, y, cellW, cellH)
+      context.globalAlpha = 1; context.strokeStyle = color; context.lineWidth = line; context.strokeRect(x + line / 2, y + line / 2, cellW - line, cellH - line)
+    }
+    context.save()
+    for (const f of this.review.findings) {
+      if (!this.layers.has(f.principle)) continue
+      const focused = f === this.focus, [t0, t1] = f.window ?? [f.seconds - 5, f.seconds + 15]
+      if (!focused && (this.currentSeconds < t0 || this.currentSeconds > t1)) continue
+      const color = MARK_COLOR[f.mark]
+      if (focused) for (const item of f.overlay ?? []) {
+        context.setLineDash(item.kind === 'arrow' ? [] : [6, 4])
+        if (item.kind === 'zone') { for (const c of item.cells) if (seen(c, item.side)) box(c, color, .14, 1) }
+        else if (item.kind === 'range' && seen(item.cell, item.side)) {
+          const [x, y] = centre(item.cell)
+          context.globalAlpha = .12; context.fillStyle = color; context.beginPath(); context.arc(x, y, item.radius * cellW, 0, Math.PI * 2); context.fill()
+          context.globalAlpha = 1; context.strokeStyle = color; context.lineWidth = 2.5; context.stroke()
+        } else if (item.kind === 'arrow' && seen(item.from, item.side) && seen(item.to, item.side)) {
+          const [x1, y1] = centre(item.from), [x2, y2] = centre(item.to), a = Math.atan2(y2 - y1, x2 - x1)
+          context.strokeStyle = context.fillStyle = (item.side === 'own') === (side === 'blue') ? '#9fe8ff' : '#ffb4a3'
+          context.lineWidth = 4; context.beginPath(); context.moveTo(x1, y1); context.lineTo(x2, y2); context.stroke()
+          context.beginPath(); context.moveTo(x2, y2); context.lineTo(x2 - 14 * Math.cos(a - .45), y2 - 14 * Math.sin(a - .45)); context.lineTo(x2 - 14 * Math.cos(a + .45), y2 - 14 * Math.sin(a + .45)); context.fill()
+        }
+      }
+      context.setLineDash([])
+      for (const c of f.cells ?? []) if (seen(c, f.side)) box(c, color, 0, focused ? 4 : 2)
+    }
+    context.restore()
   }
 
   private isEventVisible(event: ReplayEvent): boolean {
@@ -643,6 +758,7 @@ export class ReplayScene implements Scene {
       }
       context.restore()
     }
+    this.drawDoctrine(context, frame, cellW, cellH)
     if (this.highlightedCell) {
       const x = this.highlightedCell.col * cellW, y = this.screenRow(this.highlightedCell.row) * cellH
       context.save()

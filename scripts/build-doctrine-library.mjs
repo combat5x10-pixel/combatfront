@@ -13,6 +13,7 @@ import { SOURCES } from '../src/game/doctrine/source/sources.mjs'
 import { EXAMPLES } from '../src/game/doctrine/source/examples.mjs'
 import { PRINCIPLES } from '../src/game/doctrine/source/principles.mjs'
 import { RULES } from '../src/game/doctrine/source/rules.mjs'
+import { EXPLAIN } from '../src/game/doctrine/source/explain.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const check = process.argv.includes('--check')
@@ -46,6 +47,15 @@ for (const rule of RULES) {
   for (const id of rule.examples) if (!EXAMPLES[id]) errors.push(`${rule.id}: unknown example ${id}`)
   if (rule.deviation) { tri(rule.deviation.text, `${rule.id}.deviation`); if (!EXAMPLES[rule.deviation.example]) errors.push(`${rule.id}: unknown deviation example`) }
 }
+// Explanation templates (detectors revision 2): each key names a detector rule;
+// every language uses the same placeholders.
+const detectorRules = new Set(RULES.filter(r => r.detector).map(r => r.id))
+for (const [key, texts] of Object.entries(EXPLAIN)) {
+  tri(texts, `explain ${key}`)
+  if (!/^P\d+\.\d+\.[ws][cvd]\d?$/.test(key) || !detectorRules.has(key.split('.').slice(0, 2).join('.'))) errors.push(`explain ${key}: unknown rule or key`)
+  const marks = texts.map(x => (x.match(/\{\d+\}/g) ?? []).sort().join())
+  if (marks.some(m => m !== marks[0])) errors.push(`explain ${key}: placeholders differ between languages`)
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1) }
 
 // ---- Runtime library (Russian, verified only) ---------------------------------
@@ -64,6 +74,8 @@ const library = {
       examples: keep(rule.examples), deviation }
   }),
   examples: {},
+  // Why/should templates of the review; the detectors store keys and measured values.
+  explain: Object.fromEntries(Object.entries(EXPLAIN).map(([key, texts]) => [key, texts[0]])),
 }
 for (const id of Object.keys(EXAMPLES).filter(id => usedExamples.has(id)).sort()) {
   const e = EXAMPLES[id]
@@ -89,6 +101,7 @@ for (const rule of RULES) {
   if (rule.deviation) row(rule.deviation.text)
 }
 for (const e of Object.values(EXAMPLES)) row(e.text)
+for (const texts of Object.values(EXPLAIN)) row(texts)
 const catalogJson = JSON.stringify([...rows.values()], null, 2) + '\n'
 
 // ---- Proofreading document ------------------------------------------------------
@@ -126,6 +139,10 @@ for (const p of PRINCIPLES) {
     } else md.push('**Удачное отступление от правила:** проверенного примера пока нет.', '')
   }
 }
+md.push('## Пояснения разбора (детекторы, ревизия 2)', '',
+  'Ключ: правило.часть+вариант — w «почему такой вывод», s «как надо было / почему сработало»; c соблюдено, v нарушено, d отступление оправдалось. {n} — значения из боя.', '')
+for (const [key, texts] of Object.entries(EXPLAIN)) md.push(`- **${key}**`, ...LANGS.map(([l, i]) => `  - ${l}: ${texts[i]}`))
+md.push('')
 const mdText = md.join('\n')
 
 const outputs = [

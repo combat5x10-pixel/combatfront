@@ -4,8 +4,7 @@ import { battleLocation } from '../game/battleLocation'
 import { escapeHtml as esc, formatDuration as time } from './commandUi'
 import { artillerySummaryHtml } from './artilleryReport'
 import { requireLocalePack } from '../i18n'
-import { doctrinePhasePoints, doctrineSummaryHtml, hydrateDoctrineReview } from './doctrineReview'
-import type { DoctrineReview } from '../game/doctrine/detectors'
+import { doctrineLessonHtml, doctrineReviewHtml } from './doctrineReview'
 // Report sentences are a separate translation pack, loaded with any screen that renders a report.
 void requireLocalePack('reports')
 
@@ -23,30 +22,34 @@ export function playerReportEpisodes(report: TacticalDebrief): TacticalEpisode[]
 }
 
 /** Four-phase review of a battalion battle. Reports saved before the phase
- * review existed have no `phases` and keep their original layout. */
-export function battlePhasesHtml(phases: TacticalDebrief['phases'], level: 2 | 3 = 3, className = '', doctrine?: DoctrineReview): string {
+ * review existed have no `phases` and keep their original layout. The
+ * doctrinal points are no longer interleaved with the phases: they form the
+ * review grouped by principle (doctrineReviewHtml). */
+export function battlePhasesHtml(phases: TacticalDebrief['phases'], level: 2 | 3 = 3, className = ''): string {
   if (!phases?.text) return ''
   const heading = `h${level + 1}`
-  // Doctrinal points (revision 1) follow each phase; reports without them render exactly as before.
-  const review = doctrine?.revision === 1 ? doctrine : undefined
-  const part = (title: string, lines: string[], phase: 'start' | 'opening' | 'turning' | 'finale') => {
-    const points = doctrinePhasePoints(review, phase)
-    return lines.length || points ? `<section class="battle-phase"><${heading}>${esc(title)}</${heading}>${lines.map(text => `<p>${esc(text)}</p>`).join('')}${points}</section>` : ''
-  }
-  if (review && typeof window !== 'undefined') setTimeout(() => void hydrateDoctrineReview(document))
-  return `<section data-i18n-system data-i18n-report class="battle-phases${className ? ` ${className}` : ""}"><h${level}>Ход боя по фазам</h${level}>
-    ${part('Начало', phases.text.start, 'start')}${part('Первое столкновение', phases.text.opening, 'opening')}${part('Переломные моменты', phases.text.turningPoints, 'turning')}${part('Финал', phases.text.finale, 'finale')}${doctrineSummaryHtml(review, heading)}
+  const part = (title: string, lines: string[]) => lines.length ? `<section class="battle-phase"><${heading}>${esc(title)}</${heading}>${lines.map(text => `<p>${esc(text)}</p>`).join('')}</section>` : ''
+  return `<section data-i18n-system data-i18n-report class="battle-phases${className ? ` ${className}` : ''}"><h${level}>Ход боя по фазам</h${level}>
+    ${part('Начало', phases.text.start)}${part('Первое столкновение', phases.text.opening)}${part('Переломные моменты', phases.text.turningPoints)}${part('Финал', phases.text.finale)}
   </section>`
 }
 
-export function battalionReportHtml(report: TacticalDebrief, record: BattleRecord): string {
-  const episodes = playerReportEpisodes(report)
+/** Top of the report (owner feedback of 14 December 2026): outcome headline,
+ * main conclusion, main doctrinal lesson and the task for the next battle. */
+export function battalionReportHead(report: TacticalDebrief, record: BattleRecord): string {
   return `<section data-i18n-system data-i18n-report id="replay-instructor" class="command-card replay-instructor">
     <div class="replay-section-head"><strong>${record.outcome === 'victory' ? 'Почему вы победили' : record.outcome === 'defeat' ? 'Почему вы проиграли' : 'Итог боя'}</strong></div>
     <p class="tactical-conclusion">${esc(report.conclusion)}</p>
     <p>${esc(report.summary)}</p>
-    <div data-report-strength></div>
-    ${battlePhasesHtml(report.phases, 3, '', report.doctrine)}
+    ${doctrineLessonHtml(report.doctrine)}
+  </section>`
+}
+
+/** Phase narrative, key moments, recommendations, artillery and balance: folded below the review. */
+export function battalionReportDetails(report: TacticalDebrief, record: BattleRecord): string {
+  const episodes = playerReportEpisodes(report)
+  return `<details data-i18n-system data-i18n-report class="command-card replay-instructor tactical-details report-details"><summary>Ход боя, ключевые моменты и численность</summary>
+    ${battlePhasesHtml(report.phases)}
     ${episodes.length ? `<section class="report-key-moments"><h3>Что изменило ход боя</h3>${episodes.map(episode => `<article class="tactical-episode ${episode.kind}">
       <p class="result-note">${time(episode.seconds)} · ${esc(battleLocation(episode.cell, record.side))}</p>
       <h3>${esc(episode.title)}</h3><p>${esc(episode.assessment || episode.consequence)}</p>
@@ -55,9 +58,12 @@ export function battalionReportHtml(report: TacticalDebrief, record: BattleRecor
     </article>`).join('')}</section>` : ''}
     ${report.recommendations.length ? `<section class="tactical-summary"><h3>В следующем бою</h3><ol>${report.recommendations.slice(0, 3).map(text => `<li>${esc(text)}</li>`).join('')}</ol></section>` : ''}
     ${artillerySummaryHtml(record.artillery)}
-    ${report.overview.balance.length || report.overview.course.length ? `<details class="tactical-details"><summary>Численность и ход боя</summary>
-      ${report.overview.balance.length ? `<table class="battle-balance"><thead><tr><th>Силы</th><th>Вы</th><th>Противник</th></tr></thead><tbody>${report.overview.balance.map(row => `<tr><th>${esc(row.label)}</th><td>${row.own}</td><td>${row.enemy}</td></tr>`).join('')}</tbody></table>` : ''}
-      ${report.overview.course.map(text => `<p class="battle-course">${esc(text)}</p>`).join('')}
-    </details>` : ''}
-  </section>`
+    ${report.overview.balance.length ? `<table class="battle-balance"><thead><tr><th>Силы</th><th>Вы</th><th>Противник</th></tr></thead><tbody>${report.overview.balance.map(row => `<tr><th>${esc(row.label)}</th><td>${row.own}</td><td>${row.enemy}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${report.overview.course.map(text => `<p class="battle-course">${esc(text)}</p>`).join('')}
+  </details>`
+}
+
+/** The whole battalion report without a replay map: head, review, details. */
+export function battalionReportHtml(report: TacticalDebrief, record: BattleRecord): string {
+  return battalionReportHead(report, record) + doctrineReviewHtml(report.doctrine, 'command-card') + battalionReportDetails(report, record)
 }

@@ -1,5 +1,5 @@
-import type { DoctrineFinding, DoctrineMark, DoctrineReview } from '../game/doctrine/detectors'
-import { DOCTRINE_PRINCIPLES, DOCTRINE_RULES, type DoctrinePhase } from '../game/doctrine/catalog'
+import type { DoctrineFinding, DoctrineLine, DoctrineMark, DoctrineReview } from '../game/doctrine/detectors'
+import { DOCTRINE_PRINCIPLES, DOCTRINE_RULES } from '../game/doctrine/catalog'
 import { escapeHtml as esc, formatDuration as time } from './commandUi'
 
 /** Runtime doctrine library (src/game/doctrine/library.json, generated). It
@@ -8,8 +8,10 @@ export interface DoctrineLibrary {
   revision: number
   sources: Record<string, { title: string; author: string; year: number; url: string }>
   principles: { id: string; name: string; formulation: string; source: string; examples: string[] }[]
-  rules: { id: string; principle: string; title: string; formulation: string; counter: string; task: string; source: { key: string; note?: string }; examples: string[]; deviation: { example: string; text: string } | null }[]
+  rules: { id: string; principle: string; title: string; formulation: string; comply: string; violate: string; counter: string; task: string; source: { key: string; note?: string }; examples: string[]; deviation: { example: string; text: string } | null }[]
   examples: Record<string, { era: 'classic' | 'modern'; year: number; text: string; sources: string[] }>
+  /** Why/should templates of detectors revision 2. */
+  explain?: Record<string, string>
 }
 
 export const DOCTRINE_MARK_LABEL: Record<DoctrineMark, string> = {
@@ -18,29 +20,53 @@ export const DOCTRINE_MARK_LABEL: Record<DoctrineMark, string> = {
   'violated-ok': 'Нарушено без последствий',
   'deviation-worked': 'Отступление оправдалось',
 }
+/** Reviews the renderers understand: revision 1 (no explanations) and 2. A future revision is ignored. */
+export const readableDoctrine = (review: DoctrineReview | undefined): DoctrineReview | undefined => review?.revision === 1 || review?.revision === 2 ? review : undefined
+/** Replay time of a finding: the start of its window (revision 2) or its moment. */
+export const doctrineStart = (f: DoctrineFinding) => f.window?.[0] ?? f.seconds
+const SHOULD_LABEL: Record<DoctrineMark, string> = { complies: 'Почему это сработало:', 'deviation-worked': 'Почему отступление оправдалось:', 'violated-costly': 'Как надо было:', 'violated-ok': 'Как надо было:' }
+const line = (kind: 'why' | 'should', label: string, value: DoctrineLine | undefined) => value ? `<p class="doctrine-${kind}" data-doctrine-line="${esc(JSON.stringify(value))}" hidden><strong>${esc(label)}</strong> <span></span></p>` : ''
 
-const point = (f: DoctrineFinding, index: number) => `<li class="doctrine-point doctrine-${f.mark} doctrine-${f.side}" data-doctrine-rule="${esc(f.rule)}">
-  <p class="doctrine-point-head"><strong class="doctrine-mark">${esc(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span class="doctrine-time">${time(f.seconds)}</span> <span class="doctrine-principle">${esc(DOCTRINE_PRINCIPLES[f.principle] ?? '')}</span> <span class="doctrine-rule" data-doctrine-title="${esc(f.rule)}"></span></p>
-  <p class="doctrine-evidence">${esc(f.text)}</p>
-  <p class="doctrine-ref" data-doctrine-ref="${esc(f.rule)}" data-doctrine-mark="${f.mark}" data-doctrine-index="${index}" hidden></p>
-</li>`
+const point = (f: DoctrineFinding, index: number) => `<article class="doctrine-point doctrine-${f.mark} doctrine-${f.side}" id="doctrine-point-${index}" data-doctrine-point="${index}">
+  <p class="doctrine-point-head"><strong class="doctrine-mark">${esc(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span class="doctrine-side">${f.side === 'own' ? 'Вы' : 'Противник'}</span> <span class="doctrine-rule" data-doctrine-title="${esc(f.rule)}"></span></p>
+  <p class="doctrine-links"><button type="button" class="doctrine-time" data-doctrine-focus="${index}">▶ ${time(doctrineStart(f))}${f.window ? `–${time(f.window[1])}` : ''}</button>${(f.cells ?? []).map(c => `<button type="button" data-doctrine-focus="${index}" data-doctrine-cell="${esc(c)}">${esc(c)}</button>`).join('')}</p>
+  <p class="doctrine-evidence"><strong>Что было:</strong> <span>${esc(f.text)}</span></p>
+  ${line('why', 'Почему такой вывод:', f.why)}${line('should', SHOULD_LABEL[f.mark], f.should)}
+  <div class="doctrine-ref" data-doctrine-ref="${esc(f.rule)}" data-doctrine-mark="${f.mark}" data-doctrine-index="${index}" hidden></div>
+</article>`
 
-/** Doctrinal points of one phase (owner spec of 14 December 2026, section 9). */
-export function doctrinePhasePoints(review: DoctrineReview | undefined, phase: DoctrinePhase): string {
-  if (review?.revision !== 1) return ''
-  const items = review.findings.map((f, i) => [f, i] as const).filter(([f]) => f.phase === phase)
-  return items.length ? `<div class="doctrine-points"><p class="doctrine-label">По доктрине</p><ul>${items.map(([f, i]) => point(f, i)).join('')}</ul></div>` : ''
+/** Principles present in the review, in library order, with their findings' indices. */
+export function doctrineGroups(review: DoctrineReview): [string, number[]][] {
+  const groups = new Map<string, number[]>()
+  review.findings.forEach((f, i) => groups.set(f.principle, [...groups.get(f.principle) ?? [], i]))
+  return [...groups].sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)))
 }
 
-/** Enemy design, main lesson and task for the next battle. Library texts are filled in by hydrateDoctrineReview. */
-export function doctrineSummaryHtml(review: DoctrineReview | undefined, heading: string): string {
-  if (review?.revision !== 1) return ''
-  const rule = (id: string) => DOCTRINE_RULES[id]
-  const mistakes = review.enemy.mistakes.filter(id => rule(id))
-  const enemy = `<section class="doctrine-enemy"><${heading}>Замысел противника</${heading}><p>${esc(review.enemy.text)}</p>${mistakes.length ? `<p class="doctrine-label">Ошибки противника и как их использовать</p><ul>${mistakes.map(id => `<li><strong data-doctrine-title="${esc(id)}"></strong> <span data-doctrine-counter="${esc(id)}"></span></li>`).join('')}</ul>` : ''}</section>`
-  const lesson = review.lesson && rule(review.lesson.rule) ? `<section class="doctrine-lesson"><${heading}>Главный урок</${heading}><p><strong>${esc(DOCTRINE_PRINCIPLES[review.lesson.principle] ?? '')}</strong> <span data-doctrine-title="${esc(review.lesson.rule)}"></span></p><div data-doctrine-lesson="${esc(review.lesson.rule)}"></div></section>` : ''
-  const task = review.task && rule(review.task.rule) ? `<section class="doctrine-task"><${heading}>Задание на следующий бой</${heading}><p data-doctrine-task="${esc(review.task.rule)}"></p></section>` : ''
-  return `<div class="doctrine-summary">${enemy}${lesson}${task}</div>`
+/** Detailed review grouped by principle (owner feedback of 14 December 2026):
+ * each point says what happened, why the conclusion was made, what should
+ * have been done and the historical parallel; times and cells are links to the
+ * replay. Library texts are filled in by hydrateDoctrineReview. */
+export function doctrineReviewHtml(value: DoctrineReview | undefined, className = ''): string {
+  const review = readableDoctrine(value)
+  if (!review) return ''
+  const mistakes = review.enemy.mistakes.filter(id => DOCTRINE_RULES[id])
+  const groups = doctrineGroups(review).map(([id, list]) => {
+    const kept = list.filter(i => review.findings[i].mark === 'complies').length
+    return `<section class="doctrine-group" data-doctrine-group="${esc(id)}"><h3>${esc(DOCTRINE_PRINCIPLES[id] ?? id)} <small>соблюдено: ${kept} · нарушено: ${list.length - kept}</small></h3>${list.map(i => point(review.findings[i], i)).join('')}</section>`
+  }).join('')
+  if (typeof window !== 'undefined') setTimeout(() => void hydrateDoctrineReview(document))
+  return `<section data-i18n-system data-i18n-report class="doctrine-review${className ? ` ${className}` : ''}"><h2>Разбор по принципам доктрины</h2>
+    <section class="doctrine-enemy"><h3>Замысел противника</h3><p>${esc(review.enemy.text)}</p>${mistakes.length ? `<p class="doctrine-label">Ошибки противника и как их использовать</p><ul>${mistakes.map(id => `<li><strong data-doctrine-title="${esc(id)}"></strong> <span data-doctrine-counter="${esc(id)}"></span></li>`).join('')}</ul>` : ''}</section>
+    ${groups}</section>`
+}
+
+/** Main lesson (principle, rule, one historical example) and the task for the next battle, for the top of the report. */
+export function doctrineLessonHtml(value: DoctrineReview | undefined): string {
+  const review = readableDoctrine(value)
+  if (!review?.lesson || !DOCTRINE_RULES[review.lesson.rule]) return ''
+  const index = review.findings.findIndex(f => f.rule === review.lesson!.rule && f.side === 'own')
+  return `<div class="doctrine-summary"><section class="doctrine-lesson"><h3>Главный урок</h3><p><strong>${esc(DOCTRINE_PRINCIPLES[review.lesson.principle] ?? '')}</strong> · <span data-doctrine-title="${esc(review.lesson.rule)}"></span></p><div data-doctrine-lesson="${esc(review.lesson.rule)}"></div>${index >= 0 ? `<button type="button" class="replay-insight-jump" data-doctrine-focus="${index}">Смотреть этот момент ↗</button>` : ''}</section>
+    ${review.task ? `<section class="doctrine-task"><h3>Задание на следующий бой</h3><p data-doctrine-task="${esc(review.task.rule)}"></p></section>` : ''}</div>`
 }
 
 let pending: Promise<DoctrineLibrary> | null = null
@@ -56,48 +82,53 @@ const exampleFor = (library: DoctrineLibrary, ids: string[], index: number) => {
   return known.find(id => library.examples[id].era === era) ?? known[0]
 }
 const paragraph = (cls: string, label: string, text: string) => `<p class="${cls}"><strong>${esc(label)}</strong> <span>${esc(text)}</span></p>`
+/** A why/should line: the library template with the values measured in the battle. */
+export const doctrineText = (library: DoctrineLibrary, [key, ...values]: DoctrineLine): string | null => {
+  const template = library.explain?.[key]
+  return template ? template.replace(/\{(\d+)\}/g, (_, n: string) => String(values[Number(n)] ?? '')) : null
+}
 
 /** Fill the doctrine placeholders below `root` with library texts. Only
  * verified examples exist in the runtime library, so nothing unverified is shown. */
 export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): void {
   const rules = new Map(library.rules.map(r => [r.id, r]))
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-ref]'))) {
-    const rule = rules.get(el.dataset.doctrineRef ?? '')
-    if (!rule) continue
-    const deviation = el.dataset.doctrineMark === 'deviation-worked' && rule.deviation && library.examples[rule.deviation.example]
-    const id = deviation ? rule.deviation!.example : exampleFor(library, rule.examples, Number(el.dataset.doctrineIndex) || 0)
-    if (!id) continue
-    el.innerHTML = paragraph('doctrine-history', deviation ? 'Похожее отступление в истории:' : 'Исторический пример:', deviation ? rule.deviation!.text : library.examples[id].text)
+  const each = (selector: string, fill: (el: HTMLElement) => void) => { for (const el of Array.from(root.querySelectorAll<HTMLElement>(selector))) fill(el) }
+  each('[data-doctrine-line]', el => {
+    let text: string | null = null
+    try { text = doctrineText(library, JSON.parse(el.dataset.doctrineLine ?? '')) } catch { /* Malformed saved data: keep the line hidden. */ }
+    if (!text) return
+    el.querySelector('span')!.textContent = text
     el.hidden = false
-  }
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-title]'))) {
-    const rule = rules.get(el.dataset.doctrineTitle ?? '')
-    if (rule) el.textContent = rule.title
-  }
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-counter]'))) {
-    const rule = rules.get(el.dataset.doctrineCounter ?? '')
-    if (rule) el.textContent = rule.counter
-  }
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-task]'))) {
-    const rule = rules.get(el.dataset.doctrineTask ?? '')
-    if (rule) el.textContent = rule.task
-  }
-  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-lesson]'))) {
+  })
+  each('[data-doctrine-ref]', el => {
+    const rule = rules.get(el.dataset.doctrineRef ?? '')
+    if (!rule) return
+    const mark = el.dataset.doctrineMark
+    const deviation = mark === 'deviation-worked' && rule.deviation && library.examples[rule.deviation.example]
+    const id = deviation ? rule.deviation!.example : exampleFor(library, rule.examples, Number(el.dataset.doctrineIndex) || 0)
+    if (!id) return
+    // The parallel is the library's own sign of compliance or violation, never an invented comparison.
+    el.innerHTML = deviation ? paragraph('doctrine-history', 'Похожее отступление в истории:', rule.deviation!.text)
+      : paragraph('doctrine-history', 'Исторический пример:', library.examples[id].text) + paragraph('doctrine-parallel', 'Связь с этим боем:', mark === 'complies' ? rule.comply : rule.violate)
+    el.hidden = false
+  })
+  each('[data-doctrine-title]', el => { const rule = rules.get(el.dataset.doctrineTitle ?? ''); if (rule) el.textContent = rule.title })
+  each('[data-doctrine-counter]', el => { const rule = rules.get(el.dataset.doctrineCounter ?? ''); if (rule) el.textContent = rule.counter })
+  each('[data-doctrine-task]', el => { const rule = rules.get(el.dataset.doctrineTask ?? ''); if (rule) el.textContent = rule.task })
+  each('[data-doctrine-lesson]', el => {
     const rule = rules.get(el.dataset.doctrineLesson ?? '')
     const principle = library.principles.find(p => p.id === rule?.principle)
-    if (!rule || !principle) continue
+    if (!rule || !principle) return
     const ids = [...new Set([...rule.examples, ...principle.examples])].filter(id => library.examples[id])
-    const classic = ids.find(id => library.examples[id].era === 'classic'), modern = ids.find(id => library.examples[id].era === 'modern')
+    const example = ids.find(id => library.examples[id].era === 'modern') ?? ids[0]
     const source = library.sources[rule.source.key]
-    el.innerHTML = [`<p>${esc(principle.formulation)}</p>`, `<p>${esc(rule.formulation)}</p>`,
-      ...[classic, modern].filter((id): id is string => !!id).map(id => paragraph('doctrine-history', 'Исторический пример:', library.examples[id].text)),
-      ...(rule.deviation && library.examples[rule.deviation.example] ? [paragraph('doctrine-history', 'Когда отступление оправдано:', rule.deviation.text)] : []),
+    el.innerHTML = [`<p>${esc(rule.formulation)}</p>`, ...(example ? [paragraph('doctrine-history', 'Исторический пример:', library.examples[example].text)] : []),
       ...(source ? [`<p class="doctrine-source"><span>Источник:</span> <cite data-no-translate>${esc(`${source.author}. ${source.title}, ${source.year < 0 ? '≈500 BC' : source.year}`)}</cite></p>`] : [])].join('')
-  }
+  })
 }
 
 /** Lazy-load the library and fill placeholders; a failed load leaves the deterministic points in place. */
 export async function hydrateDoctrineReview(root: ParentNode = document): Promise<void> {
-  if (!root.querySelector('[data-doctrine-ref],[data-doctrine-lesson],[data-doctrine-task],[data-doctrine-counter],[data-doctrine-title]')) return
+  if (!root.querySelector('[data-doctrine-ref],[data-doctrine-lesson],[data-doctrine-task],[data-doctrine-counter],[data-doctrine-title],[data-doctrine-line]')) return
   try { fillDoctrineReview(root, await loadDoctrineLibrary()) } catch { /* Library unavailable offline: keep the review without historical notes. */ }
 }

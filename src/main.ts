@@ -258,6 +258,9 @@ if (qaScreen === 'brigade') {
     profileVictories: 7,
     previousVictories: 6,
   })
+} else if (import.meta.env.DEV && qaScreen === 'doctrine-report') {
+  // Development only: report preview on a fixed bot battle; removed from production builds.
+  await manager.goTo('replay', (await import('./dev/doctrineReportPreview')).doctrineReportPreview())
 } else if (qaScreen === 'map') {
   await manager.goTo('map-briefing', { mapId: 'valley-v1' })
 } else {

@@ -135,7 +135,7 @@ const gameLanguageSource=readSource(join(root,'shared/language.mjs'));
 const playerLanguageSource=readSource(join(root,'server/player-language.mjs'));
 const aiStreamSource=readSource(join(root,'server/ai-stream.mjs'))
 // The doctrine library (verified entries only) is inlined once for the AI review context.
-const doctrineLibrarySource=`const {doctrineReviewContext,doctrineReviewInstructions}=(()=>{const library=${readFileSync(join(root,'src/game/doctrine/library.json'),'utf8').trim()};\n${readSource(join(root,'server/doctrine-library.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {doctrineReviewContext,doctrineReviewInstructions};})();\nconst __sharedDoctrineReviewContext=doctrineReviewContext;`;
+const doctrineLibrarySource=`const {doctrineReviewContext,doctrineReviewInstructions}=(()=>{const library={${Object.entries(JSON.parse(readFileSync(join(root,'src/game/doctrine/library.json'),'utf8'))).map(([key,value])=>JSON.stringify(key)+':'+JSON.stringify(value)).join(',\n')}};\n${readSource(join(root,'server/doctrine-library.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {doctrineReviewContext,doctrineReviewInstructions};})();\nconst __sharedDoctrineReviewContext=doctrineReviewContext;`;
 // The Academy bundle (institution context) shares that single inlined copy instead of bundling the library again.
 const {doctrineReviewInstructions:sharedDoctrineInstructions}=await import(pathToFileURL(join(root,'server/doctrine-library.mjs')).href);
 const sharedDoctrineLibrary={name:'shared-doctrine-library',setup(build){
