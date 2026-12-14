@@ -73,8 +73,10 @@ export function buildBattleVerdict(inquiry: BattleInvestigation, record: BattleR
     const phrase = explainBattleFactor(h, inquiry, record)
     text += ` ${phrase[0].toUpperCase()}${phrase.slice(1)}.`
   }
+  // The terminal episode stays as evidence. Reaching and taking the gun is the
+  // mandatory end condition of every decided battle, not an explanation; the
+  // phase review describes how the finale was won.
   const terminal = supported.find(h => h.side === winner && h.outcomeLinked)
-  if (terminal && record.reason === 'captured') text += won ? ' Наступление завершилось выходом к артиллерии противника и её захватом.' : ' Противник развил наступление до вашей артиллерии и захватил её.'
   const ids = [...new Set([...factors, ...(terminal ? [terminal] : [])].map(h => h.episodeId).filter((id): id is string => !!id))]
   return { text, confidence: factors.every(h => h.outcomeLinked) ? 'direct' : 'assessment', factorIds: factors.map(h => h.id), episodeIds: ids }
 }

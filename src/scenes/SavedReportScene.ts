@@ -11,7 +11,7 @@ import { loadCloudBrigadeReplay, brigadeReplayEpisodeAvailable, type CloudBrigad
 import type { BrigadeRecording } from '../game/brigade/debrief'
 import type { EnemyBattleReport } from '../game/enemy/battle-report'
 import { resolveSavedReport, savedReportRequest, savedReportText, savedReportTimestamp, savedReportTitle, SavedReportRequestError, type SavedReportRequest } from '../game/savedReportNavigation'
-import { playerReportEpisodes } from '../ui/battleReport'
+import { battlePhasesHtml, playerReportEpisodes } from '../ui/battleReport'
 import { openInstitutionMessenger } from '../ui/institutionMessenger'
 import { openBrigadeDebrief } from '../ui/brigadeDebrief'
 import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
@@ -130,6 +130,7 @@ export class SavedReportScene implements Scene {
       ${tactical?.summary ? `<p>${text(tactical.summary)}</p>` : ''}
       <div data-report-strength></div>
     </section>
+    ${battlePhasesHtml(tactical?.phases, 2, 'command-card saved-report-phases')}
     ${episodes.length ? `<section class="command-card saved-report-moments"><h2>Что изменило ход боя</h2>${episodes.map(episode => `<article class="saved-report-moment">
       <time>${formatDuration(episode.seconds)}</time><h3>${text(episode.title)}</h3><p>${text(episode.assessment || episode.consequence)}</p>
       <details><summary>Решение и последствия</summary><p>${text(episode.decision)}</p>${episode.assessment ? `<p>${text(episode.consequence)}</p>` : ''}</details>

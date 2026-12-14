@@ -19,3 +19,4 @@
 .scene-saved-report .saved-report-actions [hidden]{display:none}
 .scene-saved-report .saved-report-controls .result-note:empty{display:none}
 @media(max-width:390px){.scene-saved-report .saved-report-summary,.scene-saved-report .saved-report-moments,.scene-saved-report .saved-report-next,.scene-saved-report .saved-report-controls,.scene-saved-report .saved-report-state{padding:17px}.scene-saved-report .saved-report-conclusion{font-size:19px}}
+.scene-saved-report .saved-report-phases{padding:22px;margin:0 0 18px}

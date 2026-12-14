@@ -13,6 +13,7 @@ import type { ServiceReviewSubject } from '../../shared/service-investigations.m
 import { detectServiceReviewSubjects } from './serviceReviewSubjects'
 import { analyzeBattalionOperations, type OperationAnalysis } from './operationAnalysis'
 import { terrainFacts, type TerrainFact } from './terrainEvidence'
+import { analyzeBattlePhases, type BattlePhases } from './battlePhases'
 
 export interface TacticalEpisode {
   id: string
@@ -31,6 +32,8 @@ export interface TacticalEpisode {
 }
 export interface TacticalDebrief {
   terrainEvidence?: TerrainFact[]
+  /** Four-phase review (start, opening, turning points, finale). Absent on reports saved before 14 December 2026. */
+  phases?: BattlePhases
   operationAnalysis?: OperationAnalysis
   summary: string
   conclusion: string
@@ -321,12 +324,14 @@ export function summarizeTacticalReplay(recording: ReplayRecording, record: Batt
   include(ranked.find(e => e.kind === 'success' && !combined.some(p => p.id === e.id)))
   for (const e of pool.sort((a, b) => b.weight - a.weight)) { if (combined.length >= 6) break; include(e) }
   const conclusion = verdict.text
+  const phases = analyzeBattlePhases(recording, record)
   investigation.headline = conclusion
   investigation.outcomeFactorIds = verdict.factorIds
   if (verdict.factorIds[0]) investigation.mainHypothesisId = verdict.factorIds[0]
   return {
     operationAnalysis: analyzeBattalionOperations(recording, investigation.lineages),
     terrainEvidence: terrainFacts(events),
+    ...(phases ? { phases } : {}),
     summary: `${record.outcome === 'victory' ? 'Победа' : record.outcome === 'defeat' ? 'Поражение' : record.outcome === 'draw' ? 'Ничья' : 'Бой прекращён'}. Потери: ваши ${Math.round(record.ownLosses)}, противника ${Math.round(record.enemyLosses)}.`,
     conclusion,
     overview,
