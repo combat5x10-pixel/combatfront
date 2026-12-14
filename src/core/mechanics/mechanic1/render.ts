@@ -47,6 +47,7 @@ function renderField(
   drawOutposts(ctx, state, cw, ch, visibleCells, flip)
   drawColumns(ctx, state, cw, ch, visibleCells, flip,options.columnPositions)
   if (state.fieldWorks && !options.revealAll) drawStaleReports(ctx, state, cw, ch, flip)
+  if (state.fieldWorks?.orders.length && !options.revealAll) drawDelayedOrders(ctx, state, cw, ch, flip)
   // Artillery and moving shells are high-value live objects, so keep their
   // silhouettes above stationary markers when several objects share a cell.
   if (options.artillery !== false) drawArtillery(ctx, state, cw, ch, flip)
@@ -1167,6 +1168,25 @@ function drawStaleReports(ctx: CanvasRenderingContext2D, state: GameState, cw: n
     ctx.arc(x, y, radius * 0.55, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share)
     ctx.closePath()
     ctx.fill()
+  }
+  ctx.restore()
+}
+
+/** Field links: an own order still on its way to an unlinked post is a thin
+ * dashed line from the post to the target (no text). */
+function drawDelayedOrders(ctx: CanvasRenderingContext2D, state: GameState, cw: number, ch: number, flip: boolean): void {
+  const orders = state.fieldWorks!.orders.filter(order => order.side === state.mySide)
+  if (!orders.length) return
+  ctx.save()
+  ctx.strokeStyle = teamPalette(state.mySide).line
+  ctx.globalAlpha = 0.55
+  ctx.lineWidth = 1.5
+  ctx.setLineDash([4, 5])
+  for (const order of orders) {
+    ctx.beginPath()
+    ctx.moveTo(order.fromX * cw + cw / 2, cy(order.fromY, ch, flip))
+    ctx.lineTo(order.toX * cw + cw / 2, cy(order.toY, ch, flip))
+    ctx.stroke()
   }
   ctx.restore()
 }
