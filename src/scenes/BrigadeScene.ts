@@ -16,9 +16,10 @@ import {beginBrigadeArtilleryAim,interruptBrigadeArtilleryAim,resetBrigadeArtill
 import {brigadeArtilleryReadyIn,brigadeArtilleryFootprint,nextBrigadeArtilleryShot,type BrigadeArtilleryMode} from '../game/brigade/artillery'
 import {drawBrigadeImpacts} from '../game/brigade/artillery-effects'
 import {brigadeEndingText} from '../game/brigade/replay-presentation'
-import {beginBattleGesture,moveBattleGesture,battleGestureDragged,battleCellAt,type BattleGesture} from '../core/battleGesture'
+import {beginBattleGesture,moveBattleGesture,battleGestureDragged,battleCellAt,battleCellRect,resolveCapturedSource,type BattleGesture} from '../core/battleGesture'
+import {flashRejectedCell,reportBattleStatus} from '../ui/battleFeedback'
 import {drawBattleGesture} from '../ui/battleGesture'
-import {onCapturedDragMove} from '../core/mechanics/mechanic1/input'
+import {onCapturedDragMove,rejectedMoveReason} from '../core/mechanics/mechanic1/input'
 import {timelineWindow} from '../game/brigade/replay-window'
 import {unprojectWorld} from '../game/brigade/world'
 import {EnemyPlanner} from '../game/enemy/planner'
@@ -77,8 +78,9 @@ export class BrigadeScene implements Scene {
  private canvas:HTMLCanvasElement|null=null;private width=0;private height=0;private drag:{from:GridCell;to:GridCell;path:GridCell[]}|null=null
  private resizeFrame=0;private observer:ResizeObserver|null=null;private pollTimer:ReturnType<typeof setInterval>|null=null;private polling=false;private publishing=false
  private replayPublishing:Promise<void>|null=null
- private lastPublishedTick=-1;private version=0;private ack=0;private lastPublish=0;private accumulator=0;private uiTimer=0;private lastSeenNotice=0;private noticeUntil=0
+ private lastPublishedTick=-1;private version=0;private ack=0;private lastPublish=0;private accumulator=0;private uiTimer=0;private lastSeenNotice=0
  private lastNoticeText=''
+ private linkState=''
  private commandOutbox:OrderedOutbox<BrigadeCommand>|null=null
  private commandOwner=''
  private drawingCanonical:BrigadeState|null=null
@@ -107,7 +109,7 @@ export class BrigadeScene implements Scene {
   this.commandOutbox?.close();this.commandOutbox=null;this.commandOwner=auth.currentUser?.uid??'';this.presentation.reset();this.lastHostSnapshotAt=null
   this.resultShown=false;this.lastPublishedTick=-1;this.replayPublishing=null;this.closeDebrief?.();this.closeDebrief=null
   this.ctx=ctx;this.data=value as BrigadeSceneData;this.abort=new AbortController();const activation=this.abort;this.state=null;this.room=null;this.layout='';this.waitSignature='';this.seat={side:'blue',sector:-1};this.view='front';this.host=this.data.offline;this.ack=0;this.version=0;this.lastPublish=0;this.uiTimer=0;this.accumulator=0;this.lastSeenNotice=0;this.polling=false;this.publishing=false;this.syncConflict=false;this.lastConnection=Date.now()
-  this.gesture=null;this.artilleryAim=null;cancelArtilleryIconGesture(this.batteryGesture);this.artilleryMode='precision';this.tool=null;this.percent=100;this.drag=null;this.noticeUntil=0;this.lastNoticeText='';this.camera={scale:1,x:0,y:0};this.selectedGroup=null;this.pointers.clear();this.draft=null;this.press=null;this.pointerRect=null;this.frontCacheKey=''
+  this.gesture=null;this.artilleryAim=null;cancelArtilleryIconGesture(this.batteryGesture);this.artilleryMode='precision';this.tool=null;this.percent=100;this.drag=null;this.lastNoticeText='';this.linkState='';this.camera={scale:1,x:0,y:0};this.selectedGroup=null;this.pointers.clear();this.draft=null;this.press=null;this.pointerRect=null;this.frontCacheKey=''
   document.body.classList.add('scene-brigade')
   hideCommandScreen();ctx.app.showDom();this.root=document.createElement('section');this.root.className='brigade-root';this.root.setAttribute('aria-label','Командование бригадой');document.body.append(this.root)
   if(this.data.offline){if(this.data.config?.count!==9)throw new Error('Доступен только фронт из девяти районов обороны');this.seat=this.data.seat??{side:'blue',sector:-1};this.enemyPlanner=new EnemyPlanner();this.state=createBrigade(this.data.config!);this.selected=this.seat.sector>=0?this.seat.sector:4;this.view=this.seat.sector>=0?'sector':'front';this.renderBattle()}
@@ -234,7 +236,7 @@ export class BrigadeScene implements Scene {
   this.root.innerHTML=`<div class="br-field"><canvas aria-label="Карта фронта. Нажмите район для приближения"></canvas>${commander?`<button class="br-battery-icon" data-battery hidden aria-label="Бригадная артиллерия. Точный удар. Двойное нажатие — сменить снаряд, тяните к району обороны"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="br-battery-body" cx="22" cy="22" r="16"/><g class="br-battery-sight"><circle cx="22" cy="22" r="11"/><path d="M22 7v30M7 22h30"/><circle class="br-battery-center" cx="22" cy="22" r="2"/><g class="br-battery-spread"><circle cx="22" cy="11" r="2.5"/><circle cx="33" cy="22" r="2.5"/><circle cx="22" cy="33" r="2.5"/><circle cx="11" cy="22" r="2.5"/></g></g></svg><span class="br-battery-cooldown" data-battery-ready hidden></span><span class="br-battery-mode" data-battery-mode hidden aria-hidden="true">✚</span></button>`:''}</div>
    <div class="br-mapbar"><button class="br-icon" data-back aria-label="${commander?'К фронту':'Выход'}">‹</button>
    ${commander?`<div class="br-colors" role="group" aria-label="Цвет приказа">${(['defend','attack','reserve'] as OrderKind[]).map(k=>`<button data-tool="${k}" style="--ink:${colors[k]}" aria-label="${labels[k]}" aria-pressed="false"><i></i></button>`).join('')}</div>`:`<button class="br-signal" data-signal aria-label="Сообщить состояние района"><i></i></button>`}
-   <div class="br-header-status"><div class="br-notice" role="status" hidden></div><div class="br-network" role="status"></div></div><span class="br-mapnumber"></span><span class="br-incoming" data-incoming hidden role="img"></span><span class="artillery-kill-counter br-artillery-count" hidden></span><button class="br-icon br-menu" data-menu aria-label="Меню боя" aria-haspopup="dialog" aria-expanded="false">${commandGlyph('menu')}</button></div>
+   <div class="br-header-status"><div class="br-network" role="img"></div></div><span class="br-mapnumber"></span><span class="br-incoming" data-incoming hidden role="img"></span><span class="artillery-kill-counter br-artillery-count" hidden></span><button class="br-icon br-menu" data-menu aria-label="Меню боя" aria-haspopup="dialog" aria-expanded="false">${commandGlyph('menu')}</button></div>
    <div class="br-strength" aria-label="Силы района"><span>Вы <b data-total></b></span><span class="br-enemy-strength">Враг <b data-enemy></b></span><span>Базы <b data-bases></b></span><span>Поле <b data-field></b></span></div><div class="br-tactical-bottom"><div class="br-transfer-info"><span class="br-transfer-count"></span><button data-stop hidden>Остановить</button></div><div class="br-percent" role="group" aria-label="Доля выбранного отряда">${[25,50,75,100].map(p=>`<button data-percent="${p}" style="--br-share:${p}%" aria-label="Выделить ${p}% отряда">${p}<small>%</small></button>`).join('')}</div></div>${commander?`<div class="br-aimbar" hidden><button data-cancel-fire>Отмена · к фронту</button><span data-aim-instruction>Выберите клетку · двойное нажатие — огонь</span></div>`:''}`
   if(commander){
    this.root.querySelector('.br-mapbar')!.insertAdjacentHTML('beforeend',`<div class="br-front-artillery-summary" hidden aria-label="Поражено артиллерией"><span class="br-front-summary-label">Поражено артиллерией:</span><span class="br-front-artillery-score">Комбриг <b data-brigade-kills>0</b></span><span aria-hidden="true">|</span><span class="br-front-artillery-score">Комбаты <b data-battalion-kills>0</b></span></div>`)
@@ -419,7 +421,7 @@ export class BrigadeScene implements Scene {
    if(press.group&&moved>12){this.selectedGroup=press.group;this.routeGroup(index,this.seat.side==='red'?wp.x>front.right:wp.x<front.left);return}
    if(moved>12)return
    if(this.selectedGroup&&(!press.group||this.groupKey(press.group)!==this.groupKey(this.selectedGroup))){this.routeGroup(index,this.seat.side==='red'?wp.x>front.right:wp.x<front.left);return}
-   if(press.group){this.selectedGroup=this.selectedGroup?null:press.group;this.updateHud();if(this.selectedGroup)this.message(this.hasRoute(this.selectedGroup)?'Выберите новое назначение или остановите маршрут':'Выберите долю и район назначения');return}
+   if(press.group){this.selectedGroup=this.selectedGroup?null:press.group;this.updateHud();return}
    this.selectedGroup=null;if(wp.x>=front.left&&wp.x<=front.right&&wp.y>=front.top&&wp.y<=front.bottom)this.openView('sector',index);else this.closePopup();return
   }
   if(!this.drag)return;const drag=this.drag,from=drag.from,to=this.cell(e);this.drag=null;clearDrag(this.state.sectors[this.selected].game)
@@ -436,8 +438,9 @@ export class BrigadeScene implements Scene {
    if(gesture)moveBattleGesture(gesture,p,this.viewport())
    const target=battleCellAt(p,this.viewport()),moved=gesture?battleGestureDragged(gesture):!!press&&(press.dragged||Math.hypot(p.x-press.x,p.y-press.y)>8)
    const command=battalionPointerCommand(game,this.seat.side,this.selected,gesture,target,moved,this.percent)
-   if(command)void this.command(command)
-   else if(battalionRelocationIntent(game,this.seat.side,gesture,target,moved))this.message('Нет проходимого маршрута к этой клетке. Выберите другую позицию в тылу.')
+   if(command)void this.command(command).then(ok=>{if(!ok)this.rejectAt(target)})
+   else if(battalionRelocationIntent(game,this.seat.side,gesture,target,moved)){this.message('Нет проходимого маршрута к этой клетке. Выберите другую позицию в тылу.');this.rejectAt(target)}
+   else if(moved&&gesture&&target&&gesture.source.kind!=='artillery'&&gesture.source.side===this.seat.side){const from=resolveCapturedSource(game,gesture.source);if(from&&(from.col!==target.col||from.row!==target.row)){this.message(rejectedMoveReason({...game,troopPercent:this.percent},gesture.source,target,false));this.rejectAt(target)}}
    return
   }
   if(!this.tool){const sec=this.state.sectors[this.selected];const hit=Object.values(sec.orders[this.seat.side]).find(o=>o&&(o.path??[o.from,o.to]).some(v=>Math.hypot(v.col-to.col,v.row-to.row)<1.5));if(hit)this.orderMenu(hit.kind);return}
@@ -448,10 +451,10 @@ export class BrigadeScene implements Scene {
   if(kind==='attack'&&shape==='line'&&(this.seat.side==='blue'?to.row>from.row:to.row<from.row))kind='retreat'
   const order:BrigadeOrder={kind,from,to:target,percent:this.percent,at:this.state.time,path:drag.path,shape,radius}
   if(kind==='reserve'){
-   if(!getMapCell(this.state.sectors[this.selected].game.match.mapId,target.col,target.row).layers.passable){this.message('Выберите доступную клетку для сбора');return}
+   if(!getMapCell(this.state.sectors[this.selected].game.match.mapId,target.col,target.row).layers.passable){this.message('Выберите доступную клетку для сбора');this.rejectAt(target);return}
    this.draft=order;this.countPicker(p,99,35,'Собрать',async amount=>{const ok=await this.command({type:'order',sector:this.selected,...order,amount});if(ok)this.draft=null;return ok});return
   }
-  void this.command({type:'order',sector:this.selected,...order})
+  void this.command({type:'order',sector:this.selected,...order}).then(ok=>{if(!ok)this.rejectAt(target)})
  }
  private hasRoute(group:FrontMark):boolean{return group.taskId!==undefined||group.convoyId!==undefined}
  private groupKey(group:FrontMark):string{return group.taskId!==undefined?`task:${group.taskId}`:group.convoyId!==undefined?`convoy:${group.convoyId}`:`${group.index}:${group.rear?'rear':group.id??''}`}
@@ -500,8 +503,14 @@ export class BrigadeScene implements Scene {
   this.commandOutbox?.acknowledge(row=>!!row.remoteId&&Number(row.remoteId)<=ack||receipts.some(r=>r.requestId===row.id&&r.id<=ack),row=>{const receipt=receipts.find(r=>r.requestId===row.id&&r.id<=ack);return receipt?{accepted:receipt.accepted,reason:receipt.reason}:{} })
  }
  private updateNetworkStatus():void{
-  const el=this.root?.querySelector('.br-network');if(!el)return
-  el.textContent=this.data.offline?'':this.syncConflict?'Восстанавливаем подтверждённое состояние боя…':Date.now()-this.lastConnection>8000?'Связь прервана. Восстанавливаем соединение…':!this.host&&(this.lastHostSnapshotAt===null||performance.now()-this.lastHostSnapshotAt>8000)?'Ведущий не обновляет бой. Ожидаем его возвращения…':''
+  const el=this.root?.querySelector<HTMLElement>('.br-network');if(!el)return
+  const text=this.data.offline?'':this.syncConflict?'Восстанавливаем подтверждённое состояние боя…':Date.now()-this.lastConnection>8000?'Связь прервана. Восстанавливаем соединение…':!this.host&&(this.lastHostSnapshotAt===null||performance.now()-this.lastHostSnapshotAt>8000)?'Ведущий не обновляет бой. Ожидаем его возвращения…':''
+  if(this.layout!=='battle'){el.textContent=text;return}
+  // In battle the link state is a wordless amber marker; the text goes to diagnostics only.
+  const state=!text?'':this.syncConflict?'recovering':Date.now()-this.lastConnection>8000?'lost':'host'
+  if(this.linkState!==state){this.linkState=state;if(text)reportBattleStatus('Комбриг',text,true)}
+  if(el.dataset&&(el.dataset.link??'')!==state){if(state)el.dataset.link=state;else delete el.dataset.link;el.setAttribute?.('aria-label',text)}
+  if(el.textContent)el.textContent=''
  }
  private closePopup():void{this.root?.querySelector('[data-menu]')?.setAttribute('aria-expanded','false');this.popup?.remove();this.popup=null}
  private makePopup(p:{x:number;y:number},className=''):HTMLElement{
@@ -607,12 +616,16 @@ export class BrigadeScene implements Scene {
   this.root.querySelectorAll<HTMLButtonElement>('[data-percent]').forEach(b=>{b.disabled=false;b.classList.toggle('active',Number(b.dataset.percent)===this.percent);b.classList.toggle('suggested',!commander&&suggested!==this.percent&&Number(b.dataset.percent)===suggested);b.setAttribute('aria-pressed',String(Number(b.dataset.percent)===this.percent))})
   const signal=this.root.querySelector<HTMLElement>('[data-signal]');if(signal)signal.dataset.level=s.sectors[this.selected].signals?.[side]??'normal'
   const ownNotices=s.notices.filter(n=>n.side===side&&(commander||n.sector===this.seat.sector)),latest=ownNotices.at(-1)
-  if(latest&&latest.id>this.lastSeenNotice){this.lastSeenNotice=latest.id;this.message(latest.text)}
-  const el=this.root.querySelector<HTMLElement>('.br-notice');if(el&&Date.now()>this.noticeUntil)el.hidden=true
+  if(latest&&latest.id>this.lastSeenNotice){this.lastSeenNotice=latest.id;this.message(latest.text,false)}
   this.updateNetworkStatus()
   if(s.winner&&!this.resultShown)this.showOutcome()
  }
- private message(text:string):void{if(!this.root)return;const wait=this.root.querySelector('.br-error');if(wait){wait.textContent=text;return}const el=this.root.querySelector<HTMLElement>('.br-notice');if(el){this.lastNoticeText=text;el.textContent=text;el.title=text;el.hidden=false;this.noticeUntil=Date.now()+4000}}
+ /** Pre-battle screens show errors in place. During battle nothing is written over the
+  * field (owner decision of 14 December 2026): the text goes to the diagnostics the player
+  * opens and to the command menu; refused gestures get a wordless cell cue instead. */
+ private message(text:string,error=true):void{if(!this.root)return;const wait=this.root.querySelector('.br-error');if(wait){wait.textContent=text;return}reportBattleStatus('Комбриг',text,error);if(error)this.lastNoticeText=text}
+ /** Brief outline pulse on a refused target cell of the open battalion map. */
+ private rejectAt(cell:GridCell|null):void{if(!cell||!this.canvas||this.view!=='sector')return;const r=this.canvas.getBoundingClientRect(),b=battleCellRect(cell,this.viewport());flashRejectedCell({left:r.left+b.x,top:r.top+b.y,width:b.width,height:b.height})}
  private draw():void{
   const canonical=this.state;this.drawingCanonical=canonical
   if(canonical&&!this.host&&!this.data.offline)this.state=this.presentation.view(canonical,this.seat.side,performance.now(),this.view==='sector'?this.selected:undefined)

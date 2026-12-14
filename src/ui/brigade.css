@@ -80,8 +80,12 @@
 .br-wheel::-webkit-scrollbar{display:none}.br-wheel div{height:40px;line-height:40px;font-family:'Oswald',sans-serif;font-size:25px;font-weight:600;color:#819188;scroll-snap-align:center}.br-wheel div.chosen{font-size:30px;color:#f1f8ee}
 .br-context .br-confirm{border:1px solid #9add83;background:#102619;color:#c3f1a9;min-height:36px;margin-top:8px;font-size:16px}
 .br-count-error{display:block;text-align:center;font-size:13px;color:#ffb496}.br-count-error:empty{display:none}
-.br-notice{position:absolute;bottom:14px;left:12px;right:12px;z-index:7;pointer-events:none;background:#071b20ed;border:1px solid #92c8d45c;color:#e5f2f0;padding:9px 12px;border-radius:6px;font-size:15px;line-height:1.35;box-shadow:0 4px 18px #0005}
-.br-notice[hidden]{display:none}.br-network{position:absolute;bottom:70px;left:12px;right:12px;z-index:8;background:#19231fee;color:#f2d88c;padding:8px;font-size:14px;text-align:center}.br-network:empty{display:none}
+.br-network{position:absolute;bottom:70px;left:12px;right:12px;z-index:8;background:#19231fee;color:#f2d88c;padding:8px;font-size:14px;text-align:center}.br-network:empty{display:none}
+/* Battle link state is a wordless marker (no text over the field, owner decision 14.12.2026). */
+.br-playing .br-network[data-link]{display:inline-block;flex:none;width:10px;height:10px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#e3aa74;box-shadow:0 0 7px #e3aa74;animation:br-link-pulse 1.3s ease-in-out infinite}
+.br-playing .br-network[data-link="lost"]{background:#e86858;box-shadow:0 0 7px #e86858}
+@keyframes br-link-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.br-playing .br-network[data-link]{animation:none}}
 .br-top{display:flex;align-items:center;gap:10px}.br-top strong{font-size:26px;flex:1}.br-wait{flex:1;min-height:0;overflow:auto}.br-wait p{font-size:17px}.br-code{font-size:36px;letter-spacing:.18em;text-align:center;padding:12px;color:#a4dce6}.br-seats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.br-seats button{font-size:15px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:42px}.br-result{position:absolute;inset:0;background:#031215ef;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;gap:14px}.br-result h2{font-size:36px;margin:0;color:#acd9df}.br-result p{font-size:19px;line-height:1.5}
 @media(min-width:800px){.brigade-root.br-playing{box-shadow:0 0 80px #0008}}
 @media(prefers-reduced-motion:reduce){.br-percent button.suggested{animation:none}}
@@ -183,7 +187,6 @@
 .br-menu-battery dl>div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:6px 9px;background:#081b22;border:1px solid #405e67;border-radius:5px}
 .br-menu-battery dt{font-size:13px;color:#a8bec4}.br-menu-battery dd{margin:0;font-size:21px;color:#e1f0f0;font-variant-numeric:tabular-nums}
 .br-context .br-confirm{min-height:44px;background:linear-gradient(#344a35,#1b3023);border-color:#98b485;color:#d6ebc8;box-shadow:inset 0 1px 0 #d3e9bb26;text-align:center}
-.br-notice{background:linear-gradient(110deg,#18353eee,#0b2028f2);border-color:#6e99a5;border-left:3px solid #96d6df;box-shadow:inset 0 1px 0 #cdebf51a,0 5px 20px #0007;color:#e0eef0}
 .br-aimbar{background:linear-gradient(#24352d,#10221d);border-color:#c6ad6c80;box-shadow:0 -3px 12px #0006}
 .br-aimbar button{background:linear-gradient(#3c4330,#283326);color:#f1e8c8;border-color:#a99d70}
 .br-aimbar span{font-size:14px;color:#eee0b7}
@@ -205,10 +208,9 @@
 .brigade-dialog{max-height:calc(100dvh - 36px);overflow-y:auto;box-sizing:border-box}
 /* Messages live in the existing header, never over artillery or the field. */
 .br-header-status{flex:1;min-width:0;overflow:hidden;pointer-events:none}
-.br-mapbar .br-notice,.br-mapbar .br-network{position:static;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2;text-align:left;pointer-events:none}
+.br-mapbar .br-network{position:static;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.2;text-align:left;pointer-events:none}
 .br-sector-view .br-header-status{align-self:center}
-.br-sector-view .br-mapbar .br-notice,.br-sector-view .br-mapbar .br-network{font-size:calc(22px * var(--br-scale))}
-.br-header-status:has(.br-network:not(:empty)) .br-notice{display:none}
+.br-sector-view .br-mapbar .br-network{font-size:calc(22px * var(--br-scale))}
 .br-playing:not(.br-sector-view) .br-header-status{position:absolute;left:8px;right:64px;top:0;height:44px;display:flex;align-items:center}
 .br-strength .br-enemy-strength,.br-strength .br-enemy-strength b{color:var(--br-enemy-color)}
 .br-incoming{flex:none;border-radius:50%;border:1px solid #fff;background:var(--br-enemy-dot);width:6px;height:6px}

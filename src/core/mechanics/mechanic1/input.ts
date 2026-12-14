@@ -9,6 +9,7 @@ import { experimental, fieldPath } from './terrain-experiment'
 import { resolveCapturedSource, type CapturedBattleSource } from '../../battleGesture'
 import {
   deployTroops,
+  getGroundContactIds,
   fireArtillery,
   isArtilleryMoveCell,
   moveArtillery,
@@ -107,8 +108,9 @@ export function onCapturedDragMove(state: GameState, source: CapturedBattleSourc
   if ([...state.blueBases, ...state.redBases].some(base => base.x === to.col && base.y === to.row)) state.dragPathBlocked = true
 }
 
-/** Player-facing diagnostics can describe only facts visible at the time of this gesture. */
-export function rejectedMoveNotice(state:GameState,source:CapturedBattleSource,to:GridCell,previewBlocked:boolean):string {
+/** Reason for a refused move, recorded only in the diagnostics the player opens
+ * (never shown over the battlefield). It describes facts visible at the gesture. */
+export function rejectedMoveReason(state:GameState,source:CapturedBattleSource,to:GridCell,previewBlocked:boolean):string {
   const bases=source.side==='blue'?state.blueBases:state.redBases
   const unit=source.kind==='base'?bases.find(b=>b.id===source.id):state.outposts.find(o=>o.id===source.id&&o.side===source.side)
   if(!unit)return 'Выбранное подразделение уже покинуло клетку.'
@@ -116,6 +118,7 @@ export function rejectedMoveNotice(state:GameState,source:CapturedBattleSource,t
   const destination=getMapCell(state.match.mapId,to.col,to.row)
   if(destination.knowledge.passability==='briefing'&&!destination.layers.passable)return 'Клетка назначения непроходима.'
   if(previewBlocked)return 'К выбранной клетке нет доступного маршрута.'
+  if(getGroundContactIds(state,unit).length>0&&(state.troopPercent>=100||unit.withdrawalLocked))return 'Подразделение связано боем: полный отход недоступен.'
   if(Math.floor(unit.troops*state.troopPercent/100)<1)return 'При выбранной доле в колонне нет ни одного бойца.'
   return 'Перемещение сейчас недоступно. Проверьте выбранное подразделение и маршрут.'
 }
