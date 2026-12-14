@@ -28,7 +28,9 @@ test('full 43 and 94 second battles with no command templates still explain cont
     const objective=report.episodes.find(e=>e.id.startsWith('staff-objective'))!
     assert.ok(objective)
     assert.match(objective.decision,/прошла из A7.*A2/)
-    assert.match(objective.consequence,/нейтрализована.*победой/)
+    // The terminal contact is explained by the balance at the gun; the end condition itself is not restated.
+    assert.match(objective.consequence,/^У орудия группа имела местный перевес: 25 против 0 бойцов прикрытия\./)
+    assert.doesNotMatch(objective.consequence,/нейтрализована|завершило бой|победой/)
     assert.ok(report.staffFacts.some(f=>f.category==='objective'&&f.favorable))
   }
 })

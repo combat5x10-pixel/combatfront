@@ -24,7 +24,7 @@ export function battleOverview(recording: ReplayRecording, record: BattleRecord)
   const frames = recording.frames.filter(f => f.seconds <= recording.durationSeconds)
   const first = frames[0], last = frames.at(-1)
   if (!first || !last || frames.length < 2) return {
-    conclusion: `В итоговой сводке зафиксированы ${Math.round(record.ownLosses)} ваших потерь и ${Math.round(record.enemyLosses)} потерь противника. ${scenarioOutcomeText(record) || (record.reason === 'exhausted' ? 'У обеих сторон исчерпаны наземные силы и пополнения; артиллерия сохранена, объявлена ничья.' : record.reason === 'captured' ? 'Условием завершения стал захват артиллерии.' : record.reason === 'destroyed' ? 'Условием завершения стало уничтожение сил одной из сторон.' : record.reason === 'abandoned' ? 'Бой был прекращён.' : 'Зафиксировано одновременное завершение боя обеими сторонами.')} Размен потерь сам по себе не объясняет результат; точные маршруты без записи перемещений не восстанавливаются.`,
+    conclusion: `В итоговой сводке зафиксированы ${Math.round(record.ownLosses)} ваших потерь и ${Math.round(record.enemyLosses)} потерь противника. ${scenarioOutcomeText(record) || (record.reason === 'exhausted' ? 'У обеих сторон исчерпаны наземные силы и пополнения; артиллерия сохранена, объявлена ничья.' : record.reason === 'captured' || record.reason === 'destroyed' ? '' : record.reason === 'abandoned' ? 'Бой был прекращён.' : 'Зафиксировано одновременное завершение боя обеими сторонами.')} Размен потерь сам по себе не объясняет результат; точные маршруты без записи перемещений не восстанавливаются.`.replace(/  +/g, ' '),
     course: [], balance: [{ label: 'Потери за весь бой', own: Math.round(record.ownLosses), enemy: Math.round(record.enemyLosses) }], recommendations: [],
   }
   const side = record.side, enemy: Side = side === 'blue' ? 'red' : 'blue'
@@ -108,15 +108,8 @@ export function battleOverview(recording: ReplayRecording, record: BattleRecord)
     const place = { col: [1, 5, 8][Math.floor(strongest / 5)], row: side === 'blue' ? depth : 19 - depth }
     course.push(`Наибольшее сосредоточение полевых сил в течение записи — ${battleLocation(place, side)}.`)
   }
-  const ownGun = last.artillery.find(a => a.side === side)
-  const enemyGun = last.artillery.find(a => a.side === enemy)
-  const lostGun = ownGun && ownGun.hp <= 0 && first.artillery.some(a => a.side === side && a.hp > 0)
-  const enemyLostGun = enemyGun && enemyGun.hp <= 0 && first.artillery.some(a => a.side === enemy && a.hp > 0)
-  if (lostGun || enemyLostGun) {
-    const loser = lostGun ? side : enemy
-    const when = frames.find(f => f.artillery.some(a => a.side === loser && a.hp <= 0))!
-    course.push(`В ${stamp(when.seconds)} ${lostGun ? 'ваша артиллерия' : 'артиллерия противника'} была выведена из строя. Это завершило возможность её огневой поддержки${record.reason === 'captured' ? ' и стало условием завершения боя' : ''}.`)
-  }
+  // The loss of a gun ends every decided battle; restating it is not analysis.
+  // How the finale was reached is described by the phase review.
   if (!complete) course.push(`Обзор охватывает только ${stamp(first.seconds)}–${stamp(last.seconds)}. Потери за весь бой взяты из итоговой сводки; пропущенные манёвры не восстанавливались.`)
   else if (frames.some((frame, i) => i > 0 && frame.seconds - frames[i - 1].seconds > 2)) {
     course.push('В записи есть промежутки без кадров. Изменения потерь между ними известны; расположение и манёвры внутри этих промежутков не оценивались.')

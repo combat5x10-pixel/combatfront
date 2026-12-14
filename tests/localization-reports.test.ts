@@ -25,7 +25,8 @@ test('screenshot verdict and artillery paragraph render complete natural Ukraini
  const report=inquiry([factor('mass','concentration',{committed:41,defenders:12}),factor('fire','artillery-preparation',{artilleryLosses:12}),factor('flank','flanking-manoeuvre',{forwardAfter:41})])
  report.episodes[2].cell.col=0
  const before=JSON.stringify({report,record}),verdict=buildBattleVerdict(report,record)
- const expected='Ви перемогли, тому що ви зібрали ударне угруповання із 41 бійців, створили місцеву перевагу (41 проти 12 поблизу) та подолали оборону на правому фланзі. Ви послабили артилерійським вогнем захисників на шляху наступу, завдавши їм 12 втрат, після чого наземна група пройшла за їхній рубіж. Ви скористалися слабким прикриттям на лівому фланзі і вивели сили вглиб, поки основні сили противника перебували на інших напрямках. Наступ завершився виходом до артилерії противника та її захопленням.'
+ const expected='Ви перемогли, тому що ви зібрали ударне угруповання із 41 бійців, створили місцеву перевагу (41 проти 12 поблизу) та подолали оборону на правому фланзі. Ви послабили артилерійським вогнем захисників на шляху наступу, завдавши їм 12 втрат, після чого наземна група пройшла за їхній рубіж. Ви скористалися слабким прикриттям на лівому фланзі і вивели сили вглиб, поки основні сили противника перебували на інших напрямках.'
+ // The end-condition sentence ("the offensive ended with the gun captured") is no longer generated.
  assert.equal(complete(verdict.text,'uk'),expected)
  const en=complete(verdict.text,'en')
  assert.match(en,/weakened the defenders along the advance route with artillery fire, inflicting 12 casualties/)

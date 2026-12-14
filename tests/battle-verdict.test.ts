@@ -17,7 +17,9 @@ test('victory and defeat explain the same causal action from the correct perspec
   assert.match(win.text,/^Вы победили потому что вы собрали ударный кулак из 120/)
   assert.match(win.text,/120 против 40/)
   assert.match(loss.text,/^Вы потерпели поражение потому что противник собрал/)
-  assert.match(loss.text,/вашей артиллерии/)
+  // The gun capture is the mandatory end condition, not part of the explanation.
+  assert.doesNotMatch(loss.text,/артиллери|захват/)
+  assert.match(loss.text,/120 против 40/)
   assert.deepEqual(win.episodeIds,['mass'])
   assert.doesNotMatch(win.text,/J9|0:16|непрерывн|самостоятельно/)
 })
