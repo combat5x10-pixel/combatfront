@@ -6,6 +6,8 @@ import {admitOrder,beginTempoDecision,restoreTempoMemory} from '../src/core/mech
 import {createMatchConfig} from '../src/core/match'
 import {initGameState} from '../src/core/mechanics/mechanic1/init'
 import {updateGameState,isGroundPositionInContact} from '../src/core/mechanics/mechanic1/update'
+import {normalizeReplayRecording} from '../src/game/runtimeValidation'
+import {captureReplayFrame} from '../src/game/replayFrame'
 import {currentContacts} from '../src/core/mechanics/mechanic1/terrain-experiment'
 import type {GameState,Outpost} from '../src/core/mechanics/mechanic1/game-types'
 import type {PlayerAction,Side} from '../src/core/types'
@@ -179,7 +181,12 @@ test('intent is recorded for reviews: doctrine and phase transitions in a versio
   assert.equal(intent.revision,1);assert.equal(intent.side,'red');assert.equal(intent.doctrine,chooseDoctrine(101,'red'))
   assert.equal(intent.phases[0].phase,'start');assert.ok(intent.phases[0].t<=1)
   assert.ok(intent.phases.some(p=>p.phase==='engagement'&&p.focus),'the engagement names its main-effort cell')
-  assert.ok(validAiIntent(JSON.parse(JSON.stringify(intent))),'the intent survives JSON (ReplayRecording.aiIntent, per-side map)')
+  assert.ok(validAiIntent(JSON.parse(JSON.stringify(intent))),'the intent survives JSON')
+  // ReplayRecording.aiIntent is a per-side map; loading keeps valid entries and drops the rest.
+  const base={revision:2,authoritative:true,mapId:g.match.mapId,tickMs:50,durationSeconds:Math.ceil(g.time)+1,blueNickname:'B',redNickname:'R',frames:[captureReplayFrame(g,false)]}
+  const loaded=normalizeReplayRecording(JSON.parse(JSON.stringify({...base,aiIntent:{red:intent,blue:{...intent,doctrine:'blitz'}}})))!
+  assert.deepEqual(loaded.aiIntent,{red:JSON.parse(JSON.stringify(intent))})
+  assert.equal(normalizeReplayRecording(JSON.parse(JSON.stringify(base)))!.aiIntent,undefined)
   for(const broken of [{...intent,revision:2},{...intent,doctrine:'blitz'},{...intent,phases:[]},{...intent,phases:[{t:1,phase:'attack'}]},{...intent,reserve:[{t:1,trigger:'whim',cell:{col:1,row:1}}]}])
     assert.equal(validAiIntent(broken),false,JSON.stringify(broken).slice(0,80))
   assert.equal(bots.red.doctrine!.intent.side==='red'&&createBotCtx('exam',{defenseRules:2,finaleRules:1,tempoRules:1}).doctrine,undefined,'controllers without the marker record no intent')

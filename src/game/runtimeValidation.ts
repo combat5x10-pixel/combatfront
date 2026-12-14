@@ -14,11 +14,13 @@ import type {
   ReplayFrame,
   ReplayProjectile,
   ReplayRecording,
+  FieldEvidenceSample,
   TrainingDifficulty,
 } from '../types'
 import type { ActionType, MatchEndReason, Side } from '../core/types'
 import { compareReplayEvents, replayFrameStateHash } from './replayChunks'
 import {isPosture, type Contact} from '../core/mechanics/mechanic1/terrain-experiment'
+import {validAiIntent} from '../core/mechanics/mechanic1/doctrine'
 
 /**
  * Hard limits for data that crosses a persistence or network boundary.
@@ -591,6 +593,18 @@ export function normalizeReplayRecording(value: unknown): ReplayRecording | null
   if (frames.some(f => f.terrainRules !== undefined && recording.terrainRules !== undefined && f.terrainRules !== recording.terrainRules)) return null
   if (isFieldRulesMode(source.fieldRules)) recording.fieldRules = source.fieldRules
   else if (source.fieldRules !== undefined) return null
+  // Sparse doctrinal field evidence: [col,row,side,stage] quadruples and stealth ids; bad samples are dropped.
+  const evidence = recordValue(source.fieldEvidence), workLimits = [map.cols - 1, map.rows - 1, 1, 3]
+  const samples = evidence?.revision === 1 && Array.isArray(evidence.samples) ? evidence.samples.slice(0, RUNTIME_VALIDATION_LIMITS.replayFrames).flatMap(raw => {
+    const item = recordValue(raw), t = boundedNumber(item?.t, 0, durationSeconds + 1), works = item?.works, stealth = Array.isArray(item?.stealth) ? item.stealth.slice(0, 400).map(cleanIdentifier).filter((id): id is string => !!id) : []
+    if (!item || t === null) return []
+    const valid = Array.isArray(works) && works.length > 0 && works.length % 4 === 0 && works.length <= map.cols * map.rows * 8 && works.every((v, i) => Number.isInteger(v) && v >= +(i % 4 === 3) && v <= workLimits[i % 4])
+    return [{ t, ...(valid ? { works: works as number[] } : {}), ...(stealth.length ? { stealth } : {}) } as FieldEvidenceSample]
+  }).filter((x, i, all) => !i || x.t >= all[i - 1].t) : []
+  if (samples.length) recording.fieldEvidence = { revision: 1, samples }
+  // doctrineRules:1 plan per AI side; an invalid entry is dropped, not the replay.
+  const intents = recordValue(source.aiIntent), aiIntent = intents ? Object.fromEntries((['blue', 'red'] as const).flatMap(side => validAiIntent(intents[side]) && intents[side].side === side ? [[side, intents[side]]] : [])) : {}
+  if (Object.keys(aiIntent).length) recording.aiIntent = aiIntent
   if (mapRevision != null) recording.mapRevision = mapRevision
 
   const seed = boundedInteger(source.seed, 0, 0xffff_ffff)

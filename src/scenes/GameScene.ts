@@ -2230,6 +2230,7 @@ export class GameScene implements Scene {
       ...(this.config.terrainRules ? {terrainRules: this.config.terrainRules} : {}),
       ...(this.config.fieldRules ? {fieldRules: this.config.fieldRules} : {}),
       ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.doctrine?{aiIntent:{[this.botCtx.doctrine.intent.side]:structuredClone(this.botCtx.doctrine.intent)}}:{}),
+      ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

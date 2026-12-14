@@ -14,6 +14,7 @@ import { detectServiceReviewSubjects } from './serviceReviewSubjects'
 import { analyzeBattalionOperations, type OperationAnalysis } from './operationAnalysis'
 import { terrainFacts, type TerrainFact } from './terrainEvidence'
 import { analyzeBattlePhases, type BattlePhases } from './battlePhases'
+import { reviewDoctrine, type DoctrineReview } from './doctrine/detectors'
 
 export interface TacticalEpisode {
   id: string
@@ -34,6 +35,8 @@ export interface TacticalDebrief {
   terrainEvidence?: TerrainFact[]
   /** Four-phase review (start, opening, turning points, finale). Absent on reports saved before 14 December 2026. */
   phases?: BattlePhases
+  /** Doctrinal review against the doctrine library (revision 1). Absent on reports saved before it existed; never added to saved reports. */
+  doctrine?: DoctrineReview
   operationAnalysis?: OperationAnalysis
   summary: string
   conclusion: string
@@ -325,6 +328,7 @@ export function summarizeTacticalReplay(recording: ReplayRecording, record: Batt
   for (const e of pool.sort((a, b) => b.weight - a.weight)) { if (combined.length >= 6) break; include(e) }
   const conclusion = verdict.text
   const phases = analyzeBattlePhases(recording, record)
+  const doctrine = phases ? reviewDoctrine(recording, record, phases) : null
   investigation.headline = conclusion
   investigation.outcomeFactorIds = verdict.factorIds
   if (verdict.factorIds[0]) investigation.mainHypothesisId = verdict.factorIds[0]
@@ -332,6 +336,7 @@ export function summarizeTacticalReplay(recording: ReplayRecording, record: Batt
     operationAnalysis: analyzeBattalionOperations(recording, investigation.lineages),
     terrainEvidence: terrainFacts(events),
     ...(phases ? { phases } : {}),
+    ...(doctrine ? { doctrine } : {}),
     summary: `${record.outcome === 'victory' ? 'Победа' : record.outcome === 'defeat' ? 'Поражение' : record.outcome === 'draw' ? 'Ничья' : 'Бой прекращён'}. Потери: ваши ${Math.round(record.ownLosses)}, противника ${Math.round(record.enemyLosses)}.`,
     conclusion,
     overview,
