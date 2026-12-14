@@ -8,6 +8,7 @@ import { getMapDefinition } from '../../maps/catalog'
 import type { MapDefinition } from '../../maps/types'
 import type { GameState } from './game-types'
 import { experimental, isPosture } from './terrain-experiment'
+import { FIELD_WORKS_CONFIG, fieldWorksEnabled } from './fortification'
 
 export const SNAPSHOT_LIMITS = {
   tick: 10_000_000,
@@ -32,7 +33,7 @@ const GAME_STATE_KEYS = new Set([
   'blueArt', 'redArt', 'outposts', 'columns', 'projectiles', 'blueArtReload',
   'redArtReload', 'troopPercent', 'stats', 'winner', 'endReason', 'nextEntitySeq',
   'damageNumbers', 'combatFlashes', 'dragFrom', 'dragTo', 'dragPath',
-  'dragPathBlocked', 'selectedBaseId', 'lastTap', 'fieldIntel', 'baseSupply', 'battleBudget',
+  'dragPathBlocked', 'selectedBaseId', 'lastTap', 'fieldIntel', 'baseSupply', 'battleBudget', 'fieldWorks',
 ])
 const BASE_KEYS = new Set(['id', 'side', 'x', 'y', 'troops', 'lastRegen', 'withdrawalLocked'])
 const ARTILLERY_KEYS = new Set([
@@ -350,6 +351,20 @@ export function isValidFieldIntel(value:unknown,map:MapDefinition):boolean{
     &&isOptionalArray(value.signatures,4096,t=>isRecord(t)&&hasOnlyKeys(t,SIGNATURE_KEYS)&&isIdentifier(t.key)&&seconds(t.until)&&(t.reason===undefined||t.reason==='attacked'))
 }
 
+const FIELD_WORKS_KEYS=new Set(['revision','cells','orders'])
+const FORTIFIED_CELL_KEYS=new Set(['col','row','side','value'])
+const DELAYED_ORDER_KEYS=new Set(['due','side','fromX','fromY','toX','toY','percentage','columnId','exactTroops','forbidden','posture'])
+/** Realtime Database may drop empty arrays; absence of cells/orders means empty. */
+export function isValidFieldWorks(value:unknown,map:MapDefinition):boolean{
+  const col=(v:unknown)=>isBoundedInteger(v,0,map.cols-1),row=(v:unknown)=>isBoundedInteger(v,0,map.rows-1)
+  return isRecord(value)&&hasOnlyKeys(value,FIELD_WORKS_KEYS)&&value.revision===1
+    &&isOptionalArray(value.cells,map.cols*map.rows,c=>isRecord(c)&&hasOnlyKeys(c,FORTIFIED_CELL_KEYS)&&col(c.col)&&row(c.row)&&isSide(c.side)&&isBoundedNumber(c.value,0,FIELD_WORKS_CONFIG.max)&&(c.value as number)>0)
+    &&isOptionalArray(value.orders,1024,o=>isRecord(o)&&hasOnlyKeys(o,DELAYED_ORDER_KEYS)&&isBoundedNumber(o.due,0,SNAPSHOT_LIMITS.seconds+60)&&isSide(o.side)
+      &&col(o.fromX)&&row(o.fromY)&&col(o.toX)&&row(o.toY)&&isBoundedNumber(o.percentage,0,100)&&isIdentifier(o.columnId)
+      &&(o.exactTroops===undefined||isBoundedInteger(o.exactTroops,1,SNAPSHOT_LIMITS.magnitude))
+      &&(o.forbidden===undefined||isStringArray(o.forbidden,map.cols*map.rows))&&(o.posture===undefined||isPosture(o.posture)))
+}
+
 /** Validate an untrusted wire snapshot without cloning or mutating it. */
 export function isValidGameSnapshot(value: unknown, campaign = false): boolean {
   if (!isRecord(value) || !hasOnlyKeys(value, GAME_STATE_KEYS)) return false
@@ -362,6 +377,7 @@ export function isValidGameSnapshot(value: unknown, campaign = false): boolean {
   if(value.match.battleLimits===1 || value.match.scenario ? !validBattleBudget(value.battleBudget,value.match.scenario) : value.battleBudget!==undefined)return false
   if(value.baseSupply!==undefined&&(value.match.logisticsRules!==1||!validBaseSupplyMemory(value.baseSupply,value.blueBases,value.redBases,value.time)))return false
   if((value.match.terrainRules===1||value.match.terrainRules===2) ? !isValidFieldIntel(value.fieldIntel,map) : value.fieldIntel!==undefined)return false
+  if(fieldWorksEnabled(value.match) ? !isValidFieldWorks(value.fieldWorks,map) : value.fieldWorks!==undefined)return false
   if (
     (value.phase !== 'playing' && value.phase !== 'ended')
     || !isBoundedNumber(value.time, 0, SNAPSHOT_LIMITS.seconds)
@@ -439,6 +455,7 @@ export function hydrateGameSnapshot(target: GameState, value: unknown, side: Sid
     const intel=snapshot.fieldIntel
     intel.contacts??=[];intel.pending??=[];intel.tracks??=[];intel.signatures??=[];intel.selectedId??=null
   }
+  if(snapshot.fieldWorks){snapshot.fieldWorks.cells??=[];snapshot.fieldWorks.orders??=[]}
   if(snapshot.baseSupply){
     snapshot.baseSupply.sides??={}
     for(const side of ['blue','red'] as const)if(snapshot.baseSupply.sides[side])snapshot.baseSupply.sides[side]!.credit??={}
@@ -523,6 +540,7 @@ export function hydrateGameSnapshot(target: GameState, value: unknown, side: Sid
   if(snapshot.baseSupply===undefined)delete target.baseSupply
   if(snapshot.battleBudget===undefined)delete target.battleBudget
   if(snapshot.fieldIntel===undefined)delete target.fieldIntel
+  if(snapshot.fieldWorks===undefined)delete target.fieldWorks
   target.mySide = side
   target.troopPercent = local.troopPercent
   target.damageNumbers = local.damageNumbers

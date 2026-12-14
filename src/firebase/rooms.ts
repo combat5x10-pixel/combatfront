@@ -25,7 +25,10 @@ import { db } from './config'
 import { currentUserId } from './auth'
 import type { Side, MechanicId, M2Mode, MapId, MatchConfig, MatchWinner, MatchEndReason } from '@core/types'
 import { createFirebaseMatchConfig } from './terrainConfig'
-import { firebaseTerrainReady, firebaseTerrainV2Ready } from './terrainCapability'
+import { withFieldRules } from '../core/match'
+import type { FieldRulesChoice, FieldRulesMode } from '../core/types'
+import { isFieldRulesMode } from '../core/types'
+import { firebaseTerrainReady, firebaseTerrainV2Ready, firebaseFieldRulesReady } from './terrainCapability'
 import { getMapDefinition, isMapId } from '@core/maps/catalog'
 import type { Room, RoomStatus, WaitingRoom, PlayerPresence, RoomResult, RoomBattleSummary } from '../types'
 import {
@@ -81,7 +84,9 @@ export async function createRoom(
   nickname: string,
   mapId: MapId,
   scenario?: BattleScenario,
+  fieldRules: FieldRulesChoice = 'classic',
 ): Promise<{ code: string; side: Side; config: MatchConfig; ownerUid: string }> {
+  if ((isWorkshopMapId(mapId) || scenario) && fieldRules !== 'classic') throw new Error('Для своей карты и сценария доступны только классические правила.')
   if (isWorkshopMapId(mapId) || scenario) return createHostedRoom(nickname,mapId,scenario)
   if (!isMapId(mapId) || getMapDefinition(mapId).retired || getMapDefinition(mapId).availability !== 'all') {
     throw new Error('Эта карта доступна только в учебном режиме')
@@ -103,7 +108,11 @@ export async function createRoom(
 
   const side: Side = crypto.getRandomValues(new Uint8Array(1))[0] % 2 === 0 ? 'blue' : 'red'
   const [terrainV1,terrainV2] = await Promise.all([firebaseTerrainReady(),firebaseTerrainV2Ready()])
-  const config = createFirebaseMatchConfig(mapId, side, terrainV1, undefined, terrainV2)
+  // Field rule modes need the separately released room schema (fieldRulesV1).
+  if (fieldRules !== 'classic' && !(terrainV1 && await firebaseFieldRulesReady())) {
+    throw new Error('Этот режим правил пока доступен только в учебном бою и бою с ИИ.')
+  }
+  const config = withFieldRules(createFirebaseMatchConfig(mapId, side, terrainV1, undefined, terrainV2), fieldRules)
   let code = ''
   for (let attempt = 0; attempt < 8; attempt++) {
     const candidate = generateRoomCode()
@@ -181,6 +190,14 @@ export function onWaitingRooms(callback: (rooms: WaitingRoom[]) => void): Unsubs
     emit()
   })
   return ()=>{stopHosted();stopStandard()}
+}
+
+/** The joining player sees the room's rule mode before entering. */
+export async function getRoomFieldRules(code: string): Promise<FieldRulesMode | undefined> {
+  if (isWorkshopRoomCode(code)) return undefined
+  const snapshot = await get(ref(db, `rooms/${code}/config/fieldRules`))
+  const value: unknown = snapshot.val()
+  return isFieldRulesMode(value) ? value : undefined
 }
 
 export async function getRoomStatus(code: string): Promise<RoomStatus | null> {

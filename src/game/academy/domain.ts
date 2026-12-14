@@ -11,6 +11,10 @@ import type {InstitutionProgram} from './programs'
 import type {CommanderCareerEvent,PlayerTrainingEvidence,CommanderCareerTotals} from './career'
 
 export const ACADEMY_RULES = `rules:${RULES_REVISION}:terrain:2:logistics:1:artillery:1:academy:12:policy:12`
+/** Academy training and ratings are kept separately per rule mode (ТЗ 14.12.2026,
+ * раздел 1). Classic keeps the existing key, so stored ratings stay classic. */
+export const academyRatingRules = (fieldRules?: import('../../core/types').FieldRulesChoice, rulesVersion: string = ACADEMY_RULES): string =>
+  !fieldRules || fieldRules === 'classic' ? rulesVersion : `${rulesVersion}:field:${fieldRules}`
 export const ACADEMY_DIFFICULTY = 'exam' as const
 export const ACADEMY_TRAINING_DIFFICULTY = ACADEMY_DIFFICULTY
 export type CommanderId = `friendly:${number}` | `enemy:${number}`

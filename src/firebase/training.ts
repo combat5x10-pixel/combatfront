@@ -121,6 +121,8 @@ export async function recordTraining(
   delete remoteRecord.academyCommanderId
   delete remoteRecord.behaviorProvenance
   delete remoteRecord.academySkillChecks
+  // The rule mode stays in the local archive, the Sites replay archive and D1 reports.
+  delete remoteRecord.fieldRules
   const result = await runTransaction(
     ref(db, `trainingJournal/${uid}/${normalized.id}`),
     (current: BattleRecord | null) => {

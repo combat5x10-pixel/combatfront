@@ -86,6 +86,8 @@ export interface BattleRecord {
   mode?: BattleMode
   difficulty?: TrainingDifficulty
   replayRevision?: number
+  /** Pre-battle rule mode; absent = «Классика» (all historical battles). */
+  fieldRules?: import('./core/types').FieldRulesMode
 }
 
 export interface ReplayForce {
@@ -192,6 +194,8 @@ export interface ReplayRecording {
   behaviorProvenance?: BehaviorProvenance
   /** Missing on historical files; never infer current rules for an old battle. */
   terrainRules?: 1 | 2
+  /** Pre-battle rule mode; absent = «Классика». */
+  fieldRules?: import('./core/types').FieldRulesMode
   artillery?: Record<Side, ArtilleryBattleMetrics>
   revision: 1 | 2
   authoritative: boolean
