@@ -52,7 +52,11 @@ for(const ai of ['red','blue'] as const){
   assert.equal(old.g.winner,old.player,'the historical controller loses the race it could have won')
   assert.equal(old.g.endReason,'captured')
 
-  const current=finale(ai),bot=createDefenseBotCtx('exam')
+  // Finale rules alone (the controller of 14.12.2026 before tempoRules). With
+  // tempoRules:1 the 0.25 s reaction delay lets the gun rescue preempt the
+  // press on the blue seat of this exact scenario; see tempo-rules.test.ts and
+  // AGENTS.md (doctrine layer, section 7, owns that choice).
+  const current=finale(ai),bot=createDefenseBotCtx('exam',{defenseRules:2,finaleRules:FINALE_RULES})
   assert.equal(bot.finaleRules,FINALE_RULES)
   const after=play(current.g,bot,ai,60)
   // Orders given once the race is seen (before it only ordinary screens apply).

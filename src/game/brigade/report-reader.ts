@@ -33,7 +33,8 @@ export async function readOrCreateStaffReport(id:string,store:StaffReportStore):
   }
   if(!replay?.frames.length)return saved
   const refreshed=buildEnemyBattleReport(battalion.battle,replay)
-  const enriched={...saved,...refreshed,id:saved.id,title:saved.title,finishedAt:saved.finishedAt,notes:saved.notes,battle:battalion.battle}
+  // A saved report keeps the order journal it was saved with (or none).
+  const enriched={...saved,...refreshed,id:saved.id,title:saved.title,finishedAt:saved.finishedAt,notes:saved.notes,battle:battalion.battle,orderJournal:battalion.orderJournal}
   return saveReportWithWarning(enriched,store.save)
  }
  const needsAnalysis=!!saved&&saved.count>1&&((saved.analysisRevision??0)<3||!saved.brigadeInvestigation||saved.reviewSubjectsRevision!==2||saved.operationAnalysis?.revision!==1)

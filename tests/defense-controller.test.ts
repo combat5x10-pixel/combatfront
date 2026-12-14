@@ -14,6 +14,18 @@ import {enemyDefaults} from '../src/core/enemy-ai'
 import {startVerification,advanceVerification} from '../src/game/academy/training'
 import type {Side} from '../src/core/types'
 import type {Outpost} from '../src/core/mechanics/mechanic1/game-types'
+import type {BotCtx} from '../src/core/mechanics/mechanic1/bot'
+import type {GameState} from '../src/core/mechanics/mechanic1/game-types'
+import {TEMPO_REACTION_SECONDS} from '../src/core/mechanics/mechanic1/tempo'
+
+/** New training controllers (tempoRules:1) answer a newly seen contact only
+ * after the reaction delay; the decision itself is what these tests check. */
+function react(g:GameState,bot:BotCtx,side:Side){
+ const first=updateBot(g,bot,{side})
+ if(first.length||!bot.tempo||bot.tempo.eventAt!==g.time)return first
+ g.time+=TEMPO_REACTION_SECONDS
+ return updateBot(g,bot,{side})
+}
 
 function situation(side:Side,modern:boolean,axis=5){
  const s=createBrigade({count:9,seed:3301,difficulty:'basic',officers:'ai',briefings:{[side]:emptyBriefing()}})
@@ -35,7 +47,7 @@ for(const side of ['blue','red'] as const){
    assert.ok(currentContacts(g,side).some(c=>c.key==='raid'))
    const original=structuredClone(sec.orders[side])
    const step=()=>mode==='brigade'?tickBattalion(s,4,side):updateBot(g,bot,{side})
-   const action=step()[0]
+   const action=(mode==='brigade'?step():react(g,bot,side))[0]
    if(modern){
     const c=g.columns.at(-1)!
     const distance=()=>Math.hypot(c.x-c.tx,c.y-c.ty),before=distance()
@@ -90,14 +102,14 @@ for(const side of ['blue','red'] as const){
   const {g,bot,y}=situation(side,true,3)
   assert.equal(bot.finaleRules,1)
   g.fieldIntel!.contacts=currentContacts(g,side)
-  const first=updateBot(g,bot,{side})[0]
+  const first=react(g,bot,side)[0]
   assert.equal(first?.type,'deploy','the visible raid near the gun is raced')
   assert.ok(bot.finale)
   g.outposts=g.outposts.filter(p=>p.id!=='watch')
   g.outposts.find(p=>p.id==='raid')!.x=9;g.outposts.find(p=>p.id==='raid')!.y=y(9)
   g.time+=11
   assert.ok(!currentContacts(g,side).some(c=>c.key==='raid'))
-  const next=updateBot(g,bot,{side})
+  const next=react(g,bot,side)
   assert.ok(!next.some(o=>o.type==='deploy'&&Math.abs(o.payload.toX-3)<=1&&Math.abs(o.payload.toY-y(6))<=1),'no march to the remembered raid square')
   assert.ok(!next.some(o=>o.type==='deploy'&&Math.abs(o.payload.toX-9)<=1&&Math.abs(o.payload.toY-y(9))<=1),'no reacquisition of concealed movement')
   assert.equal(createDefenseBotCtx('basic',JSON.parse(JSON.stringify(bot))).finaleRules,1)
