@@ -71,7 +71,9 @@ for(const side of ['blue','red'] as const){
   }
  })
  test(`${side} last-known reports do not silently reacquire concealed movement`,()=>{
-  const {g,bot,y}=situation(side,true,3)
+  const {g,y}=situation(side,true,3)
+  // The perimeter memory of defence revision 2 as saved before finaleRules.
+  const bot=createDefenseBotCtx('basic',{defenseRules:2})
   g.fieldIntel!.contacts=currentContacts(g,side)
   updateBot(g,bot,{side});const report=structuredClone(bot.rearThreat)
   assert.ok(report)
@@ -83,6 +85,22 @@ for(const side of ['blue','red'] as const){
   assert.ok(!bot.rearThreat||bot.rearThreat.until<g.time)
   assert.deepEqual(createDefenseBotCtx('basic',JSON.parse(JSON.stringify(bot))).defenseRules,2)
   assert.equal(createDefenseBotCtx('basic',createBotCtx('basic')).defenseRules,undefined)
+ })
+ test(`${side} finale race does not chase a raid report after the raid is concealed`,()=>{
+  const {g,bot,y}=situation(side,true,3)
+  assert.equal(bot.finaleRules,1)
+  g.fieldIntel!.contacts=currentContacts(g,side)
+  const first=updateBot(g,bot,{side})[0]
+  assert.equal(first?.type,'deploy','the visible raid near the gun is raced')
+  assert.ok(bot.finale)
+  g.outposts=g.outposts.filter(p=>p.id!=='watch')
+  g.outposts.find(p=>p.id==='raid')!.x=9;g.outposts.find(p=>p.id==='raid')!.y=y(9)
+  g.time+=11
+  assert.ok(!currentContacts(g,side).some(c=>c.key==='raid'))
+  const next=updateBot(g,bot,{side})
+  assert.ok(!next.some(o=>o.type==='deploy'&&Math.abs(o.payload.toX-3)<=1&&Math.abs(o.payload.toY-y(6))<=1),'no march to the remembered raid square')
+  assert.ok(!next.some(o=>o.type==='deploy'&&Math.abs(o.payload.toX-9)<=1&&Math.abs(o.payload.toY-y(9))<=1),'no reacquisition of concealed movement')
+  assert.equal(createDefenseBotCtx('basic',JSON.parse(JSON.stringify(bot))).finaleRules,1)
  })
 }
 test('candidate controller revision is bound to the frozen verification fingerprint',()=>{
