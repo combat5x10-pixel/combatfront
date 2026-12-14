@@ -405,7 +405,10 @@ export async function recordBattle(
       return base
     }
 
-    records[normalized.id] = normalized
+    // Firebase profile records have a closed schema; the rule mode is kept in
+    // the room config, the local archive and the D1 report.
+    const { fieldRules: _fieldRules, ...profileRecord } = normalized
+    records[normalized.id] = profileRecord
     return {
       ...base,
       lastSeenAt: Date.now(),

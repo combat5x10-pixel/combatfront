@@ -6,6 +6,7 @@ import type { GameState, Base, Outpost, Column, Artillery } from './game-types'
 import {troopsToTier} from './unit-tier'
 import {getMapDefinition} from '../../maps/catalog'
 import type {MapDefinition} from '../../maps/types'
+import {FIELD_WORKS_CONFIG,cellConcealment,commandLinked,fieldWorksActive,inJammedZone,jammers,linksActive} from './fortification'
 
 /** Opt-in, versioned rules: old recordings, online and other maps keep their rules. */
 export type Posture = 'normal' | 'stealth' | 'observe'
@@ -149,6 +150,7 @@ export function fieldCanObserveCell(s:GameState,side:Side,x:number,y:number):boo
   const value=calculateFieldObservation(s,side,x,y);context.visible[side].set(key,value);return value
 }
 function calculateFieldObservation(s:GameState,side:Side,x:number,y:number):boolean{
+  if(fieldWorksActive(s))return calculateFieldWorksObservation(s,side,x,y)
   for(const group of [side==='blue'?s.blueBases:s.redBases,s.outposts,s.columns])for(const o of group){
     if(o.side===side&&observerSeesCell(s,o,x,y))return true
   }
@@ -158,6 +160,28 @@ function calculateFieldObservation(s:GameState,side:Side,x:number,y:number):bool
     &&enemy.x===Math.round(x)&&enemy.y===Math.round(y)&&!concealedSmallGroup(s,enemy)
     &&(s.outposts.some(own=>own.ready&&own.side===side&&own.troops>0&&distance(enemy,own)<=enemy.range&&hasLineOfSight(s.match.mapId,cell(enemy),cell(own),s.match.terrainRules))
       ||s.columns.some(own=>!own.arrived&&own.side===side&&own.troops>0&&distance(enemy,own)<=enemy.range&&hasLineOfSight(s.match.mapId,cell(enemy),cell(own),s.match.terrainRules))))
+}
+/** Field rules: dug-in enemy posts are seen only from closer, observers inside
+ * an enemy EW zone lose range, and with links the commander's map receives
+ * only what linked observers report. The unit itself still sees and fights. */
+function calculateFieldWorksObservation(s:GameState,side:Side,x:number,y:number):boolean{
+  const col=Math.round(x),row=Math.round(y),links=linksActive(s)
+  const conceal=cellConcealment(s,side,col,row),zones=jammers(s,side==='blue'?'red':'blue')
+  const sees=(o:FieldForce):boolean=>{
+    if(o.side!==side||(links&&!commandLinked(o))||!observerSeesCell(s,o,x,y))return false
+    const penalty=conceal+(zones.length&&inJammedZone(zones,o.x,o.y)?FIELD_WORKS_CONFIG.jamObservationPenalty:0)
+    if(penalty<=0)return true
+    if(fieldGroup(o)&&Math.max(Math.abs(Math.round(o.x)-col),Math.abs(Math.round(o.y)-row))<=1)return true
+    const baseRange='lastRegen'in o?3:'range'in o?o.range+1:2
+    return Math.hypot(o.x-col,o.y-row)<=baseRange-penalty+getObservationRangeBonus(s.match.mapId,o.x,o.y,col,row)
+  }
+  for(const group of [side==='blue'?s.blueBases:s.redBases,s.outposts,s.columns])for(const o of group)if(sees(o))return true
+  if(sees(side==='blue'?s.blueArt:s.redArt))return true
+  const reporting=(own:Outpost|Column)=>!links||own.connected
+  return s.outposts.some(enemy=>enemy.side!==side&&enemy.ready&&enemy.troops>0
+    &&enemy.x===col&&enemy.y===row&&!concealedSmallGroup(s,enemy)
+    &&(s.outposts.some(own=>own.ready&&own.side===side&&own.troops>0&&reporting(own)&&distance(enemy,own)<=enemy.range&&hasLineOfSight(s.match.mapId,cell(enemy),cell(own),s.match.terrainRules))
+      ||s.columns.some(own=>!own.arrived&&own.side===side&&own.troops>0&&reporting(own)&&distance(enemy,own)<=enemy.range&&hasLineOfSight(s.match.mapId,cell(enemy),cell(own),s.match.terrainRules))))
 }
 export function localDetection(s:GameState,observer:FieldForce,target:FieldForce):boolean{
   return forceAlive(observer)&&forceAlive(target)&&!concealedSmallGroup(s,target)&&observerSeesCell(s,observer,target.x,target.y)

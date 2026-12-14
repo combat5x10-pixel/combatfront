@@ -10,6 +10,8 @@ import { flipWorkshopView } from '../../maps/workshopOrientation'
 import { getMapSurfaceRevision, drawMapSurface, drawMapGrid } from '../../maps/render'
 import { getTraversalInfo } from '../../maps/terrain'
 import { canSideObserveCell } from './update'
+import { FIELD_WORKS_CONFIG, fieldWorksActive, fortificationStage, linksActive } from './fortification'
+import { CONTACT_LIFETIME } from './terrain-experiment'
 import { TIER_VISUALS, troopsToTier, type UnitTier } from './unit-tier'
 
 const REPLAY_VISIBLE_CELLS=new Set(Array.from({length:200},(_,i)=>`${i%10},${Math.floor(i/10)}`))
@@ -35,6 +37,7 @@ function renderField(
 
   const visibleCells = options.revealAll ? REPLAY_VISIBLE_CELLS : calcVisibleCells(state, state.mySide)
   drawBackground(ctx, state, w, h, cw, ch, visibleCells, flip)
+  if (state.fieldWorks) drawFortification(ctx, state, cw, ch, visibleCells, flip, !!options.revealAll)
   // Keep the command vector below every tactical marker so it never crosses
   // the troop count at its origin or destination.
   drawDragArrow(ctx, state, cw, ch, flip)
@@ -43,6 +46,7 @@ function renderField(
   drawBases(ctx, state, cw, ch, visibleCells, flip)
   drawOutposts(ctx, state, cw, ch, visibleCells, flip)
   drawColumns(ctx, state, cw, ch, visibleCells, flip,options.columnPositions)
+  if (state.fieldWorks && !options.revealAll) drawStaleReports(ctx, state, cw, ch, flip)
   // Artillery and moving shells are high-value live objects, so keep their
   // silhouettes above stationary markers when several objects share a cell.
   if (options.artillery !== false) drawArtillery(ctx, state, cw, ch, flip)
@@ -387,6 +391,9 @@ export function calcVisibleCells(state: GameState, side: Side = state.mySide): S
     if (column.side !== side) continue
     signature += `c${column.x},${column.y},${column.troops > 0},${column.arrived};`
   }
+  // Field links: the lit area follows the command network, not every unit.
+  const links = linksActive(state)
+  if (links) for (const force of [...state.outposts, ...state.columns]) if (force.side === side) signature += `l${force.id},${force.connected};`
   const art = side === 'blue' ? state.blueArt : state.redArt
   signature += `a${art.x},${art.y},${art.hp > 0}`
   let cached = visibilityCache.get(state)
@@ -425,8 +432,8 @@ export function calcVisibleCells(state: GameState, side: Side = state.mySide): S
     for (const key of entry.cells) visible.add(key)
   }
   for (const base of bases) if (base.troops > 0) addObserver(base, 'base')
-  for (const op of state.outposts) if (op.side === side && op.troops > 0) addObserver(op, 'outpost')
-  for (const column of state.columns) if (column.side === side && column.troops > 0 && !column.arrived) addObserver(column, 'column')
+  for (const op of state.outposts) if (op.side === side && op.troops > 0 && (!links || op.connected)) addObserver(op, 'outpost')
+  for (const column of state.columns) if (column.side === side && column.troops > 0 && !column.arrived && (!links || column.connected)) addObserver(column, 'column')
   if (art.hp > 0) addObserver(art, 'art')
   // Hostile firing positions may expose themselves beyond normal own vision.
   for (const enemy of state.outposts) {
@@ -1083,4 +1090,83 @@ function isColumnVisible(col: Column, state: GameState, visibleCells: Set<string
   if (col.side === state.mySide) return true
   if(experimental(state))return knownForce(state,state.mySide,col)
   return visibleCells.has(`${Math.round(col.x)},${Math.round(col.y)}`)
+}
+
+// ─── Field works (fieldRules) ────────────────────────────────────────────────
+
+/** Fortification marks: trench strokes along the lower edge of the cell, one
+ * per stage (a faint stroke while still below stage 1), and a dotted 3×3 frame
+ * around an own EW post. No text. Enemy works are drawn only where the enemy
+ * post standing on them is itself visible to this player. */
+function drawFortification(ctx: CanvasRenderingContext2D, state: GameState, cw: number, ch: number,
+  visibleCells: Set<string>, flip: boolean, revealAll: boolean): void {
+  if (!fieldWorksActive(state)) return
+  const cells = state.fieldWorks!.cells
+  if (!cells.length) return
+  ctx.save()
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  for (const cell of cells) {
+    if (!revealAll && cell.side !== state.mySide && !state.outposts.some(op => op.side === cell.side && op.x === cell.col && op.y === cell.row && isOutpostVisible(op, state, visibleCells))) continue
+    const stage = fortificationStage(cell.value)
+    const x0 = cell.col * cw, y0 = ty(cell.row, ch, flip)
+    const color = teamPalette(cell.side).line
+    const strokes = Math.max(1, stage)
+    ctx.strokeStyle = color
+    ctx.lineWidth = Math.max(1.2, Math.min(cw, ch) * 0.045)
+    for (let i = 0; i < strokes; i++) {
+      const y = y0 + ch * (0.9 - i * 0.09), teeth = 5, left = x0 + cw * 0.18, width = cw * 0.64
+      ctx.globalAlpha = stage === 0 ? 0.18 + 0.3 * cell.value / FIELD_WORKS_CONFIG.stages[0].threshold : 0.62
+      ctx.beginPath()
+      for (let t = 0; t <= teeth; t++) {
+        const px = left + width * t / teeth, py = y + (t % 2 ? -ch * 0.035 : 0)
+        if (t === 0) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+      ctx.stroke()
+    }
+    if (linksActive(state) && cell.side === state.mySide && cell.value > FIELD_WORKS_CONFIG.jamThreshold
+      && state.outposts.some(op => op.side === cell.side && op.ready && op.x === cell.col && op.y === cell.row)) {
+      const r = FIELD_WORKS_CONFIG.jamRadius
+      ctx.globalAlpha = 0.35
+      ctx.lineWidth = 1
+      ctx.setLineDash([2, 4])
+      const top = flip ? ty(cell.row + r, ch, flip) : ty(cell.row - r, ch, flip)
+      ctx.strokeRect((cell.col - r) * cw + 2, top + 2, (2 * r + 1) * cw - 4, (2 * r + 1) * ch - 4)
+      ctx.setLineDash([])
+    }
+  }
+  ctx.restore()
+}
+
+/** Field links: the last report of an enemy that only an unlinked post saw stays
+ * where it was reported, fading with its age; a sweep shows how old it is. */
+function drawStaleReports(ctx: CanvasRenderingContext2D, state: GameState, cw: number, ch: number, flip: boolean): void {
+  if (!linksActive(state) || !state.fieldIntel) return
+  const enemy: Side = state.mySide === 'blue' ? 'red' : 'blue'
+  const current = new Set(fieldForces(state).filter(f => f.side === enemy && knownForce(state, state.mySide, f)).map(f => f.id.replace(/:outpost$/, '')))
+  const palette = teamPalette(enemy)
+  ctx.save()
+  for (const report of state.fieldIntel.contacts) {
+    if (report.side !== state.mySide || current.has(report.key)) continue
+    const age = state.time - report.observedAt
+    if (age <= 0.05 || age > CONTACT_LIFETIME) continue
+    const share = Math.min(1, age / CONTACT_LIFETIME)
+    const x = report.x * cw + cw / 2, y = cy(report.y, ch, flip), radius = Math.min(cw, ch) * 0.3
+    ctx.globalAlpha = 0.65 * (1 - share) + 0.15
+    ctx.strokeStyle = palette.line
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([3, 3])
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = palette.tile
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.arc(x, y, radius * 0.55, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.restore()
 }

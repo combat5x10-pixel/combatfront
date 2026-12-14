@@ -1,4 +1,4 @@
-import {ACADEMY_RULES} from '../src/game/academy/domain'
+import {ACADEMY_RULES,academyRatingRules} from '../src/game/academy/domain'
 import type {RatingEntry} from '../src/game/academy/elo'
 import {playerRatingUpdate} from '../src/game/academy/league'
 import {boutScore} from '../src/game/academy/elo'
@@ -27,13 +27,15 @@ export async function recordPlayerBout(db:Db,uid:string,bout:TournamentBout,comm
  const side=bout.fixture.blue==='player'?'blue':bout.fixture.red==='player'?'red':undefined
  if(!side||!bout.winner)return
  const commander=String(side==='blue'?bout.fixture.red:bout.fixture.blue)
+ // Ratings are separate per rule mode; classic keeps the existing key.
+ const rules=academyRatingRules(bout.fixture.fieldRules)
  try{
-  const table=await readCommanderRatings(db,uid),next=playerRatingUpdate(table,{id:commander,version:commanderVersion},boutScore(bout.winner,side),now)
-  await writeCommanderRatings(db,uid,[next['player@0']])
+  const table=await readCommanderRatings(db,uid,rules),next=playerRatingUpdate(table,{id:commander,version:commanderVersion},boutScore(bout.winner,side),now)
+  await writeCommanderRatings(db,uid,[next['player@0']],rules)
  }catch(error){console.warn('[academy] Player rating deferred:',String((error as Error)?.message).slice(0,120))}
 }
 /** Championship showcase: Elo of the current versions (score stays in the report). */
-export async function commanderRatingBoard(db:Db,uid:string){
- const table=await readCommanderRatings(db,uid)
+export async function commanderRatingBoard(db:Db,uid:string,fieldRules?:import('../src/core/types').FieldRulesChoice){
+ const table=await readCommanderRatings(db,uid,academyRatingRules(fieldRules))
  return Object.values(table).filter(e=>!e.id.startsWith('ladder:')).sort((a,b)=>b.rating-a.rating||a.id.localeCompare(b.id)).map(e=>({commander:e.id,version:e.version,rating:Math.round(e.rating),played:e.played,frozen:!!e.frozen,updatedAt:e.updatedAt}))
 }

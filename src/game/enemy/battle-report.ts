@@ -1,5 +1,6 @@
 import {getOperationalBriefing} from '../../core/maps/operationalBriefing'
 import {getMapDefinition} from '../../core/maps/catalog'
+import {FIELD_RULES_LABELS} from '../../ui/fieldRules'
 import {summarizeTacticalReplay,type TacticalDebrief} from '../tacticalDebrief'
 import type {StaffReport} from '../brigade/reports'
 import type {BattleRecord,ReplayRecording,ReplayEvent} from '../../types'
@@ -9,9 +10,10 @@ import {battleComparisonContexts,type BattleComparisonContext} from '../academy/
 import {battalionBehaviorEvidence} from '../academy/provenance'
 import {battalionTacticalObservations} from '../tactics/observations'
 export interface EnemyBattleReport extends StaffReport {comparisonContexts?:{player?:BattleComparisonContext;commanders:Record<string,BattleComparisonContext>};battleMode:'battalion';terrain?:Pick<ReturnType<typeof getOperationalBriefing>,'story'|'allPoints'|'crossings'|'closedEdges'|'artilleryFlanks'>;battle:BattleRecord;tactical:TacticalDebrief|null;enemyTactical:TacticalDebrief|null;battleEvents:ReplayEvent[]}
-export function enemyBattleReportTitle(record:Pick<BattleRecord,'mapId'|'outcome'>):string{
+export function enemyBattleReportTitle(record:Pick<BattleRecord,'mapId'|'outcome'|'fieldRules'>):string{
  const outcome={victory:'Победа игрока',defeat:'Поражение игрока',draw:'Ничья',abandoned:'Бой прекращён'}[record.outcome]
- return `${getMapDefinition(record.mapId).name} · ${outcome}`
+ // Classic titles stay as they were; other rule modes are named in the title.
+ return `${getMapDefinition(record.mapId).name} · ${outcome}${record.fieldRules?` · ${FIELD_RULES_LABELS[record.fieldRules]}`:''}`
 }
 export function buildEnemyBattleReport(record:BattleRecord,recording:ReplayRecording|null):EnemyBattleReport{
  const tactical=recording?.frames.length?summarizeTacticalReplay(recording,record):null

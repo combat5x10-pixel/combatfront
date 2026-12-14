@@ -24,3 +24,17 @@ export function firebaseTerrainReady():Promise<boolean>{
  cached={until:Date.now()+60000,value}
  return value
 }
+
+let cachedField:{until:number;value:Promise<boolean>}|undefined
+/** Online field rule modes (config/state fieldRules, state fieldWorks) need their
+ * own rules release: `scripts/build-firebase-field-rules.mjs`. Until the
+ * capability is readable, online rooms stay classic. */
+export function firebaseFieldRulesReady():Promise<boolean>{
+ if(cachedField&&cachedField.until>Date.now())return cachedField.value
+ const value=new Promise<boolean>(resolve=>{
+  const timer=setTimeout(()=>resolve(false),4000)
+  get(ref(db,'_capabilities/fieldRulesV1')).then(()=>{clearTimeout(timer);resolve(true)},()=>{clearTimeout(timer);resolve(false)})
+ })
+ cachedField={until:Date.now()+60000,value}
+ return value
+}

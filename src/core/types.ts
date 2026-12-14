@@ -22,6 +22,14 @@ export const PROTOCOL_REVISION = 2
 export const RULES_REVISION = 12
 export const FIXED_TICK_MS = 50
 
+/** Field rule mode chosen before a battle (ТЗ 14.12.2026, раздел 1).
+ * Absent in the match config means «Классика»: historical battles and classic
+ * battles never carry the field, so their state and hashes stay unchanged. */
+export type FieldRulesMode = 'entrench' | 'entrench-links'
+export type FieldRulesChoice = 'classic' | FieldRulesMode
+export const FIELD_RULES_MODES: readonly FieldRulesChoice[] = ['classic', 'entrench', 'entrench-links']
+export const isFieldRulesMode = (value: unknown): value is FieldRulesMode => value === 'entrench' || value === 'entrench-links'
+
 export interface MatchConfig {
   scenario?: BattleScenario
   protocolRevision: typeof PROTOCOL_REVISION
@@ -34,6 +42,8 @@ export interface MatchConfig {
   /** Versioned terrain/camouflage rules. Missing only in historical or unmigrated network matches. */
   terrainRules?: 1 | 2
   logisticsRules?: 1
+  /** Field fortification (and, in 'entrench-links', command links and EW). Absent = classic. */
+  fieldRules?: FieldRulesMode
   /** Brigade rear-corridor mobility; absent in historical battles. */
   artilleryMobility?: 1
   /** Finite training/championship: 100 initial + 300 replacements; no time limit. */

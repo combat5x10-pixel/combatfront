@@ -82,6 +82,7 @@ export function buildRecoveredOnlineReplay(
     rulesRevision: recovery.config.rulesRevision,
     ...(recovery.config.logisticsRules ? {logisticsRules: recovery.config.logisticsRules} : {}),
     ...(recovery.config.terrainRules ? {terrainRules: recovery.config.terrainRules} : {}),
+    ...(recovery.config.fieldRules ? {fieldRules: recovery.config.fieldRules} : {}),
     mapRevision: recovery.config.mapRevision,
     seed: recovery.config.seed,
     startedAt: recovery.startedAt,

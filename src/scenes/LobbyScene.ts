@@ -19,6 +19,7 @@ import {
   joinRoom,
   onWaitingRooms,
   getRoomRuntime,
+  getRoomFieldRules,
   onRoomStatus,
   isOnlineMatchConfig,
 } from '../firebase/rooms'
@@ -36,7 +37,9 @@ import {
 import { hide as hideQrOverlay, hideButton } from '../ui/qrOverlay'
 import { hideButton as hideFsBtn } from '../ui/fullscreenBtn'
 import { experimentalConfig } from '@core/mechanics/mechanic1/terrain-experiment'
-import { createMatchConfig } from '@core/match'
+import { createMatchConfig, withFieldRules } from '@core/match'
+import type { FieldRulesChoice } from '@core/types'
+import { FIELD_RULES_DESCRIPTIONS, FIELD_RULES_LABELS, nextFieldRules, readStoredFieldRules, storeFieldRules } from '../ui/fieldRules'
 import { DEFAULT_MAP_ID, battalionMapChoices, getMapDefinition, isMapId } from '@core/maps/catalog'
 import type { MapId } from '@core/types'
 import {isWorkshopMapId} from '../core/maps/types'
@@ -148,6 +151,7 @@ export class LobbyScene implements Scene {
   private scenarioEnabled = false
   private scenarioLookup = 0
   private trainingDifficulty: TrainingDifficulty = 'basic'
+  private fieldRules: FieldRulesChoice = readStoredFieldRules()
   private waitingRooms: WaitingRoom[] = []
   private onlineTransition = false
   private roomsUnsubscribe: (() => void) | null = null
@@ -383,6 +387,13 @@ export class LobbyScene implements Scene {
           <button id="command-brigade" class="map-picker-random" type="button" aria-pressed="${this.brigadeEnabled}">Комбриг</button>
         </div>
         <p id="training-level-description">${getTrainingLevel(this.trainingDifficulty).description}</p>
+        <div class="map-picker lobby-selector field-rules-picker" role="group" aria-labelledby="field-rules-label" aria-describedby="field-rules-description">
+          <span id="field-rules-label" class="map-picker-label">Правила боя:</span>
+          <button id="command-rules-prev" class="map-picker-arrow" type="button" aria-label="Предыдущие правила" ${this.brigadeEnabled ? 'disabled' : ''}>‹</button>
+          <span id="command-rules-name" class="map-picker-name" data-rules="${this.fieldRules}" aria-live="polite" aria-atomic="true">${FIELD_RULES_LABELS[this.fieldRules]}</span>
+          <button id="command-rules-next" class="map-picker-arrow" type="button" aria-label="Следующие правила" ${this.brigadeEnabled ? 'disabled' : ''}>›</button>
+        </div>
+        <p id="field-rules-description">${FIELD_RULES_DESCRIPTIONS[this.fieldRules]}</p>
       </section>
       <div class="command-actions lobby-actions">
         <button id="command-continue" class="command-button" type="button" style="display:none"></button>
@@ -415,6 +426,7 @@ export class LobbyScene implements Scene {
       shell.querySelector('#command-brigade')!.setAttribute('aria-pressed', String(this.brigadeEnabled))
       if(this.brigadeEnabled){ this.selectedMapId='mining-v1'; storeMapId(this.selectedMapId) }
       for(const id of ['command-map-prev','command-map-next'])shell.querySelector<HTMLButtonElement>('#'+id)!.disabled=this.brigadeEnabled || battalionMapChoices().length < 2
+      for(const id of ['command-rules-prev','command-rules-next'])shell.querySelector<HTMLButtonElement>('#'+id)!.disabled=this.brigadeEnabled
       void this.refreshScenario()
     }, { signal })
     const changeDifficulty = (offset: number): void => {
@@ -427,6 +439,17 @@ export class LobbyScene implements Scene {
       name.dataset.level = level.id
       shell.querySelector('#training-level-description')!.textContent = level.description
     }
+    const changeFieldRules = (offset: number): void => {
+      if (this.isLoading || this.brigadeEnabled) return
+      this.fieldRules = nextFieldRules(this.fieldRules, offset)
+      storeFieldRules(this.fieldRules)
+      const name = shell.querySelector<HTMLElement>('#command-rules-name')!
+      name.textContent = FIELD_RULES_LABELS[this.fieldRules]
+      name.dataset.rules = this.fieldRules
+      shell.querySelector('#field-rules-description')!.textContent = FIELD_RULES_DESCRIPTIONS[this.fieldRules]
+    }
+    shell.querySelector('#command-rules-prev')!.addEventListener('click', () => changeFieldRules(-1), { signal })
+    shell.querySelector('#command-rules-next')!.addEventListener('click', () => changeFieldRules(1), { signal })
     shell.querySelector('#command-level-prev')!.addEventListener('click', () => changeDifficulty(-1), { signal })
     shell.querySelector('#command-level-next')!.addEventListener('click', () => changeDifficulty(1), { signal })
     shell.querySelector('#command-nickname')?.addEventListener('click', () => {
@@ -517,7 +540,7 @@ export class LobbyScene implements Scene {
     const mapId=this.selectedMapId, scenario=this.activeScenario()
     try { if(!isWorkshopMapId(mapId))await assertMapAccess(mapId) } catch(error) { if (active()) this.setError((error as Error).message,true); return }
     if (!active() || this.selectedMapId!==mapId || this.activeScenario()!==scenario) return
-    const config = experimentalConfig(createMatchConfig(mapId, 'blue'))
+    const config = withFieldRules(experimentalConfig(createMatchConfig(mapId, 'blue')), this.fieldRules)
     if(scenario)config.scenario=scenario
     if(!await this.confirmBattleObjective(scenario,config.seed)||!active())return
     const now = Date.now()
@@ -1121,7 +1144,12 @@ export class LobbyScene implements Scene {
       join.addEventListener('click', () => {
         if (!this.isLoading) void this.handleJoinCode(room.code)
       })
-      item.append(code, mapBadge, nickname, age, join)
+      const rulesBadge = room.config.fieldRules ? document.createElement('span') : null
+      if (rulesBadge && room.config.fieldRules) {
+        rulesBadge.className = 'room-list-badge rules'
+        rulesBadge.textContent = FIELD_RULES_LABELS[room.config.fieldRules]
+      }
+      item.append(code, mapBadge, ...(rulesBadge ? [rulesBadge] : []), nickname, age, join)
       container.appendChild(item)
     }
   }
@@ -1138,7 +1166,9 @@ export class LobbyScene implements Scene {
         ? await (await import('../game/workshopRoomClient')).getWorkshopRoomOffer(code)
         : undefined
       if(this.abort!==activation || activation.signal.aborted)return
-      if(!await showBattleObjective(activation.signal,offer?.scenario ?? undefined) || activation.signal.aborted)return
+      const roomRules = offer ? undefined : this.waitingRooms.find(room => room.code === code)?.config.fieldRules ?? await getRoomFieldRules(code).catch(() => undefined)
+      if(this.abort!==activation || activation.signal.aborted)return
+      if(!await showBattleObjective(activation.signal,offer?.scenario ?? undefined,roomRules) || activation.signal.aborted)return
       this.setError('Подключаемся…', false)
       if(!await waitForOnlineAdmission(activation.signal)||activation.signal.aborted)return
       const { side, config, ownerUid } = await joinRoom(code, this.nickname)
@@ -1206,7 +1236,7 @@ export class LobbyScene implements Scene {
 
     try {
       if(!await waitForOnlineAdmission(activation.signal)||activation.signal.aborted){this.isLoading=false;this.createBtn.setBg(0x4aaeff);return}
-      const { code, side, config, ownerUid } = await createRoom(this.nickname, mapId, scenario)
+      const { code, side, config, ownerUid } = await createRoom(this.nickname, mapId, scenario, this.fieldRules)
       if (this.abort !== activation || activation.signal.aborted) {
         void deleteRoom(code).catch(error => console.error('[LobbyScene] Failed to remove stale room', error))
         return
@@ -1252,7 +1282,7 @@ export class LobbyScene implements Scene {
           if(choice!=='continue')return false
         }
       }
-      const confirmed = await showBattleObjective(activation.signal,scenario)
+      const confirmed = await showBattleObjective(activation.signal,scenario,isWorkshopMapId(this.selectedMapId)?undefined:this.fieldRules)
       return confirmed && this.abort === activation && !activation.signal.aborted
     } finally {
       if (this.abort === activation) this.isLoading = false

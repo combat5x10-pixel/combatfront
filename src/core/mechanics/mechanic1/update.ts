@@ -7,6 +7,7 @@ import { advanceBaseSupply, hasSupplyRules } from './base-supply'
 import { artilleryCounters } from '../../artilleryMetrics'
 import { markAttacked, markEncounter, transferObserver, experimental, fieldTraversal, fieldPath, FIELD_SPEED, GUN_FIELD_SPEED, updateFieldIntel, concealedSmallGroup, knownForce, canEngage, engagementRadius, fieldForces, markFiring, shotEvidence, isPosture, type Posture } from './terrain-experiment'
 import { emitTroopEvent } from './troop-events'
+import { FIELD_WORKS_CONFIG, cellConcealment, deployNeedsDelay, fieldWorksActive, fortifiedCover, inJammedZone, jammers, linkThroughJam, linksActive, shellHitsFortification, updateFortification } from './fortification'
 import { getMapCell } from '../../maps/terrain'
 import { getMapDefinition } from '../../maps/catalog'
 import type { MapId } from '../../maps/types'
@@ -109,6 +110,8 @@ export function deployTroops(
   exactTroops?: number,
   forbiddenCells?: ReadonlySet<string>,
   posture?: Posture,
+  /** Internal: a delayed order released by the command-link queue. */
+  fromQueue = false,
 ): DeployResult | null {
   if (!isGridCell(sourceX, sourceY) || !isGridCell(targetCol, targetRow)) return null
   if (sourceX === targetCol && sourceY === targetRow && (!experimental(state) || !isPosture(posture))) return null
@@ -134,6 +137,19 @@ export function deployTroops(
     ? Math.floor(source.troops * (safePercentage / 100))
     : Math.min(exactTroops, Math.floor(source.troops))
   if (orderedTroops <= 0) return null
+
+  // Field links: an order from/to a post without a command link reaches it late.
+  // Both humans and the AI pass here; the queue lives in the simulated state.
+  if (!fromQueue && linksActive(state) && deployNeedsDelay(state, side, outpost, targetCol, targetRow)) {
+    state.fieldWorks!.orders.push({
+      due: state.time + FIELD_WORKS_CONFIG.linkDelaySeconds, side, fromX: sourceX, fromY: sourceY, toX: targetCol, toY: targetRow,
+      percentage: safePercentage, columnId: columnId ?? nextEntityId(state, side, 'column'),
+      ...(exactTroops !== undefined ? { exactTroops } : {}),
+      ...(forbiddenCells && forbiddenCells.size ? { forbidden: [...forbiddenCells].sort() } : {}),
+      ...(posture !== undefined ? { posture } : {}),
+    })
+    return { troops: orderedTroops, percentage: safePercentage, retainedTroops: source.troops - orderedTroops, disengaging: false }
+  }
 
   const contactIds = getGroundContactIds(state, source)
   const engaged = contactIds.length > 0
@@ -401,6 +417,7 @@ export function updateGameState(state: GameState, dt: number, options: { baseReg
   state.tick++
   state.time += dt
   state.gameTime += dt
+  if (state.fieldWorks?.orders.length) releaseDelayedDeploys(state)
 
   if (options.baseRegeneration !== false) updateBaseRegen(state, dt)
   updateArtilleryReload(state, dt)
@@ -426,6 +443,7 @@ export function updateGameState(state: GameState, dt: number, options: { baseReg
   // A shell can eliminate the only relay during this same tick. Recompute the
   // command network before fog/observation is published to either player.
   removeDeadOutposts(state)
+  if (state.fieldWorks) updateFortification(state, dt)
   updateWithdrawalLocks(state)
   updateOutpostConnections(state)
   updateColumnConnections(state)
@@ -1321,6 +1339,7 @@ function syncOutpostLevels(state: GameState): void {
 }
 
 function updateOutpostConnections(state: GameState): void {
+  if (linksActive(state)) { updateFieldOutpostLinks(state); return }
   for (const side of ['blue', 'red'] as const) {
     const bases = (side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
     const outposts = state.outposts
@@ -1360,6 +1379,7 @@ function updateOutpostConnections(state: GameState): void {
 
 /** Command links are separate from a group's immediate battlefield vision. */
 function updateColumnConnections(state: GameState): void {
+  if (linksActive(state)) { updateFieldColumnLinks(state); return }
   for (const column of state.columns) {
     if (column.troops <= 0 || column.arrived) {
       column.connected = false
@@ -1405,6 +1425,7 @@ export function canSideObserveCell(
   row: number,
 ): boolean {
   if (!isGridCell(Math.round(col), Math.round(row))) return false
+  if (fieldWorksActive(state)) return fieldWorksSideObservation(state, side, Math.round(col), Math.round(row))
   const target = { col: Math.round(col), row: Math.round(row) }
   const bases = side === 'blue' ? state.blueBases : state.redBases
   for (const base of bases) {
@@ -1595,7 +1616,8 @@ function updateCombat(state: GameState, dt: number): void {
       markAttacked(state,op1,op2)
       const dist = Math.sqrt((op1.x - op2.x) ** 2 + (op1.y - op2.y) ** 2)
       const falloff = dist > 0 ? Math.min(1, 1 / dist) : 1
-      const cover = getDirectDamageTakenMultiplier(state.match.mapId, op2.x, op2.y)
+      const terrainCover = getDirectDamageTakenMultiplier(state.match.mapId, op2.x, op2.y)
+      const cover = state.fieldWorks ? fortifiedCover(state, op2, terrainCover) : terrainCover
       const height = getHeightAttackMultiplier(state.match.mapId, op1.x, op1.y, op2.x, op2.y)
       const dmg = baseDmg * falloff * cover * height
       const actualDamage = applyTroopDamage(state, op2, dmg)
@@ -1734,6 +1756,7 @@ function applyProjectileHit(state: GameState, proj: Projectile): void {
   ].filter(p => p.troops > 0 && inCell(p))
   const hitArtillery = enemyArt.hp > 0 && inCell(enemyArt)
   const targetCount = troops.length + (hitArtillery ? 1 : 0)
+  if (state.fieldWorks) shellHitsFortification(state, tx, ty)
   if (targetCount === 0) return
   const damage = proj.damage / targetCount
   const cover = getArtilleryDamageTakenMultiplier(state.match.mapId, tx, ty)
@@ -1875,4 +1898,117 @@ function checkVictory(state: GameState, standalone: boolean): void {
     state.winner = 'draw'
     state.endReason = 'exhausted'
   }
+}
+
+// ─── Field works: delayed orders, command links, EW (fieldRules) ─────────────
+
+/** Release delayed deploy orders whose delay has elapsed, in issue order. The
+ * unit keeps doing what it was doing meanwhile; an order that became
+ * impossible (post lost, no route) is simply not executed. */
+function releaseDelayedDeploys(state: GameState): void {
+  const works = state.fieldWorks!
+  const due = works.orders.filter(order => order.due <= state.time + 1e-9)
+  if (!due.length) return
+  works.orders = works.orders.filter(order => order.due > state.time + 1e-9)
+  for (const order of due) {
+    deployTroops(state, order.fromX, order.fromY, order.toX, order.toY, order.side, order.percentage, order.columnId,
+      order.exactTroops, order.forbidden ? new Set(order.forbidden) : undefined, order.posture, true)
+  }
+}
+
+const opposing = (side: Side): Side => side === 'blue' ? 'red' : 'blue'
+
+/** The classic link chain plus EW: a hop whose segment crosses a zone jammed by
+ * the enemy is broken. Posts still building are linked as leaves (no relay). */
+function updateFieldOutpostLinks(state: GameState): void {
+  for (const side of ['blue', 'red'] as const) {
+    const zones = jammers(state, opposing(side))
+    const bases = (side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
+    const own = state.outposts.filter(item => item.side === side)
+    const relays = own
+      .filter(outpost => outpost.ready && outpost.troops > 0)
+      .sort((left, right) => left.y - right.y || left.x - right.x || left.id.localeCompare(right.id))
+    for (const outpost of own) outpost.connected = false
+    const linked = (outpost: Outpost): boolean => bases.some(base => {
+      const range = 3 + getCommunicationRangeModifier(state.match.mapId, outpost.x, outpost.y, base.x, base.y)
+      return Math.hypot(outpost.x - base.x, outpost.y - base.y) <= range && !linkThroughJam(zones, outpost, base)
+    }) || relays.some(other => {
+      if (other === outpost || !other.connected) return false
+      const range = Math.max(2, other.range + 1)
+        + getCommunicationRangeModifier(state.match.mapId, other.x, other.y, outpost.x, outpost.y)
+      return Math.hypot(outpost.x - other.x, outpost.y - other.y) <= range && !linkThroughJam(zones, other, outpost)
+    })
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const outpost of relays) {
+        if (outpost.connected || !linked(outpost)) continue
+        outpost.connected = true
+        changed = true
+      }
+    }
+    for (const outpost of own) if (!outpost.ready && outpost.troops > 0) outpost.connected = linked(outpost)
+  }
+}
+
+function updateFieldColumnLinks(state: GameState): void {
+  const zones = { blue: jammers(state, 'red'), red: jammers(state, 'blue') }
+  for (const column of state.columns) {
+    if (column.troops <= 0 || column.arrived) {
+      column.connected = false
+      continue
+    }
+    const jam = zones[column.side]
+    const bases = (column.side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
+    column.connected = bases.some(base => {
+      const range = 3 + getCommunicationRangeModifier(state.match.mapId, column.x, column.y, base.x, base.y)
+      return Math.hypot(column.x - base.x, column.y - base.y) <= range && !linkThroughJam(jam, column, base)
+    }) || state.outposts.some(outpost => {
+      if (outpost.side !== column.side || !outpost.ready || !outpost.connected || outpost.troops <= 0) return false
+      const range = Math.max(2, outpost.range + 1)
+        + getCommunicationRangeModifier(state.match.mapId, outpost.x, outpost.y, column.x, column.y)
+      return Math.hypot(outpost.x - column.x, outpost.y - column.y) <= range && !linkThroughJam(jam, outpost, column)
+    })
+  }
+}
+
+/** canSideObserveCell under field rules: concealment of dug-in enemy posts,
+ * EW observation penalty and, with links, only observers linked to command. */
+function fieldWorksSideObservation(state: GameState, side: Side, col: number, row: number): boolean {
+  const target = { col, row }, links = linksActive(state)
+  const conceal = cellConcealment(state, side, col, row)
+  const zones = jammers(state, opposing(side))
+  const sees = (observer: { x: number; y: number }, baseRange: number, adjacency: boolean): boolean => {
+    const at = { col: Math.round(observer.x), row: Math.round(observer.y) }
+    if (adjacency && Math.max(Math.abs(at.col - col), Math.abs(at.row - row)) <= 1) return true
+    const penalty = conceal + (zones.length && inJammedZone(zones, observer.x, observer.y) ? FIELD_WORKS_CONFIG.jamObservationPenalty : 0)
+    const range = baseRange - penalty + getObservationRangeBonus(state.match.mapId, observer.x, observer.y, col, row)
+    return Math.hypot(observer.x - col, observer.y - row) <= range
+      && hasLineOfSight(state.match.mapId, at, target, state.match.terrainRules)
+  }
+  for (const base of side === 'blue' ? state.blueBases : state.redBases) {
+    if (base.troops > 0 && sees(base, 3, false)) return true
+  }
+  for (const outpost of state.outposts) {
+    if (outpost.side !== side || outpost.troops <= 0 || (links && !outpost.connected)) continue
+    if (Math.max(Math.abs(outpost.x - col), Math.abs(outpost.y - row)) <= 1) return true
+    if (outpost.ready && sees(outpost, outpost.range + 1, false)) return true
+  }
+  for (const column of state.columns) {
+    if (column.side !== side || column.troops <= 0 || column.arrived || (links && !column.connected)) continue
+    if (sees(column, 2, true)) return true
+  }
+  const artillery = side === 'blue' ? state.blueArt : state.redArt
+  if (artillery.hp > 0 && sees(artillery, 2, false)) return true
+  return state.outposts.some(enemy => {
+    if (enemy.side === side || !enemy.ready || enemy.troops <= 0
+      || concealedSmallGroup(state, enemy) || enemy.x !== col || enemy.y !== row) return false
+    const canFireAt = (own: { x: number; y: number }): boolean => (
+      Math.hypot(enemy.x - own.x, enemy.y - own.y) <= enemy.range
+      && hasLineOfSight(state.match.mapId, { col: enemy.x, row: enemy.y },
+        { col: Math.round(own.x), row: Math.round(own.y) }, state.match.terrainRules)
+    )
+    return state.outposts.some(own => own.side === side && own.ready && own.troops > 0 && (!links || own.connected) && canFireAt(own))
+      || state.columns.some(own => own.side === side && !own.arrived && own.troops > 0 && (!links || own.connected) && canFireAt(own))
+  })
 }

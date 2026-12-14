@@ -10,6 +10,7 @@ import type {
 } from '@core/types'
 import { isWorkshopMapId } from '@core/maps/types'
 import { isSupportedMatchConfig } from '@core/match'
+import { isFieldRulesMode } from '@core/types'
 import { getMapDefinition, isMapId } from '@core/maps/catalog'
 import type {
   PlayerPresence,
@@ -117,6 +118,7 @@ export function parseOnlineMatchConfig(value: unknown): MatchConfig | null {
     hostSide: value.hostSide,
     ...((value.terrainRules===1||value.terrainRules===2)?{terrainRules:value.terrainRules}:{}),
     ...(value.logisticsRules===1?{logisticsRules:1 as const}:{}),
+    ...(isFieldRulesMode(value.fieldRules)?{fieldRules:value.fieldRules}:{}),
     ...(value.battleLimits===1?{battleLimits:1 as const}:{}),
     ...(value.academyCommanderId?{academyCommanderId:value.academyCommanderId}:{}),
     ...(normalizeBehaviorProvenance(value.behaviorProvenance)?{behaviorProvenance:normalizeBehaviorProvenance(value.behaviorProvenance)}:{}),

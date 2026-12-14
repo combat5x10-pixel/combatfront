@@ -1,6 +1,6 @@
 import {normalizeBehaviorProvenance,normalizeCareerSkillChecks} from '../../shared/academy-provenance.mjs'
 import { normalizeArtilleryMetric, normalizeArtilleryMetrics } from '../core/artilleryMetrics'
-import { PROTOCOL_REVISION, RULES_REVISION } from '../core/types'
+import { PROTOCOL_REVISION, RULES_REVISION, isFieldRulesMode } from '../core/types'
 import { getMapDefinition, isMapId } from '../core/maps/catalog'
 import type { MapDefinition } from '../core/maps/types'
 import type {
@@ -484,6 +484,8 @@ export function normalizeBattleRecord(value: unknown): BattleRecord | null {
   const behaviorProvenance=normalizeBehaviorProvenance(source.behaviorProvenance)
   if(mode==='training'&&behaviorProvenance?.commander===record.academyCommanderId){record.behaviorProvenance=behaviorProvenance;record.academySkillChecks=normalizeCareerSkillChecks(source.academySkillChecks)}
   if (replayRevision !== undefined) record.replayRevision = replayRevision
+  if (isFieldRulesMode(source.fieldRules)) record.fieldRules = source.fieldRules
+  else if (source.fieldRules !== undefined) return null
   const artillery = normalizeArtilleryMetric(source.artillery)
   if (artillery) record.artillery = artillery
   return record
@@ -587,6 +589,8 @@ export function normalizeReplayRecording(value: unknown): ReplayRecording | null
     if (versions.size === 1 && frames.every(f => f.terrainRules !== undefined)) recording.terrainRules = [...versions][0]
   }
   if (frames.some(f => f.terrainRules !== undefined && recording.terrainRules !== undefined && f.terrainRules !== recording.terrainRules)) return null
+  if (isFieldRulesMode(source.fieldRules)) recording.fieldRules = source.fieldRules
+  else if (source.fieldRules !== undefined) return null
   if (mapRevision != null) recording.mapRevision = mapRevision
 
   const seed = boundedInteger(source.seed, 0, 0xffff_ffff)

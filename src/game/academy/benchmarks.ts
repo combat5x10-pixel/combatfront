@@ -4,7 +4,7 @@ import {validBattleDirective,battleDirectiveControl,recordBattleDirectiveActions
 import {enableTrainingLimits,validBattleBudget,exhaustedGroundBattle,TRAINING_REINFORCEMENTS,type BattleBudget} from '../../core/mechanics/mechanic1/battle-limits'
 import {updateDuelBrigadier,type DuelBrigadierMemory} from './duel-brigadier'
 import {createVisualTrace,captureVisualFrame,captureVisualOrders,finishVisualTrace,type AcademyVisualTrace} from './visual-trace'
-import { createMatchConfig } from '../../core/match'
+import { createMatchConfig, withFieldRules } from '../../core/match'
 import { enemyDefaults, ENEMY_FIELDS, type EnemyNumericField,type EnemyTuning } from '../../core/enemy-ai'
 import type { TrainingDifficulty } from '../../core/training'
 import type { MapId } from '../../core/maps/types'
@@ -43,6 +43,8 @@ export type TournamentTeam = Omit<TournamentStanding, 'commander'>
 export interface TournamentFixture {
   index: number; pair: number; leg: 0 | 1; seed: number; mapId: MapId; blue: TournamentParticipantId; red: TournamentParticipantId
   round?: number
+  /** Rule mode of the bout; absent = classic (every existing calendar). */
+  fieldRules?: import('../../core/types').FieldRulesMode
 }
 export interface TournamentBout {
   /** Observed automatic recovery, not an accepted lesson or a fabricated result. */
@@ -237,7 +239,7 @@ export const checkpointIntegrity = (checkpoint: Omit<TournamentBoutCheckpoint, '
 }
 export function startTournamentBout(fixture: TournamentFixture, policies: Partial<Record<TournamentParticipantId, EnemyTuning>>, difficulty: TrainingDifficulty, defenseRules:0|1|2=2): TournamentBoutCheckpoint {
   difficulty=ACADEMY_DIFFICULTY
-  const game = initGameState('blue', { match: createMatchConfig(fixture.mapId, 'blue', fixture.seed) })
+  const game = initGameState('blue', { match: withFieldRules(createMatchConfig(fixture.mapId, 'blue', fixture.seed), fixture.fieldRules) })
   // This is metadata, not a source of engine randomness; stable values make
   // uninterrupted and persisted runs exactly comparable.
   enableTrainingLimits(game)

@@ -129,6 +129,8 @@ export interface GameState {
   battleBudget?: import('./battle-limits').BattleBudget
   baseSupply?: import('./base-supply').BaseSupplyMemory
   fieldIntel?: FieldIntel
+  /** Fortification, delayed orders (modes 'entrench' / 'entrench-links'); absent in classic. */
+  fieldWorks?: import('./fortification').FieldWorks
   phase: 'playing' | 'ended'
   time: number
   gameTime: number

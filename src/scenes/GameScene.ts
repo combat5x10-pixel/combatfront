@@ -1484,6 +1484,7 @@ export class GameScene implements Scene {
       && match.protocolRevision === this.config.protocolRevision
       && match.rulesRevision === this.config.rulesRevision
       && match.terrainRules === this.config.terrainRules
+      && match.fieldRules === this.config.fieldRules
       && match.mapId === this.config.mapId
       && match.mapRevision === this.config.mapRevision
       && match.seed === this.config.seed
@@ -1759,6 +1760,7 @@ export class GameScene implements Scene {
       behaviorProvenance: this.isOffline&&!this.campaign?this.config.behaviorProvenance:undefined,
       academySkillChecks: this.isOffline&&!this.campaign?this.botCtx?.academyFieldObservation?.checks:undefined,
       profileUid: this.profileUid,
+      fieldRules: this.config.fieldRules,
     } as const
     this.prepareReplayEnd(
       result.winner,
@@ -1829,6 +1831,7 @@ export class GameScene implements Scene {
       replayRevision: 2,
       ...(summary.artillery?.[session.mySide] ? { artillery: summary.artillery[session.mySide] } : {}),
       ...(session.isOffline ? { difficulty: session.trainingDifficulty } : {}),
+      ...(session.fieldRules ? { fieldRules: session.fieldRules } : {}),
       ...(session.academyCommanderId ? { academyCommanderId: session.academyCommanderId } : {}),
       ...(session.behaviorProvenance?{behaviorProvenance:session.behaviorProvenance,academySkillChecks:session.academySkillChecks??[]}:{}),
     }
@@ -2225,6 +2228,7 @@ export class GameScene implements Scene {
       rulesRevision: this.config.rulesRevision,
       ...(this.config.logisticsRules ? {logisticsRules: this.config.logisticsRules} : {}),
       ...(this.config.terrainRules ? {terrainRules: this.config.terrainRules} : {}),
+      ...(this.config.fieldRules ? {fieldRules: this.config.fieldRules} : {}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

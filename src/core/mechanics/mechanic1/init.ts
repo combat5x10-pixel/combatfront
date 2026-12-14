@@ -2,6 +2,7 @@ import { troopsToTier } from './unit-tier'
 import { isBattleScenario } from '../../scenario'
 import { createArtilleryCounters } from '../../artilleryMetrics'
 import { emptyIntel } from './terrain-experiment'
+import { emptyFieldWorks, fieldWorksEnabled } from './fortification'
 import { GRID } from './config'
 import type { GameState, Artillery, Base, Side, Outpost } from './game-types'
 import type { GameInitContext } from '../../types'
@@ -78,6 +79,7 @@ export function initGameState(mySide: Side, context?: GameInitContext): GameStat
   return {
     ...(match.battleLimits===1||match.scenario?{battleBudget:{revision:1 as const,used:{blue:0,red:0}}}:{}),
     ...((match.terrainRules === 1 || match.terrainRules === 2) ? {fieldIntel: emptyIntel()} : {}),
+    ...(fieldWorksEnabled(match) ? {fieldWorks: emptyFieldWorks()} : {}),
     phase: 'playing',
     time: 0,
     gameTime: 0,

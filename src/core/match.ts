@@ -3,8 +3,10 @@ import {
   FIXED_TICK_MS,
   PROTOCOL_REVISION,
   RULES_REVISION,
+  type FieldRulesChoice,
   type MatchConfig,
   type Side,
+  isFieldRulesMode,
 } from './types'
 import { getMapDefinition, isMapId } from './maps/catalog'
 import type { MapId } from './maps/types'
@@ -37,6 +39,7 @@ export function isSupportedMatchConfig(value: unknown): value is MatchConfig {
     && (config.terrainRules === undefined || config.terrainRules === 1 || config.terrainRules === 2)
     && (config.battleLimits === undefined || config.battleLimits === 1)
     && (config.logisticsRules === undefined || config.logisticsRules === 1)
+    && (config.fieldRules === undefined || isFieldRulesMode(config.fieldRules))
     && (config.artilleryMobility === undefined || config.artilleryMobility === 1 && typeof config.mapId === 'string' && config.mapId.startsWith('brigade-'))
     && (config.academyCommanderId === undefined || /^(friendly|enemy):[0-8]$/.test(config.academyCommanderId))
     && (config.scenario === undefined || isBattleScenario(config.scenario) && config.scenario.mapId === config.mapId)
@@ -52,4 +55,15 @@ export function isSupportedMatchConfig(value: unknown): value is MatchConfig {
 export function createLegacyMatchConfig(mapId: MapId, hostSide: Side, seed = randomSeed()): MatchConfig {
   const {terrainRules:_,logisticsRules:__,...config}=createMatchConfig(mapId,hostSide,seed)
   return config
+}
+
+/** Apply the pre-battle rule mode. Classic leaves the config byte-for-byte unchanged. */
+export function withFieldRules(config: MatchConfig, choice: FieldRulesChoice | undefined): MatchConfig {
+  const {fieldRules:_, ...rest} = config
+  return isFieldRulesMode(choice) ? {...rest, fieldRules: choice} : rest
+}
+
+/** Mode of a recorded battle: records without the field are classic. */
+export function fieldRulesChoice(value: {fieldRules?: unknown} | null | undefined): FieldRulesChoice {
+  return isFieldRulesMode(value?.fieldRules) ? value!.fieldRules as FieldRulesChoice : 'classic'
 }
