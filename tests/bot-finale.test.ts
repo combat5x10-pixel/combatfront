@@ -52,19 +52,20 @@ for(const ai of ['red','blue'] as const){
   assert.equal(old.g.winner,old.player,'the historical controller loses the race it could have won')
   assert.equal(old.g.endReason,'captured')
 
-  // Finale rules alone (the controller of 14.12.2026 before tempoRules). With
-  // tempoRules:1 the 0.25 s reaction delay lets the gun rescue preempt the
-  // press on the blue seat of this exact scenario; see tempo-rules.test.ts and
-  // AGENTS.md (doctrine layer, section 7, owns that choice).
-  const current=finale(ai),bot=createDefenseBotCtx('exam',{defenseRules:2,finaleRules:FINALE_RULES})
-  assert.equal(bot.finaleRules,FINALE_RULES)
+  // The controller of new training battles: finaleRules with tempoRules:1 and
+  // doctrineRules:1. The 0.25 s reaction delay used to let routine perimeter
+  // placement splinter the attack group (blue seat) before the race was seen;
+  // the doctrine keeps the main effort whole, so both seats press the gun.
+  const current=finale(ai),bot=createDefenseBotCtx('exam')
+  assert.deepEqual([bot.finaleRules,bot.tempoRules,bot.doctrineRules],[FINALE_RULES,1,1])
   const after=play(current.g,bot,ai,60)
-  // Orders given once the race is seen (before it only ordinary screens apply).
-  const strike=deploysFrom(after.raceOrders,4,row(16))
-  assert.ok(strike.length>0,'the attack group receives a race order')
+  // Every order to the attack group, before or during the race, goes to the gun.
+  const strike=deploysFrom(after.orders,4,row(16))
+  assert.ok(strike.length>0,'the attack group receives an order')
   assert.ok(strike.every(o=>o.type==='deploy'&&Math.abs(o.payload.toX-4)<=1&&Math.abs(o.payload.toY-row(19))<=1),JSON.stringify(strike))
-  assert.equal(current.g.winner,ai,'pressing the faster capture wins the engine race')
-  assert.equal(current.g.endReason,'captured')
+  assert.ok(after.raceOrders.length>0,'the race is run')
+  assert.equal(current.g.winner,ai,'pressing the gun wins before the raid on our own gun')
+  assert.ok(['captured','destroyed'].includes(current.g.endReason!),current.g.endReason!)
   // The gun may come into view only after the first decision (hold until then);
   // once pressing, the group stays committed: no flip-flop.
   assert.equal(after.modes.at(-1),'press');assert.deepEqual(after.modes.slice(after.modes.indexOf('press')),['press'],after.modes.join(','))

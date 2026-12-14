@@ -146,6 +146,8 @@ export interface AcademyScenarioCheckpoint {
  metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;
  /** Order budget of both battalion controllers (opt-in, see mechanic1/tempo.ts). */
  tempoRules?:1
+ /** Commander intent of both battalion controllers (opt-in, see mechanic1/doctrine.ts). */
+ doctrineRules?:1
  /** 2: disjoint academy map tiers (training / validation); absent on historical exercises. */
  mapTiers?:2
  revision:1;kind:LessonKind;mode:'battalion'|'brigade';seed:number;holdout:boolean;limitTicks:number;ticks:number
@@ -154,10 +156,10 @@ export interface AcademyScenarioCheckpoint {
  actions:number;errors:number;gunMoves:number;incomingShells:number;successfulEvasions:number;breachSeconds:number;nextShellAt:number
  threats:Record<string,{x:number;y:number;hp:number}>
 }
-export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonKind,holdout=false,controlTuning?:EnemyTuning,durationSeconds=ACADEMY_TASK_HORIZON_SECONDS,mode:'battalion'|'brigade'=seed%2?'brigade':'battalion',versions:{metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;mapTiers?:2;tempoRules?:1}={}):AcademyScenarioCheckpoint{
+export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonKind,holdout=false,controlTuning?:EnemyTuning,durationSeconds=ACADEMY_TASK_HORIZON_SECONDS,mode:'battalion'|'brigade'=seed%2?'brigade':'battalion',versions:{metricVersion?:4|5;brigadePolicyRevision?:0|1;defenseRules?:0|1|2;mapTiers?:2;tempoRules?:1;doctrineRules?:1}={}):AcademyScenarioCheckpoint{
  const difficulty=ACADEMY_DIFFICULTY,maps:readonly MapId[]=versions.mapTiers===2?(holdout?VALIDATION_MAPS:curriculumSkill(kind)?.direction===3?TERRAIN_TRAINING_MAPS:TRAINING_MAPS):curriculumSkill(kind)?.direction===3?(holdout?['valley-v1','floodplain-v1']:['mining-v1','ravines-v1']):holdout?['highlands-v1','valley-v1']:['flat-v1','mining-v1']
  const match=createMatchConfig(maps[Math.floor(seed/2)%maps.length],'blue',seed),game=initGameState('blue',{match});game.stats.gameStartTime=0
- const defenseRules=versions.defenseRules??2,create=(difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules||versions.tempoRules?{...(defenseRules?{defenseRules}:{}),...(versions.tempoRules?{tempoRules:versions.tempoRules}:{})}:undefined)
+ const defenseRules=versions.defenseRules??2,create=(difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules||versions.tempoRules||versions.doctrineRules?{...(defenseRules?{defenseRules}:{}),...(versions.tempoRules?{tempoRules:versions.tempoRules}:{}),...(versions.doctrineRules?{doctrineRules:versions.doctrineRules}:{})}:undefined)
  const bot=create(difficulty),opponent=create(difficulty);bot.tuning={...tuning};opponent.tuning={...(controlTuning??enemyDefaults(difficulty))}
  const lane=Math.floor(seed/4)%2?0:9,descriptor=curriculumSkill(kind),exercise=legacyLesson(kind)
  if(exercise==='flank'){game.outposts.push(fieldPosition(game,'academy-raid','blue',lane,5,25+seed%20));game.outposts.push(fieldPosition(game,'academy-lookout','red',lane,7,3));game.redBases[0].troops-=3}
@@ -175,7 +177,7 @@ export function startAcademyScenario(tuning:EnemyTuning,seed:number,kind:LessonK
  }
  allocateExerciseForces(game)
  if(['skill-01','skill-08','skill-18'].includes(kind))Object.assign(target,reconnaissanceTarget(game,target))
- const cp:AcademyScenarioCheckpoint={...(versions.mapTiers===2?{mapTiers:2 as const}:{}),...(versions.tempoRules?{tempoRules:versions.tempoRules}:{}),defenseRules,metricVersion:versions.metricVersion??5,brigadePolicyRevision:versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,revision:1,kind,mode,seed,holdout,limitTicks:Math.round(Math.max(20,Math.min(60,durationSeconds))*20),ticks:0,game,bot,opponent,
+ const cp:AcademyScenarioCheckpoint={...(versions.mapTiers===2?{mapTiers:2 as const}:{}),...(versions.tempoRules?{tempoRules:versions.tempoRules}:{}),...(versions.doctrineRules?{doctrineRules:versions.doctrineRules}:{}),defenseRules,metricVersion:versions.metricVersion??5,brigadePolicyRevision:versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,revision:1,kind,mode,seed,holdout,limitTicks:Math.round(Math.max(20,Math.min(60,durationSeconds))*20),ticks:0,game,bot,opponent,
   ...(mode==='brigade'?{brigade:brigadeExercise(game,tuning,difficulty,versions.brigadePolicyRevision??BRIGADE_TACTICAL_RULES,defenseRules)}:{}),initial:armyStrength(game,'red').total,initialEnemy:armyStrength(game,'blue').total,
   startingGun:{x:game.redArt.x,y:game.redArt.y},observed:[],actions:0,errors:0,gunMoves:0,incomingShells:0,successfulEvasions:0,breachSeconds:0,nextShellAt:.5+(seed%8)*.35,threats:{}}
  if(descriptor){

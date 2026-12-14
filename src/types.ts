@@ -196,6 +196,9 @@ export interface ReplayRecording {
   terrainRules?: 1 | 2
   /** Pre-battle rule mode; absent = «Классика». */
   fieldRules?: import('./core/types').FieldRulesMode
+  /** doctrineRules:1 — training opponent's plan per side, for the doctrinal
+   * review. Local only: stripped from Firebase replays. */
+  aiIntent?: Partial<Record<Side, import('./core/mechanics/mechanic1/doctrine').AiIntent>>
   artillery?: Record<Side, ArtilleryBattleMetrics>
   revision: 1 | 2
   authoritative: boolean

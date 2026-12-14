@@ -37,7 +37,7 @@ export interface TempoMemory {
 }
 
 /** Which branch of the controller is about to spend the order. */
-export type TempoStage = 'command'|'rescue'|'finale'|'threat'|'fire'|'recovery'|'reconnaissance'|'assembly'|'perimeter'|'plan'|'routine'
+export type TempoStage = 'command'|'rescue'|'finale'|'threat'|'fire'|'recovery'|'reconnaissance'|'assembly'|'perimeter'|'plan'|'routine'|'doctrine'
 
 export interface OrderCandidate {
   type:'deploy'|'artillery'|'art_move'
@@ -49,7 +49,10 @@ export interface OrderCandidate {
   /** Target cell already holds or awaits an own group (deploy only). */
   merge?:boolean
 }
-/** Doctrine extension point: receives this layer's value and returns the final one. */
+/** Doctrine extension point: receives this layer's value and returns the final
+ * one. A hook value of 0 (or less) vetoes the order whatever the remaining
+ * budget: the doctrine layer (doctrineRules:1) uses it for orders that do not
+ * serve the current plan. Without a hook nothing is ever vetoed. */
 export type OrderValueHook = (candidate:OrderCandidate,value:number,state:GameState,stage:TempoStage)=>number
 
 /** One decision's view of the budget; shared by reference through every copy of the control. */
@@ -69,6 +72,8 @@ export interface TempoDecision {
  * commands are worth a full order; routine placement is the first to wait. */
 export const STAGE_VALUE:Readonly<Record<TempoStage,number>> = {
   command:1,rescue:1,finale:1,threat:.9,fire:.6,recovery:.5,reconnaissance:.55,assembly:.5,plan:.5,perimeter:.4,routine:.4,
+  /** Orders of the current doctrine plan (doctrineRules:1 only). */
+  doctrine:.8,
 }
 
 export function tempoLimit(difficulty:TrainingDifficulty):number { return TEMPO_LIMITS[difficulty]??TEMPO_LIMITS.basic }
@@ -121,7 +126,8 @@ export function minimumOrderValue(remaining:number,limit:number):number {
 export function admitOrder(state:GameState,decision:TempoDecision,candidate:OrderCandidate):boolean {
   const remaining=decision.limit-decision.used-decision.accepted
   if(remaining<=0){decision.declined++;return false}
-  if(orderValue(state,candidate,decision.stage,decision.hook)<minimumOrderValue(remaining,decision.limit)){decision.declined++;return false}
+  const value=orderValue(state,candidate,decision.stage,decision.hook)
+  if(decision.hook&&value<=0||value<minimumOrderValue(remaining,decision.limit)){decision.declined++;return false}
   return true
 }
 

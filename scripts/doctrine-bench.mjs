@@ -2,12 +2,19 @@
 // seeds: every (map, seed) is played twice with the controllers swapping sides,
 // so side and first-mover effects cancel. No provider calls, no network.
 //
-//   node scripts/doctrine-bench.mjs [--experiment=a|b|all] [--maps=flat-v1,valley-v1]
+//   node scripts/doctrine-bench.mjs [--experiment=a|b|c|d|rr|all] [--maps=flat-v1,valley-v1]
 //     [--seeds=4] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--output=result.json]
+//     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive]
+//     [--ablate=screen,reserve,fire,trickle,depthlimit,...]
 //
 // Experiments (controller A is the candidate, B the reference):
 //   a  exam with tempoRules:1      vs exam without (current unlimited tempo)
 //   b  exam with tempoRules:1      vs adaptive with tempoRules:1
+//   c  exam with tempo+doctrineRules:1 vs exam with tempoRules:1 (budget only)
+//   d  exam with tempo+doctrineRules:1 vs exam without either (unlimited)
+//   rr every doctrine against every other (exam, tempo+doctrine on both seats)
+// Doctrine controllers take the seat's seed-chosen doctrine unless --doctrine
+// fixes the candidate's; per-doctrine scores of the candidate are reported.
 // Reported per controller: score (win 1, draw ½) with a 95% Wilson interval,
 // orders per minute, peak orders in any 10 s, and the share of empty orders:
 // merges into an own group, deploys reversed within 10 s, columns destroyed
@@ -25,7 +32,21 @@ const EXPERIMENTS={
  a:{name:'exam+tempoRules:1 vs exam (unlimited)',A:{label:'exam+tempo',difficulty:'exam',tempoRules:true},B:{label:'exam',difficulty:'exam'}},
  b:{name:'exam+tempoRules:1 vs adaptive+tempoRules:1',A:{label:'exam+tempo',difficulty:'exam',tempoRules:true},B:{label:'adaptive+tempo',difficulty:'adaptive',tempoRules:true}},
 }
-const chosen=arg('experiment','all')==='all'?Object.keys(EXPERIMENTS):arg('experiment','all').split(',')
+const fixed=arg('doctrine')
+const doctrineA={label:`exam+tempo+doctrine${fixed?':'+fixed:''}`,difficulty:'exam',tempoRules:true,doctrineRules:true,...(fixed?{doctrine:fixed}:{})}
+EXPERIMENTS.c={name:'exam+tempo+doctrineRules:1 vs exam+tempoRules:1',A:doctrineA,B:{label:'exam+tempo',difficulty:'exam',tempoRules:true}}
+EXPERIMENTS.d={name:'exam+tempo+doctrineRules:1 vs exam (unlimited)',A:doctrineA,B:{label:'exam',difficulty:'exam'}}
+const DOCTRINES=['defense-in-depth','active-defense','offensive','deceptive']
+for(let i=0;i<DOCTRINES.length;i++)for(let j=i+1;j<DOCTRINES.length;j++){
+ const ctl=d=>({label:d,difficulty:'exam',tempoRules:true,doctrineRules:true,doctrine:d})
+ EXPERIMENTS[`${DOCTRINES[i]}-${DOCTRINES[j]}`]={name:`${DOCTRINES[i]} vs ${DOCTRINES[j]}`,A:ctl(DOCTRINES[i]),B:ctl(DOCTRINES[j])}
+}
+const rules=arg('rules','classic')
+// Ablation of doctrine principles in the workers (see DOCTRINE_ABLATION).
+const ablate=arg('ablate','');if(ablate)process.env.DOCTRINE_ABLATE=ablate
+if(!['classic','entrench','entrench-links'].includes(rules))throw new Error(`Unknown rules ${rules}`)
+const expand=id=>id==='rr'?Object.keys(EXPERIMENTS).filter(k=>k.includes('-')):[id]
+const chosen=arg('experiment','all')==='all'?['a','b','c','d']:arg('experiment','all').split(',').flatMap(expand)
 const maps=arg('maps','flat-v1,valley-v1,mining-v1,ravines-v1,floodplain-v1').split(',')
 const seeds=Number(arg('seeds','4')),seedBase=Number(arg('seed-base','101')),maxSeconds=Number(arg('max-seconds','600'))
 const jobs=Math.max(1,Number(arg('jobs',String(Math.min(6,Math.max(1,cpus().length-2))))))
@@ -35,8 +56,9 @@ for(const id of chosen){
  const e=EXPERIMENTS[id];if(!e)throw new Error(`Unknown experiment ${id}`)
  for(const map of maps)for(let s=0;s<seeds;s++){
   const seed=seedBase+s*7919
-  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:e.A,red:e.B,maxSeconds})
-  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:e.B,red:e.A,maxSeconds})
+  const field=rules==='classic'?{}:{fieldRules:rules}
+  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:e.A,red:e.B,maxSeconds,...field})
+  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:e.B,red:e.A,maxSeconds,...field})
  }
 }
 
@@ -62,7 +84,7 @@ try{
   child.on('close',code=>code===0?ok(JSON.parse(out)):fail(new Error(`worker ${i} exited ${code}`)))
  })))).flat()
  const byId=new Map(results.map(r=>[r.id,r]))
- const report={generatedAt:new Date().toISOString(),maps,seeds,seedBase,maxSeconds,battles:results.length,wallSeconds:0,experiments:{}}
+ const report={generatedAt:new Date().toISOString(),rules,...(ablate?{ablate}:{}),maps,seeds,seedBase,maxSeconds,battles:results.length,wallSeconds:0,experiments:{}}
  for(const id of chosen){
   const e=EXPERIMENTS[id],rows=tasks.filter(t=>t.id.startsWith(id+':')).map(t=>byId.get(t.id))
   const seat=(r,who)=>r.id.endsWith('A-blue')===(who==='A')?'blue':'red'
@@ -83,6 +105,17 @@ try{
   report.experiments[id]={name:e.name,battles:n,candidate:{wins,losses,draws,timeouts,score:round(score/n,3),ci95:[round(lo,3),round(hi,3)]},pairs,
    meanSeconds:round(rows.reduce((t,r)=>t+r.seconds,0)/n,1),endReasons:rows.reduce((m,r)=>(m[r.endReason??'timeout']=(m[r.endReason??'timeout']??0)+1,m),{}),
    meanJournalBytes:Math.round(rows.reduce((t,r)=>t+r.journalBytes,0)/n),A:tempo('A'),B:tempo('B')}
+  // Candidate score per doctrine actually played, and when its phases began.
+  const byDoctrine={}
+  for(const r of rows){const a=seat(r,'A'),i=r.intent?.[a];if(!i)continue
+   const b=byDoctrine[i.doctrine]??={battles:0,score:0,engagementAt:[],finaleAt:[],finales:0,reserve:0}
+   b.battles++;b.score+=r.winner===a?1:r.winner===null||r.winner==='draw'?.5:0;b.reserve+=i.reserve
+   const first=ph=>i.phases.find(p=>p.phase===ph)?.t;if(first('engagement')!==undefined)b.engagementAt.push(first('engagement'));if(first('finale')!==undefined)b.finaleAt.push(first('finale'))
+   b.finales+=i.phases.filter(p=>p.phase==='finale').length}
+  const median=xs=>xs.length?[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)]:null
+  // Per battle: who won (A = candidate) and how, for diagnosis.
+  report.experiments[id].rows=rows.map(r=>[r.id.slice(id.length+1),r.winner===null?'timeout':r.winner==='draw'?'draw':r.winner===seat(r,'A')?'A':'B',r.endReason,r.seconds,r.intent?.[seat(r,'A')]?.doctrine])
+  if(Object.keys(byDoctrine).length)report.experiments[id].candidateByDoctrine=Object.fromEntries(Object.entries(byDoctrine).map(([d,b])=>[d,{battles:b.battles,score:round(b.score/b.battles,3),medianEngagementAt:median(b.engagementAt),medianFirstFinaleAt:median(b.finaleAt),finalesPerBattle:round(b.finales/b.battles),reservePerBattle:round(b.reserve/b.battles)}]))
  }
  report.wallSeconds=round((performance.now()-started)/1000,1)
  const text=JSON.stringify(report,null,1),out=arg('output')

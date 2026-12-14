@@ -8,19 +8,25 @@ import {createMatchConfig} from '../src/core/match'
 import {createBotCtx,updateBot} from '../src/core/mechanics/mechanic1/bot'
 import {FINALE_RULES} from '../src/core/mechanics/mechanic1/finale'
 import {TEMPO_RULES} from '../src/core/mechanics/mechanic1/tempo'
+import {DOCTRINE_ABLATION,DOCTRINE_RULES,type DoctrineId} from '../src/core/mechanics/mechanic1/doctrine'
+// Bench-only ablation of doctrine principles (scripts/doctrine-bench.mjs --ablate).
+for(const flag of (process.env.DOCTRINE_ABLATE??'').split(',').filter(Boolean))DOCTRINE_ABLATION.add(flag)
+import type {FieldRulesMode} from '../src/core/types'
 import type {GameState} from '../src/core/mechanics/mechanic1/game-types'
 import type {MapId} from '../src/core/maps/types'
 import type {Side} from '../src/core/types'
 import type {TrainingDifficulty} from '../src/core/training'
 import {packOrderJournal,sideTempo,unpackOrderJournal,type OrderJournalEntry} from '../src/game/orderJournal'
 
-export interface BenchController {difficulty:TrainingDifficulty;tempoRules?:boolean}
-export interface BenchTask {id:string;map:MapId;seed:number;blue:BenchController;red:BenchController;maxSeconds:number}
+export interface BenchController {difficulty:TrainingDifficulty;tempoRules?:boolean;doctrineRules?:boolean;doctrine?:DoctrineId}
+export interface BenchTask {id:string;map:MapId;seed:number;blue:BenchController;red:BenchController;maxSeconds:number;fieldRules?:FieldRulesMode}
 export interface SideMetrics {
   orders:number;perMinute:number;peak10s:number;medianGapSeconds:number|null
   deploys:number;merges:number;reversed:number;tracked:number;destroyedEnRoute:number
 }
-export interface BenchResult {id:string;map:string;seed:number;winner:Side|'draw'|null;endReason:string|null;seconds:number;journalBytes:number;sides:Record<Side,SideMetrics>}
+export interface BenchResult {id:string;map:string;seed:number;winner:Side|'draw'|null;endReason:string|null;seconds:number;journalBytes:number;sides:Record<Side,SideMetrics>
+  /** Doctrine intent per seat (doctrineRules controllers only). */
+  intent?:Partial<Record<Side,{doctrine:string;phases:Array<{t:number;phase:string}>;reserve:number}>>}
 
 const DT=.05
 const key=(x:number,y:number)=>`${Math.round(x)},${Math.round(y)}`
@@ -35,8 +41,8 @@ const holds=(g:GameState,side:Side,x:number,y:number)=>(side==='red'?g.redBases:
   ||g.outposts.some(p=>p.side===side&&p.troops>0&&p.x===Math.round(x)&&p.y===Math.round(y))
 
 export function playBenchBattle(task:BenchTask):BenchResult {
-  const g=initGameState('blue',{match:{...createMatchConfig(task.map,'blue',task.seed),battleLimits:1}})
-  const create=(c:BenchController)=>createBotCtx(c.difficulty,{defenseRules:2,finaleRules:FINALE_RULES,...(c.tempoRules?{tempoRules:TEMPO_RULES}:{})})
+  const g=initGameState('blue',{match:{...createMatchConfig(task.map,'blue',task.seed),battleLimits:1,...(task.fieldRules?{fieldRules:task.fieldRules}:{})}})
+  const create=(c:BenchController)=>createBotCtx(c.difficulty,{defenseRules:2,finaleRules:FINALE_RULES,...(c.tempoRules?{tempoRules:TEMPO_RULES}:{}),...(c.doctrineRules?{doctrineRules:DOCTRINE_RULES,...(c.doctrine?{doctrineId:c.doctrine}:{})}:{})})
   const bots={blue:create(task.blue),red:create(task.red)}
   const journal:OrderJournalEntry[]=[]
   const deployMeta:Array<{side:Side;from:string;to:string;at:number;merge:boolean}>=[]
@@ -85,7 +91,9 @@ export function playBenchBattle(task:BenchTask):BenchResult {
     sides[side]={orders:t.orders,perMinute:t.perMinute,peak10s:t.peak10s,medianGapSeconds:t.medianGapSeconds,
       deploys:entries.filter(e=>e.side===side&&e.action==='deploy').length,merges:empty[side].merges,reversed:empty[side].reversed,tracked:empty[side].tracked,destroyedEnRoute:empty[side].destroyed}
   }
-  return {id:task.id,map:task.map,seed:task.seed,winner:g.phase==='playing'?null:g.winner??'draw',endReason:g.endReason??null,seconds:Math.round(g.time*10)/10,journalBytes:JSON.stringify(packed).length,sides}
+  const intent:BenchResult['intent']={}
+  for(const side of ['blue','red'] as const){const d=bots[side].doctrine;if(d)intent[side]={doctrine:d.id,phases:d.intent.phases.map(p=>({t:p.t,phase:p.phase})),reserve:d.intent.reserve?.length??0}}
+  return {id:task.id,map:task.map,seed:task.seed,winner:g.phase==='playing'?null:g.winner??'draw',endReason:g.endReason??null,seconds:Math.round(g.time*10)/10,journalBytes:JSON.stringify(packed).length,sides,...(Object.keys(intent).length?{intent}:{})}
 }
 
 if(process.argv[2]){

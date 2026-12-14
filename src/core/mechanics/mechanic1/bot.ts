@@ -19,6 +19,7 @@ import { brigadeGunPath } from './artillery-mobility'
 import { currentContacts, experimental, knownForce, reportedTroops, reportedGun, fieldPath } from './terrain-experiment'
 import { TEMPO_RULES, admitOrder, beginTempoDecision, finishTempoDecision, isMergeTarget, noteTempoEvent, restoreTempoMemory, tempoExhausted, tempoHold, tempoLimit, type OrderValueHook, type TempoDecision, type TempoMemory, type TempoStage } from './tempo'
 import { FINALE_RULES, FINALE_DWELL_SECONDS, chooseFinaleMode, evaluateFinaleRace, restoreFinaleMemory, type FinaleMemory, type FinaleSource } from './finale'
+import { DOCTRINE_RULES, DOCTRINE_PROFILES, advanceDoctrine, chooseDoctrine, createDoctrineMemory, doctrineFireTargets, doctrineKeep, doctrineOrderHook, doctrineOrders, isDoctrineId, restoreDoctrineMemory, type DoctrineContext, type DoctrineId, type DoctrineMemory, type DoctrineOrder } from './doctrine'
 
 type Strategy = 'defensive' | 'balanced' | 'aggressive'
 type Position = Base | Outpost
@@ -75,6 +76,8 @@ export interface BotControl {
   tempo?: TempoDecision
   /** Doctrine layer: re-ranks orders before tempoRules spends budget on them. */
   orderValue?: OrderValueHook
+  /** Internal to one doctrineRules decision; never supplied by a caller. */
+  doctrine?: DoctrineContext
 }
 export interface BotArtilleryDecision {
   decision:'move'|'blocked'|'cover';reason:'evacuate_exposed'|'already_moving'|'suppressed'|'redeploying'|'no_observed_route'|'engine_rejected'|'relieve_contact'|'no_available_cover';
@@ -114,6 +117,12 @@ export interface BotCtx {
    * explicitly; its absence keeps the historical unlimited tempo. */
   tempoRules?:1
   tempo?:TempoMemory
+  /** Commander intent layer (see doctrine.ts). Present only in controllers
+   * created for new training battles or opted in explicitly. */
+  doctrineRules?:1
+  /** Doctrine chosen for this commander; when absent it follows from the seed. */
+  doctrineId?:DoctrineId
+  doctrine?:DoctrineMemory
   /** Bounded continuation memory for exhausted battalions. Progress means a
    * changed physical observation, never merely another decision or order. */
   endgameRecovery?: BotEndgameRecovery
@@ -144,7 +153,7 @@ export interface BotEndgameRecovery {
 
 /** New training battles opt in. A restored controller keeps its own revision. */
 export function createDefenseBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown):BotCtx {
-  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES})
+  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES,doctrineRules:DOCTRINE_RULES})
 }
 
 export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown): BotCtx {
@@ -156,6 +165,7 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
     ...(saved.finaleRules===FINALE_RULES?{finaleRules:FINALE_RULES}:{}),
     ...(saved.finaleRules===FINALE_RULES&&restoreFinaleMemory(saved.finale)?{finale:restoreFinaleMemory(saved.finale)}:{}),
     ...(saved.tempoRules===TEMPO_RULES?{tempoRules:TEMPO_RULES,tempo:restoreTempoMemory(saved.tempo)}:{}),
+    ...(saved.doctrineRules===DOCTRINE_RULES?{doctrineRules:DOCTRINE_RULES,...(isDoctrineId(saved.doctrineId)?{doctrineId:saved.doctrineId}:{}),...(restoreDoctrineMemory(saved.doctrine)?{doctrine:restoreDoctrineMemory(saved.doctrine)}:{})}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
       &&Number.isFinite(saved.endgameRecovery.lastProgressAt)&&saved.endgameRecovery.lastProgressAt>=0
@@ -277,7 +287,11 @@ export function updateBot(state: GameState, bot: BotCtx, control: BotControl = {
   // One shared command clock for infantry, firing, gun movement and rescue.
   // Reset to now, never catch up by issuing orders missed during a pause.
   bot.lastAction = state.time
-  if(!tempo)return decideOrders(state,bot,control,enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
+  // doctrineRules:1 — commander intent; explicit commander orders keep their authority.
+  if(bot.doctrineRules===DOCTRINE_RULES&&!control.priorityOrder&&!control.ordersFirst&&!control.urgentOrder&&!commanded.objective)control=doctrineStep(state,bot,control,enemies,sightings)
+  if(!tempo&&!control.doctrine)return decideOrders(state,bot,control,enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
+  // A doctrine without an order budget still filters orders through its hook.
+  if(!tempo)return decideOrders(state,bot,{...control,tempo:beginTempoDecision({orders:[]},1e6,state.time,control.orderValue)},enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
   const decision=beginTempoDecision(tempo,tempoLimit(bot.difficulty),state.time,control.orderValue)
   const actions=decideOrders(state,bot,{...control,tempo:decision},enemies,sightings,gun,commanded,tacticalPlan,counterBranch)
   finishTempoDecision(tempo,decision,actions.length,state.time)
@@ -319,6 +333,13 @@ function decideOrders(state:GameState,bot:BotCtx,control:BotControl,enemies:Enem
   const protection = protectArtillery(state, bot, enemies, control)
   // During a finale race an empty rescue does not freeze the battalion.
   if (protection !== null && !(control.finaleRace&&!protection.length)) return protection
+  // doctrineRules: a triggered reserve answers a penetration whole, before the
+  // piecemeal interception of the perimeter logic.
+  if(control.doctrine){
+    tempoStage(control,'doctrine')
+    const reserve=doctrineAct(state,bot,control,enemies,true)
+    if(reserve)return [reserve]
+  }
   // Consult fresh sightings before optional fire, recovery or a learned advance.
   // Brigade controllers already have their own bounded, multi-contact planner.
   if(!!bot.defenseRules&&!control.priorityOrder&&!control.ordersFirst&&(sightings.some(e=>depth(e.y,control)<=8)||bot.rearThreat&&bot.rearThreat.until>state.time)){
@@ -342,6 +363,12 @@ function decideOrders(state:GameState,bot:BotCtx,control:BotControl,enemies:Enem
      delete bot.artillery.counterOrigin
      return [action]
     }
+  }
+  if(control.doctrine){
+    // The plan's orders outrank optional fire support and routine placement.
+    tempoStage(control,'doctrine')
+    const planned=doctrineAct(state,bot,control,enemies)
+    if(planned)return [planned]
   }
   if(!control.holdFire&&!Object.keys(control.tuning!.academySkills??{}).some(k=>['skill-26','skill-27','skill-28'].includes(k))&&(enemies.length||observedGun(state,control))){
     tempoStage(control,'fire')
@@ -681,6 +708,75 @@ function finaleDecision(state:GameState,bot:BotCtx,sightings:Enemy[],enemies:Ene
  // squares that cannot affect either gun before the battle is decided.
  if(Number.isFinite(race.loss)&&(race.pressExecuting||race.interceptExecuting))return {actions:[],control:raceControl}
  return {control:raceControl}
+}
+
+/** doctrineRules:1. Advance the commander's plan from this seat's facts and
+ * attach its order filter and standing positions to the decision. */
+function doctrineStep(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy[],sightings:Enemy[]):BotControl {
+ const side=botSide(control),gun=observedGun(state,control)
+ const ctx:DoctrineContext={state,side,difficulty:bot.difficulty,enemies,sightings,...(gun?{enemyGun:{x:Math.round(gun.x),y:Math.round(gun.y)}}:{}),
+  race:bot.finale?.mode==='press'&&state.time-bot.finale.at<=FINALE_DWELL_SECONDS,reservesLeft:reinforcementRemaining(state,side)}
+ if(!bot.doctrine||bot.doctrine.intent.side!==side)bot.doctrine=createDoctrineMemory(bot.doctrineId??chooseDoctrine(state.match.seed,side),side,state.time)
+ advanceDoctrine(bot.doctrine,ctx)
+ const hook=doctrineOrderHook(bot.doctrine,side,reservesExhausted(state,control)&&smallFiniteArmy(state,control)),outer=control.orderValue
+ return {...control,doctrine:ctx,sourceKeep:mergeSourceKeep(control.sourceKeep,doctrineKeep(bot.doctrine,ctx)),
+  orderValue:outer?(c,v,s,stage)=>outer(c,hook(c,v,s,stage),s,stage):hook}
+}
+
+/** One order of the current plan: priority fire, then the plan's moves. */
+function doctrineAct(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy[],reserveOnly=false):PlayerAction|null {
+ const memory=bot.doctrine!,ctx=control.doctrine!,side=botSide(control)
+ if(!reserveOnly&&!control.holdFire&&(side==='red'?state.redArtReload:state.blueArtReload)<=0){
+  const acquired=(key:string)=>bot.artillery.targets.some(p=>p.key===key&&state.time-p.seenAt+1e-9>=AIM_REACTION_SECONDS)
+  for(const target of doctrineFireTargets(memory,ctx)){
+   const isGun=ctx.enemyGun&&Math.round(ctx.enemyGun.x)===target.x&&Math.round(ctx.enemyGun.y)===target.y
+   const enemy=enemies.find(e=>Math.round(e.x)===target.x&&Math.round(e.y)===target.y)
+   if(isGun?!acquired(`artillery:${opposingSide(control)}`):!enemy||!acquired(targetKey(enemy)))continue
+   const shot=botFire(state,target.x,target.y,control)
+   if(shot){bot.academy??={};bot.academy.lastFire=state.time;return shot}
+  }
+ }
+ const positions:Position[]=[...ownBases(state,control),...state.outposts.filter(p=>p.side===side&&p.ready)]
+ const keep=DOCTRINE_PROFILES[memory.id].baseKeep
+ for(const order of doctrineOrders(memory,ctx)){
+  if(reserveOnly&&order.kind!=='reserve')continue
+  const source=positions.find(p=>p.id===order.from)
+  if(!source||source.troops<1)continue
+  const base='lastRegen'in source,contact=isGroundPositionInContact(state,source)
+  const count=Number.isFinite(order.count)?order.count:base?source.troops-keep:source.troops
+  if(count<1)continue
+  const percentage=contact?Math.min(75,Math.ceil(count/source.troops*100)):Math.min(100,Math.ceil(count/source.troops*100-1e-9))
+  // Deliberate contact (reserve, fix, raid) and concealed reconnaissance are not
+  // admitted through the march-safety filter meant for routine advances.
+  const deliberate=order.kind==='reserve'||order.kind==='fix'||order.kind==='raid'||order.kind==='recon'
+  const orderControl={...control,...(deliberate?{movementSafety:undefined}:{})}
+  const cells:Cell[]=[order.to]
+  if(order.kind==='reserve'||order.kind==='fix'||order.kind==='raid'||order.kind==='strike')
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&order.to.x+dx>=0&&order.to.x+dx<GRID.cols&&order.to.y+dy>=0&&order.to.y+dy<GRID.rows)cells.push({x:order.to.x+dx,y:order.to.y+dy})
+  cells.sort((a,b)=>Number(b===order.to)-Number(a===order.to)||Math.hypot(a.x-source.x,a.y-source.y)-Math.hypot(b.x-source.x,b.y-source.y)||a.x-b.x||a.y-b.y)
+  for(const cell of cells){
+   if(cell.x===source.x&&cell.y===source.y)continue
+   const action=deployFrom(state,source,cell.x,cell.y,percentage,orderControl)
+   if(action){noteDoctrineOrder(state,bot,order,cell);return action}
+  }
+ }
+ return null
+}
+
+const DOCTRINE_REASONS:Record<DoctrineOrder['kind'],string>={screen:'Доктрина: охранение на подступе',recon:'Доктрина: разведка тыла противника',assembly:'Доктрина: сбор ударной группы в скрытом районе',
+ reserve:'Доктрина: ввод резерва по сигналу',feint:'Доктрина: отвлекающий удар',fix:'Доктрина: сковывание группы противника',strike:'Доктрина: удар ударной группой',raid:'Доктрина: рейд на орудие при скованных спасателях',follow:'Доктрина: второй эшелон за ударной группой'}
+function noteDoctrineOrder(state:GameState,bot:BotCtx,order:DoctrineOrder,cell:Cell):void {
+ const memory=bot.doctrine!,t=state.time
+ bot.decision={at:t,alternatives:1,score:0,reason:DOCTRINE_REASONS[order.kind]}
+ if(order.kind==='reserve'&&order.trigger){
+  memory.reserveAt=t
+  const list=memory.intent.reserve??=[]
+  list.push({t:Math.round(t*10)/10,trigger:order.trigger,cell:{col:cell.x,row:cell.y}})
+  if(list.length>48)list.shift()
+ }
+ if(order.kind==='recon'){memory.reconAt=t;memory.reconFlank=memory.reconFlank===0?1:0}
+ if(order.kind==='feint'){memory.feintAt=t;memory.feints=(memory.feints??0)+1}
+ if(order.kind==='strike'||order.kind==='raid'||order.kind==='reserve')bot.lastAdvance=t
 }
 
 function perimeterDefense(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotControl,threatsOnly=false):{action:PlayerAction|null;held:Set<string>;keep:Map<string,number>} {
