@@ -1,0 +1,267 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync } from 'node:fs'
+import { mechanic1 } from '../src/core/mechanics/mechanic1'
+import { createMatchConfig } from '../src/core/match'
+import { createBotCtx, updateBot } from '../src/core/mechanics/mechanic1/bot'
+import { createReplayTracker, observeReplayState } from '../src/game/replayRecorder'
+import { storeReplayFrame } from '../src/game/replayFrame'
+import type { BattlePhases } from '../src/game/battlePhases'
+import { summarizeTacticalReplay } from '../src/game/tacticalDebrief'
+import { reviewDoctrine, doctrineMechanics, DOCTRINE_DETECTORS, type DoctrineFinding } from '../src/game/doctrine/detectors'
+import { DOCTRINE_RULES, DOCTRINE_PRINCIPLES } from '../src/game/doctrine/catalog'
+import { battlePhasesHtml } from '../src/ui/battleReport'
+import { fillDoctrineReview, type DoctrineLibrary } from '../src/ui/doctrineReview'
+import { escapeHtml as esc } from '../src/ui/commandUi'
+import { registerLocaleCatalog, translate, type GameLocale } from '../src/i18n'
+import { translateGeneratedText } from '../src/i18n/messages'
+import { doctrineReviewContext } from '../server/doctrine-library.mjs'
+import { EXAMPLES } from '../src/game/doctrine/source/examples.mjs'
+import { RULES } from '../src/game/doctrine/source/rules.mjs'
+import { PRINCIPLES } from '../src/game/doctrine/source/principles.mjs'
+import type { BattleRecord, ReplayArtillery, ReplayEvent, ReplayForce, ReplayFrame, ReplayRecording } from '../src/types'
+
+const library: DoctrineLibrary = JSON.parse(readFileSync('src/game/doctrine/library.json', 'utf8'))
+const rows: string[][] = readdirSync('src/i18n/catalogs').filter(name => name.endsWith('.json')).flatMap(name => JSON.parse(readFileSync(`src/i18n/catalogs/${name}`, 'utf8')))
+for (const [locale, column] of [['uk', 1], ['en', 2]] as const) registerLocaleCatalog(locale, Object.fromEntries(rows.map(row => [row[0], row[column]])))
+const localize = (source: string, locale: GameLocale) => translateGeneratedText(source, text => translate(text, locale), true)
+const complete = (source: string, locale: 'uk' | 'en') => {
+  const result = localize(source, locale)
+  assert.doesNotMatch(result, locale === 'en' ? /[Ѐ-ӿ]/u : /[ыэъё]|\bundefined\b/iu, `${locale}: ${source} -> ${result}`)
+  assert.doesNotMatch(result, /\{\d+\}|NaN|Infinity|undefined/u, `${locale}: ${result}`)
+  return result
+}
+const TAUTOLOGY = [
+  /(бой|матч|наступление)[^.]{0,40}заверш\p{L}*[^.]{0,40}(захват|уничтожени)\p{L}*\s+(\p{L}+\s+)?(орудия|артиллерии)/iu,
+  /условием завершения/iu, /это завершило бой/iu, /победил\p{L}* сторон\p{L}*,? (захвативш|уничтоживш)/iu,
+  /\b(battle|match|offensive|attack) ended (with|by)[^.]{0,30}(captur|destr)/iu, /\bwon by (capturing|destroying) the (enemy )?(gun|artillery)/iu,
+]
+const assertNoTautology = (text: string, where: string) => { for (const pattern of TAUTOLOGY) assert.doesNotMatch(text, pattern, `${where}: ${text}`) }
+
+// ---- Library -----------------------------------------------------------------------------------
+test('doctrine library: generated files match the source; 14 principles, 40+ rules, sources and examples', () => {
+  execFileSync(process.execPath, ['scripts/build-doctrine-library.mjs', '--check'], { stdio: 'pipe' })
+  assert.equal(PRINCIPLES.length, 14)
+  assert.ok(RULES.length >= 40, `rules: ${RULES.length}`)
+  assert.equal(library.principles.length, 14)
+  assert.equal(library.rules.length, RULES.length)
+  for (const rule of RULES) {
+    const verified = rule.examples.filter((id: string) => EXAMPLES[id].verified)
+    assert.ok(verified.length >= 1 && verified.some((id: string) => EXAMPLES[id].era === 'modern'), `${rule.id}: needs a verified 2022–2026 example`)
+    assert.ok(library.sources[rule.source.key], `${rule.id}: source`)
+  }
+  for (const p of PRINCIPLES) {
+    const ids = [...p.examples, ...RULES.filter((r: { principle: string }) => r.principle === p.id).flatMap((r: { examples: string[] }) => r.examples)].filter((id: string) => EXAMPLES[id].verified)
+    assert.ok(ids.some((id: string) => EXAMPLES[id].era === 'classic') && ids.some((id: string) => EXAMPLES[id].era === 'modern'), `${p.id}: classic and modern examples`)
+  }
+  // Rules with a detector are all known to the catalog used by the review.
+  for (const id of Object.keys(DOCTRINE_RULES)) assert.ok(DOCTRINE_PRINCIPLES[DOCTRINE_RULES[id].principle])
+})
+
+test('doctrine library: only verified examples reach the runtime library and the AI context', () => {
+  const unverified = Object.entries(EXAMPLES).filter(([, e]) => !(e as { verified: boolean }).verified).map(([id]) => id)
+  assert.ok(unverified.length >= 1, 'the fixture library keeps an unverified entry out of reports')
+  for (const id of unverified) {
+    assert.equal(library.examples[id], undefined, id)
+    assert.ok(!library.rules.some(r => r.examples.includes(id) || r.deviation?.example === id), id)
+    assert.ok(!library.principles.some(p => p.examples.includes(id)), id)
+  }
+  for (const id of Object.keys(library.examples)) assert.equal(EXAMPLES[id].verified, true, id)
+  const review = { revision: 1, findings: RULES.map((r: { id: string; principle: string }) => ({ rule: r.id, principle: r.principle, phase: 'start', side: 'own', mark: 'complies', seconds: 1, impact: 1, text: 'x' })), enemy: { doctrine: null, text: '', mistakes: [], counterRule: null }, lesson: null, task: null }
+  const context = doctrineReviewContext(review)!
+  for (const id of Object.keys(context.library.examples)) assert.equal(EXAMPLES[id].verified, true, id)
+  assert.equal(doctrineReviewContext(undefined), null)
+})
+
+test('doctrine library: every text exists in Russian, Ukrainian and English', () => {
+  const catalog: string[][] = JSON.parse(readFileSync('src/i18n/catalogs/doctrine-library.json', 'utf8'))
+  const known = new Set(catalog.map(r => r[0]))
+  const texts = [...library.principles.flatMap(p => [p.name, p.formulation]), ...library.rules.flatMap(r => [r.title, r.formulation, r.counter, r.task, ...(r.deviation ? [r.deviation.text] : [])]),
+    ...Object.values(library.examples).map(e => e.text)]
+  for (const text of texts) {
+    assert.ok(known.has(text), `missing translation row: ${text}`)
+    for (const locale of ['uk', 'en'] as const) complete(text, locale)
+  }
+  for (const [ru, uk, en] of catalog) { assert.ok(ru && uk && en); assert.notEqual(ru, en) }
+})
+
+// ---- Synthetic recordings -------------------------------------------------------------------------
+const base = (side: 'blue' | 'red', x: number, troops: number): ReplayForce => ({ id: `${side}-base-${x}`, side, x, y: side === 'blue' ? 18 : 1, troops, kind: 'base' })
+const post = (id: string, side: 'blue' | 'red', x: number, y: number, troops: number, extra: Partial<ReplayForce> = {}): ReplayForce => ({ id, side, x, y, troops, kind: 'outpost', ready: true, ...extra })
+const column = (id: string, side: 'blue' | 'red', x: number, y: number, troops: number): ReplayForce => ({ id, side, x, y, troops, kind: 'column' })
+const gun = (side: 'blue' | 'red', x: number, hp = 9): ReplayArtillery => ({ id: `${side}-art`, side, x, y: side === 'blue' ? 19 : 0, hp })
+const all = (): string[] => Array.from({ length: 200 }, (_, i) => `${i % 10},${Math.floor(i / 10)}`)
+const frame = (seconds: number, forces: ReplayForce[], artillery: ReplayArtillery[], extra: Partial<ReplayFrame> = {}): ReplayFrame =>
+  ({ tick: seconds * 20, seconds, forces, artillery, visibleCells: { blue: all(), red: all() }, casualties: { blue: 0, red: 0 }, ...extra })
+const recording = (frames: ReplayFrame[], events: ReplayEvent[] = [], extra: Partial<ReplayRecording> = {}): ReplayRecording =>
+  ({ revision: 2, authoritative: true, mapId: 'mining-v1', tickMs: 50, durationSeconds: frames.at(-1)!.seconds, blueNickname: 'B', redNickname: 'R', frames, events, ...extra })
+const record: BattleRecord = { id: 'doctrine-fixture', roomCode: 'SIM', side: 'blue', opponentName: 'ИИ', mapId: 'mining-v1', outcome: 'defeat', reason: 'captured', ownLosses: 30, enemyLosses: 10, durationSeconds: 120, finishedAt: 1, replayAvailable: true, mode: 'training' }
+const startSide = { total: 100, field: 50, fieldPercent: 50, lane: null, lanePercent: 0, midfieldAt: null }
+const phases = (extra: Partial<BattlePhases> = {}): BattlePhases => ({ revision: 1, side: 'blue', complete: true,
+  start: { seconds: 30, contact: true, own: { ...startSide }, enemy: { ...startSide }, advantage: 'even', causes: [] }, opening: null, turningPoints: [], finale: null,
+  text: { start: [], opening: [], turningPoints: [], finale: [] }, ...extra })
+const event = (seconds: number, type: ReplayEvent['type'], extra: Partial<ReplayEvent> = {}): ReplayEvent => ({ id: `e${seconds}-${type}-${extra.entityId ?? ''}`, tick: seconds * 20, seconds, type, ...extra })
+const find = (findings: DoctrineFinding[], rule: string, side: 'own' | 'enemy') => findings.filter(f => f.rule === rule && f.side === side)
+
+test('P3.1 tripwires: an unscreened axis that the enemy used is a costly violation; full screen complies', () => {
+  const frames = [frame(0, [base('blue', 3, 30), base('blue', 6, 30), base('red', 3, 30), base('red', 6, 30)], [gun('blue', 4), gun('red', 5)]),
+    frame(30, [base('blue', 3, 10), base('blue', 6, 10), post('b1', 'blue', 1, 14, 8), post('b2', 'blue', 5, 14, 8),
+      base('red', 3, 10), base('red', 6, 10), post('r1', 'red', 1, 5, 8), post('r2', 'red', 5, 5, 8), post('r3', 'red', 8, 5, 8), column('rc', 'red', 8, 12, 12)], [gun('blue', 4), gun('red', 5)])]
+  const review = reviewDoctrine(recording(frames), record, phases(), { all: true })
+  const own = find(review.findings, 'P3.1', 'own'), enemy = find(review.findings, 'P3.1', 'enemy')
+  assert.equal(own.length, 1); assert.equal(own[0].mark, 'violated-costly'); assert.equal(own[0].phase, 'start')
+  assert.equal(own[0].text, 'К первому контакту в 0:30 у вас не было поста впереди баз на правом фланге.')
+  assert.equal(enemy[0].mark, 'complies')
+  for (const f of [...own, ...enemy]) for (const locale of ['uk', 'en'] as const) complete(f.text, locale)
+})
+
+test('P10.1 reserve: share at first contact decides the mark for each side', () => {
+  const frames = [frame(0, [base('blue', 3, 30), base('blue', 6, 30), base('red', 3, 30), base('red', 6, 30)], [gun('blue', 4), gun('red', 5)]),
+    frame(30, [base('blue', 3, 2), base('blue', 6, 2), post('b1', 'blue', 1, 14, 20), post('b2', 'blue', 5, 14, 20), post('b3', 'blue', 8, 14, 20),
+      base('red', 3, 15), base('red', 6, 15), post('r1', 'red', 1, 5, 20), post('r2', 'red', 5, 5, 20), post('r3', 'red', 8, 5, 20)], [gun('blue', 4), gun('red', 5)])]
+  const review = reviewDoctrine(recording(frames), record, phases(), { all: true })
+  const [own] = find(review.findings, 'P10.1', 'own'), [enemy] = find(review.findings, 'P10.1', 'enemy')
+  assert.equal(own.mark, 'violated-ok', 'nothing punished the missing reserve')
+  assert.equal(own.text, 'К первому контакту в 0:30 в резерве на базах у вас было 6% сил (4 из 64).')
+  assert.equal(enemy.mark, 'complies')
+  assert.match(enemy.text, /33% сил \(30 из 90\)/u)
+})
+
+test('P14.1 gun guard and P8.1 gun duel are judged by what the side could see', () => {
+  const guns = (hp = 9) => [gun('blue', 4, hp), gun('red', 5)]
+  const visible = (blueSees: string[]) => ({ visibleCells: { blue: blueSees, red: all() } })
+  const frames = [frame(0, [base('blue', 3, 30), base('red', 3, 30)], guns(), visible(['3,18'])),
+    frame(30, [base('blue', 3, 30), base('red', 3, 30)], guns(), visible(['3,18'])),
+    frame(60, [base('blue', 3, 30), base('red', 3, 30), column('rc', 'red', 4, 16, 10)], guns(), visible(['3,18', '4,16', '5,0'])),
+    frame(90, [base('blue', 3, 30), base('red', 3, 30), column('rc', 'red', 4, 18, 10)], guns(6), visible(['3,18', '4,18', '5,0']))]
+  const fires = (to: { col: number; row: number }) => [event(63, 'artillery-fire', { side: 'blue', entityId: 'p1', to }), event(90, 'artillery-fire', { side: 'blue', entityId: 'p2', to })]
+  const hit = reviewDoctrine(recording(frames, fires({ col: 5, row: 0 })), record, phases(), { all: true })
+  const [guard] = find(hit.findings, 'P14.1', 'own')
+  assert.equal(guard.mark, 'violated-costly')
+  assert.equal(guard.text, 'В 1:00 группа противника (10) подошла к вашему орудию на 1500 м, а прикрытия на подступах не было.')
+  const [duel] = find(hit.findings, 'P8.1', 'own')
+  assert.equal(duel.mark, 'complies'); assert.equal(duel.text, 'Орудие противника стало видно в 1:00, и ваше орудие выстрелило по нему через 3 с.')
+  const miss = reviewDoctrine(recording(frames, fires({ col: 2, row: 9 })), record, phases(), { all: true })
+  assert.equal(find(miss.findings, 'P8.1', 'own')[0].mark, 'violated-ok')
+  // Without visibility in the recording the fog-dependent rules are skipped, not guessed.
+  const blind = reviewDoctrine(recording(frames.map(({ visibleCells: _, ...f }) => f)), record, phases(), { all: true })
+  for (const id of ['P14.1', 'P8.1', 'P8.2', 'P3.2']) assert.ok(blind.skipped.includes(id) && !blind.findings.some(f => f.rule === id), id)
+  for (const f of [guard, duel]) for (const locale of ['uk', 'en'] as const) complete(f.text, locale)
+})
+
+test('P11.1 feeding a repelled attack is a costly violation when the exchange went against the attacker', () => {
+  const forces = [base('blue', 3, 30), base('red', 3, 30)]
+  const frames = [frame(0, forces, [gun('blue', 4), gun('red', 5)]), frame(30, forces, [gun('blue', 4), gun('red', 5)]),
+    frame(50, forces, [gun('blue', 4), gun('red', 5)], { casualties: { blue: 10, red: 3 } }), frame(100, forces, [gun('blue', 4), gun('red', 5)], { casualties: { blue: 25, red: 5 } })]
+  const events = [55, 60, 70].map((t, i) => event(t, 'movement-start', { side: 'blue', entityId: `bc${i}`, from: { col: 3, row: 18 }, to: { col: 1, row: 8 } }))
+  const lane = { lane: 0 as const, attacker: 'own' as const, result: 'repelled' as const, ownLosses: 10, enemyLosses: 3, advanceMetres: 0, attackerDropPercent: 40, defenderDropPercent: 10, causes: [] }
+  const review = reviewDoctrine(recording(frames, events), record, phases({ opening: { startSeconds: 30, endSeconds: 60, ownLosses: 10, enemyLosses: 3, lanes: [lane] } }), { all: true })
+  const [feed] = find(review.findings, 'P11.1', 'own')
+  assert.equal(feed.mark, 'violated-costly'); assert.equal(feed.phase, 'opening')
+  assert.equal(feed.text, 'После отбитой атаки на левом фланге новых выдвижений туда до 1:40: 3; потери за это время: ваши — 15, противника — 2.')
+  complete(feed.text, 'uk'); complete(feed.text, 'en')
+})
+
+test('rules of absent mechanics are skipped: classic battles have no fortification or communications rules', () => {
+  const frames = [frame(0, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)]), frame(30, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)])]
+  const classic = reviewDoctrine(recording(frames), record, phases(), { all: true })
+  assert.deepEqual(classic.mechanics, { fortification: false, comms: false })
+  for (const id of ['P5.3', 'P13.2']) assert.ok(classic.skipped.includes(id), id)
+  assert.deepEqual(doctrineMechanics(recording(frames, [], { ruleMode: 'trenches' } as Partial<ReplayRecording>)), { fortification: true, comms: false })
+  assert.deepEqual(doctrineMechanics(recording(frames, [], { ruleMode: 'trenches-comms-ew' } as Partial<ReplayRecording>)), { fortification: true, comms: true })
+  const dug = frames.map(f => ({ ...f, forces: [...f.forces, post('b1', 'blue', 4, 14, 10, { fortification: 40 } as Partial<ReplayForce>)] }))
+  const trenches = reviewDoctrine(recording(dug, [], { ruleMode: 'trenches' } as Partial<ReplayRecording>), record, phases(), { all: true })
+  assert.ok(trenches.evaluated.includes('P5.3'))
+})
+
+// ---- Engine battle ----------------------------------------------------------------------------------
+let cached: { record: BattleRecord; recording: ReplayRecording } | null = null
+function botBattle() {
+  if (cached) return cached
+  const match = createMatchConfig('mining-v1', 'blue', 913)
+  const state = mechanic1.init('blue', { match })
+  const bots = { blue: createBotCtx('tactical'), red: createBotCtx('basic') }, tracker = createReplayTracker(), frames: ReplayFrame[] = []
+  storeReplayFrame(frames, observeReplayState(tracker, state), true)
+  for (let tick = 0; tick < 24000 && state.phase === 'playing'; tick++) {
+    mechanic1.update(state, .05)
+    updateBot(state, bots.blue, { side: 'blue' }); updateBot(state, bots.red, { side: 'red' })
+    const frame = observeReplayState(tracker, state)
+    if (tick % 10 === 0 || state.phase === 'ended') storeReplayFrame(frames, frame, true)
+  }
+  const rec: BattleRecord = { id: 'doctrine-913', roomCode: 'SIM', side: 'blue', opponentName: 'ИИ', mapId: match.mapId, outcome: state.winner === 'blue' ? 'victory' : 'defeat', reason: state.endReason!, ownLosses: state.stats.casualties.blue, enemyLosses: state.stats.casualties.red, durationSeconds: state.gameTime, finishedAt: 1, replayAvailable: true, mode: 'training' }
+  return cached = { record: rec, recording: { revision: 2, authoritative: true, mapId: match.mapId, tickMs: 50, durationSeconds: state.gameTime, blueNickname: 'B', redNickname: 'R', frames, events: tracker.events } }
+}
+const flip = (r: BattleRecord): BattleRecord => ({ ...r, side: r.side === 'blue' ? 'red' : 'blue', ownLosses: r.enemyLosses, enemyLosses: r.ownLosses, outcome: r.outcome === 'victory' ? 'defeat' : r.outcome === 'defeat' ? 'victory' : r.outcome })
+
+test('engine battle: a bounded, prioritized, translated review with lesson, task and the enemy design', () => {
+  const { record: rec, recording: tape } = botBattle()
+  for (const perspective of [rec, flip(rec)]) {
+    const report = summarizeTacticalReplay(tape, perspective)
+    const review = report.doctrine!
+    assert.ok(review && review.revision === 1 && review.library === 1)
+    assert.ok(review.findings.length >= 6 && review.findings.length <= DOCTRINE_DETECTORS.maxTotal, `findings: ${review.findings.length}`)
+    for (const phase of ['start', 'opening', 'turning', 'finale']) assert.ok(review.findings.filter(f => f.phase === phase).length <= 3, phase)
+    assert.equal(new Set(review.findings.map(f => `${f.rule}:${f.side}`)).size, review.findings.length, 'no rule repeated for a side')
+    // The winner sees an own mistake; the loser an own sound decision (TC 25-20 style balance).
+    const won = perspective.outcome === 'victory'
+    assert.ok(review.findings.some(f => f.side === 'own' && (won ? f.mark.startsWith('violated') : f.mark === 'complies' || f.mark === 'deviation-worked')))
+    assert.ok(review.lesson && review.task && DOCTRINE_RULES[review.lesson.rule])
+    for (const text of [...review.findings.map(f => f.text), ...(review.enemy.doctrine ? [review.enemy.text] : [])]) {
+      assert.match(text, /\d/u, `evidence carries numbers or time: ${text}`)
+      assertNoTautology(text, 'ru')
+      for (const locale of ['uk', 'en'] as const) assertNoTautology(complete(text, locale), locale)
+    }
+    assert.deepEqual(reviewDoctrine(tape, perspective, report.phases!), review, 'deterministic')
+    // Rendering: points per phase, enemy design, lesson and task; all strings translated.
+    const html = battlePhasesHtml(report.phases, 2, 'command-card', review)
+    for (const f of review.findings) assert.ok(html.includes(esc(f.text)), f.rule)
+    for (const heading of ['Замысел противника', 'Главный урок', 'Задание на следующий бой', 'По доктрине']) { assert.ok(html.includes(heading)); complete(heading, 'uk'); complete(heading, 'en') }
+    for (const f of review.findings) for (const text of [DOCTRINE_PRINCIPLES[f.principle], DOCTRINE_RULES[f.rule].title]) { complete(text, 'uk'); complete(text, 'en') }
+  }
+})
+
+test('library placeholders are filled with verified texts only', () => {
+  const { record: rec, recording: tape } = botBattle()
+  const review = summarizeTacticalReplay(tape, rec).doctrine!
+  const html = battlePhasesHtml(summarizeTacticalReplay(tape, rec).phases, 3, '', review)
+  type Fake = { dataset: Record<string, string>; innerHTML: string; textContent: string; hidden: boolean }
+  const elements: Fake[] = []
+  for (const m of html.matchAll(/data-doctrine-(ref|counter|task|lesson)="([^"]+)"(?: data-doctrine-mark="([^"]+)" data-doctrine-index="(\d+)")?/g)) {
+    const key = { ref: 'doctrineRef', counter: 'doctrineCounter', task: 'doctrineTask', lesson: 'doctrineLesson' }[m[1]]!
+    elements.push({ dataset: { [key]: m[2], ...(m[3] ? { doctrineMark: m[3], doctrineIndex: m[4] } : {}) }, innerHTML: '', textContent: '', hidden: true })
+  }
+  const root = { querySelectorAll: (selector: string) => elements.filter(e => Object.keys(e.dataset).some(k => selector.includes(k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)))) }
+  fillDoctrineReview(root as unknown as ParentNode, library)
+  const filled = elements.map(e => e.innerHTML + e.textContent).join('\n')
+  assert.ok(elements.some(e => e.dataset.doctrineLesson) && elements.find(e => e.dataset.doctrineLesson)!.innerHTML.includes('Исторический пример:'))
+  assert.ok(elements.find(e => e.dataset.doctrineTask)!.textContent.length > 20)
+  for (const [id, e] of Object.entries(EXAMPLES)) if (!(e as { verified: boolean }).verified) assert.ok(!filled.includes(esc((e as { text: string[] }).text[0])), id)
+  for (const text of filled.match(/<span>([^<]+)<\/span>/g) ?? []) complete(text.replace(/<\/?span>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'), 'en')
+})
+
+test('old saved reports without a doctrinal review render exactly as before', () => {
+  const { record: rec, recording: tape } = botBattle()
+  const report = summarizeTacticalReplay(tape, rec)
+  // The renderer as it was before the doctrinal review (14 December 2026, phase review).
+  const before = (phases: BattlePhases | undefined, level: 2 | 3 = 3, className = '') => {
+    if (!phases?.text) return ''
+    const heading = `h${level + 1}`
+    const part = (title: string, lines: string[]) => lines.length ? `<section class="battle-phase"><${heading}>${esc(title)}</${heading}>${lines.map(text => `<p>${esc(text)}</p>`).join('')}</section>` : ''
+    return `<section data-i18n-system data-i18n-report class="battle-phases${className ? ` ${className}` : ''}"><h${level}>Ход боя по фазам</h${level}>
+    ${part('Начало', phases.text.start)}${part('Первое столкновение', phases.text.opening)}${part('Переломные моменты', phases.text.turningPoints)}${part('Финал', phases.text.finale)}
+  </section>`
+  }
+  const saved = JSON.parse(JSON.stringify({ ...report, doctrine: undefined }))
+  assert.equal(battlePhasesHtml(saved.phases, 2, 'command-card saved-report-phases', saved.doctrine), before(saved.phases, 2, 'command-card saved-report-phases'))
+  assert.equal(battlePhasesHtml(report.phases), before(report.phases))
+  // An unknown future revision is ignored rather than misread.
+  assert.equal(battlePhasesHtml(report.phases, 3, '', { ...report.doctrine!, revision: 2 } as unknown as typeof report.doctrine), before(report.phases))
+})
+
+test('doctrine generators contain no end-condition tautology', () => {
+  for (const file of ['src/game/doctrine/detectors.ts', 'src/ui/doctrineReview.ts', 'src/game/doctrine/library.json', 'src/i18n/catalogs/doctrine-library.json']) {
+    const source = readFileSync(file, 'utf8')
+    for (const literal of source.match(/(['`"])(?:(?!\1)[^\\]|\\.)*\1/gu) ?? []) assertNoTautology(literal, file)
+  }
+})

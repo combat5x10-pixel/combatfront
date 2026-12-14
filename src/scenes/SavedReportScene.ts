@@ -130,7 +130,7 @@ export class SavedReportScene implements Scene {
       ${tactical?.summary ? `<p>${text(tactical.summary)}</p>` : ''}
       <div data-report-strength></div>
     </section>
-    ${battlePhasesHtml(tactical?.phases, 2, 'command-card saved-report-phases')}
+    ${battlePhasesHtml(tactical?.phases, 2, 'command-card saved-report-phases', tactical?.doctrine)}
     ${episodes.length ? `<section class="command-card saved-report-moments"><h2>Что изменило ход боя</h2>${episodes.map(episode => `<article class="saved-report-moment">
       <time>${formatDuration(episode.seconds)}</time><h3>${text(episode.title)}</h3><p>${text(episode.assessment || episode.consequence)}</p>
       <details><summary>Решение и последствия</summary><p>${text(episode.decision)}</p>${episode.assessment ? `<p>${text(episode.consequence)}</p>` : ''}</details>

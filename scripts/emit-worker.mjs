@@ -134,7 +134,9 @@ const operationsSource=readSource(join(root,'shared/operations.mjs'))
 const gameLanguageSource=readSource(join(root,'shared/language.mjs'));
 const playerLanguageSource=readSource(join(root,'server/player-language.mjs'));
 const aiStreamSource=readSource(join(root,'server/ai-stream.mjs'))
-const aiContextSource=readSource(join(root,'server/ai-context.mjs'));
+// The doctrine library (verified entries only) is inlined once for the AI review context.
+const doctrineLibrarySource=`const {doctrineReviewContext,doctrineReviewInstructions}=(()=>{const library=${readFileSync(join(root,'src/game/doctrine/library.json'),'utf8').trim()};\n${readSource(join(root,'server/doctrine-library.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {doctrineReviewContext,doctrineReviewInstructions};})();`;
+const aiContextSource=readSource(join(root,'server/ai-context.mjs')).replace(/^import \{doctrineReviewContext,doctrineReviewInstructions\} from '\.\/doctrine-library\.mjs';\n/m,doctrineLibrarySource+'\n');
 const staffTacticsSource=readSource(join(root,'shared/staff-tactics.mjs'));
 const staffSelectorSource=readSource(join(root,'server/staff-selector.mjs')).replace(/^import .*;\n/gm,'');
 const withoutAccountBudgetImport=s=>s.replace(/^(?:import|export) .* from '\.\/ai-account-budget\.(?:mjs|ts)';\n/gm,'');
