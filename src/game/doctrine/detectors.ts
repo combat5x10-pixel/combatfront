@@ -2,6 +2,7 @@ import { getDirectDamageTakenMultiplier } from '@core/maps/terrain'
 import type { Side } from '@core/types'
 import type { BattleRecord, ReplayForce, ReplayFrame, ReplayRecording } from '../../types'
 import type { BattlePhases, PhaseLane } from '../battlePhases'
+import { orderEntriesFromEvents, unpackOrderJournal } from '../orderJournal'
 import { DOCTRINE_LIBRARY_REVISION, DOCTRINE_RULES, type DoctrinePhase } from './catalog'
 
 /**
@@ -52,7 +53,7 @@ export interface DoctrineReview {
   evaluated: string[]
   skipped: string[]
   findings: DoctrineFinding[]
-  enemy: { doctrine: 'offensive' | 'deep-defense' | 'active-defense' | null; text: string; mistakes: string[]; counterRule: string | null }
+  enemy: { doctrine: 'offensive' | 'deep-defense' | 'active-defense' | 'deceptive' | null; source?: 'plan' | 'record'; text: string; mistakes: string[]; counterRule: string | null }
   lesson: { rule: string; principle: string } | null
   task: { rule: string } | null
 }
@@ -71,25 +72,36 @@ export const LANE_AT = ['на левом фланге', 'в центре', 'на
 const LANE_PAIR: Record<string, string> = { '0,1': 'на левом фланге и в центре', '0,2': 'на левом фланге и на правом фланге', '1,2': 'в центре и на правом фланге' }
 const lanes = (list: PhaseLane[]) => list.length === 1 ? LANE_AT[list[0]] : LANE_PAIR[[...list].sort().join(',')] ?? 'ни на одном направлении'
 const PHASE_NAME: Record<DoctrinePhase, string> = { start: 'Начало', opening: 'Первое столкновение', turning: 'Переломные моменты', finale: 'Финал' }
-const anyOf = (value: unknown, keys: string[]) => keys.map(k => (value as Record<string, unknown> | undefined)?.[k]).find(v => v !== undefined)
+/** Rule mode of the battle: `fieldRules` of the recording or the battle record
+ * (MatchConfig.fieldRules; absent = «Классика», ТЗ раздел 1). */
+export function doctrineMechanics(recording: Pick<ReplayRecording, 'fieldRules'>, record?: Pick<BattleRecord, 'fieldRules'>): DoctrineReview['mechanics'] {
+  const mode = recording.fieldRules ?? record?.fieldRules
+  return { fortification: mode === 'entrench' || mode === 'entrench-links', comms: mode === 'entrench-links' }
+}
 
-/** Rule mode of the battle. Battles without a recorded mode are «Classic»
- * (owner spec, section 1); the field names follow the match config. */
-export function doctrineMechanics(recording: ReplayRecording): DoctrineReview['mechanics'] {
-  const sources = [recording, (recording as { match?: unknown }).match, recording.frames[0]]
-  const mode = String(sources.map(s => anyOf(s, ['ruleMode', 'rulesMode', 'battleRules'])).find(v => v !== undefined) ?? 'classic').toLowerCase()
-  const number = (keys: string[]) => sources.some(s => Number(anyOf(s, keys)) > 0)
-  const comms = /comm|ew|связ|рэб/.test(mode) || number(['commsRules', 'ewRules', 'communicationRules'])
-  const fortification = comms || /trench|fort|окоп/.test(mode) || number(['fortificationRules', 'trenchRules'])
-  return { fortification, comms }
+/** AI side plan (aiIntent revision 1): doctrine id and phase transitions. Read tolerantly. */
+export interface DoctrineAiIntent { revision: 1; doctrine: string; phases?: { t: number; phase: string; focus?: unknown }[] }
+const AI_DOCTRINE: Record<string, { id: NonNullable<DoctrineReview['enemy']['doctrine']>; name: string }> = {
+  'defense-in-depth': { id: 'deep-defense', name: 'оборона в глубину' },
+  'active-defense': { id: 'active-defense', name: 'активная оборона' },
+  offensive: { id: 'offensive', name: 'наступление' },
+  deceptive: { id: 'deceptive', name: 'обман и отвлечение' },
+}
+function aiIntentOf(value: unknown, side: Side): DoctrineAiIntent | null {
+  const read = (v: unknown): DoctrineAiIntent | null => {
+    const x = v as Partial<DoctrineAiIntent> | null | undefined
+    return x && typeof x === 'object' && x.revision === 1 && typeof x.doctrine === 'string' && AI_DOCTRINE[x.doctrine] ? x as DoctrineAiIntent : null
+  }
+  const v = value as Record<string, unknown> | null | undefined
+  return read(v?.[side]) ?? (v && (v as { side?: unknown }).side === side ? read(v) : null)
 }
 
 /** `all` returns every finding before selection (tests and diagnostics). */
-export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord, phases: BattlePhases, options: { all?: boolean } = {}): DoctrineReview {
+export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord, phases: BattlePhases, options: { all?: boolean; journal?: unknown; aiIntent?: unknown } = {}): DoctrineReview {
   const limit = Math.min(recording.durationSeconds, recording.recoveredFromSeconds ?? Infinity)
   const frames = recording.frames.filter(f => f.seconds <= limit + 1e-6).sort((a, b) => a.seconds - b.seconds)
   const events = (recording.events ?? []).filter(e => e.seconds <= limit + 1e-6)
-  const mechanics = doctrineMechanics(recording)
+  const mechanics = doctrineMechanics(recording, record)
   const own = record.side, enemyS = other(own)
   const rel = (s: Side): 'own' | 'enemy' => s === own ? 'own' : 'enemy'
   const say = (s: Side, ownText: string, enemyText: string) => s === own ? ownText : enemyText
@@ -228,26 +240,33 @@ export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord,
       else if (share < D.reserveViolate) add('P10.1', s, verdict(punished, mass), contactT!, punished ? 14 : 6, text)
     }
   })
-  rule('P12.1', !!contactFrame && frames.some(f => f.forces.some(p => p.posture !== undefined)), () => {
+  // Sparse field evidence (recording.fieldEvidence): the state at t is the last sample at or before t.
+  const evidence = recording.fieldEvidence?.revision === 1 ? recording.fieldEvidence.samples : null
+  const evidenceAt = (t: number) => { let found; for (const x of evidence ?? []) { if (x.t > t + 1e-6) break; found = x } return found }
+  rule('P12.1', !!contactFrame && !!evidence && !!(recording.terrainRules ?? frames[0]?.terrainRules), () => {
+    const stealth = new Set(evidenceAt(contactT!)?.stealth ?? [])
     for (const s of sides) {
       const front = baseProgress(s) + .5
       const small = contactFrame!.forces.filter(p => p.side === s && p.kind === 'outpost' && p.troops > 0 && p.troops <= 7 && progress(p, s) > front)
       if (small.length < 2) continue
-      const hidden = small.filter(p => p.posture === 'stealth').length
+      const hidden = small.filter(p => !!p.id && stealth.has(p.id)).length
       const lostIds = new Set(events.filter(e => e.type === 'position-lost' && e.side === s && e.seconds <= openingEnd + 1e-6).map(e => e.entityId))
       if (hidden * 2 >= small.length) add('P12.1', s, 'complies', contactT!, 3 + hidden, say(s, `К контакту ${hidden} из ${small.length} ваших малых передовых постов стояли скрытно.`, `К контакту ${hidden} из ${small.length} малых передовых постов противника стояли скрытно.`))
       else if (!hidden && small.length >= 3) add('P12.1', s, verdict(small.some(p => lostIds.has(p.id))), contactT!, 4, say(s, `К контакту ни один из ${small.length} ваших малых передовых постов не стоял скрытно.`, `К контакту ни один из ${small.length} малых передовых постов противника не стоял скрытно.`))
     }
   })
-  rule('P5.3', !!contactFrame && frames.some(f => f.forces.some(p => typeof (p as { fortification?: unknown }).fortification === 'number')), () => {
-    const fort = (p: ReplayForce) => Number((p as { fortification?: number }).fortification ?? 0)
+  rule('P5.3', !!contactFrame && !!evidence, () => {
+    const works = new Map<string, number>()
+    const w = evidenceAt(contactT!)?.works ?? []
+    for (let i = 0; i + 3 < w.length; i += 4) works.set(`${w[i]},${w[i + 1]},${w[i + 2]}`, w[i + 3])
+    const stage = (p: ReplayForce) => works.get(`${Math.round(p.x)},${Math.round(p.y)},${p.side === 'blue' ? 0 : 1}`) ?? 0
     for (const s of sides) {
       const posts = contactFrame!.forces.filter(p => p.side === s && p.kind === 'outpost' && p.troops > 0)
       const old = posts.filter(p => frames.some(f => f.seconds <= contactT! - 20 && f.forces.some(q => q.id === p.id)))
       if (!old.length) continue
-      const bare = old.filter(p => fort(p) <= 0), avg = round(old.reduce((n, p) => n + fort(p), 0) / old.length)
-      if (!bare.length) add('P5.3', s, 'complies', contactT!, 5, say(s, `К контакту ваши посты в бою стояли на укреплённых клетках (в среднем ${avg} из 100).`, `К контакту посты противника в бою стояли на укреплённых клетках (в среднем ${avg} из 100).`))
-      else add('P5.3', s, verdict(openingLanes.some(l => laneSide(l) === other(s) && l.result === 'success')), contactT!, 6, say(s, `Ваши посты, простоявшие до контакта больше 20 с (${bare.length}), остались без укрепления.`, `Посты противника, простоявшие до контакта больше 20 с (${bare.length}), остались без укрепления.`))
+      const bare = old.filter(p => stage(p) <= 0)
+      if (!bare.length) add('P5.3', s, 'complies', contactT!, 5, say(s, `К контакту все ваши посты, простоявшие больше 20 с (${old.length}), стояли на укреплённых клетках.`, `К контакту все посты противника, простоявшие больше 20 с (${old.length}), стояли на укреплённых клетках.`))
+      else add('P5.3', s, verdict(openingLanes.some(l => laneSide(l) === other(s) && l.result === 'success')), contactT!, 6, say(s, `Ваши посты, простоявшие до контакта больше 20 с (${bare.length}), остались без укрепления.`, `Посты противника, простоявшие до контакта больше 20 с (${bare.length}), остались без укрепления.`), bare.slice(0, 3).map(p => cellName(p.x, p.y)))
     }
   })
 
@@ -442,9 +461,11 @@ export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord,
       else add('P14.2', s, verdict(hits > 0), tn, hits ? 16 : 6, say(s, `После разрыва рядом с вашим орудием в ${T} оно осталось на месте; прямых попаданий за следующие 40 с — ${hits}.`, `После разрыва рядом с орудием противника в ${T} оно осталось на месте; прямых попаданий за следующие 40 с — ${hits}.`), [cellName(g0.x, g0.y)])
     }
   })
-  rule('P13.1', events.some(e => e.type === 'command' || e.type === 'command-rejected'), () => {
+  // Orders: the full order journal of the report when given, else the recording's command events.
+  const orders = (options.journal ? unpackOrderJournal(options.journal) : null) ?? orderEntriesFromEvents(events)
+  rule('P13.1', orders.length > 0, () => {
     for (const [phase, a, b] of windows) for (const s of sides) {
-      const k = events.filter(e => e.type === 'command-rejected' && e.side === s && e.seconds >= a && e.seconds <= b).length
+      const k = orders.filter(o => !o.accepted && o.side === s && o.seconds >= a && o.seconds <= b).length
       if (k >= D.rejected) add('P13.1', s, verdict(k >= 2 * D.rejected), (a + b) / 2, 2 + k, say(s, `В фазе «${PHASE_NAME[phase]}» ваших приказов, отклонённых правилами: ${k}.`, `В фазе «${PHASE_NAME[phase]}» приказов противника, отклонённых правилами: ${k}.`))
     }
   })
@@ -541,6 +562,14 @@ export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord,
   } else if (es.midfieldAt === null && enemyDepth >= 1) {
     doctrine = 'deep-defense'; enemyText = `Замысел противника по записи — оборона в глубину: до контакта он не переходил середину поля, его посты стояли на своей половине в глубину на ${round(enemyDepth * 500)} м.`
   }
+  const intent = aiIntentOf(options.aiIntent, enemyS) ?? aiIntentOf((recording as { aiIntent?: unknown }).aiIntent, enemyS) ?? aiIntentOf((record as { aiIntent?: unknown }).aiIntent, enemyS)
+  let source: 'plan' | 'record' = 'record'
+  if (intent) {
+    const plan = AI_DOCTRINE[intent.doctrine], at = (name: string) => intent.phases?.find(x => x?.phase === name && Number.isFinite(x.t))?.t
+    const engage = at('engagement'), final = at('finale')
+    doctrine = plan.id; source = 'plan'
+    enemyText = [`Замысел противника по его плану — ${plan.name}.`, ...(engage !== undefined ? [`К столкновению противник перешёл в ${stamp(engage)}.`] : []), ...(final !== undefined ? [`К финальному броску противник перешёл в ${stamp(final)}.`] : [])].join(' ')
+  }
   const enemyMistakes = findings.filter(f => f.side === 'enemy' && f.mark.startsWith('violated')).sort((a, b) => weight(b) - weight(a))
   const lessonFinding = ranked.find(f => f.side === 'own' && f.mark === 'violated-costly') ?? ranked.find(f => f.side === 'own' && f.mark === 'violated-ok')
     ?? ranked.find(f => f.side === 'own' && f.mark === 'deviation-worked') ?? ranked.find(f => f.side === 'own')
@@ -548,7 +577,7 @@ export function reviewDoctrine(recording: ReplayRecording, record: BattleRecord,
     revision: 1, library: DOCTRINE_LIBRARY_REVISION, mechanics,
     evaluated: [...evaluated].sort(), skipped: [...skipped].sort(),
     findings: options.all ? [...findings].sort((a, b) => a.seconds - b.seconds) : chosen,
-    enemy: { doctrine, text: enemyText, mistakes: [...new Set(enemyMistakes.map(f => f.rule))].slice(0, 3), counterRule: enemyMistakes[0]?.rule ?? null },
+    enemy: { doctrine, source, text: enemyText, mistakes: [...new Set(enemyMistakes.map(f => f.rule))].slice(0, 3), counterRule: enemyMistakes[0]?.rule ?? null },
     lesson: lessonFinding ? { rule: lessonFinding.rule, principle: lessonFinding.principle } : null,
     task: lessonFinding ? { rule: lessonFinding.rule } : null,
   }

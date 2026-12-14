@@ -76,7 +76,8 @@ export const DOCTRINE_LIBRARY_REVISION = ${LIBRARY_REVISION} as const
 export type DoctrinePhase = 'start' | 'opening' | 'turning' | 'finale'
 export type DoctrineMechanics = 'all' | 'fortification' | 'comms'
 export const DOCTRINE_PRINCIPLES: Readonly<Record<string, string>> = ${JSON.stringify(Object.fromEntries(PRINCIPLES.map(p => [p.id, p.name[0]])), null, 1)}
-export const DOCTRINE_RULES: Readonly<Record<string, { principle: string; title: string; phase: DoctrinePhase; mechanics: DoctrineMechanics; detector: boolean }>> = ${JSON.stringify(Object.fromEntries(RULES.map(r => [r.id, { principle: r.principle, title: r.title[0], phase: r.phase, mechanics: r.mechanics, detector: r.detector }])), null, 1)}
+// Rule titles and texts live in library.json (lazy report asset) to keep the precached shell small.
+export const DOCTRINE_RULES: Readonly<Record<string, { principle: string; phase: DoctrinePhase; mechanics: DoctrineMechanics }>> = ${JSON.stringify(Object.fromEntries(RULES.map(r => [r.id, { principle: r.principle, phase: r.phase, mechanics: r.mechanics }])), null, 1)}
 `
 
 // ---- Translation rows ----------------------------------------------------------

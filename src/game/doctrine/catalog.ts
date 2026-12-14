@@ -18,292 +18,211 @@ export const DOCTRINE_PRINCIPLES: Readonly<Record<string, string>> = {
  "P13": "Управление и связь",
  "P14": "Безопасность орудия"
 }
-export const DOCTRINE_RULES: Readonly<Record<string, { principle: string; title: string; phase: DoctrinePhase; mechanics: DoctrineMechanics; detector: boolean }>> = {
+// Rule titles and texts live in library.json (lazy report asset) to keep the precached shell small.
+export const DOCTRINE_RULES: Readonly<Record<string, { principle: string; phase: DoctrinePhase; mechanics: DoctrineMechanics }>> = {
  "P1.1": {
   "principle": "P1",
-  "title": "Бить по известному орудию",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P1.2": {
   "principle": "P1",
-  "title": "Не покупать атаку своим орудием",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P1.3": {
   "principle": "P1",
-  "title": "Решающая точка — орудие",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P2.1": {
   "principle": "P2",
-  "title": "Посты к контакту — в укрытии",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P2.2": {
   "principle": "P2",
-  "title": "Переправы — быстро и не скапливаться",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P2.3": {
   "principle": "P2",
-  "title": "Держать ключевые клетки",
   "phase": "start",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P3.1": {
   "principle": "P3",
-  "title": "Растяжки на всех подступах",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P3.2": {
   "principle": "P3",
-  "title": "Увидеть противника раньше контакта",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P3.3": {
   "principle": "P3",
-  "title": "Найти чужое орудие",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P4.1": {
   "principle": "P4",
-  "title": "Пост под огнём соседа",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P4.2": {
   "principle": "P4",
-  "title": "Две полосы обороны",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P4.3": {
   "principle": "P4",
-  "title": "Огневой мешок на подступе",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P5.1": {
   "principle": "P5",
-  "title": "Пост готов к моменту контакта",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P5.2": {
   "principle": "P5",
-  "title": "Занять позицию раньше противника",
   "phase": "start",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P5.3": {
   "principle": "P5",
-  "title": "Окопаться на ключевых клетках заранее",
   "phase": "start",
-  "mechanics": "fortification",
-  "detector": true
+  "mechanics": "fortification"
  },
  "P6.1": {
   "principle": "P6",
-  "title": "Базы ниже 20 — быстрее пополнение",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P6.2": {
   "principle": "P6",
-  "title": "Ударная группа нужной силы",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P6.3": {
   "principle": "P6",
-  "title": "Срывать накопление противника",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P7.1": {
   "principle": "P7",
-  "title": "Не больше двух направлений удара",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P7.2": {
   "principle": "P7",
-  "title": "Не сливать группы без цели",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P7.3": {
   "principle": "P7",
-  "title": "Местный перевес в точке удара",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P8.1": {
   "principle": "P8",
-  "title": "Дуэль орудий: бить по видимому орудию",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P8.2": {
   "principle": "P8",
-  "title": "Стрелять по видимым целям",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P8.3": {
   "principle": "P8",
-  "title": "Огневая база перед штурмом",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P9.1": {
   "principle": "P9",
-  "title": "Обход, а не лоб",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P9.2": {
   "principle": "P9",
-  "title": "Сковать перед рейдом",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P9.3": {
   "principle": "P9",
-  "title": "Рейд, который можно поддержать",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P10.1": {
   "principle": "P10",
-  "title": "Держать резерв",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P10.2": {
   "principle": "P10",
-  "title": "Вводить целым пакетом",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P10.3": {
   "principle": "P10",
-  "title": "Восстанавливать резерв",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P11.1": {
   "principle": "P11",
-  "title": "Не кормить захлебнувшуюся атаку",
   "phase": "opening",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P11.2": {
   "principle": "P11",
-  "title": "Ловить кульминацию противника",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P11.3": {
   "principle": "P11",
-  "title": "Развивать успех, пока противник не опомнился",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P12.1": {
   "principle": "P12",
-  "title": "Малые группы — скрытно",
   "phase": "start",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P12.2": {
   "principle": "P12",
-  "title": "Отвлечение, на которое нельзя не ответить",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P12.3": {
   "principle": "P12",
-  "title": "Не реагировать на одиночный признак",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": false
+  "mechanics": "all"
  },
  "P13.1": {
   "principle": "P13",
-  "title": "Не тратить приказы впустую",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P13.2": {
   "principle": "P13",
-  "title": "Держать посты на связи",
   "phase": "turning",
-  "mechanics": "comms",
-  "detector": true
+  "mechanics": "comms"
  },
  "P13.3": {
   "principle": "P13",
-  "title": "Под РЭБ не полагаться на связь через зону",
   "phase": "turning",
-  "mechanics": "comms",
-  "detector": false
+  "mechanics": "comms"
  },
  "P14.1": {
   "principle": "P14",
-  "title": "Охрана на подступах к орудию",
   "phase": "finale",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  },
  "P14.2": {
   "principle": "P14",
-  "title": "Сменить позицию после обстрела",
   "phase": "turning",
-  "mechanics": "all",
-  "detector": true
+  "mechanics": "all"
  }
 }

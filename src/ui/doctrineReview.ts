@@ -20,7 +20,7 @@ export const DOCTRINE_MARK_LABEL: Record<DoctrineMark, string> = {
 }
 
 const point = (f: DoctrineFinding, index: number) => `<li class="doctrine-point doctrine-${f.mark} doctrine-${f.side}" data-doctrine-rule="${esc(f.rule)}">
-  <p class="doctrine-point-head"><strong class="doctrine-mark">${esc(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span class="doctrine-time">${time(f.seconds)}</span> <span class="doctrine-principle">${esc(DOCTRINE_PRINCIPLES[f.principle] ?? '')}</span> <span class="doctrine-rule">${esc(DOCTRINE_RULES[f.rule]?.title ?? '')}</span></p>
+  <p class="doctrine-point-head"><strong class="doctrine-mark">${esc(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span class="doctrine-time">${time(f.seconds)}</span> <span class="doctrine-principle">${esc(DOCTRINE_PRINCIPLES[f.principle] ?? '')}</span> <span class="doctrine-rule" data-doctrine-title="${esc(f.rule)}"></span></p>
   <p class="doctrine-evidence">${esc(f.text)}</p>
   <p class="doctrine-ref" data-doctrine-ref="${esc(f.rule)}" data-doctrine-mark="${f.mark}" data-doctrine-index="${index}" hidden></p>
 </li>`
@@ -37,8 +37,8 @@ export function doctrineSummaryHtml(review: DoctrineReview | undefined, heading:
   if (review?.revision !== 1) return ''
   const rule = (id: string) => DOCTRINE_RULES[id]
   const mistakes = review.enemy.mistakes.filter(id => rule(id))
-  const enemy = `<section class="doctrine-enemy"><${heading}>Замысел противника</${heading}><p>${esc(review.enemy.text)}</p>${mistakes.length ? `<p class="doctrine-label">Ошибки противника и как их использовать</p><ul>${mistakes.map(id => `<li><strong>${esc(rule(id).title)}</strong> <span data-doctrine-counter="${esc(id)}"></span></li>`).join('')}</ul>` : ''}</section>`
-  const lesson = review.lesson && rule(review.lesson.rule) ? `<section class="doctrine-lesson"><${heading}>Главный урок</${heading}><p><strong>${esc(DOCTRINE_PRINCIPLES[review.lesson.principle] ?? '')}</strong> <span>${esc(rule(review.lesson.rule).title)}</span></p><div data-doctrine-lesson="${esc(review.lesson.rule)}"></div></section>` : ''
+  const enemy = `<section class="doctrine-enemy"><${heading}>Замысел противника</${heading}><p>${esc(review.enemy.text)}</p>${mistakes.length ? `<p class="doctrine-label">Ошибки противника и как их использовать</p><ul>${mistakes.map(id => `<li><strong data-doctrine-title="${esc(id)}"></strong> <span data-doctrine-counter="${esc(id)}"></span></li>`).join('')}</ul>` : ''}</section>`
+  const lesson = review.lesson && rule(review.lesson.rule) ? `<section class="doctrine-lesson"><${heading}>Главный урок</${heading}><p><strong>${esc(DOCTRINE_PRINCIPLES[review.lesson.principle] ?? '')}</strong> <span data-doctrine-title="${esc(review.lesson.rule)}"></span></p><div data-doctrine-lesson="${esc(review.lesson.rule)}"></div></section>` : ''
   const task = review.task && rule(review.task.rule) ? `<section class="doctrine-task"><${heading}>Задание на следующий бой</${heading}><p data-doctrine-task="${esc(review.task.rule)}"></p></section>` : ''
   return `<div class="doctrine-summary">${enemy}${lesson}${task}</div>`
 }
@@ -70,6 +70,10 @@ export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): 
     el.innerHTML = paragraph('doctrine-history', deviation ? 'Похожее отступление в истории:' : 'Исторический пример:', deviation ? rule.deviation!.text : library.examples[id].text)
     el.hidden = false
   }
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-title]'))) {
+    const rule = rules.get(el.dataset.doctrineTitle ?? '')
+    if (rule) el.textContent = rule.title
+  }
   for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-doctrine-counter]'))) {
     const rule = rules.get(el.dataset.doctrineCounter ?? '')
     if (rule) el.textContent = rule.counter
@@ -94,6 +98,6 @@ export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): 
 
 /** Lazy-load the library and fill placeholders; a failed load leaves the deterministic points in place. */
 export async function hydrateDoctrineReview(root: ParentNode = document): Promise<void> {
-  if (!root.querySelector('[data-doctrine-ref],[data-doctrine-lesson],[data-doctrine-task],[data-doctrine-counter]')) return
+  if (!root.querySelector('[data-doctrine-ref],[data-doctrine-lesson],[data-doctrine-task],[data-doctrine-counter],[data-doctrine-title]')) return
   try { fillDoctrineReview(root, await loadDoctrineLibrary()) } catch { /* Library unavailable offline: keep the review without historical notes. */ }
 }

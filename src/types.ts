@@ -186,6 +186,15 @@ export interface ReplayFrame {
   casualties?: Record<Side, number>
 }
 
+/** Field works and concealment state, revision 1 (14.12.2026). A sample is the
+ * complete state from its time `t` (battle seconds) until the next sample; one
+ * is written only when that state changes. `works` lists fortified cells as
+ * flat quadruples [col, row, side (0 blue, 1 red), stage] with stage 1 ≥ 30,
+ * 2 ≥ 60, 3 above the EW threshold (FIELD_WORKS_CONFIG); `stealth` lists the
+ * ids of posts and columns in the stealth posture. */
+export interface FieldEvidenceSample { t: number; works?: number[]; stealth?: string[] }
+export interface FieldEvidence { revision: 1; samples: FieldEvidenceSample[] }
+
 export interface ReplayRecording {
   tacticalExecution?:Record<string,import('./game/tactics/domain').TacticalMemory>
   academySkillChecks?:CareerSkillCheck[]
@@ -196,6 +205,9 @@ export interface ReplayRecording {
   terrainRules?: 1 | 2
   /** Pre-battle rule mode; absent = «Классика». */
   fieldRules?: import('./core/types').FieldRulesMode
+  /** Sparse field evidence for the doctrinal review (see FieldEvidence). Local
+   * and server archives only: never part of the Firebase replay representation. */
+  fieldEvidence?: FieldEvidence
   artillery?: Record<Side, ArtilleryBattleMetrics>
   revision: 1 | 2
   authoritative: boolean

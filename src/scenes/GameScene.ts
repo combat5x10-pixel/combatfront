@@ -2229,6 +2229,7 @@ export class GameScene implements Scene {
       ...(this.config.logisticsRules ? {logisticsRules: this.config.logisticsRules} : {}),
       ...(this.config.terrainRules ? {terrainRules: this.config.terrainRules} : {}),
       ...(this.config.fieldRules ? {fieldRules: this.config.fieldRules} : {}),
+      ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

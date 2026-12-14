@@ -1,13 +1,17 @@
 import { observeTerrainEffects } from '../core/mechanics/mechanic1/terrain-events'
+import { FIELD_WORKS_CONFIG, fieldWorksActive } from '@core/mechanics/mechanic1/fortification'
+import { experimental } from '@core/mechanics/mechanic1/terrain-experiment'
 import { observeArtilleryImpacts } from '../core/mechanics/mechanic1/artillery-events'
 import {engagementRadius} from '../core/mechanics/mechanic1/terrain-experiment'
 import type { MatchWinner, PlayerAction, Side } from '@core/types'
 import { CONFIG } from '@core/mechanics/mechanic1/config'
 import type { GameState } from '@core/mechanics/mechanic1/game-types'
-import type { ReplayEvent, ReplayFrame } from '../types'
+import type { ReplayEvent, FieldEvidence, ReplayFrame } from '../types'
 import { captureReplayFrame } from './replayFrame'
 
 export interface ReplayTracker {
+  /** Sparse field evidence (fortification stages, stealth postures); only in modes that have them. */
+  fieldEvidence?: FieldEvidence
   events: ReplayEvent[]
   previous: ReplayFrame | null
   contacts: Set<string>
@@ -234,8 +238,31 @@ function contactPairs(state: GameState): Set<string> {
   return contacts
 }
 
+/** Fortification stage of a cell value: 1 at 30, 2 at 60, 3 above the EW threshold. */
+export function fieldWorksStage(value: number): number {
+  if (value > FIELD_WORKS_CONFIG.jamThreshold) return 3
+  let stage = 0
+  FIELD_WORKS_CONFIG.stages.forEach((item, index) => { if (value >= item.threshold) stage = index + 1 })
+  return stage
+}
+
+/** Append a field evidence sample when fortification stages or stealth postures changed. */
+export function observeFieldEvidence(tracker: ReplayTracker, state: GameState): void {
+  const works = fieldWorksActive(state), postures = experimental(state)
+  if (!works && !postures) return
+  const cells = works ? (state.fieldWorks?.cells ?? []).map(c => [c.col, c.row, c.side === 'blue' ? 0 : 1, fieldWorksStage(c.value)]).filter(c => c[3] > 0)
+    .sort((a, b) => a[1] - b[1] || a[0] - b[0] || a[2] - b[2]).flat() : []
+  const stealth = postures ? [...state.outposts.filter(o => o.troops > 0), ...state.columns.filter(c => !c.arrived && c.troops > 0)]
+    .filter(f => f.posture === 'stealth').map(f => f.id).sort() : []
+  const evidence = tracker.fieldEvidence ??= { revision: 1, samples: [] }
+  const last = evidence.samples.at(-1)
+  if (last && String(last.works ?? []) === String(cells) && String(last.stealth ?? []) === String(stealth)) return
+  evidence.samples.push({ t: Math.round(Math.max(0, state.gameTime) * 100) / 100, ...(cells.length ? { works: cells } : {}), ...(stealth.length ? { stealth } : {}) })
+}
+
 /** Observe one canonical simulation tick and append only meaningful changes. */
 export function observeReplayState(tracker: ReplayTracker, state: GameState, includeVisibility = true): ReplayFrame {
+  observeFieldEvidence(tracker, state)
   observeTerrainEffects(state, effect => pushEvent(tracker,state,{
     type:'terrain-effect',side:effect.side,entityId:effect.sourceId,targetId:effect.targetId,
     ...(effect.from?{from:effect.from}:{}),to:effect.to,terrain:{...effect.terrain},

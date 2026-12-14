@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { mechanic1 } from '../src/core/mechanics/mechanic1'
-import { createMatchConfig } from '../src/core/match'
+import { createMatchConfig, withFieldRules } from '../src/core/match'
+import { buildOrderJournal } from '../src/game/orderJournal'
+import { normalizeReplayRecording } from '../src/game/runtimeValidation'
 import { createBotCtx, updateBot } from '../src/core/mechanics/mechanic1/bot'
 import { createReplayTracker, observeReplayState } from '../src/game/replayRecorder'
 import { storeReplayFrame } from '../src/game/replayFrame'
@@ -167,12 +169,73 @@ test('rules of absent mechanics are skipped: classic battles have no fortificati
   const frames = [frame(0, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)]), frame(30, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)])]
   const classic = reviewDoctrine(recording(frames), record, phases(), { all: true })
   assert.deepEqual(classic.mechanics, { fortification: false, comms: false })
-  for (const id of ['P5.3', 'P13.2']) assert.ok(classic.skipped.includes(id), id)
-  assert.deepEqual(doctrineMechanics(recording(frames, [], { ruleMode: 'trenches' } as Partial<ReplayRecording>)), { fortification: true, comms: false })
-  assert.deepEqual(doctrineMechanics(recording(frames, [], { ruleMode: 'trenches-comms-ew' } as Partial<ReplayRecording>)), { fortification: true, comms: true })
-  const dug = frames.map(f => ({ ...f, forces: [...f.forces, post('b1', 'blue', 4, 14, 10, { fortification: 40 } as Partial<ReplayForce>)] }))
-  const trenches = reviewDoctrine(recording(dug, [], { ruleMode: 'trenches' } as Partial<ReplayRecording>), record, phases(), { all: true })
-  assert.ok(trenches.evaluated.includes('P5.3'))
+  for (const id of ['P5.3', 'P13.2', 'P12.1']) assert.ok(classic.skipped.includes(id), id)
+  assert.deepEqual(doctrineMechanics({ fieldRules: 'entrench' }), { fortification: true, comms: false })
+  assert.deepEqual(doctrineMechanics({}, { fieldRules: 'entrench-links' }), { fortification: true, comms: true })
+  assert.deepEqual(doctrineMechanics({}), { fortification: false, comms: false })
+})
+
+test('P5.3 reads recorded field works; P13.2 links; P12.1 postures; P13.1 the order journal', () => {
+  const forces = (t: number) => [base('blue', 3, 10), base('red', 3, 10), post('b1', 'blue', 4, 14, 10, { connected: t < 30 }), post('b2', 'blue', 6, 14, 10, { connected: false }),
+    post('r1', 'red', 1, 5, 5, { posture: 'stealth' }), post('r2', 'red', 5, 5, 5, { posture: 'stealth' }), post('r3', 'red', 8, 5, 5)]
+  // b1 stands on a stage-2 cell of its own side, b2 is unfortified; r1 and r2 went stealthy at 5 s.
+  const fieldEvidence = { revision: 1 as const, samples: [{ t: 0, works: [4, 14, 0, 2] }, { t: 5, works: [4, 14, 0, 2], stealth: ['r1', 'r2'] }] }
+  const frames = [0, 10, 30, 60].map(t => frame(t, forces(t), [gun('blue', 4), gun('red', 5)]))
+  const contacts = [event(30, 'contact', { entityId: 'b1', targetId: 'rc', note: 'Контакт начат' }), event(31, 'contact', { entityId: 'b2', targetId: 'rc2', note: 'Контакт начат' })]
+  const rejected = [5, 10, 15].map(t => event(t, 'command-rejected', { side: 'blue', action: 'deploy', from: { col: 4, row: 14 }, to: { col: 4, row: 10 } }))
+  const review = reviewDoctrine(recording(frames, [...contacts, ...rejected], { fieldRules: 'entrench-links', terrainRules: 2, fieldEvidence }), record, phases({ start: { ...phases().start, seconds: 30 } }), { all: true })
+  const [works53] = find(review.findings, 'P5.3', 'own')
+  assert.equal(works53.mark, 'violated-ok'); assert.equal(works53.text, 'Ваши посты, простоявшие до контакта больше 20 с (1), остались без укрепления.'); assert.deepEqual(works53.cells, ['G15'])
+  const [links] = find(review.findings, 'P13.2', 'own')
+  assert.equal(links.text, 'Без связи с базой вели бой ваши посты: 2.')
+  const [hidden] = find(review.findings, 'P12.1', 'enemy')
+  assert.equal(hidden.mark, 'complies'); assert.equal(hidden.text, 'К контакту 2 из 3 малых передовых постов противника стояли скрытно.')
+  assert.equal(find(review.findings, 'P13.1', 'own')[0].text, 'В фазе «Начало» ваших приказов, отклонённых правилами: 3.')
+  // The packed journal of the report takes precedence over the recording's events.
+  const journal = buildOrderJournal([], { complete: true })
+  assert.ok(!reviewDoctrine(recording(frames, [...contacts, ...rejected], { fieldRules: 'entrench-links' }), record, phases(), { all: true, journal }).findings.some(f => f.rule === 'P13.1'))
+  for (const f of [works53, links, hidden]) for (const locale of ['uk', 'en'] as const) complete(f.text, locale)
+  // Without the evidence revision the rules stay silent rather than read absent data as «no works».
+  const old = reviewDoctrine(recording(frames, [], { fieldRules: 'entrench', terrainRules: 2 }), record, phases(), { all: true })
+  assert.ok(old.skipped.includes('P5.3') && old.skipped.includes('P12.1'))
+})
+
+test('the enemy design prefers the AI plan (aiIntent) and falls back to the record', () => {
+  const frames = [frame(0, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)]), frame(30, [base('blue', 3, 30), base('red', 3, 30)], [gun('blue', 4), gun('red', 5)])]
+  const aiIntent = { red: { revision: 1, doctrine: 'defense-in-depth', phases: [{ t: 0, phase: 'start' }, { t: 80, phase: 'engagement' }, { t: 400, phase: 'finale', focus: 'left' }] } }
+  const planned = reviewDoctrine(recording(frames, [], { aiIntent } as Partial<ReplayRecording>), record, phases())
+  assert.equal(planned.enemy.doctrine, 'deep-defense'); assert.equal(planned.enemy.source, 'plan')
+  assert.equal(planned.enemy.text, 'Замысел противника по его плану — оборона в глубину. К столкновению противник перешёл в 1:20. К финальному броску противник перешёл в 6:40.')
+  for (const locale of ['uk', 'en'] as const) complete(planned.enemy.text, locale)
+  assert.equal(reviewDoctrine(recording(frames), record, phases(), { aiIntent: { blue: aiIntent.red } }).enemy.source, 'record', 'a plan of the player side is not the enemy design')
+  assert.equal(reviewDoctrine(recording(frames), record, phases(), { aiIntent: { red: { revision: 2, doctrine: 'offensive' } } }).enemy.source, 'record', 'unknown revisions are ignored')
+})
+
+test('an entrench-links engine battle records field evidence the review can use', () => {
+  // The first 250 s are enough: posts dig in before and during first contact.
+  const match = withFieldRules({ ...createMatchConfig('mining-v1', 'blue', 913), terrainRules: 2, logisticsRules: undefined }, 'entrench-links')
+  const state = mechanic1.init('blue', { match })
+  const bots = { blue: createBotCtx('tactical'), red: createBotCtx('basic') }, tracker = createReplayTracker(), frames: ReplayFrame[] = []
+  storeReplayFrame(frames, observeReplayState(tracker, state), true)
+  for (let tick = 0; tick < 5000 && state.phase === 'playing'; tick++) {
+    mechanic1.update(state, .05)
+    updateBot(state, bots.blue, { side: 'blue' }); updateBot(state, bots.red, { side: 'red' })
+    const f = observeReplayState(tracker, state)
+    if (tick % 10 === 0 || state.phase === 'ended') storeReplayFrame(frames, f, true)
+  }
+  const evidence = tracker.fieldEvidence!
+  assert.ok(evidence.samples.some(x => (x.works?.length ?? 0) >= 4), 'fortified cells are recorded')
+  for (const x of evidence.samples) for (let i = 0; i < (x.works?.length ?? 0); i += 4) assert.ok(x.works![i + 3] >= 1 && x.works![i + 3] <= 3)
+  assert.ok(evidence.samples.length < frames.length / 2, `sparse: ${evidence.samples.length} samples for ${frames.length} frames`)
+  assert.ok(frames.every(f => !('works' in f) && !('fieldEvidence' in f)), 'Firebase frame schema unchanged')
+  const rec: BattleRecord = { id: 'works-913', roomCode: 'SIM', side: 'blue', opponentName: 'ИИ', mapId: match.mapId, outcome: 'abandoned', reason: 'abandoned' as BattleRecord['reason'], ownLosses: 0, enemyLosses: 0, durationSeconds: state.gameTime, finishedAt: 1, replayAvailable: true, mode: 'training', fieldRules: 'entrench-links' }
+  const tape: ReplayRecording = { revision: 2, authoritative: true, mapId: match.mapId, tickMs: 50, durationSeconds: state.gameTime, blueNickname: 'B', redNickname: 'R', frames, events: tracker.events, fieldRules: 'entrench-links', terrainRules: 2, fieldEvidence: evidence }
+  // Validation keeps the evidence, so saved replays still carry it.
+  const loaded = normalizeReplayRecording(JSON.parse(JSON.stringify(tape)))!
+  assert.deepEqual(loaded.fieldEvidence, evidence)
+  const review = summarizeTacticalReplay(tape, rec).doctrine!
+  assert.deepEqual(review.mechanics, { fortification: true, comms: true })
+  for (const id of ['P5.3', 'P12.1', 'P13.2']) assert.ok(review.evaluated.includes(id), id)
 })
 
 // ---- Engine battle ----------------------------------------------------------------------------------
@@ -217,7 +280,7 @@ test('engine battle: a bounded, prioritized, translated review with lesson, task
     const html = battlePhasesHtml(report.phases, 2, 'command-card', review)
     for (const f of review.findings) assert.ok(html.includes(esc(f.text)), f.rule)
     for (const heading of ['Замысел противника', 'Главный урок', 'Задание на следующий бой', 'По доктрине']) { assert.ok(html.includes(heading)); complete(heading, 'uk'); complete(heading, 'en') }
-    for (const f of review.findings) for (const text of [DOCTRINE_PRINCIPLES[f.principle], DOCTRINE_RULES[f.rule].title]) { complete(text, 'uk'); complete(text, 'en') }
+    for (const f of review.findings) for (const text of [DOCTRINE_PRINCIPLES[f.principle], library.rules.find(r => r.id === f.rule)!.title]) { complete(text, 'uk'); complete(text, 'en') }
   }
 })
 
@@ -227,8 +290,8 @@ test('library placeholders are filled with verified texts only', () => {
   const html = battlePhasesHtml(summarizeTacticalReplay(tape, rec).phases, 3, '', review)
   type Fake = { dataset: Record<string, string>; innerHTML: string; textContent: string; hidden: boolean }
   const elements: Fake[] = []
-  for (const m of html.matchAll(/data-doctrine-(ref|counter|task|lesson)="([^"]+)"(?: data-doctrine-mark="([^"]+)" data-doctrine-index="(\d+)")?/g)) {
-    const key = { ref: 'doctrineRef', counter: 'doctrineCounter', task: 'doctrineTask', lesson: 'doctrineLesson' }[m[1]]!
+  for (const m of html.matchAll(/data-doctrine-(ref|counter|task|lesson|title)="([^"]+)"(?: data-doctrine-mark="([^"]+)" data-doctrine-index="(\d+)")?/g)) {
+    const key = { ref: 'doctrineRef', counter: 'doctrineCounter', task: 'doctrineTask', lesson: 'doctrineLesson', title: 'doctrineTitle' }[m[1]]!
     elements.push({ dataset: { [key]: m[2], ...(m[3] ? { doctrineMark: m[3], doctrineIndex: m[4] } : {}) }, innerHTML: '', textContent: '', hidden: true })
   }
   const root = { querySelectorAll: (selector: string) => elements.filter(e => Object.keys(e.dataset).some(k => selector.includes(k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)))) }
@@ -236,6 +299,7 @@ test('library placeholders are filled with verified texts only', () => {
   const filled = elements.map(e => e.innerHTML + e.textContent).join('\n')
   assert.ok(elements.some(e => e.dataset.doctrineLesson) && elements.find(e => e.dataset.doctrineLesson)!.innerHTML.includes('Исторический пример:'))
   assert.ok(elements.find(e => e.dataset.doctrineTask)!.textContent.length > 20)
+  for (const e of elements.filter(e => e.dataset.doctrineTitle)) assert.equal(e.textContent, library.rules.find(r => r.id === e.dataset.doctrineTitle)!.title)
   for (const [id, e] of Object.entries(EXAMPLES)) if (!(e as { verified: boolean }).verified) assert.ok(!filled.includes(esc((e as { text: string[] }).text[0])), id)
   for (const text of filled.match(/<span>([^<]+)<\/span>/g) ?? []) complete(text.replace(/<\/?span>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'), 'en')
 })

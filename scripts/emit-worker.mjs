@@ -135,7 +135,13 @@ const gameLanguageSource=readSource(join(root,'shared/language.mjs'));
 const playerLanguageSource=readSource(join(root,'server/player-language.mjs'));
 const aiStreamSource=readSource(join(root,'server/ai-stream.mjs'))
 // The doctrine library (verified entries only) is inlined once for the AI review context.
-const doctrineLibrarySource=`const {doctrineReviewContext,doctrineReviewInstructions}=(()=>{const library=${readFileSync(join(root,'src/game/doctrine/library.json'),'utf8').trim()};\n${readSource(join(root,'server/doctrine-library.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {doctrineReviewContext,doctrineReviewInstructions};})();`;
+const doctrineLibrarySource=`const {doctrineReviewContext,doctrineReviewInstructions}=(()=>{const library=${readFileSync(join(root,'src/game/doctrine/library.json'),'utf8').trim()};\n${readSource(join(root,'server/doctrine-library.mjs')).replace(/^import .*;\n/gm,'').replace(/^export /gm,'')}\nreturn {doctrineReviewContext,doctrineReviewInstructions};})();\nconst __sharedDoctrineReviewContext=doctrineReviewContext;`;
+// The Academy bundle (institution context) shares that single inlined copy instead of bundling the library again.
+const {doctrineReviewInstructions:sharedDoctrineInstructions}=await import(pathToFileURL(join(root,'server/doctrine-library.mjs')).href);
+const sharedDoctrineLibrary={name:'shared-doctrine-library',setup(build){
+  build.onResolve({filter:/doctrine-library\.mjs$/},()=>({path:'doctrine-library',namespace:'shared-doctrine'}))
+  build.onLoad({filter:/.*/,namespace:'shared-doctrine'},()=>({loader:'js',contents:`export function doctrineReviewContext(review){return __sharedDoctrineReviewContext(review)}\nexport const doctrineReviewInstructions=${JSON.stringify(sharedDoctrineInstructions)};`}))
+}};
 const aiContextSource=readSource(join(root,'server/ai-context.mjs')).replace(/^import \{doctrineReviewContext,doctrineReviewInstructions\} from '\.\/doctrine-library\.mjs';\n/m,doctrineLibrarySource+'\n');
 const staffTacticsSource=readSource(join(root,'shared/staff-tactics.mjs'));
 const staffSelectorSource=readSource(join(root,'server/staff-selector.mjs')).replace(/^import .*;\n/gm,'');
@@ -198,7 +204,7 @@ const brigadeArtillerySource=scopedSource('shared/brigade-artillery.mjs',['valid
 const serviceSource=(await serverBuild({entryPoints:[join(root,'server/service-investigations.mjs')],bundle:true,write:false,format:'iife',globalName:'ServiceServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text+'\nconst {handleServiceInvestigations,syncServiceInvestigations,maintainServiceReadModels}=ServiceServer;';
 const assetLoaders='{'+Object.entries(files).map(([path,name])=>JSON.stringify(path)+':()=>import('+JSON.stringify('./assets/'+name)+')').join(',')+'}'
 const withoutRegistryImport=s=>withoutStreamImport(s).replace(/^import .* from '\.\/(?:player-registry|service-investigations)\.mjs';\n/gm,'');
-const academySource=(await serverBuild({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text;
+const academySource=(await serverBuild({entryPoints:[join(root,'server/academy.ts')],bundle:true,write:false,format:'iife',globalName:'AcademyServer',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'},plugins:[sharedDoctrineLibrary]})).outputFiles[0].text;
 const maintenanceSource=(await serverBuild({entryPoints:[join(root,'server/institution-maintenance.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionMaintenance',platform:'browser',target:'es2022',loader:{'.webp':'empty','.png':'empty'}})).outputFiles[0].text;
 const schedulerSource=(await serverBuild({entryPoints:[join(root,'server/institution-scheduler.ts')],bundle:true,write:false,format:'iife',globalName:'InstitutionScheduler',platform:'browser',target:'es2022'})).outputFiles[0].text;
 // The verdict module re-simulates battles with the real engine; map art is presentation only.
