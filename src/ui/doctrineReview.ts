@@ -23,13 +23,14 @@ export const DOCTRINE_MARK_LABEL: Record<DoctrineMark, string> = {
 /** Reviews the renderers understand: revision 1 (no explanations) and 2. A future revision is ignored. */
 export const readableDoctrine = (review: DoctrineReview | undefined): DoctrineReview | undefined => review?.revision === 1 || review?.revision === 2 ? review : undefined
 /** Replay time of a finding: the start of its window (revision 2) or its moment. */
-export const doctrineStart = (f: DoctrineFinding) => f.window?.[0] ?? f.seconds
+/** The replay opens at the moment the decision was measured; the window only bounds the highlighted layer. */
+export const doctrineStart = (f: DoctrineFinding) => f.seconds
 const SHOULD_LABEL: Record<DoctrineMark, string> = { complies: 'Почему это сработало:', 'deviation-worked': 'Почему отступление оправдалось:', 'violated-costly': 'Как надо было:', 'violated-ok': 'Как надо было:' }
 const line = (kind: 'why' | 'should', label: string, value: DoctrineLine | undefined) => value ? `<p class="doctrine-${kind}" data-doctrine-line="${esc(JSON.stringify(value))}" hidden><strong>${esc(label)}</strong> <span></span></p>` : ''
 
 const point = (f: DoctrineFinding, index: number) => `<article class="doctrine-point doctrine-${f.mark} doctrine-${f.side}" id="doctrine-point-${index}" data-doctrine-point="${index}">
   <p class="doctrine-point-head"><strong class="doctrine-mark">${esc(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span class="doctrine-side">${f.side === 'own' ? 'Вы' : 'Противник'}</span> <span class="doctrine-rule" data-doctrine-title="${esc(f.rule)}"></span></p>
-  <p class="doctrine-links"><button type="button" class="doctrine-time" data-doctrine-focus="${index}">▶ ${time(doctrineStart(f))}${f.window ? `–${time(f.window[1])}` : ''}</button>${(f.cells ?? []).map(c => `<button type="button" data-doctrine-focus="${index}" data-doctrine-cell="${esc(c)}">${esc(c)}</button>`).join('')}</p>
+  <p class="doctrine-links"><button type="button" class="doctrine-time" data-doctrine-focus="${index}">▶ ${time(doctrineStart(f))}</button>${(f.cells ?? []).map(c => `<button type="button" data-doctrine-focus="${index}" data-doctrine-cell="${esc(c)}">${esc(c)}</button>`).join('')}</p>
   <p class="doctrine-evidence"><strong>Что было:</strong> <span>${esc(f.text)}</span></p>
   ${line('why', 'Почему такой вывод:', f.why)}${line('should', SHOULD_LABEL[f.mark], f.should)}
   <div class="doctrine-ref" data-doctrine-ref="${esc(f.rule)}" data-doctrine-mark="${f.mark}" data-doctrine-index="${index}" hidden></div>
