@@ -4,8 +4,21 @@
 //
 //   node scripts/doctrine-bench.mjs [--experiment=a|b|c|d|rr|all] [--maps=flat-v1,valley-v1]
 //     [--seeds=4] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--output=result.json]
-//     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive]
+//     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive] [--endgame=0|1]
 //     [--ablate=screen,reserve,fire,trickle,depthlimit,...]
+//   node scripts/doctrine-bench.mjs --experiment=learn [--series=20] [--opponent=fixed,scripted]
+//     [--maps=...] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--rules=...]
+//
+// learn (lessonRules:1): a learning series. One AI commander (exam with
+//   tempo+doctrine) plays --series battles in a row on one map and side (new
+//   seed each battle); after every battle its side's doctrinal findings of the
+//   opponent's report update its lessons, which it takes into the next battle.
+//   Every series is also played without learning (same seeds) as the control.
+//   Opponents: fixed — the same controller without lessons; scripted — a
+//   «player-like» exam controller that raids the learner's gun along its weaker
+//   flank every 45 s. Reported per opponent and condition: score of battles
+//   1–10 and of the last 10 with a 95% Wilson interval, and per rule the share
+//   of battles violating it in the first 10 against the last 10.
 //
 // Experiments (controller A is the candidate, B the reference):
 //   a  exam with tempoRules:1      vs exam without (current unlimited tempo)
@@ -49,16 +62,19 @@ const expand=id=>id==='rr'?Object.keys(EXPERIMENTS).filter(k=>k.includes('-')):[
 const chosen=arg('experiment','all')==='all'?['a','b','c','d']:arg('experiment','all').split(',').flatMap(expand)
 const maps=arg('maps','flat-v1,valley-v1,mining-v1,ravines-v1,floodplain-v1').split(',')
 const seeds=Number(arg('seeds','4')),seedBase=Number(arg('seed-base','101')),maxSeconds=Number(arg('max-seconds','600'))
+const endgame=arg('endgame','0')==='1'
 const jobs=Math.max(1,Number(arg('jobs',String(Math.min(6,Math.max(1,cpus().length-2))))))
 
 const tasks=[]
-for(const id of chosen){
+for(const id of chosen.filter(id=>id!=="learn")){
  const e=EXPERIMENTS[id];if(!e)throw new Error(`Unknown experiment ${id}`)
  for(const map of maps)for(let s=0;s<seeds;s++){
   const seed=seedBase+s*7919
   const field=rules==='classic'?{}:{fieldRules:rules}
-  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:e.A,red:e.B,maxSeconds,...field})
-  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:e.B,red:e.A,maxSeconds,...field})
+  // --endgame=1: both seats get endgameRules:1 (remnants hunt the enemy gun), as new training controllers do.
+  const A=endgame?{...e.A,endgameRules:true}:e.A,B=endgame?{...e.B,endgameRules:true}:e.B
+  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:A,red:B,maxSeconds,...field})
+  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:B,red:A,maxSeconds,...field})
  }
 }
 
@@ -70,19 +86,69 @@ function wilson(k,n,z=1.96){
 }
 const round=(n,d=2)=>Math.round(n*10**d)/10**d
 
-const tmp=mkdtempSync(join(tmpdir(),'doctrine-bench-'))
-const started=performance.now()
-try{
- await build({entryPoints:[join(root,'scripts/doctrine-bench-runner.ts')],bundle:true,platform:'node',format:'esm',outfile:join(tmp,'runner.mjs'),loader:{'.webp':'file','.png':'file'},logLevel:'silent',
-  banner:{js:"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"}})
- // Round-robin split; each worker plays its share sequentially.
- const shares=Array.from({length:Math.min(jobs,tasks.length)},(_,i)=>tasks.filter((_,j)=>j%jobs===i))
- const results=(await Promise.all(shares.map((share,i)=>new Promise((ok,fail)=>{
+/** Workers run the bundled runner on their share of the tasks. */
+async function runWorkers(tmp,list){
+ const shares=Array.from({length:Math.min(jobs,list.length)},(_,i)=>list.filter((_,j)=>j%jobs===i))
+ return (await Promise.all(shares.map((share,i)=>new Promise((ok,fail)=>{
   const file=join(tmp,`tasks-${i}.json`);writeFileSync(file,JSON.stringify(share))
   const child=spawn(process.execPath,[join(tmp,'runner.mjs'),file],{stdio:['ignore','pipe','inherit']})
   let out='';child.stdout.on('data',d=>out+=d)
   child.on('close',code=>code===0?ok(JSON.parse(out)):fail(new Error(`worker ${i} exited ${code}`)))
  })))).flat()
+}
+async function buildRunner(tmp){
+ await build({entryPoints:[join(root,'scripts/doctrine-bench-runner.ts')],bundle:true,platform:'node',format:'esm',outfile:join(tmp,'runner.mjs'),loader:{'.webp':'file','.png':'file'},logLevel:'silent',
+  alias:{'@core':join(root,'src/core')},define:{'import.meta.env':'{}'},
+  banner:{js:"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"}})
+}
+if(arg('experiment','all')==='learn'){
+ const battles=Number(arg('series','20')),opponents=arg('opponent','fixed,scripted').split(',')
+ const learner={label:'exam+tempo+doctrine+lessons',difficulty:'exam',tempoRules:true,doctrineRules:true}
+ const OPP={fixed:{label:'exam+tempo+doctrine',difficulty:'exam',tempoRules:true,doctrineRules:true},scripted:{label:'exam+tempo+flank-raid',difficulty:'exam',tempoRules:true,script:'flank-raid'}}
+ const field=rules==='classic'?{}:{fieldRules:rules}
+ const list=[]
+ for(const o of opponents)for(const learn of [true,false])for(const map of maps)for(const side of ['blue','red'])
+  list.push({id:`${o}:${learn?'learn':'control'}:${map}:${side}`,series:true,map,seedBase,battles,learnerSide:side,learner,opponent:OPP[o],learn,maxSeconds,...field})
+ const tmp=mkdtempSync(join(tmpdir(),'doctrine-bench-'))
+ const started=performance.now()
+ try{
+  await buildRunner(tmp)
+  // Longest first: every worker gets whole series.
+  const results=await runWorkers(tmp,list)
+  const head=Math.min(10,Math.floor(battles/2)),report={generatedAt:new Date().toISOString(),experiment:'learn',rules,maps,battlesPerSeries:battles,window:head,seedBase,maxSeconds,opponents:{}}
+  const score=rows=>{const n=rows.length,k=rows.reduce((t,r)=>t+r.score,0),[lo,hi]=wilson(k,n);return {battles:n,score:round(k/Math.max(1,n),3),ci95:[round(lo,3),round(hi,3)]}}
+  for(const o of opponents){
+   const out=report.opponents[o]={opponent:OPP[o].label}
+   for(const cond of ['learn','control']){
+    const series=results.filter(r=>r.id.startsWith(`${o}:${cond}:`))
+    const first=series.flatMap(s=>s.rows.slice(0,head)),last=series.flatMap(s=>s.rows.slice(-head))
+    const rulesSeen=[...new Set(series.flatMap(s=>s.rows.flatMap(r=>Object.keys(r.marks))))].sort((a,b)=>Number(a.slice(1).split('.')[0])-Number(b.slice(1).split('.')[0])||a.localeCompare(b))
+    const rate=(rows,rule)=>round(rows.filter(r=>String(r.marks[rule]??'').startsWith('violated')).length/Math.max(1,rows.length),3)
+    // A repeated violation: the rule was violated earlier in the same series.
+    const repeated=rows=>rows.filter(r=>r.repeat).length
+    for(const s of series){const seen=new Set();for(const r of s.rows){const v=Object.entries(r.marks).filter(([,m])=>String(m).startsWith('violated')).map(([k])=>k);r.repeat=v.filter(k=>seen.has(k)).length;r.violations=v.length;v.forEach(k=>seen.add(k))}}
+    const per=rows=>round(rows.reduce((t,r)=>t+r.repeat,0)/Math.max(1,rows.length),2),all=rows=>round(rows.reduce((t,r)=>t+r.violations,0)/Math.max(1,rows.length),2)
+    out[cond]={series:series.length,scoreFirst:score(first),scoreLast:score(last),scoreAll:score(series.flatMap(s=>s.rows)),
+     violationsPerBattle:{first:all(first),last:all(last)},repeatedViolationsPerBattle:{first:per(first),last:per(last)},
+     rules:Object.fromEntries(rulesSeen.map(rule=>[rule,{first:rate(first,rule),last:rate(last,rule)}])),
+     ...(cond==='learn'?{finalLessons:Object.fromEntries(series.map(s=>[s.id.split(':').slice(2).join(':'),s.final]))}:{})}
+    void repeated
+   }
+  }
+  report.wallSeconds=round((performance.now()-started)/1000,1)
+  const text=JSON.stringify(report,null,1),out=arg('output')
+  if(out)writeFileSync(out,text)
+  console.log(text)
+ }finally{rmSync(tmp,{recursive:true,force:true})}
+ process.exit(0)
+}
+
+const tmp=mkdtempSync(join(tmpdir(),'doctrine-bench-'))
+const started=performance.now()
+try{
+ await buildRunner(tmp)
+ // Round-robin split; each worker plays its share sequentially.
+ const results=await runWorkers(tmp,tasks)
  const byId=new Map(results.map(r=>[r.id,r]))
  const report={generatedAt:new Date().toISOString(),rules,...(ablate?{ablate}:{}),maps,seeds,seedBase,maxSeconds,battles:results.length,wallSeconds:0,experiments:{}}
  for(const id of chosen){

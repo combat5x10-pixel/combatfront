@@ -66,7 +66,7 @@ for(const path of ['src','server','shared'].flatMap(name=>walk(join(root,name)))
   if(group)texts[group]+=readFileSync(path,'utf8')+'\n'
 }
 function packsFor(source,catalog){
-  if(catalog==='report-localization.json'||catalog==='doctrine-library.json')return ['reports']
+  if(catalog==='report-localization.json'||catalog==='doctrine-library.json'||catalog==='ai-lessons.json')return ['reports']
   const fragment=source.split(/\{\d+\}/).map(part=>part.trim()).sort((a,b)=>b.length-a.length)[0]
   if(!fragment||fragment.length<3||texts.core.includes(fragment))return ['core']
   const groups=['battle','brigade','academy','workshop','campaign'].filter(group=>texts[group].includes(fragment))

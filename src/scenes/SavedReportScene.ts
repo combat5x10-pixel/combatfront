@@ -14,6 +14,7 @@ import { resolveSavedReport, savedReportRequest, savedReportText, savedReportTim
 import { battlePhasesHtml, playerReportEpisodes } from '../ui/battleReport'
 import { doctrineEnemyHtml, doctrineLessonHtml, doctrineReviewHtml, doctrineStart, doctrineVerdictHtml, readableDoctrine } from '../ui/doctrineReview'
 import { mountBattleTimeline, type BattleTimelineHandle } from '../ui/battleTimeline'
+import { fillReportAiLessons } from '../ui/aiLessonsSlot'
 import { openInstitutionMessenger } from '../ui/institutionMessenger'
 import { openBrigadeDebrief } from '../ui/brigadeDebrief'
 import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
@@ -175,6 +176,8 @@ export class SavedReportScene implements Scene {
     else graph.innerHTML = '<p class="result-note">Замеры численности в этом отчёте не сохранились.</p>'
     shell.querySelector('[data-report-discuss]')!.addEventListener('click', () => void this.discuss(report, shell, generation), { signal: this.abort!.signal })
     const replayButton = shell.querySelector<HTMLButtonElement>('[data-report-replay]')!
+    // «Выводы ИИ-комбата» (lessonRules:1) from this device's lesson memory, if the report has the slot.
+    if (battle) fillReportAiLessons(shell, battle)
     shell.querySelectorAll<HTMLButtonElement>('[data-doctrine-focus]').forEach(link => {
       const index = Number(link.dataset.doctrineFocus)
       link.disabled = !canReplay || !review?.findings[index]

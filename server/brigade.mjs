@@ -143,7 +143,7 @@ async function handleBrigadeRequestInner(request,env,dependencies={}) {
     env=withAiAccount(env,uid);
     let body={};
     if(request.method==='POST'){
-      const raw=await request.text();if(['reports','enemy-reports'].includes(code)?reportByteLength(raw)>MAX_REPORT_REQUEST_BYTES:raw.length>((action==='replay'||['briefing','advisor','enemy','enemy-chat','enemy-plan','staff-plan','academy','tactics','training-replays'].includes(code))?2000000:action==='sync'?8*1024*1024:code==='chat-archive'&&url.searchParams.get('readReceipts')==='1'?32000:4096))brFail(413,'Слишком большой запрос');body=brParse(raw);
+      const raw=await request.text();if(['reports','enemy-reports'].includes(code)?reportByteLength(raw)>MAX_REPORT_REQUEST_BYTES:raw.length>((action==='replay'||['briefing','advisor','enemy','enemy-lessons','enemy-chat','enemy-plan','staff-plan','academy','tactics','training-replays'].includes(code))?2000000:action==='sync'?8*1024*1024:code==='chat-archive'&&url.searchParams.get('readReceipts')==='1'?32000:4096))brFail(413,'Слишком большой запрос');body=brParse(raw);
       if(!body||typeof body!=='object'||Array.isArray(body))brFail(400,'Неверный запрос');
     }else if(request.method!=='GET')brFail(405,'Метод не поддерживается');
     if(code==='language'){
@@ -173,7 +173,7 @@ async function handleBrigadeRequestInner(request,env,dependencies={}) {
       const run=async onDraft=>{const result=await dependencies.archiveConversation({db,uid,body,code,now,onDraft,run:checkpoint=>handler({request,env,uid,body,code,url,now,context:dependencies.advisorContext??[],fetcher:dependencies.fetcher??fetch,onDraft:checkpoint,deferCommit:true})});if(result.liveOrder?.accepted?.length&&dependencies.academyWake)dependencies.waitUntil?.(dependencies.academyWake(db,uid).catch(error=>console.error('[radio] Battle wake deferred',error)));return result;};
       return body.stream===true?streamDialogue(run,dependencies.waitUntil):brJson(await run());
     }
-    if(['enemy','enemy-chat','enemy-plan','staff-plan'].includes(code)){if(!dependencies.enemy)brFail(503,'Связь с вражеским штабом недоступна');return brJson(await dependencies.enemy({request,env,uid,body,code,now,fetcher:dependencies.fetcher??fetch}));}
+    if(['enemy','enemy-lessons','enemy-chat','enemy-plan','staff-plan'].includes(code)){if(!dependencies.enemy)brFail(503,'Связь с вражеским штабом недоступна');return brJson(await dependencies.enemy({request,env,uid,body,code,now,fetcher:dependencies.fetcher??fetch}));}
     if(['advisor','reports'].includes(code)){if(!dependencies.advisor)brFail(503,'Штабной сервис недоступен');const result=await dependencies.advisor({request,env,uid,body,code,url,now,context:dependencies.advisorContext??[],fetcher:dependencies.fetcher??fetch});if(code==='reports'&&request.method==='POST'&&dependencies.academyAfterBattle)dependencies.waitUntil?.(dependencies.academyAfterBattle(db,uid,env).catch(error=>console.error('[academy] Report training deferred',error)));return brJson(result);}
     if(code==='briefing'){
       if(request.method==='GET'){const item=await restoreExecutableBriefing(db,uid,now);return brJson({profile:item?battleBriefing(brParse(item.payload)):null,version:item?.version??0,memory:await readCommanderMemory(db,uid,'brigade','friendly')});}

@@ -12,11 +12,13 @@ import {aiMemory,aiReport,strengthAnalysisInstructions,commanderAIInput} from '.
 import {selectStaffPlan} from './staff-selector.mjs';
 import {enemySelectedReport} from './enemy-reports.mjs';
 import enemyPresets from '../src/core/enemy-presets.json' with {type:'json'};
+import {normalizeLessonMemory,validLessonMemory} from '../shared/ai-lessons.mjs';
 const enemyFail=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const enemyObject=v=>v&&typeof v==='object'&&!Array.isArray(v);
 export const defaultEnemySettings=()=>({revision:1,levels:Object.fromEntries(['battalion','brigade'].map(mode=>[mode,Object.fromEntries(Object.entries(enemyPresets.levels).map(([id,staff])=>[id,{staff:{...staff},officers:{}}]))]))});
 export function validEnemySettings(p){
- if(!enemyObject(p)||Object.keys(p).some(k=>!['revision','levels'].includes(k))||p.revision!==1||!enemyObject(p.levels)||Object.keys(p.levels).length!==2)return false;
+ // lessons: AI commander lesson memory (lessonRules:1), optional; see shared/ai-lessons.mjs.
+ if(!enemyObject(p)||Object.keys(p).some(k=>!['revision','levels','lessons'].includes(k))||p.revision!==1||!enemyObject(p.levels)||Object.keys(p.levels).length!==2||p.lessons!==undefined&&!validLessonMemory(p.lessons))return false;
  const tuning=(v,partial=false)=>enemyObject(v)&&(partial||['aggression','reservePercent','concentration','flank','recon','coordination','caution','artillery'].every(k=>Object.hasOwn(v,k)))&&Object.entries(v).every(([k,n])=>enemyPresets.fields[k]&&Number.isInteger(n)&&n>=enemyPresets.fields[k].min&&n<=enemyPresets.fields[k].max);
  const explicit=(l,mode)=>{
   if(l.explicit===undefined)return true;
@@ -33,6 +35,7 @@ export function normalizeEnemySettings(profile){
   next.levels[mode][d].officers=structuredClone(profile.levels[mode][d].officers);
   const explicit=explicitEnemyFields(profile.levels[mode][d],d);if(profile.levels[mode][d].explicit||explicit.staff.length||Object.keys(explicit.officers).length)next.levels[mode][d].explicit=explicit;
  }
+ if(enemyObject(profile)&&validLessonMemory(profile.lessons))next.lessons=normalizeLessonMemory(profile.lessons);
  return next;
 }
 export function applyEnemyChanges(profile,changes,selection){
@@ -90,7 +93,21 @@ export async function handleEnemyAdvisor({request,env,uid,body,code,now,fetcher=
  if(request.method==='GET')return {profile,version,available:!!env.OPENAI_API_KEY,memory:{battalion:await readCommanderMemory(env.DB,uid,'battalion','enemy'),brigade:await readCommanderMemory(env.DB,uid,'brigade','enemy')}};
  if(code==='enemy'){
   if(!validEnemySettings(body.profile)||!Number.isInteger(body.version)||body.version<0)enemyFail(400,'Проверьте настройки');
-  return {version:await writeEnemySettings(env.DB,uid,normalizeEnemySettings(body.profile),body.version,now)};
+  // A settings save without lessons keeps the lessons already stored.
+  const next=normalizeEnemySettings(body.profile);if(!next.lessons&&profile.lessons)next.lessons=profile.lessons;
+  return {version:await writeEnemySettings(env.DB,uid,next,body.version,now)};
+ }
+ if(code==='enemy-lessons'){
+  // Learned lessons of the training commander: the copy with more learned battles wins.
+  if(!validLessonMemory(body.lessons))enemyFail(400,'Проверьте уроки');
+  const incoming=normalizeLessonMemory(body.lessons);
+  for(let attempt=0;;attempt++){
+   const row=attempt?await env.DB.prepare('SELECT payload,version FROM enemy_profiles WHERE uid=?').bind(uid).first():saved;
+   const current=normalizeEnemySettings(row?JSON.parse(row.payload):null),v=row?.version??0;
+   if(current.lessons&&current.lessons.seq>=incoming.seq)return {lessons:current.lessons,version:v,stored:false};
+   try{return {lessons:incoming,version:await writeEnemySettings(env.DB,uid,{...current,lessons:incoming},v,now),stored:true}}
+   catch(error){if(error.status!==409||attempt>=2)throw error}
+  }
  }
 
  if(['enemy-plan','staff-plan'].includes(code)){

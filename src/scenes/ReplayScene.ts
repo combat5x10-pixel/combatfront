@@ -37,6 +37,7 @@ import { mountBattleTimeline, type BattleTimelineHandle } from '../ui/battleTime
 import { battalionReportBody, battalionReportHead, battalionReportHtml } from '../ui/battleReport'
 import { DOCTRINE_MARK_LABEL, DOCTRINE_VERDICT, doctrineGroups, doctrineStart, findingSide, readableDoctrine } from '../ui/doctrineReview'
 import { DOCTRINE_PRINCIPLES } from '../game/doctrine/catalog'
+import { fillReportAiLessons } from '../ui/aiLessonsSlot'
 import type { DoctrineFinding, DoctrineReview } from '../game/doctrine/detectors'
 import {
   commandHeader,
@@ -376,6 +377,8 @@ export class ReplayScene implements Scene {
       </div>
     `, 'battles', tab => this.navigate(ctx, tab))
 
+    // «Выводы ИИ-комбата» (lessonRules:1): fills the report's [data-ai-lessons] slot if it has one.
+    if (!campaign) fillReportAiLessons(shell, record, instructorRecording)
     if (!preview && !this.recordData.campaignResult) void loadStaffExperience(instructorRecording, record, report.staffFacts, signal, lines => {
       if (signal.aborted) return
       const section = shell.querySelector<HTMLElement>('#staff-experience')!

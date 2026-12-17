@@ -290,3 +290,19 @@ body.replay-fullscreen .command-nav { display: none; }
   .moment-title { margin-top: 2px; }
 }
 @media (max-width: 560px) { .battle-panel.is-full .bp-range { width: calc(100% - 64px); margin-left: 64px; } }
+
+/* «Выводы ИИ-комбата» (lessonRules:1): the AI's lessons after the key moments, same rhythm as the moment cards. */
+[data-ai-lessons]:empty { display: none; }
+.ai-lessons-applied { margin: 22px 0 0; color: var(--rp-muted); font-size: 14px; line-height: 1.45; }
+.ai-lessons-applied strong { margin-right: 4px; color: #8fa3a6; font: 700 12px/1 var(--command-font); letter-spacing: .14em; text-transform: uppercase; }
+.ai-lessons { margin-top: 22px; }
+.ai-lessons .report-heading { margin: 0 0 4px; color: var(--command-white); font: 800 20px/1.1 var(--command-font); letter-spacing: .03em; text-transform: uppercase; }
+.ai-lesson { --mark: var(--mk-bad); padding: 14px 8px 14px 12px; border-top: 1px solid rgba(139, 181, 190, .12); border-left: 2px solid var(--mark); }
+.ai-lesson-learned { --mark: var(--mk-minor); }
+.ai-lesson-kept { --mark: var(--mk-good); }
+.ai-lesson-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 0; color: var(--rp-muted); font-size: 13px; line-height: 1.3; }
+.ai-lesson-head strong { color: var(--mark); font: 700 12px/1.3 var(--command-font); letter-spacing: .12em; text-transform: uppercase; }
+.ai-lesson-time, .ai-lesson-cell { color: var(--command-cyan); font-variant-numeric: tabular-nums; }
+.ai-lesson p:not(.ai-lesson-head) { margin: 6px 0 0; color: var(--rp-soft); font-size: 16px; line-height: 1.5; }
+.ai-lesson p > strong:first-child { margin-right: 4px; color: #8fa3a6; font: 700 12px/1 var(--command-font); letter-spacing: .14em; text-transform: uppercase; }
+.ai-lesson .ai-lesson-strength { color: var(--rp-muted); font-size: 14px; font-variant-numeric: tabular-nums; }

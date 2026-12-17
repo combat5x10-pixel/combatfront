@@ -14,6 +14,9 @@ import {playerGameState} from '../game/academy/player-runtime'
 import { summarizeArtillery } from '../core/artilleryMetrics'
 import {buildEnemyBattleReport} from '../game/enemy/battle-report'
 import {recordExperience} from '../game/enemy/experience-sync'
+import {aiLessonSnapshot,learnAiLessons} from '../game/enemy/lessonStore'
+import {applyLessons} from '@core/mechanics/mechanic1/lessons'
+import {aiLessonsBriefing} from '../game/doctrine/lessons'
 import {EnemyPlanner} from '../game/enemy/planner'
 import {trainingEnemyProfile} from '../game/enemy/store'
 import {commanderName,validCommander} from '../game/academy/domain'
@@ -375,6 +378,8 @@ export class GameScene implements Scene {
         if(this.abort!==activation||activation.signal.aborted)return
         if(legacyOpponent)this.botCtx=this.mechanic.createBotCtx(this.trainingDifficulty)
         this.botCtx.tuning=trainingOpponentTuning(enemyProfile,this.trainingDifficulty)
+        // lessonRules:1 — a new battle gets the commander's learned lessons, recorded in its controller.
+        if(!this.restoredBotCtx||legacyOpponent)applyLessons(this.botCtx,aiLessonSnapshot(enemyProfile.lessons))
       }
       this.opponentNickname=TRAINING_COMMANDER_NAME
       if(legacyOpponent){
@@ -404,6 +409,8 @@ export class GameScene implements Scene {
     }
     if (this.isOffline || this.isHost) void this.storeLocalReplayFrames(true)
     if (this.isOffline) document.getElementById('opponent-status-name')!.textContent = this.opponentNickname
+    // Lessons the commander took into this battle: a tooltip, not an on-screen notice.
+    if (this.isOffline && !this.campaign && !this.academyPlay) { const briefing = aiLessonsBriefing(this.botCtx?.lessons); if (briefing) document.getElementById('opponent-status-name')!.title = briefing; else document.getElementById('opponent-status-name')!.removeAttribute('title') }
     this.setupInput(this.abort.signal)
     this.setupGameMenu(this.abort.signal)
     if(this.academyPlay){this.opponentNickname=this.academyPlay.run.opponentLabel;const label=document.getElementById('opponent-status-name')!;label.textContent=this.opponentNickname+' · Задание';label.setAttribute('role','button');label.tabIndex=0;label.addEventListener('click',()=>this.showAcademyObjective(),{signal:this.abort.signal});label.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')this.showAcademyObjective()},{signal:this.abort.signal});this.menuPaused=true;this.showAcademyObjective()}
@@ -1867,8 +1874,11 @@ export class GameScene implements Scene {
     let previousVictories = 0
     let recordSaved = false
     let recordDurable = false
-    const experienceReport=buildEnemyBattleReport(record,this.buildReplayRecording(summary))
+    const finishedRecording=this.buildReplayRecording(summary)
+    const experienceReport=buildEnemyBattleReport(record,finishedRecording)
     if(auth.currentUser?.uid===session.profileUid)recordExperience(experienceReport)
+    // lessonRules:1 — the training commander learns from this battle's doctrinal review.
+    if(session.isOffline&&record.outcome!=='abandoned'&&finishedRecording.aiLessons&&auth.currentUser?.uid===session.profileUid){try{learnAiLessons(record,finishedRecording)}catch(error){console.warn('[GameScene] AI lessons deferred',error)}}
     if (session.isOffline) {
       try {
         const saved = await settleWithin(recordTraining(record, session.profileUid).then(() => true), 1800)
@@ -2259,6 +2269,7 @@ export class GameScene implements Scene {
       ...(this.config.forces ? {forces: this.config.forces} : {}),
       ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.doctrine?{aiIntent:{[this.botCtx.doctrine.intent.side]:structuredClone(this.botCtx.doctrine.intent)}}:{}),
       ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
+      ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.lessonRules===1?{aiLessons:{revision:1 as const,side:this.mySide==='blue'?'red' as const:'blue' as const,commander:'training',before:structuredClone(this.botCtx.lessons??{})}}:{}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

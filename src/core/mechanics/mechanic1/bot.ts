@@ -19,7 +19,9 @@ import { brigadeGunPath } from './artillery-mobility'
 import { currentContacts, experimental, knownForce, reportedTroops, reportedGun, fieldPath } from './terrain-experiment'
 import { TEMPO_RULES, admitOrder, beginTempoDecision, finishTempoDecision, isMergeTarget, noteTempoEvent, restoreTempoMemory, tempoExhausted, tempoHold, tempoLimit, type OrderValueHook, type TempoDecision, type TempoMemory, type TempoStage } from './tempo'
 import { FINALE_RULES, FINALE_DWELL_SECONDS, chooseFinaleMode, evaluateFinaleRace, restoreFinaleMemory, type FinaleMemory, type FinaleSource } from './finale'
-import { DOCTRINE_RULES, DOCTRINE_PROFILES, advanceDoctrine, chooseDoctrine, createDoctrineMemory, doctrineFireTargets, doctrineKeep, doctrineOrderHook, doctrineOrders, isDoctrineId, restoreDoctrineMemory, type DoctrineContext, type DoctrineId, type DoctrineMemory, type DoctrineOrder } from './doctrine'
+import { DOCTRINE_RULES, DOCTRINE_PROFILES, advanceDoctrine, chooseDoctrine, createDoctrineMemory, doctrineFireTargets, doctrineKeep, doctrineOrderHook, doctrineOrders, isDoctrineId, lessonActive, coverSnap, noteLessonOrder, restoreDoctrineMemory, type DoctrineContext, type DoctrineId, type DoctrineMemory, type DoctrineOrder } from './doctrine'
+import { LESSON_RULES, restoreLessons, type LessonSnapshot } from './lessons'
+import type { Posture } from './terrain-experiment'
 
 type Strategy = 'defensive' | 'balanced' | 'aggressive'
 type Position = Base | Outpost
@@ -78,6 +80,10 @@ export interface BotControl {
   orderValue?: OrderValueHook
   /** Internal to one doctrineRules decision; never supplied by a caller. */
   doctrine?: DoctrineContext
+  /** Internal (П13.1 lesson): stop trying further orders after an engine refusal in this decision. */
+  stopOnReject?: true
+  /** Internal (П12.1 lesson): small new forward posts (≤7) go out concealed. */
+  concealSmall?: true
 }
 export interface BotArtilleryDecision {
   decision:'move'|'blocked'|'cover';reason:'evacuate_exposed'|'already_moving'|'suppressed'|'redeploying'|'no_observed_route'|'engine_rejected'|'relieve_contact'|'no_available_cover';
@@ -123,6 +129,16 @@ export interface BotCtx {
   /** Doctrine chosen for this commander; when absent it follows from the seed. */
   doctrineId?:DoctrineId
   doctrine?:DoctrineMemory
+  /** Learned lessons (see lessons.ts): the snapshot of the AI commander's
+   * lesson strengths this controller was created with. Recorded with the
+   * controller, so a restored or re-simulated battle plays the same lessons.
+   * Acts only through the doctrine layer (doctrineRules:1). */
+  lessonRules?:1
+  lessons?:LessonSnapshot
+  /** endgameRules:1 — remnants without bases or replacements consolidate and hunt the
+   * enemy gun: they keep its last report, never "search" the cell they stand on, and
+   * fall back to the next search cell when one is unreachable. */
+  endgameRules?:1
   /** Bounded continuation memory for exhausted battalions. Progress means a
    * changed physical observation, never merely another decision or order. */
   endgameRecovery?: BotEndgameRecovery
@@ -149,11 +165,19 @@ export interface BotEndgameRecovery {
   attempts:number;acceptedOrders:number
   firstDetectedAt?:number;lastAttemptAt?:number;lastOrderAt?:number;lastMovementAt?:number
   reason?:'regroup'|'search'|'engage'|'no_legal_route'
+  /** endgameRules:1 — last reported enemy gun position, kept until seen empty. */
+  lastGun?:{x:number;y:number;at:number}
+}
+export const ENDGAME_RULES=1 as const
+
+function validLastGun(v:unknown):{x:number;y:number;at:number}|undefined {
+ const p=v as {x?:unknown;y?:unknown;at?:unknown}|undefined
+ return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.x as number)>=0&&(p.x as number)<GRID.cols&&(p.y as number)>=0&&(p.y as number)<GRID.rows&&Number.isFinite(p.at)?{x:p.x as number,y:p.y as number,at:p.at as number}:undefined
 }
 
 /** New training battles opt in. A restored controller keeps its own revision. */
 export function createDefenseBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown):BotCtx {
-  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES,doctrineRules:DOCTRINE_RULES})
+  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES,doctrineRules:DOCTRINE_RULES,endgameRules:ENDGAME_RULES})
 }
 
 export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown): BotCtx {
@@ -166,12 +190,14 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
     ...(saved.finaleRules===FINALE_RULES&&restoreFinaleMemory(saved.finale)?{finale:restoreFinaleMemory(saved.finale)}:{}),
     ...(saved.tempoRules===TEMPO_RULES?{tempoRules:TEMPO_RULES,tempo:restoreTempoMemory(saved.tempo)}:{}),
     ...(saved.doctrineRules===DOCTRINE_RULES?{doctrineRules:DOCTRINE_RULES,...(isDoctrineId(saved.doctrineId)?{doctrineId:saved.doctrineId}:{}),...(restoreDoctrineMemory(saved.doctrine)?{doctrine:restoreDoctrineMemory(saved.doctrine)}:{})}:{}),
+    ...(saved.lessonRules===LESSON_RULES?{lessonRules:LESSON_RULES,lessons:restoreLessons(saved.lessons)}:{}),
+    ...(saved.endgameRules===ENDGAME_RULES?{endgameRules:ENDGAME_RULES}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
       &&Number.isFinite(saved.endgameRecovery.lastProgressAt)&&saved.endgameRecovery.lastProgressAt>=0
       &&Number.isSafeInteger(saved.endgameRecovery.attempts)&&saved.endgameRecovery.attempts>=0
       &&Number.isSafeInteger(saved.endgameRecovery.acceptedOrders)&&saved.endgameRecovery.acceptedOrders>=0
-      ?{endgameRecovery:{...saved.endgameRecovery}}:{}),
+      ?{endgameRecovery:(({lastGun,...rest})=>({...rest,...(validLastGun(lastGun)?{lastGun:validLastGun(lastGun)}:{})}))(saved.endgameRecovery)}:{}),
     ...(Array.isArray(saved.objectiveSearch)?{objectiveSearch:saved.objectiveSearch.filter(p=>Number.isInteger(p.x)&&p.x>=0&&p.x<10&&Number.isInteger(p.y)&&p.y>=0&&p.y<20&&Number.isFinite(p.at)).slice(-40).map(p=>({...p}))}:{}),
     ...(saved.tuning?{tuning:{...enemyDefaults(getTrainingLevel(difficulty).id),...saved.tuning}}:{}),
     ...(saved.tactics?{tactics:structuredClone(saved.tactics)}:{}),
@@ -574,7 +600,7 @@ function observeEndgameProgress(state:GameState,bot:BotCtx,enemies:Enemy[],contr
  * still comes from deployTroops, physical travel and ordinary combat. */
 function recoverEndgame(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotControl):PlayerAction|null {
  const memory=bot.endgameRecovery
- if(!memory||!reservesExhausted(state,control)||state.time-memory.lastProgressAt<30
+ if(!memory||!reservesExhausted(state,control)||state.time-memory.lastProgressAt<(bot.endgameRules===ENDGAME_RULES?10:30)
    ||state.time-(memory.lastAttemptAt??-Infinity)<5||control.holdPosition||control.priorityOrder||control.ordersFirst
    ||bot.advice&&bot.advice.until>state.time&&['hold','support'].includes(bot.advice.plan.posture))return null
  memory.firstDetectedAt??=state.time;memory.lastAttemptAt=state.time;memory.attempts++
@@ -617,12 +643,22 @@ function recoverEndgame(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
    const action=accepted(source,anchor,'regroup');if(action)return action
   }
  }
- const gun=observedGun(state,control),search=!control.objective&&!gun?searchEnemyRear(state,bot,control):undefined
+ const hunting=bot.endgameRules===ENDGAME_RULES,seen=observedGun(state,control)
+ // endgameRules:1 — the last report of the enemy gun stays the objective until
+ // the cell is seen (or reached) without it.
+ if(hunting){
+  if(seen)memory.lastGun={x:Math.round(seen.x),y:Math.round(seen.y),at:state.time}
+  else if(memory.lastGun&&(canSideObserveCell(state,side,memory.lastGun.x,memory.lastGun.y)||own.some(p=>p.troops>0&&Math.max(Math.abs(p.x-memory.lastGun!.x),Math.abs(p.y-memory.lastGun!.y))<=1)))delete memory.lastGun
+ }
+ const gun=seen??(hunting?memory.lastGun:undefined),search=!control.objective&&!gun?searchEnemyRear(state,bot,control):undefined
  for(const source of sources.slice(0,8)){
   const objective=control.objective??(gun?{x:Math.round(gun.x),y:Math.round(gun.y)}:search)
   const known=enemies.filter(e=>e.troops<=free(source)*1.25).sort((a,b)=>Math.hypot(a.x-source.x,a.y-source.y)-Math.hypot(b.x-source.x,b.y-source.y))[0]
   const target=objective??(known?{x:Math.round(known.x),y:Math.round(known.y)}:{x:source.x,y:worldRow(19,control)})
-  const candidates=[target,...(!objective?[1,8,4,0,9].map(x=>({x,y:worldRow(19,control)})):[])]
+  const fallback=[1,8,4,0,9].map(x=>({x,y:worldRow(19,control)}))
+  // endgameRules:1 — never "search" the own cell; an unreachable objective falls back to the rear row.
+  const candidates=hunting?[target,...fallback].filter(c=>Math.max(Math.abs(c.x-source.x),Math.abs(c.y-source.y))>1)
+   :[target,...(!objective?fallback:[])]
   for(const cell of candidates){const action=accepted(source,cell,gun||known?'engage':'search');if(action)return action}
  }
  memory.reason='no_legal_route'
@@ -715,11 +751,19 @@ function finaleDecision(state:GameState,bot:BotCtx,sightings:Enemy[],enemies:Ene
 function doctrineStep(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy[],sightings:Enemy[]):BotControl {
  const side=botSide(control),gun=observedGun(state,control)
  const ctx:DoctrineContext={state,side,difficulty:bot.difficulty,enemies,sightings,...(gun?{enemyGun:{x:Math.round(gun.x),y:Math.round(gun.y)}}:{}),
-  race:bot.finale?.mode==='press'&&state.time-bot.finale.at<=FINALE_DWELL_SECONDS,reservesLeft:reinforcementRemaining(state,side)}
+  race:bot.finale?.mode==='press'&&state.time-bot.finale.at<=FINALE_DWELL_SECONDS,reservesLeft:reinforcementRemaining(state,side),
+  ...(bot.lessonRules===LESSON_RULES&&bot.lessons&&Object.keys(bot.lessons).length?{lessons:bot.lessons}:{})}
  if(!bot.doctrine||bot.doctrine.intent.side!==side)bot.doctrine=createDoctrineMemory(bot.doctrineId??chooseDoctrine(state.match.seed,side),side,state.time)
  advanceDoctrine(bot.doctrine,ctx)
- const hook=doctrineOrderHook(bot.doctrine,side,reservesExhausted(state,control)&&smallFiniteArmy(state,control)),outer=control.orderValue
+ // П14.2 lesson: a shell bursting next to the own gun compromises its position;
+ // the ordinary evacuation (protectArtillery) moves it on the next decision.
+ const own=ownArt(state,control)
+ if(ctx.lessons&&own.hp>0&&!own.moving&&lessonActive(ctx,'P14.2')&&(state.damageNumbers.some(d=>d.visibleTo.includes(side)&&d.alpha>.5&&Math.max(Math.abs(d.originX-own.x),Math.abs(d.originY-own.y))<=1.05)
+  ||state.projectiles.some(p=>p.side!==side&&!p.arrived&&Math.hypot(p.x-own.x,p.y-own.y)<=1.5&&canSideObserveCell(state,side,p.x,p.y))))rememberGunPosition(bot,own,state.time)
+ const hook=doctrineOrderHook(bot.doctrine,side,reservesExhausted(state,control)&&smallFiniteArmy(state,control),ctx),outer=control.orderValue
  return {...control,doctrine:ctx,sourceKeep:mergeSourceKeep(control.sourceKeep,doctrineKeep(bot.doctrine,ctx)),
+  ...(ctx.lessons&&lessonActive(ctx,'P13.1')?{stopOnReject:true as const}:{}),
+  ...(ctx.lessons&&experimental(state)&&lessonActive(ctx,'P12.1')?{concealSmall:true as const}:{}),
   orderValue:outer?(c,v,s,stage)=>outer(c,hook(c,v,s,stage),s,stage):hook}
 }
 
@@ -756,7 +800,7 @@ function doctrineAct(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy
   cells.sort((a,b)=>Number(b===order.to)-Number(a===order.to)||Math.hypot(a.x-source.x,a.y-source.y)-Math.hypot(b.x-source.x,b.y-source.y)||a.x-b.x||a.y-b.y)
   for(const cell of cells){
    if(cell.x===source.x&&cell.y===source.y)continue
-   const action=deployFrom(state,source,cell.x,cell.y,percentage,orderControl)
+   const action=deployFrom(state,source,cell.x,cell.y,percentage,orderControl,order.posture)
    if(action){noteDoctrineOrder(state,bot,order,cell);return action}
   }
  }
@@ -764,7 +808,8 @@ function doctrineAct(state:GameState,bot:BotCtx,control:BotControl,enemies:Enemy
 }
 
 const DOCTRINE_REASONS:Record<DoctrineOrder['kind'],string>={screen:'Доктрина: охранение на подступе',recon:'Доктрина: разведка тыла противника',assembly:'Доктрина: сбор ударной группы в скрытом районе',
- reserve:'Доктрина: ввод резерва по сигналу',feint:'Доктрина: отвлекающий удар',fix:'Доктрина: сковывание группы противника',strike:'Доктрина: удар ударной группой',raid:'Доктрина: рейд на орудие при скованных спасателях',follow:'Доктрина: второй эшелон за ударной группой'}
+ reserve:'Доктрина: ввод резерва по сигналу',feint:'Доктрина: отвлекающий удар',fix:'Доктрина: сковывание группы противника',strike:'Доктрина: удар ударной группой',raid:'Доктрина: рейд на орудие при скованных спасателях',follow:'Доктрина: второй эшелон за ударной группой',
+ guard:'Урок: охрана своего орудия',support:'Урок: взаимная поддержка постов',depth:'Урок: пост в глубине обороны',cover:'Урок: пост в укрытие',drain:'Урок: избыток базы в дело',counter:'Урок: ответное продвижение после отбитой атаки'}
 function noteDoctrineOrder(state:GameState,bot:BotCtx,order:DoctrineOrder,cell:Cell):void {
  const memory=bot.doctrine!,t=state.time
  bot.decision={at:t,alternatives:1,score:0,reason:DOCTRINE_REASONS[order.kind]}
@@ -774,6 +819,7 @@ function noteDoctrineOrder(state:GameState,bot:BotCtx,order:DoctrineOrder,cell:C
   list.push({t:Math.round(t*10)/10,trigger:order.trigger,cell:{col:cell.x,row:cell.y}})
   if(list.length>48)list.shift()
  }
+ noteLessonOrder(memory,order,t)
  if(order.kind==='recon'){memory.reconAt=t;memory.reconFlank=memory.reconFlank===0?1:0}
  if(order.kind==='feint'){memory.feintAt=t;memory.feints=(memory.feints??0)+1}
  if(order.kind==='strike'||order.kind==='raid'||order.kind==='reserve')bot.lastAdvance=t
@@ -1194,8 +1240,9 @@ function advanceAssault(state: GameState, ready: Outpost[], enemies: Enemy[], co
   return null
 }
 
-function deployFrom(state: GameState, source: Position, toX: number, toY: number, percentage: number, control: BotControl): PlayerAction | null {
+function deployFrom(state: GameState, source: Position, toX: number, toY: number, percentage: number, control: BotControl, posture?: Posture): PlayerAction | null {
   if (!allowed(source, control)) return null
+  if (control.stopOnReject && control.tempo && control.tempo.rejected > 0) return null
   const keep=control.sourceKeep?.get(source.id)??0
   const count=Math.min(Math.floor(source.troops*percentage/100),Math.floor(source.troops-keep))
   if(count<1)return null
@@ -1204,10 +1251,14 @@ function deployFrom(state: GameState, source: Position, toX: number, toY: number
   // back to a floored percentage rounded twice and left 1–2 troops at every
   // waypoint, eventually scattering a battalion into immobile fragments.
   if(keep>0)percentage=Math.min(percentage,Math.ceil((Math.floor(source.troops-keep)+1)/source.troops*100-1e-8)-1)
-  if(control.tempo&&!admitOrder(state,control.tempo,{type:'deploy',side:botSide(control),from:{x:source.x,y:source.y},to:{x:toX,y:toY},count,merge:isMergeTarget(state,botSide(control),toX,toY)}))return null
-  const result = deployTroops(state, source.x, source.y, toX, toY, botSide(control), percentage, undefined, undefined, control.forbiddenCells)
+  let merge=isMergeTarget(state,botSide(control),toX,toY)
+  // П2.1 lesson: a new post in the open on the own half takes the adjacent cover.
+  if(control.doctrine?.lessons&&!merge&&count<=40){const c=coverSnap(control.doctrine,{x:toX,y:toY});if(c&&(c.x!==source.x||c.y!==source.y)){toX=c.x;toY=c.y;merge=isMergeTarget(state,botSide(control),toX,toY)}}
+  if(control.concealSmall&&posture===undefined&&count<=7&&!merge&&(source.x!==toX||source.y!==toY))posture='stealth'
+  if(control.tempo&&!admitOrder(state,control.tempo,{type:'deploy',side:botSide(control),from:{x:source.x,y:source.y},to:{x:toX,y:toY},count,merge}))return null
+  const result = deployTroops(state, source.x, source.y, toX, toY, botSide(control), percentage, undefined, undefined, control.forbiddenCells, posture)
   tempoResult(control,!!result)
-  return result ? { type: 'deploy', payload: { fromX: source.x, fromY: source.y, toX, toY, percentage } } : null
+  return result ? { type: 'deploy', payload: { fromX: source.x, fromY: source.y, toX, toY, percentage, ...(posture ? { posture } : {}) } } : null
 }
 
 function botFire(state: GameState, toX: number, toY: number, control: BotControl): PlayerAction | null {
@@ -1279,7 +1330,9 @@ function searchEnemyRear(state:GameState,bot:BotCtx,control:BotControl):Cell|und
  const [left,right]=getMapDefinition(state.match.mapId).artilleryFlankCols??[0,9]
  for(let d=1;d<=CONFIG.artilleryFlankDepth;d++)for(const x of [left,right])candidates.push({x,y:worldRow(19-d,control)})
  const memory=bot.objectiveSearch??=[]
- for(const cell of candidates)if(canSideObserveCell(state,side,cell.x,cell.y)){
+ // endgameRules:1 — a cell next to an own group has been searched by it.
+ const own=bot.endgameRules===ENDGAME_RULES?[...state.outposts.filter(p=>p.side===side&&p.troops>0),...state.columns.filter(c=>c.side===side&&!c.arrived&&c.troops>0)]:[]
+ for(const cell of candidates)if(canSideObserveCell(state,side,cell.x,cell.y)||own.some(p=>Math.max(Math.abs(p.x-cell.x),Math.abs(p.y-cell.y))<=1.05)){
   const known=memory.find(p=>p.x===cell.x&&p.y===cell.y)
   if(known)known.at=state.time;else memory.push({...cell,at:state.time})
  }
