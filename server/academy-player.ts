@@ -9,6 +9,8 @@ import {tournamentRulesCompatible} from '../src/game/academy/tournament-compatib
 import {enemyDefaults,type EnemyTuning} from '../src/core/enemy-ai'
 import {nextChampionshipAt} from '../src/game/academy/championship'
 function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status})}
+/** Re-applying a verified slice costs a read and a write, not a simulation. */
+export const PLAYER_STEP_SAVE_ATTEMPTS=8
 type Dependencies={read:(db:any,uid:string)=>Promise<AcademyState>;save:(db:any,uid:string,state:AcademyState,now:number)=>Promise<void>;base:(db:any,uid:string)=>Promise<any>;completed:(state:AcademyState,season:any,bout:any,now:number)=>void;archived?:(db:any,uid:string,id:string)=>Promise<AcademyPlayerGame|undefined>}
 async function archivedPlayerGame(db:any,uid:string,id:string):Promise<AcademyPlayerGame|undefined>{
  const row=await db.prepare("SELECT payload FROM academy_history WHERE uid=? AND kind='player-game' AND id=?").bind(uid,id).first()
@@ -21,7 +23,14 @@ function playerReceipt(saved:AcademyPlayerGame){
 }
 export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencies){
  if(body.institution!=='academy')fail(400,'Занятия игрока проводит Академия')
- for(let attempt=0;attempt<3;attempt++){
+ // A save conflict usually comes from background Academy work (pump, cron,
+ // report hooks) writing other fields of the same account. The verified slice
+ // is a pure function of the saved run and the request, so it is computed once
+ // and re-applied to the re-read account while that run is unchanged; only a
+ // different saved run (another player-step won) is verified again.
+ let verified:{before:string;after:AcademyPlayerGame}|undefined
+ const attempts=body.action==='player-step'?PLAYER_STEP_SAVE_ATTEMPTS:3
+ for(let attempt=0;attempt<attempts;attempt++){
   const state=await deps.read(db,uid);state.playerGames??=[]
   let run:AcademyPlayerGame|undefined,finishedBout:import('../src/game/academy/benchmarks').TournamentBout|undefined
   if(body.action==='player-start'){
@@ -49,6 +58,13 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
     }
     state.playerGames.push(run!)
    }
+  }else if(body.action==='player-resume'){
+   // Read-only: the confirmed run for a client that lost agreement with the
+   // server. Never creates a match and never changes the account.
+   if(typeof body.id!=='string')fail(400,'Неверный идентификатор матча')
+   const saved=state.playerGames.find(r=>r.id===body.id)??await (deps.archived??archivedPlayerGame)(db,uid,body.id)
+   if(!saved)fail(404,'Сохранённая попытка не найдена в вашем аккаунте')
+   return {game:saved}
   }else{
    run=state.playerGames.find(r=>r.id===body.id)
    if(!run&&typeof body.id==='string'&&['player-step','player-abandon'].includes(body.action)){
@@ -64,7 +80,12 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
    }else if(body.action==='player-step'){
     if(!playerRulesCompatible(run!))fail(409,'Эта попытка сохранена на прежних правилах')
     if(run!.rulesVersion!==ACADEMY_RULES){const season=state.tournaments?.find(t=>t.id===run!.seasonId);if(!season||!tournamentRulesCompatible(season)||!['queued','running'].includes(season.status)||season.playerSessionId!==run!.id||season.completed!==run!.fixtureIndex)fail(409,'Чемпионат изменился; сохранённый матч не продолжен')}
-    try{verifyPlayerSlice(run!,body.commands,body.tick,900,PLAYER_STEP_MAX_TICKS)}catch(e){fail(400,(e as Error).message)}
+    const before=JSON.stringify(run)
+    if(verified?.before===before){run=structuredClone(verified.after);state.playerGames[state.playerGames.findIndex(r=>r.id===run!.id)]=run}
+    else{
+     try{verifyPlayerSlice(run!,body.commands,body.tick,900,PLAYER_STEP_MAX_TICKS)}catch(e){fail(400,(e as Error).message)}
+     verified={before,after:structuredClone(run!)}
+    }
     if(run!.status==='done'&&run!.runtime){
      run!.result!.at=now
      if(run!.mode==='championship'){
@@ -78,7 +99,7 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
     }
    }else fail(400,'Неизвестное действие игрока')
   }
-  try{await deps.save(db,uid,state,now)}catch(e){if((e as any)?.status===409&&attempt<2)continue;throw e}
+  try{await deps.save(db,uid,state,now)}catch(e){if((e as any)?.status===409&&attempt<attempts-1)continue;throw e}
   // League Elo: a real championship battle moves only the player's rating.
   if(finishedBout){const opponent=finishedBout.fixture.blue==='player'?finishedBout.fixture.red:finishedBout.fixture.blue;await recordPlayerBout(db,uid,finishedBout,validCommander(opponent)?currentBehavior(state.commanders[opponent].versions[ACADEMY_DIFFICULTY])?.version??0:0,now)}
   // save() replaces the account with its atomically archived representation.

@@ -1036,7 +1036,7 @@ export async function handleAcademy(context:Context){
    }
   }
  }
- if(request.method==='POST'&&['player-start','player-step','player-abandon'].includes(body.action)){await migrateAcademyRules(db,uid,now);return handleAcademyPlayer(context,{read,save,base:baselines,completed:(state,season,bout,at)=>{recordTournamentCareer(state,season,bout);learnFromChampionshipBout(state,season,bout,at)}})}
+ if(request.method==='POST'&&['player-start','player-step','player-abandon','player-resume'].includes(body.action)){await migrateAcademyRules(db,uid,now);return handleAcademyPlayer(context,{read,save,base:baselines,completed:(state,season,bout,at)=>{recordTournamentCareer(state,season,bout);learnFromChampionshipBout(state,season,bout,at)}})}
  if(request.method==='GET'&&new URL(request.url).searchParams.get('battleArchive')==='1'){
   return listAcademyBattles(db,uid,Object.fromEntries(new URL(request.url).searchParams))
  }
