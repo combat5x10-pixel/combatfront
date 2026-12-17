@@ -21,6 +21,6 @@ export function doctrineReportPreview(): SceneReplayData {
     if (tick % 10 === 0 || (state.phase as string) === 'ended') storeReplayFrame(frames, frame, true)
   }
   const record: BattleRecord = { id: 'dev-doctrine-913', roomCode: 'DEV', side: 'blue', opponentName: 'ИИ', mapId: match.mapId, outcome: state.winner === 'blue' ? 'victory' : 'defeat', reason: state.endReason!, ownLosses: state.stats.casualties.blue, enemyLosses: state.stats.casualties.red, durationSeconds: state.gameTime, finishedAt: Date.now(), replayAvailable: true, mode: 'training', fieldRules: 'entrench' }
-  const recording: ReplayRecording = { revision: 2, authoritative: true, mapId: match.mapId, tickMs: 50, durationSeconds: state.gameTime, blueNickname: 'B', redNickname: 'R', frames, events: tracker.events, fieldRules: 'entrench', ...(match.terrainRules ? { terrainRules: match.terrainRules } : {}), ...(tracker.fieldEvidence ? { fieldEvidence: tracker.fieldEvidence } : {}) }
+  const recording: ReplayRecording = { revision: 2, authoritative: true, mapId: match.mapId, tickMs: 50, durationSeconds: state.gameTime, blueNickname: 'B', redNickname: 'R', frames, events: tracker.events, fieldRules: 'entrench', aiLessons: { revision: 1, side: record.side === 'blue' ? 'red' : 'blue', commander: 'qa', before: { 'P2.1': 0.25 } }, ...(match.terrainRules ? { terrainRules: match.terrainRules } : {}), ...(tracker.fieldEvidence ? { fieldEvidence: tracker.fieldEvidence } : {}) }
   return { record, devRecording: recording }
 }
