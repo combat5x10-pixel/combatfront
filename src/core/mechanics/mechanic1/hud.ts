@@ -1,4 +1,4 @@
-import {reinforcementRemaining} from './battle-limits'
+import {reinforcementRemaining,trainingReserve} from './battle-limits'
 import { clearArtilleryHud, updateArtilleryHud } from '../../../ui/artilleryHud'
 import type { Side } from '../../types'
 import type { GameState } from './game-types'
@@ -63,7 +63,7 @@ export function updateHud(state: GameState, side: Side): void {
   updateLabel('top-timer', `${mins}:${secs.toString().padStart(2, '0')}`)
   for(const [id,s] of [['my',side],['opp',side==='blue'?'red':'blue']] as const){
     const wrap=document.getElementById(`${id}-reserve-wrap`);if(wrap){wrap.hidden=state.match.battleLimits!==1&&!state.match.scenario;wrap.parentElement?.classList.toggle('has-reserve',!wrap.hidden)}
-    const el=document.getElementById(`score-${id}-reserve`);if(el&&(state.match.battleLimits===1||state.match.scenario)){const left=reinforcementRemaining(state,s);el.textContent=String(left);el.title=left?'Остаток пополнений из '+(state.match.scenario?.reserves[s]??300)+' за весь бой':'Резерв исчерпан: новых пополнений не будет'}
+    const el=document.getElementById(`score-${id}-reserve`);if(el&&(state.match.battleLimits===1||state.match.scenario)){const left=reinforcementRemaining(state,s);el.textContent=String(left);el.title=left?'Остаток пополнений из '+(state.match.scenario?.reserves[s]??trainingReserve(state.match))+' за весь бой':'Резерв исчерпан: новых пополнений не будет'}
   }
 
   // Opponent

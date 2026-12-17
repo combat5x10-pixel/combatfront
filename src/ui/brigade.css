@@ -1,6 +1,4 @@
-#command-brigade { color:#8c9998; border-color:#405654; background:transparent; }
 @media(min-width:800px){body.scene-brigade #portrait-warning{display:none!important}}
-#command-brigade[aria-pressed="true"] { color:#051213;background:#87c9d5;border-color:#b7edf5;box-shadow:0 0 12px #87c9d544; }
 .brigade-modal,.brigade-root { font-family:'Oswald','Combat Narrow','Arial Narrow',sans-serif;color:#ccd4d2; }
 .brigade-modal { position:fixed;inset:0;z-index:1200;background:#001011e8;display:flex;align-items:center;justify-content:center;padding:18px; }
 .brigade-dialog { width:min(430px,100%);background:#071a1c;border:1px solid #54777c;border-radius:12px;padding:22px;box-shadow:0 20px 70px #0009; }
