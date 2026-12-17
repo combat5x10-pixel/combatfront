@@ -14,7 +14,7 @@ import { summarizeTacticalReplay } from '../src/game/tacticalDebrief'
 import { reviewDoctrine, doctrineMechanics, DOCTRINE_DETECTORS, type DoctrineFinding } from '../src/game/doctrine/detectors'
 import { DOCTRINE_RULES, DOCTRINE_PRINCIPLES } from '../src/game/doctrine/catalog'
 import { battlePhasesHtml } from '../src/ui/battleReport'
-import { DOCTRINE_VERDICT, decisiveMoments, doctrineEnemyHtml, doctrineLessonHtml, doctrineReviewHtml, doctrineText, doctrineVerdictHtml, exampleTitle, fillDoctrineReview, keyMoments, measuredPart, phaseSpans, type DoctrineLibrary } from '../src/ui/doctrineReview'
+import { DOCTRINE_VERDICT, decisiveMoments, doctrineEnemyHtml, doctrineLessonHtml, doctrineReviewHtml, doctrineText, doctrineVerdictHtml, exampleFor, exampleTitle, fillDoctrineReview, keyMoments, measuredPart, phaseSpans, type DoctrineLibrary } from '../src/ui/doctrineReview'
 import { EXPLAIN } from '../src/game/doctrine/source/explain.mjs'
 import { escapeHtml as esc } from '../src/ui/commandUi'
 import { registerLocaleCatalog, translate, type GameLocale } from '../src/i18n'
@@ -49,14 +49,23 @@ test('doctrine library: generated files match the source; 14 principles, 40+ rul
   assert.ok(RULES.length >= 40, `rules: ${RULES.length}`)
   assert.equal(library.principles.length, 14)
   assert.equal(library.rules.length, RULES.length)
+  // Owner feedback of 17 December 2026: modern wars first; every rule has a verified 2014–2026
+  // example, rules with a detector at least two verified post-1945 ones, the others at least one.
   for (const rule of RULES) {
-    const verified = rule.examples.filter((id: string) => EXAMPLES[id].verified)
-    assert.ok(verified.length >= 1 && verified.some((id: string) => EXAMPLES[id].era === 'modern'), `${rule.id}: needs a verified 2022–2026 example`)
+    const verified = rule.examples.map((x: { id: string }) => x.id).filter((id: string) => EXAMPLES[id].verified)
+    assert.ok(verified.some((id: string) => EXAMPLES[id].era === 'modern'), `${rule.id}: needs a verified 2014–2026 example`)
+    assert.ok(verified.filter((id: string) => EXAMPLES[id].era !== 'classic').length >= (rule.detector ? 2 : 1), `${rule.id}: post-1945 examples`)
     assert.ok(library.sources[rule.source.key], `${rule.id}: source`)
+    const runtime = library.rules.find(r => r.id === rule.id)!
+    for (const id of runtime.examples) assert.ok(runtime.links?.[id] && library.examples[id].title, `${rule.id}: link and title for ${id}`)
+    // Modern first: the runtime list never puts an older era before a newer one.
+    const rank = runtime.examples.map(id => ({ modern: 0, postwar: 1, classic: 2 })[library.examples[id].era])
+    assert.deepEqual(rank, [...rank].sort((a, b) => a - b), `${rule.id}: era order`)
+    assert.equal(library.examples[exampleFor(library, runtime.examples, 1)!].era, 'modern', `${rule.id}: modern example preferred`)
   }
   for (const p of PRINCIPLES) {
-    const ids = [...p.examples, ...RULES.filter((r: { principle: string }) => r.principle === p.id).flatMap((r: { examples: string[] }) => r.examples)].filter((id: string) => EXAMPLES[id].verified)
-    assert.ok(ids.some((id: string) => EXAMPLES[id].era === 'classic') && ids.some((id: string) => EXAMPLES[id].era === 'modern'), `${p.id}: classic and modern examples`)
+    const ids = [...p.examples, ...RULES.filter((r: { principle: string }) => r.principle === p.id).flatMap((r: { examples: { id: string }[] }) => r.examples.map(x => x.id))].filter((id: string) => EXAMPLES[id].verified)
+    assert.ok(ids.some((id: string) => EXAMPLES[id].era === 'modern'), `${p.id}: modern examples`)
   }
   // Rules with a detector are all known to the catalog used by the review.
   for (const id of Object.keys(DOCTRINE_RULES)) assert.ok(DOCTRINE_PRINCIPLES[DOCTRINE_RULES[id].principle])
@@ -96,7 +105,7 @@ test('doctrine library: every text exists in Russian, Ukrainian and English', ()
   const catalog: string[][] = JSON.parse(readFileSync('src/i18n/catalogs/doctrine-library.json', 'utf8'))
   const known = new Set(catalog.map(r => r[0]))
   const texts = [...library.principles.flatMap(p => [p.name, p.formulation]), ...library.rules.flatMap(r => [r.title, r.formulation, r.counter, r.task, ...(r.deviation ? [r.deviation.text] : [])]),
-    ...Object.values(library.examples).map(e => e.text)]
+    ...Object.values(library.examples).flatMap(e => [e.text, e.title!]), ...library.rules.flatMap(r => Object.values(r.links ?? {}))]
   for (const text of texts) {
     assert.ok(known.has(text), `missing translation row: ${text}`)
     for (const locale of ['uk', 'en'] as const) complete(text, locale)
@@ -338,6 +347,13 @@ test('library placeholders are filled with verified texts only', () => {
   assert.ok(elements.some(e => e.dataset.doctrineLesson) && elements.find(e => e.dataset.doctrineLesson)!.innerHTML.length > 20)
   const refs = elements.filter(e => e.dataset.doctrineRef)
   assert.ok(refs.length && refs.every(e => !e.hidden && e.innerHTML.includes('Исторический пример:') && e.innerHTML.includes('Связь с этим боем:')), 'history under a toggle with its relation line')
+  // The relation line is the library's own link for the shown example, and the title is the example's own «place, year».
+  for (const e of refs.filter(e => e.dataset.doctrineMark !== 'deviation-worked')) {
+    const rule = library.rules.find(r => r.id === e.dataset.doctrineRef)!
+    const id = e.innerHTML.match(/data-doctrine-example="([^"]+)"/)![1]
+    if (rule.links?.[id]) assert.ok(e.innerHTML.includes(esc(rule.links[id])), rule.id)
+    if (library.examples[id].title) assert.ok(e.innerHTML.includes(esc(library.examples[id].title!)), rule.id)
+  }
   assert.ok(elements.find(e => e.dataset.doctrineTask)!.textContent.length > 20)
   for (const e of elements.filter(e => e.dataset.doctrineTitle)) assert.equal(e.textContent, library.rules.find(r => r.id === e.dataset.doctrineTitle)!.title)
   for (const [id, e] of Object.entries(EXAMPLES)) if (!(e as { verified: boolean }).verified) assert.ok(!filled.includes(esc((e as { text: string[] }).text[0])), id)
@@ -356,7 +372,8 @@ test('report v3: measured half of a why line and example titles in every languag
   const enriched: DoctrineLibrary = { ...library, examples: Object.fromEntries(Object.entries(library.examples).map(([key, e]) => [key, { ...e, title: 'Заголовок примера', link: 'https://example.org/x' }])) }
   const el = { dataset: { doctrineRef: rule.id, doctrineMark: 'complies', doctrineIndex: '0' } as Record<string, string>, innerHTML: '', hidden: true }
   fillDoctrineReview({ querySelectorAll: (selector: string) => selector === '[data-doctrine-ref]' ? [el] : [] } as unknown as ParentNode, enriched)
-  assert.ok(el.innerHTML.includes('Заголовок примера') && el.innerHTML.includes('href="https://example.org/x"') && el.innerHTML.includes(esc(rule.comply)), el.innerHTML)
+  const shown = el.innerHTML.match(/data-doctrine-example="([^"]+)"/)![1]
+  assert.ok(el.innerHTML.includes('Заголовок примера') && el.innerHTML.includes('href="https://example.org/x"') && el.innerHTML.includes(esc(rule.links?.[shown] ?? rule.comply)), el.innerHTML)
   assert.ok(library.examples[id])
 })
 

@@ -1,10 +1,10 @@
 import './battleObjective.css'
 import { scenarioObjectiveLabel, type BattleScenario } from '../core/scenario'
-import type { FieldRulesChoice } from '../core/types'
-import { FIELD_RULES_DESCRIPTIONS, FIELD_RULES_LABELS } from './fieldRules'
+import { conditionsSummaryMarkup, type ConditionsSummary } from './battleConditions'
 
-/** A fresh briefing for every new battle, before a room or simulation starts. */
-export function showBattleObjective(signal: AbortSignal, scenario?: BattleScenario, fieldRules?: FieldRulesChoice): Promise<boolean> {
+/** A fresh briefing for every new battle, before a room or simulation starts.
+ * `conditions` adds the compact «Условия боя» summary (rule mode, forces, opponent). */
+export function showBattleObjective(signal: AbortSignal, scenario?: BattleScenario, conditions?: ConditionsSummary): Promise<boolean> {
   if (signal.aborted) return Promise.resolve(false)
 
   const dialog = document.createElement('dialog')
@@ -31,18 +31,8 @@ export function showBattleObjective(signal: AbortSignal, scenario?: BattleScenar
     dialog.querySelector('#battle-objective-detail')!.textContent =
       `Стартовые резервы · синие: ${scenario.reserves.blue}, красные: ${scenario.reserves.red}.`
   }
-  // The rule mode is shown before entering, including to the joining player.
-  if (fieldRules && fieldRules !== 'classic') {
-    const rules = document.createElement('p')
-    rules.className = 'battle-objective-rules'
-    rules.dataset.rules = fieldRules
-    const caption = document.createElement('span'), name = document.createElement('strong'), detail = document.createElement('span')
-    caption.textContent = 'Правила боя:'
-    name.textContent = FIELD_RULES_LABELS[fieldRules]
-    detail.textContent = FIELD_RULES_DESCRIPTIONS[fieldRules]
-    rules.append(caption, ' ', name, document.createElement('br'), detail)
-    dialog.querySelector('#battle-objective-detail')!.after(rules)
-  }
+  // The conditions are shown before entering, including to the joining player.
+  if (conditions) dialog.querySelector('#battle-objective-detail')!.after(conditionsSummaryMarkup(conditions))
 
   return new Promise(resolve => {
     const finish = (confirmed: boolean) => {

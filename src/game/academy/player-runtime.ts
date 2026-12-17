@@ -77,9 +77,11 @@ export function stepAcademyPlayer(run:AcademyPlayerGame):void{
  const orders=run.opponent==='brigadier-ai'?updateDuelBrigadier(game,battle.bots[enemy],enemy,(battle.brigadier??={})[enemy]??={}):updateBot(game,battle.bots[enemy],battleDirectiveControl(battle.liveOrders,battle.fixture[enemy],enemy,battle.policies[enemy],game.tick))
  recordBattleDirectiveActions(battle.liveOrders,battle.fixture[enemy],game.tick,orders)
  battle.actions[enemy]+=orders.length;battle.ticks=game.tick;if(battle.visual){captureVisualOrders(battle.visual,game,enemy,orders);captureVisualFrame(battle.visual,game)}
- battle.integrity=checkpointIntegrity(battle)
+ // The integrity hash serialises the whole checkpoint. It describes the saved
+ // state, so it is sealed once per verified slice (sealPlayerBattle) and at the
+ // end of the bout, not on every 50 ms tick (5-10% of the tick cost).
  const bout=tournamentBoutResult(battle)
- if(bout){run.status='done';run.result={title:bout.endReason==='exhausted'?'Ничья · по 0,5 очка':bout.winner==='draw'?'Поражение обоих участников':bout.winner===run.side?'Вы победили':'Вы проиграли',reason:bout.endReason==='exhausted'?'У обеих сторон исчерпаны наземные силы и пополнения. Артиллерия сохранена.':bout.endReason==='captured'?'Матч завершён захватом артиллерии.':bout.endReason==='simultaneous'?'Оба орудия потеряны одновременно. Победное очко не присуждается.':'Матч завершён уничтожением артиллерии.',at:0,bout,visual:bout.visual}}
+ if(bout){battle.integrity=checkpointIntegrity(battle);run.status='done';run.result={title:bout.endReason==='exhausted'?'Ничья · по 0,5 очка':bout.winner==='draw'?'Поражение обоих участников':bout.winner===run.side?'Вы победили':'Вы проиграли',reason:bout.endReason==='exhausted'?'У обеих сторон исчерпаны наземные силы и пополнения. Артиллерия сохранена.':bout.endReason==='captured'?'Матч завершён захватом артиллерии.':bout.endReason==='simultaneous'?'Оба орудия потеряны одновременно. Победное очко не присуждается.':'Матч завершён уничтожением артиллерии.',at:0,bout,visual:bout.visual}}
 }
 /** Only unchanged plain championship controllers can cross the exact release
  * bridge. Old lesson attempts still require the original training rules. */
@@ -87,9 +89,18 @@ export function playerRulesCompatible(run:AcademyPlayerGame):boolean{
  const battle=run.runtime?.battle
  return run.rulesVersion===ACADEMY_RULES||run.mode==='championship'&&previousPlainCombatRules(run.rulesVersion)&&!!battle&&battle.rulesVersion===run.rulesVersion&&tournamentCheckpointRulesCompatible(battle)
 }
+/** Engine ticks one server request may verify. Date.now() does not advance
+ * during pure computation in the hosted Worker, so the wall-clock budget alone
+ * never shortens a slice there; this count is the real per-request CPU bound.
+ * A shorter slice returns a smaller confirmed tick and the client asks again
+ * at once (AcademyPlayerClient catch-up), so a lagging match drains in bounded
+ * steps instead of retrying one ever-larger request. */
+export const PLAYER_STEP_MAX_TICKS=200
+/** Stamp the checkpoint hash of the state about to be saved. */
+export function sealPlayerBattle(run:AcademyPlayerGame):void{const battle=run.runtime?.battle;if(battle)battle.integrity=checkpointIntegrity(battle)}
 /** Only commands and a target tick cross the trust boundary. No claimed winner,
  * client snapshot, AI profile or map is accepted. Retries are idempotent. */
-export function verifyPlayerSlice(run:AcademyPlayerGame,commands:AcademyPlayerCommand[],targetTick:number,budgetMs=1000):void{
+export function verifyPlayerSlice(run:AcademyPlayerGame,commands:AcademyPlayerCommand[],targetTick:number,budgetMs=1000,maxTicks=600):void{
  if(run.status==='active'&&run.rulesVersion!==ACADEMY_RULES){if(!playerRulesCompatible(run))throw Error('Правила изменились. Сохранённая попытка требует прежней версии игры.');validateTournamentCheckpoint(run.runtime!.battle!)}
  if(!Array.isArray(commands)||commands.length>256||!Number.isSafeInteger(targetTick)||targetTick<0)throw Error('Неверный журнал приказов')
  const copy=commands.map(c=>structuredClone(c)),pending:AcademyPlayerCommand[]=[]
@@ -100,13 +111,14 @@ export function verifyPlayerSlice(run:AcademyPlayerGame,commands:AcademyPlayerCo
   pending.push(c)
  }
  if(run.status!=='active'){if(pending.length)throw Error('Матч уже завершён');return}
- const game=playerGameState(run),deadline=Date.now()+Math.max(1,budgetMs),until=Math.min(targetTick,game.tick+600)
+ const game=playerGameState(run),deadline=Date.now()+Math.max(1,budgetMs),until=Math.min(targetTick,game.tick+Math.max(1,Math.min(600,Math.floor(maxTicks))))
  if(pending.some(c=>c.tick<game.tick))throw Error('Приказ поступил после подтверждённого хода')
  while(run.status==='active'&&game.tick<=until){
   while(pending[0]?.tick===game.tick){const c=pending.shift()!;if(!applyAcademyPlayerAction(run,c.action))throw Error('Движок не подтвердил приказ');run.ackSeq=c.seq;run.receipts.push(c);run.receipts=run.receipts.slice(-512)}
   if(game.tick===until||Date.now()>=deadline)break
   stepAcademyPlayer(run)
  }
+ sealPlayerBattle(run)
 }
 export function playerObjective(run:AcademyPlayerGame):string{
  if(run.mode==='championship')return `Матч чемпионата против ${run.opponentLabel}. Победите, захватив или уничтожив артиллерию соперника. 100 бойцов на старте и до 300 пополнений каждой стороне за весь бой. Время не ограничено. Выход сохраняет бой; чемпионат ждёт его завершения.`
