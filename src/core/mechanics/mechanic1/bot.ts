@@ -135,6 +135,10 @@ export interface BotCtx {
    * Acts only through the doctrine layer (doctrineRules:1). */
   lessonRules?:1
   lessons?:LessonSnapshot
+  /** endgameRules:1 — remnants without bases or replacements consolidate and hunt the
+   * enemy gun: they keep its last report, never "search" the cell they stand on, and
+   * fall back to the next search cell when one is unreachable. */
+  endgameRules?:1
   /** Bounded continuation memory for exhausted battalions. Progress means a
    * changed physical observation, never merely another decision or order. */
   endgameRecovery?: BotEndgameRecovery
@@ -161,11 +165,19 @@ export interface BotEndgameRecovery {
   attempts:number;acceptedOrders:number
   firstDetectedAt?:number;lastAttemptAt?:number;lastOrderAt?:number;lastMovementAt?:number
   reason?:'regroup'|'search'|'engage'|'no_legal_route'
+  /** endgameRules:1 — last reported enemy gun position, kept until seen empty. */
+  lastGun?:{x:number;y:number;at:number}
+}
+export const ENDGAME_RULES=1 as const
+
+function validLastGun(v:unknown):{x:number;y:number;at:number}|undefined {
+ const p=v as {x?:unknown;y?:unknown;at?:unknown}|undefined
+ return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&(p.x as number)>=0&&(p.x as number)<GRID.cols&&(p.y as number)>=0&&(p.y as number)<GRID.rows&&Number.isFinite(p.at)?{x:p.x as number,y:p.y as number,at:p.at as number}:undefined
 }
 
 /** New training battles opt in. A restored controller keeps its own revision. */
 export function createDefenseBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown):BotCtx {
-  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES,doctrineRules:DOCTRINE_RULES})
+  return createBotCtx(difficulty,restored??{defenseRules:2,finaleRules:FINALE_RULES,tempoRules:TEMPO_RULES,doctrineRules:DOCTRINE_RULES,endgameRules:ENDGAME_RULES})
 }
 
 export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?: unknown): BotCtx {
@@ -179,12 +191,13 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
     ...(saved.tempoRules===TEMPO_RULES?{tempoRules:TEMPO_RULES,tempo:restoreTempoMemory(saved.tempo)}:{}),
     ...(saved.doctrineRules===DOCTRINE_RULES?{doctrineRules:DOCTRINE_RULES,...(isDoctrineId(saved.doctrineId)?{doctrineId:saved.doctrineId}:{}),...(restoreDoctrineMemory(saved.doctrine)?{doctrine:restoreDoctrineMemory(saved.doctrine)}:{})}:{}),
     ...(saved.lessonRules===LESSON_RULES?{lessonRules:LESSON_RULES,lessons:restoreLessons(saved.lessons)}:{}),
+    ...(saved.endgameRules===ENDGAME_RULES?{endgameRules:ENDGAME_RULES}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
       &&Number.isFinite(saved.endgameRecovery.lastProgressAt)&&saved.endgameRecovery.lastProgressAt>=0
       &&Number.isSafeInteger(saved.endgameRecovery.attempts)&&saved.endgameRecovery.attempts>=0
       &&Number.isSafeInteger(saved.endgameRecovery.acceptedOrders)&&saved.endgameRecovery.acceptedOrders>=0
-      ?{endgameRecovery:{...saved.endgameRecovery}}:{}),
+      ?{endgameRecovery:(({lastGun,...rest})=>({...rest,...(validLastGun(lastGun)?{lastGun:validLastGun(lastGun)}:{})}))(saved.endgameRecovery)}:{}),
     ...(Array.isArray(saved.objectiveSearch)?{objectiveSearch:saved.objectiveSearch.filter(p=>Number.isInteger(p.x)&&p.x>=0&&p.x<10&&Number.isInteger(p.y)&&p.y>=0&&p.y<20&&Number.isFinite(p.at)).slice(-40).map(p=>({...p}))}:{}),
     ...(saved.tuning?{tuning:{...enemyDefaults(getTrainingLevel(difficulty).id),...saved.tuning}}:{}),
     ...(saved.tactics?{tactics:structuredClone(saved.tactics)}:{}),
@@ -587,7 +600,7 @@ function observeEndgameProgress(state:GameState,bot:BotCtx,enemies:Enemy[],contr
  * still comes from deployTroops, physical travel and ordinary combat. */
 function recoverEndgame(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotControl):PlayerAction|null {
  const memory=bot.endgameRecovery
- if(!memory||!reservesExhausted(state,control)||state.time-memory.lastProgressAt<30
+ if(!memory||!reservesExhausted(state,control)||state.time-memory.lastProgressAt<(bot.endgameRules===ENDGAME_RULES?10:30)
    ||state.time-(memory.lastAttemptAt??-Infinity)<5||control.holdPosition||control.priorityOrder||control.ordersFirst
    ||bot.advice&&bot.advice.until>state.time&&['hold','support'].includes(bot.advice.plan.posture))return null
  memory.firstDetectedAt??=state.time;memory.lastAttemptAt=state.time;memory.attempts++
@@ -630,12 +643,22 @@ function recoverEndgame(state:GameState,bot:BotCtx,enemies:Enemy[],control:BotCo
    const action=accepted(source,anchor,'regroup');if(action)return action
   }
  }
- const gun=observedGun(state,control),search=!control.objective&&!gun?searchEnemyRear(state,bot,control):undefined
+ const hunting=bot.endgameRules===ENDGAME_RULES,seen=observedGun(state,control)
+ // endgameRules:1 — the last report of the enemy gun stays the objective until
+ // the cell is seen (or reached) without it.
+ if(hunting){
+  if(seen)memory.lastGun={x:Math.round(seen.x),y:Math.round(seen.y),at:state.time}
+  else if(memory.lastGun&&(canSideObserveCell(state,side,memory.lastGun.x,memory.lastGun.y)||own.some(p=>p.troops>0&&Math.max(Math.abs(p.x-memory.lastGun!.x),Math.abs(p.y-memory.lastGun!.y))<=1)))delete memory.lastGun
+ }
+ const gun=seen??(hunting?memory.lastGun:undefined),search=!control.objective&&!gun?searchEnemyRear(state,bot,control):undefined
  for(const source of sources.slice(0,8)){
   const objective=control.objective??(gun?{x:Math.round(gun.x),y:Math.round(gun.y)}:search)
   const known=enemies.filter(e=>e.troops<=free(source)*1.25).sort((a,b)=>Math.hypot(a.x-source.x,a.y-source.y)-Math.hypot(b.x-source.x,b.y-source.y))[0]
   const target=objective??(known?{x:Math.round(known.x),y:Math.round(known.y)}:{x:source.x,y:worldRow(19,control)})
-  const candidates=[target,...(!objective?[1,8,4,0,9].map(x=>({x,y:worldRow(19,control)})):[])]
+  const fallback=[1,8,4,0,9].map(x=>({x,y:worldRow(19,control)}))
+  // endgameRules:1 — never "search" the own cell; an unreachable objective falls back to the rear row.
+  const candidates=hunting?[target,...fallback].filter(c=>Math.max(Math.abs(c.x-source.x),Math.abs(c.y-source.y))>1)
+   :[target,...(!objective?fallback:[])]
   for(const cell of candidates){const action=accepted(source,cell,gun||known?'engage':'search');if(action)return action}
  }
  memory.reason='no_legal_route'
@@ -1307,7 +1330,9 @@ function searchEnemyRear(state:GameState,bot:BotCtx,control:BotControl):Cell|und
  const [left,right]=getMapDefinition(state.match.mapId).artilleryFlankCols??[0,9]
  for(let d=1;d<=CONFIG.artilleryFlankDepth;d++)for(const x of [left,right])candidates.push({x,y:worldRow(19-d,control)})
  const memory=bot.objectiveSearch??=[]
- for(const cell of candidates)if(canSideObserveCell(state,side,cell.x,cell.y)){
+ // endgameRules:1 — a cell next to an own group has been searched by it.
+ const own=bot.endgameRules===ENDGAME_RULES?[...state.outposts.filter(p=>p.side===side&&p.troops>0),...state.columns.filter(c=>c.side===side&&!c.arrived&&c.troops>0)]:[]
+ for(const cell of candidates)if(canSideObserveCell(state,side,cell.x,cell.y)||own.some(p=>Math.max(Math.abs(p.x-cell.x),Math.abs(p.y-cell.y))<=1.05)){
   const known=memory.find(p=>p.x===cell.x&&p.y===cell.y)
   if(known)known.at=state.time;else memory.push({...cell,at:state.time})
  }

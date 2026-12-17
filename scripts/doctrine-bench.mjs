@@ -4,7 +4,7 @@
 //
 //   node scripts/doctrine-bench.mjs [--experiment=a|b|c|d|rr|all] [--maps=flat-v1,valley-v1]
 //     [--seeds=4] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--output=result.json]
-//     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive]
+//     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive] [--endgame=0|1]
 //     [--ablate=screen,reserve,fire,trickle,depthlimit,...]
 //   node scripts/doctrine-bench.mjs --experiment=learn [--series=20] [--opponent=fixed,scripted]
 //     [--maps=...] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--rules=...]
@@ -62,6 +62,7 @@ const expand=id=>id==='rr'?Object.keys(EXPERIMENTS).filter(k=>k.includes('-')):[
 const chosen=arg('experiment','all')==='all'?['a','b','c','d']:arg('experiment','all').split(',').flatMap(expand)
 const maps=arg('maps','flat-v1,valley-v1,mining-v1,ravines-v1,floodplain-v1').split(',')
 const seeds=Number(arg('seeds','4')),seedBase=Number(arg('seed-base','101')),maxSeconds=Number(arg('max-seconds','600'))
+const endgame=arg('endgame','0')==='1'
 const jobs=Math.max(1,Number(arg('jobs',String(Math.min(6,Math.max(1,cpus().length-2))))))
 
 const tasks=[]
@@ -70,8 +71,10 @@ for(const id of chosen.filter(id=>id!=="learn")){
  for(const map of maps)for(let s=0;s<seeds;s++){
   const seed=seedBase+s*7919
   const field=rules==='classic'?{}:{fieldRules:rules}
-  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:e.A,red:e.B,maxSeconds,...field})
-  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:e.B,red:e.A,maxSeconds,...field})
+  // --endgame=1: both seats get endgameRules:1 (remnants hunt the enemy gun), as new training controllers do.
+  const A=endgame?{...e.A,endgameRules:true}:e.A,B=endgame?{...e.B,endgameRules:true}:e.B
+  tasks.push({id:`${id}:${map}:${seed}:A-blue`,map,seed,blue:A,red:B,maxSeconds,...field})
+  tasks.push({id:`${id}:${map}:${seed}:A-red`,map,seed,blue:B,red:A,maxSeconds,...field})
  }
 }
 

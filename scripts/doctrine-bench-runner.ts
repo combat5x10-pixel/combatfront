@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {initGameState} from '../src/core/mechanics/mechanic1/init'
 import {updateGameState} from '../src/core/mechanics/mechanic1/update'
 import {createMatchConfig} from '../src/core/match'
-import {createBotCtx,updateBot} from '../src/core/mechanics/mechanic1/bot'
+import {createBotCtx,updateBot,ENDGAME_RULES} from '../src/core/mechanics/mechanic1/bot'
 import {FINALE_RULES} from '../src/core/mechanics/mechanic1/finale'
 import {TEMPO_RULES} from '../src/core/mechanics/mechanic1/tempo'
 import {DOCTRINE_ABLATION,DOCTRINE_RULES,type DoctrineId} from '../src/core/mechanics/mechanic1/doctrine'
@@ -25,7 +25,7 @@ import {aiFindings,fullDoctrineReview,learnFromReview} from '../src/game/doctrin
 import {worstMarks,type LessonMemory,type LessonSnapshot} from '../shared/ai-lessons.mjs'
 import type {BattleRecord,ReplayFrame,ReplayRecording} from '../src/types'
 
-export interface BenchController {difficulty:TrainingDifficulty;tempoRules?:boolean;doctrineRules?:boolean;doctrine?:DoctrineId}
+export interface BenchController {difficulty:TrainingDifficulty;tempoRules?:boolean;doctrineRules?:boolean;doctrine?:DoctrineId;endgameRules?:boolean}
 export interface BenchTask {id:string;map:MapId;seed:number;blue:BenchController;red:BenchController;maxSeconds:number;fieldRules?:FieldRulesMode}
 export interface SideMetrics {
   orders:number;perMinute:number;peak10s:number;medianGapSeconds:number|null
@@ -49,7 +49,7 @@ const holds=(g:GameState,side:Side,x:number,y:number)=>(side==='red'?g.redBases:
 
 export function playBenchBattle(task:BenchTask):BenchResult {
   const g=initGameState('blue',{match:{...createMatchConfig(task.map,'blue',task.seed),battleLimits:1,...(task.fieldRules?{fieldRules:task.fieldRules}:{})}})
-  const create=(c:BenchController)=>createBotCtx(c.difficulty,{defenseRules:2,finaleRules:FINALE_RULES,...(c.tempoRules?{tempoRules:TEMPO_RULES}:{}),...(c.doctrineRules?{doctrineRules:DOCTRINE_RULES,...(c.doctrine?{doctrineId:c.doctrine}:{})}:{})})
+  const create=(c:BenchController)=>createBotCtx(c.difficulty,{defenseRules:2,finaleRules:FINALE_RULES,...(c.tempoRules?{tempoRules:TEMPO_RULES}:{}),...(c.doctrineRules?{doctrineRules:DOCTRINE_RULES,...(c.doctrine?{doctrineId:c.doctrine}:{})}:{}),...(c.endgameRules?{endgameRules:ENDGAME_RULES}:{})})
   const bots={blue:create(task.blue),red:create(task.red)}
   const journal:OrderJournalEntry[]=[]
   const deployMeta:Array<{side:Side;from:string;to:string;at:number;merge:boolean}>=[]
