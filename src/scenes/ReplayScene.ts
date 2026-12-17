@@ -33,9 +33,9 @@ import { replayPathSegments, type ReplayPerspective } from '../game/replayPath'
 import { isLocalQa } from '../ui/localQa'
 import { releaseBattlefieldLayers } from '../core/mechanics/mechanic1/render'
 import { buildBattleStrengthTimeline, compactStrengthTimeline } from '../game/strengthTimeline'
-import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
-import { battalionReportDetails, battalionReportHead, battalionReportHtml } from '../ui/battleReport'
-import { DOCTRINE_MARK_LABEL, doctrineGroups, doctrineReviewHtml, doctrineStart, readableDoctrine } from '../ui/doctrineReview'
+import { mountBattleTimeline, type BattleTimelineHandle } from '../ui/battleTimeline'
+import { battalionReportBody, battalionReportHead, battalionReportHtml } from '../ui/battleReport'
+import { DOCTRINE_MARK_LABEL, DOCTRINE_VERDICT, doctrineGroups, doctrineStart, findingSide, readableDoctrine } from '../ui/doctrineReview'
 import { DOCTRINE_PRINCIPLES } from '../game/doctrine/catalog'
 import { fillReportAiLessons } from '../ui/aiLessonsSlot'
 import type { DoctrineFinding, DoctrineReview } from '../game/doctrine/detectors'
@@ -48,7 +48,7 @@ import {
 } from '../ui/commandUi'
 
 const SIDE_LABEL: Record<Side, string> = { blue: 'Синие', red: 'Красные' }
-const MARK_COLOR: Record<string, string> = { complies: '#7fd49a', 'violated-costly': '#ff8a7a', 'violated-ok': '#f0c674', 'deviation-worked': '#8dc2cc' }
+const MARK_COLOR: Record<string, string> = { complies: '#7fd49a', 'violated-costly': '#ff9f43', 'violated-ok': '#d9c27c', 'deviation-worked': '#8dc2cc' }
 const cellOf = (name: string) => ({ col: name.charCodeAt(0) - 65, row: Number(name.slice(1)) - 1 })
 const MAX_TIMELINE_EVENTS = 1_200
 
@@ -130,7 +130,7 @@ export class ReplayScene implements Scene {
   private perspective: ReplayPerspective = 'full'
   private showOrders = true
   private recordData: SceneReplayData | null = null
-  private strengthChart: StrengthChartHandle | null = null
+  private timeline: BattleTimelineHandle | null = null
   private loadStatus:ReplayLoadStatus='missing'
   /** Doctrinal review of this replay, the finding in focus and the principle layers shown on the map. */
   private review: DoctrineReview | undefined
@@ -148,8 +148,8 @@ export class ReplayScene implements Scene {
         result && (result.replayId ?? `TRAIN-${result.attemptId}`) === this.recordData!.record.id)
     }
     this.recording = null
-    this.strengthChart?.destroy()
-    this.strengthChart = null
+    this.timeline?.destroy()
+    this.timeline = null
     this.canvas = null
     this.terrainCache=null;this.terrainKey='';this.visibleSource=undefined;this.visibleSet.clear();this.controlsAt=-1
     this.image = null
@@ -282,64 +282,84 @@ export class ReplayScene implements Scene {
     if (!preview && !isWorkshopMapId(record.mapId) && !this.recordData.campaignResult) void syncOpenedBattleReport(record, instructorRecording)
       .catch(error => console.warn('[ReplayScene] Review subjects synchronization deferred', error))
     const strengthTimeline = buildBattleStrengthTimeline(recording)
+    const own = record.side, enemy: Side = own === 'blue' ? 'red' : 'blue'
+    // Consequence of a moment: losses of both sides in its window, from the recorded cumulative casualties.
+    const casualtiesAt = (seconds: number) => {
+      let found: ReplayFrame | undefined
+      for (const frame of recording.frames) { if (frame.seconds > seconds + 1e-6) break; if (frame.casualties) found = frame }
+      return found?.casualties
+    }
+    const losses = (t0: number, t1: number): [number, number] | null => {
+      const a = casualtiesAt(t0), b = casualtiesAt(Math.min(t1, recording.durationSeconds))
+      return a && b ? [Math.max(0, Math.round(b[own] - a[own])), Math.max(0, Math.round(b[enemy] - a[enemy]))] : null
+    }
+    const meta = `<span>Разбор боя</span> · <span>${escapeHtml(map.shortName)}</span> · <span>${escapeHtml(record.opponentName)}</span> · <span>${formatDuration(record.durationSeconds)}</span>`
     const shell = showCommandScreen(`
-      <div class="replay-shell">
+      <div class="replay-shell report-v3">
         ${commandHeader('КОМБАТ', record.mode === 'training' ? 'УЧЕБНЫЙ САМОПИСЕЦ' : 'БОЕВОЙ САМОПИСЕЦ')}
-        <h1 class="command-title compact">Разбор боя</h1><button data-staff-discuss class="command-button">Обсудить со штабом</button>
-        <div class="result-meta">${escapeHtml(map.shortName)} · ${escapeHtml(record.opponentName)} · ${formatDuration(record.durationSeconds)}</div>
-        ${campaign || battalionReportHead(report, record)}
-        <section id="staff-experience" class="command-card briefing-section" hidden><h2>Опыт на этой карте</h2><div></div></section>
+        ${campaign ? `<h1 class="command-title compact">Разбор боя</h1><div class="result-meta">${meta}</div>${campaign}` : battalionReportHead(report, record, meta)}
+        <div class="hero-actions"><button data-staff-discuss class="report-link" type="button">Обсудить со штабом</button></div>
+        <section id="staff-experience" class="report-note briefing-section" hidden><h2>Опыт на этой карте</h2><div></div></section>
         ${recording.recoveredFromSeconds == null ? '' : `
-          <section class="command-card replay-status">Связь с самописцем прервалась на ${formatDuration(recording.recoveredFromSeconds)}. Дальнейшие перемещения не восстановлены; финальные потери и исход взяты из итоговой сводки.</section>
+          <section class="report-note replay-status">Связь с самописцем прервалась на ${formatDuration(recording.recoveredFromSeconds)}. Дальнейшие перемещения не восстановлены; финальные потери и исход взяты из итоговой сводки.</section>
         `}
-
         ${this.loadStatus==='pending-sync'?`<p role="status">${replayLoadMessage('pending-sync')}</p>`:''}
-        <div class="report-workspace"><div class="report-stage">
-        <div class="replay-mode-switch" role="group" aria-label="Размер карты">
-          <button type="button" data-view-mode="compact" class="active">Мини-карта</button>
-          <button type="button" data-view-mode="full">Полный вид</button>
-        </div>
-        <p id="replay-focus-label" class="replay-map-caption">Красные сверху, синие снизу. Буква — столбец, число — ряд.</p>
-        <div class="replay-canvas-wrap compact" id="replay-canvas-wrap">
-          <div class="replay-grid-columns" aria-hidden="true">${'ABCDEFGHIJ'.split('').map(x => `<span>${x}</span>`).join('')}</div>
-          <div class="replay-grid-rows" aria-hidden="true">${Array.from({length:20}, (_,i) => `<span>${i + 1}</span>`).join('')}</div>
-          <canvas id="replay-canvas" width="400" height="800" aria-label="Интерактивный повтор боя"></canvas>
-        </div>
-        ${groups.length ? `<section class="doctrine-legend" data-i18n-system aria-label="Слои разбора"><p class="doctrine-label">Слои разбора</p>
-          ${groups.map(([id, list]) => `<label><input type="checkbox" checked data-doctrine-layer="${id}"> <span>${escapeHtml(DOCTRINE_PRINCIPLES[id] ?? id)}</span> <small>${list.length}</small></label>`).join('')}
-          <p class="doctrine-marks">${Object.entries(DOCTRINE_MARK_LABEL).map(([mark, label]) => `<span><i style="background:${MARK_COLOR[mark]}"></i>${label}</span>`).join('')}</p>
-          <p id="doctrine-caption" class="doctrine-caption" hidden></p></section>` : ''}
-
-        <section class="command-card replay-controls">
-          <div class="replay-perspective" role="group" aria-label="Перспектива">
-            <button type="button" data-perspective="full" class="active">Без тумана</button>
-            <button type="button" data-perspective="blue">Синие</button>
-            <button type="button" data-perspective="red">Красные</button>
-            ${isWorkshopMapId(recording.mapId)?'<button id="replay-north-up" type="button" hidden>Север сверху</button>':''}
-            <button id="replay-orders" type="button" class="active">Приказы</button>
+        <div class="report-workspace">
+        <section class="battle-panel" id="battle-panel" aria-label="Повтор и ход боя">
+          <div class="bp-head">
+            <p class="report-kicker">Повтор и ход боя</p>
+            <button id="replay-fullscreen" class="bp-full" type="button" aria-pressed="false"><span aria-hidden="true">⛶</span> <span>На весь экран</span></button>
           </div>
-          <div class="replay-route-key" aria-label="Обозначения маршрутов">
-            <span><i class="actual"></i>Пройденный маршрут</span>
-            <span><i class="order"></i>Вектор приказа</span>
+          <div class="bp-body">
+            <div class="replay-canvas-wrap" id="replay-canvas-wrap">
+              <div class="replay-grid-columns" aria-hidden="true">${'ABCDEFGHIJ'.split('').map(x => `<span>${x}</span>`).join('')}</div>
+              <div class="replay-grid-rows" aria-hidden="true">${Array.from({length:20}, (_,i) => `<span>${i + 1}</span>`).join('')}</div>
+              <canvas id="replay-canvas" width="400" height="800" aria-label="Интерактивный повтор боя"></canvas>
+            </div>
+            <aside class="bp-side">
+              <div class="bp-view replay-perspective" role="group" aria-label="Перспектива">
+                <button type="button" data-perspective="full" class="active">Без тумана</button>
+                <button type="button" data-perspective="blue">Синие</button>
+                <button type="button" data-perspective="red">Красные</button>
+                ${isWorkshopMapId(recording.mapId)?'<button id="replay-north-up" type="button" hidden>Север сверху</button>':''}
+                <button id="replay-orders" type="button" class="active">Приказы</button>
+              </div>
+              <p id="doctrine-caption" class="bp-caption" hidden></p>
+              <p id="replay-focus-label" class="bp-focus" hidden></p>
+              <p id="replay-active-event" class="bp-event">Начало записи</p>
+              <details class="bp-legend"${matchMedia('(min-width: 1100px)').matches ? ' open' : ''}><summary>Слои и обозначения</summary>
+                ${groups.length ? `<div class="doctrine-legend" data-i18n-system aria-label="Слои разбора"><p class="report-kicker">Слои разбора</p>
+                  ${groups.map(([id, list]) => `<label><input type="checkbox" checked data-doctrine-layer="${id}"> <span>${escapeHtml(DOCTRINE_PRINCIPLES[id] ?? id)}</span> <small>${list.length}</small></label>`).join('')}
+                  <p class="doctrine-marks">${Object.entries(DOCTRINE_MARK_LABEL).map(([mark, label]) => `<span><i style="background:${MARK_COLOR[mark]}"></i>${label}</span>`).join('')}</p></div>` : ''}
+                <div class="replay-route-key" aria-label="Обозначения маршрутов">
+                  <span><i class="actual"></i>Пройденный маршрут</span>
+                  <span><i class="order"></i>Вектор приказа</span>
+                </div>
+                <p class="bp-hint">Красные сверху, синие снизу. Буква — столбец, число — ряд.</p>
+              </details>
+            </aside>
           </div>
-          <div class="replay-time"><span id="replay-current">0:00</span><span>${formatDuration(recording.durationSeconds)}</span></div>
-          ${review ? `<div class="doctrine-ticks">${review.findings.map((f, i) => `<button type="button" class="doctrine-tick" style="left:${(Math.min(1, doctrineStart(f) / Math.max(1, recording.durationSeconds)) * 100).toFixed(2)}%;background:${MARK_COLOR[f.mark]}" data-doctrine-focus="${i}" aria-label="${formatDuration(doctrineStart(f))} · ${escapeHtml(DOCTRINE_PRINCIPLES[f.principle] ?? '')}"></button>`).join('')}</div>` : ''}
-          <input id="replay-range" type="range" min="0" max="${Math.max(1, recording.durationSeconds)}" step="0.05" value="0" aria-label="Позиция повтора">
-          <div class="replay-buttons">
-            <button id="replay-toggle" type="button">▶ Старт</button>
-            <button type="button" data-replay-speed="0.5">×0,5</button>
-            <button type="button" data-replay-speed="1" class="active">×1</button>
-            <button type="button" data-replay-speed="2">×2</button>
-            <button type="button" data-replay-speed="4">×4</button>
+          <div id="battle-timeline" class="bp-timeline"></div>
+          <input id="replay-range" class="bp-range" type="range" min="0" max="${Math.max(1, recording.durationSeconds)}" step="0.05" value="0" aria-label="Позиция повтора">
+          <div class="bp-transport replay-buttons">
+            <button type="button" data-replay-step="-10" aria-label="Назад на 10 с">−10 с</button>
+            <button id="replay-toggle" class="bp-play" type="button">▶ Старт</button>
+            <button type="button" data-replay-step="10" aria-label="Вперёд на 10 с">+10 с</button>
+            <button type="button" class="bp-speed-cycle" data-speed-cycle aria-label="Скорость">×1</button>
+            <span class="bp-time replay-time"><span id="replay-current">0:00</span><span class="bp-time-end"> / ${formatDuration(recording.durationSeconds)}</span></span>
+            <span class="bp-speed" role="group" aria-label="Скорость">
+              <button type="button" data-replay-speed="0.5">×0,5</button>
+              <button type="button" data-replay-speed="1" class="active">×1</button>
+              <button type="button" data-replay-speed="2">×2</button>
+              <button type="button" data-replay-speed="4">×4</button>
+            </span>
           </div>
-          <div id="replay-active-event" class="replay-active-event">Начало записи</div>
-          <div id="replay-strength-chart"></div>
         </section>
-        </div><div class="report-reading">
-        ${campaign ? '' : doctrineReviewHtml(review, 'command-card') + battalionReportDetails(report, record)}
+        <div class="report-reading">
+        ${campaign ? '' : battalionReportBody(report, record, { losses })}
 
         ${events.length > 0 ? `
-          <details class="command-card replay-event-card"><summary>Журнал событий</summary>
+          <details class="replay-event-card report-fold"><summary>Журнал событий</summary>
             <div class="replay-section-head"><strong>Шкала решений</strong><span id="replay-event-count">${visibleTimelineEvents.length === events.length ? `${events.length} событий` : `${visibleTimelineEvents.length} из ${events.length}`}</span></div>
             <div class="replay-event-list">${visibleTimelineEvents.map(event => `
               <button type="button" data-event-seconds="${event.seconds}" data-event-id="${escapeHtml(event.id)}" data-event-side="${event.side ?? 'system'}" data-event-type="${event.type}">
@@ -349,9 +369,9 @@ export class ReplayScene implements Scene {
               </button>
             `).join('')}</div>
           </details>
-        ` : `<section class="command-card replay-status">Эта запись содержит кадры боя, но не содержит журнала приказов.</section>`}
+        ` : `<section class="report-note replay-status">Эта запись содержит кадры боя, но не содержит журнала приказов.</section>`}
 
-        <button id="replay-back" class="command-button" type="button" style="margin-top:12px">${this.backLabel()}</button>
+        <button id="replay-back" class="command-button quiet" type="button" style="margin-top:20px">${this.backLabel()}</button>
         </div></div>
         <button id="doctrine-return" class="command-button doctrine-return" type="button" hidden>← к пункту разбора</button>
       </div>
@@ -378,17 +398,18 @@ export class ReplayScene implements Scene {
     this.image.src = map.backgroundUrl
     this.image.onload = () => this.renderFrame()
     this.renderFrame()
-    this.strengthChart = mountStrengthChart(
-      shell.querySelector<HTMLElement>('#replay-strength-chart')!,
-      strengthTimeline,
-      { side: record.side, seconds: this.currentSeconds, onSeek: seconds => {
-        this.currentSeconds = seconds
-        this.playing = false
-        this.highlightedCell = null
-        this.renderFrame()
-        this.updateControls()
-      } },
-    )
+    const seek = (seconds: number) => {
+      this.currentSeconds = Math.max(0, Math.min(recording.durationSeconds, seconds))
+      this.playing = false
+      this.highlightedCell = null
+      this.renderFrame()
+      this.updateControls()
+    }
+    this.timeline = mountBattleTimeline(shell.querySelector<HTMLElement>('#battle-timeline')!, {
+      side: record.side, duration: recording.durationSeconds, timeline: strengthTimeline, phases: report.phases,
+      findings: review?.findings, seconds: this.currentSeconds, onSeek: seek,
+      onFocus: index => this.focusDoctrine(index, undefined, matchMedia('(min-width: 1100px)').matches ? 'card' : 'none'),
+    })
 
     shell.querySelector<HTMLInputElement>('#replay-range')!.addEventListener('input', event => {
       this.currentSeconds = Number((event.currentTarget as HTMLInputElement).value)
@@ -400,24 +421,41 @@ export class ReplayScene implements Scene {
       this.playing = !this.playing
       this.updateControls()
     }, { signal })
+    shell.querySelectorAll<HTMLButtonElement>('[data-replay-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        this.currentSeconds = Math.max(0, Math.min(recording.durationSeconds, this.currentSeconds + Number(button.dataset.replayStep)))
+        this.renderFrame()
+        this.updateControls()
+      }, { signal })
+    })
+    const cycle = shell.querySelector<HTMLButtonElement>('[data-speed-cycle]')!
+    const setSpeed = (speed: number) => {
+      this.speed = speed
+      shell.querySelectorAll<HTMLElement>('[data-replay-speed]').forEach(item => item.classList.toggle('active', Number(item.dataset.replaySpeed) === speed))
+      cycle.textContent = `×${String(speed).replace('.', ',')}`
+    }
     shell.querySelectorAll<HTMLButtonElement>('[data-replay-speed]').forEach(button => {
-      button.addEventListener('click', () => {
-        this.speed = Number(button.dataset.replaySpeed) || 1
-        shell.querySelectorAll('[data-replay-speed]').forEach(item => item.classList.remove('active'))
-        button.classList.add('active')
-      }, { signal })
+      button.addEventListener('click', () => setSpeed(Number(button.dataset.replaySpeed) || 1), { signal })
     })
-    shell.querySelectorAll<HTMLButtonElement>('[data-view-mode]').forEach(button => {
-      button.addEventListener('click', () => {
-        this.viewMode = button.dataset.viewMode === 'full' ? 'full' : 'compact'
-        shell.querySelectorAll('[data-view-mode]').forEach(item => item.classList.remove('active'))
-        button.classList.add('active')
-        const wrap = shell.querySelector('#replay-canvas-wrap')!
-        wrap.classList.toggle('full', this.viewMode === 'full')
-        wrap.classList.toggle('compact', this.viewMode === 'compact')
-        this.resizeCanvas()
-      }, { signal })
-    })
+    // Narrow screens: one button cycles the speed.
+    cycle.addEventListener('click', () => { const speeds = [.5, 1, 2, 4]; setSpeed(speeds[(speeds.indexOf(this.speed) + 1) % speeds.length]) }, { signal })
+    // Full-screen replay with its controls (owner feedback of 17 December 2026).
+    const panel = shell.querySelector<HTMLElement>('#battle-panel')!
+    const full = shell.querySelector<HTMLButtonElement>('#replay-fullscreen')!
+    const setFull = (on: boolean) => {
+      panel.classList.toggle('is-full', on)
+      document.body.classList.toggle('replay-fullscreen', on)
+      full.setAttribute('aria-pressed', String(on))
+      full.lastElementChild!.textContent = on ? 'Свернуть' : 'На весь экран'
+      this.viewMode = on ? 'full' : 'compact'
+      this.resizeCanvas()
+      requestAnimationFrame(() => this.timeline?.layout())
+    }
+    full.addEventListener('click', () => setFull(!panel.classList.contains('is-full')), { signal })
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && panel.classList.contains('is-full')) setFull(false)
+      else if (event.key === ' ' && panel.classList.contains('is-full') && !(event.target as HTMLElement).closest('button,input')) { event.preventDefault(); shell.querySelector<HTMLButtonElement>('#replay-toggle')!.click() }
+    }, { signal })
     const northUp=shell.querySelector<HTMLButtonElement>('#replay-north-up')
     const updateNorthButton=()=>{
       if(!northUp)return
@@ -465,20 +503,25 @@ export class ReplayScene implements Scene {
         ))
         this.playing = false
         this.highlightedCell = { col: Number(button.dataset.insightCol), row: Number(button.dataset.insightRow) }
-        const focus = shell.querySelector('#replay-focus-label')!
+        const focus = shell.querySelector<HTMLElement>('#replay-focus-label')!
+        focus.hidden = false
         focus.textContent = `${formatDuration(this.currentSeconds)} · ${battleLocation(this.highlightedCell, record.side)} · ${gridReference(this.highlightedCell)} — выделено жёлтым`
         this.renderFrame()
         this.updateControls()
-        shell.querySelector('#replay-canvas-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        this.showPanel()
       }, { signal })
     })
     shell.querySelector<HTMLButtonElement>('#replay-back')!.addEventListener('click', () => {
       this.backToReport(ctx)
     }, { signal })
-    // Doctrinal links: times, cells, slider ticks and the lesson seek the replay to the point.
+    // Doctrinal links: card times, cells, lane markers and the lesson seek the replay to the point;
+    // «Бой решили» chips scroll to the card and seek the replay without moving the page to the map.
     shell.addEventListener('click', event => {
-      const link = (event.target as HTMLElement).closest<HTMLElement>('[data-doctrine-focus]')
-      if (link) this.focusDoctrine(Number(link.dataset.doctrineFocus), link.dataset.doctrineCell)
+      const target = event.target as HTMLElement
+      const link = target.closest<HTMLElement>('[data-doctrine-focus]')
+      if (link) this.focusDoctrine(Number(link.dataset.doctrineFocus), link.dataset.doctrineCell, 'panel')
+      const chip = target.closest<HTMLElement>('[data-moment-link]')
+      if (chip) this.focusDoctrine(Number(chip.dataset.momentLink), undefined, 'card')
     }, { signal })
     shell.addEventListener('change', event => {
       const box = event.target as HTMLInputElement
@@ -490,15 +533,22 @@ export class ReplayScene implements Scene {
     back.addEventListener('click', () => { this.returnTo?.scrollIntoView({ behavior: 'smooth', block: 'center' }); back.hidden = true }, { signal })
   }
 
+  /** Bring the replay panel into view on a narrow screen; on a wide one it stays beside the text. */
+  private showPanel(): boolean {
+    const wide = matchMedia('(min-width: 1100px)').matches
+    if (!wide && !document.getElementById('battle-panel')?.classList.contains('is-full')) document.getElementById('battle-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return wide
+  }
+
   /** A saved report opened the replay at one of its doctrinal points. */
   private focusWanted(): void {
     const wanted = this.recordData?.doctrineFocus
     const index = wanted ? this.review?.findings.findIndex(f => f.rule === wanted.rule && f.side === wanted.side) ?? -1 : -1
-    if (index >= 0) this.focusDoctrine(index)
+    if (index >= 0) this.focusDoctrine(index, undefined, 'panel')
   }
 
-  /** Seek to a doctrinal point: pause at its window, highlight its cells and layer, bring the map into view. */
-  private focusDoctrine(index: number, cell?: string): void {
+  /** Seek to a doctrinal point: pause at its moment, highlight its cells and layer, and show either the map or the point's card. */
+  private focusDoctrine(index: number, cell: string | undefined, scroll: 'panel' | 'card' | 'none'): void {
     const f = this.review?.findings[index]
     if (!f || !this.recording) return
     this.focus = f
@@ -507,21 +557,30 @@ export class ReplayScene implements Scene {
     this.currentSeconds = Math.max(0, Math.min(this.recording.durationSeconds, doctrineStart(f)))
     this.playing = false
     this.highlightedCell = cell ? cellOf(cell) : null
-    document.querySelectorAll('.doctrine-point.active').forEach(item => item.classList.remove('active'))
+    document.querySelectorAll('.moment.active').forEach(item => item.classList.remove('active'))
     const point = document.getElementById(`doctrine-point-${index}`)
     point?.classList.add('active')
+    if (point?.closest('details:not([open])')) point.closest('details')!.open = true
+    this.timeline?.setFocus(index)
     const caption = document.getElementById('doctrine-caption')
     if (caption) {
+      const side = findingSide(f, this.recordData!.record.side)
+      const title = point?.querySelector('[data-doctrine-title]')?.textContent || DOCTRINE_PRINCIPLES[f.principle] || ''
       caption.hidden = false
-      caption.innerHTML = `<strong style="color:${MARK_COLOR[f.mark]}">${escapeHtml(DOCTRINE_MARK_LABEL[f.mark])}</strong> <span>${formatDuration(this.currentSeconds)}</span> <span>${escapeHtml(DOCTRINE_PRINCIPLES[f.principle] ?? '')}</span><br><span>${escapeHtml(f.text)}</span>`
+      caption.innerHTML = `<span class="who side-${side}"><i aria-hidden="true"></i><b>${escapeHtml(DOCTRINE_VERDICT[f.side][f.mark])}</b></span> <time>${formatDuration(this.currentSeconds)}</time><br><strong>${escapeHtml(title)}</strong> <span style="color:${MARK_COLOR[f.mark]}">${escapeHtml(DOCTRINE_MARK_LABEL[f.mark])}</span>`
     }
     this.renderFrame()
     this.updateControls()
-    const wide = matchMedia('(min-width: 1100px)').matches
-    document.getElementById('replay-canvas-wrap')?.scrollIntoView({ behavior: 'smooth', block: wide ? 'nearest' : 'start' })
     const back = document.getElementById('doctrine-return')
+    if (scroll === 'card') {
+      if (!document.getElementById('battle-panel')?.classList.contains('is-full')) point?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      if (back) back.hidden = true
+      return
+    }
+    if (scroll === 'none') return
+    const wide = this.showPanel()
     this.returnTo = point
-    if (back) back.hidden = wide || !point
+    if (back) back.hidden = wide || !point || !!document.getElementById('battle-panel')?.classList.contains('is-full')
   }
 
   /** Doctrinal layers: cells of the points whose window covers the current time (enabled principles only) and the layer of the point in focus. Fog: the opponent's anchors are drawn only where the perspective sees. */
@@ -914,7 +973,7 @@ export class ReplayScene implements Scene {
 
   private updateControls(): void {
     // A manual seek can cross a recorded snapshot inside the usual 100 ms UI tick.
-    this.strengthChart?.setTime(this.currentSeconds)
+    this.timeline?.setTime(this.currentSeconds)
     const at=Math.floor(this.currentSeconds*10)
     if(this.controlsAt===at&&this.controlsPlaying===this.playing)return
     this.controlsAt=at;this.controlsPlaying=this.playing
@@ -962,8 +1021,8 @@ export class ReplayScene implements Scene {
   unmount(): void {
     releaseBattlefieldLayers()
     this.abort?.abort()
-    this.strengthChart?.destroy()
-    this.strengthChart = null
+    this.timeline?.destroy()
+    this.timeline = null
     this.abort = null
     this.recording = null
     this.recordData = null
@@ -972,7 +1031,7 @@ export class ReplayScene implements Scene {
     this.image = null
     this.playing = false
     this.currentSeconds = 0
-    document.body.classList.remove('scene-replay')
+    document.body.classList.remove('scene-replay', 'replay-fullscreen')
     hideCommandScreen()
   }
 }

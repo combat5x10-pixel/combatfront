@@ -301,7 +301,7 @@ test('report items: repeated, new and kept lessons with fact, moment and next be
   assert.equal(p41.seconds, 120); assert.equal(p41.fact, 'факт P4.1'); assert.ok(p41.next.startsWith('В следующем бою'))
   assert.deepEqual([p41.before, p41.after], [0, .5])
   const html = aiLessonsHtml(items)
-  assert.match(html, /Выводы ИИ-комбата/); assert.match(html, /Повторная ошибка — урок усилен/); assert.match(html, /Сила урока: 0% → 50%\./); assert.match(html, /2:00/)
+  assert.match(html, /<h2 class="report-heading">Выводы ИИ-комбата<\/h2>/); assert.match(html, /Повторная ошибка — урок усилен/); assert.match(html, /Сила урока: 0% → 50%\./); assert.match(html, /2:00/)
   assert.equal(aiLessonsHtml([]), '')
   assert.match(aiLessonsAppliedHtml(before), /Учебный комбат учёл уроки:/)
   assert.match(aiLessonsBriefing({ 'P14.1': 1, 'P4.1': .1 }) ?? '', /^Учебный комбат учёл уроки: охрана орудия\.$/)
@@ -320,4 +320,15 @@ test('P5.3 / P13.2: posts stay on their works; new posts keep a command link (fi
   assert.deepEqual(factor('P5.3', g, { type: 'deploy', from: { x: 4, y: 7 }, to: { x: 4, y: 9 }, count: 10 }, 'routine'), [1, 0])
   const b = g.redBases[0]
   assert.deepEqual(factor('P13.2', g, { type: 'deploy', from: { x: b.x, y: b.y }, to: { x: 9, y: 13 }, count: 12 }, 'routine'), [1, 0])
+})
+
+test('P6.1 respects MatchConfig.forces: bases of a 50-troop battle are not drained at their starting strength', () => {
+  const g = initGameState('blue', { match: { ...createMatchConfig('flat-v1', 'blue', 4242), battleLimits: 1, forces: { revision: 1, baseTroops: 50, reserve: 300 } } })
+  g.time = 100; g.outposts = []; g.columns = []
+  assert.equal(g.redBases[0].troops, 50)
+  const m = memoryIn('engagement', g)
+  assert.ok(!kinds(m, context(g, { lessons: L1('P6.1') })).includes('drain'))
+  g.redBases[0].troops = 80
+  const d = doctrineOrders(m, context(g, { lessons: L1('P6.1') })).find(o => o.kind === 'drain')
+  assert.ok(d && d.count === 80 - LESSON_CONFIG_DOCTRINE.drainKeep * 2)
 })

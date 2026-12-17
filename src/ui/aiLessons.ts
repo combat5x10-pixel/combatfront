@@ -24,7 +24,7 @@ export function aiLessonsHtml(items: readonly AiLessonItem[]): string {
   ${x.kind === 'kept' ? '' : `<p class="ai-lesson-next"><strong>Что изменится:</strong> <span>${esc(x.next)}</span></p>`}
   <p class="ai-lesson-strength">Сила урока: ${pct(x.before)} → ${pct(x.after)}.</p>
 </article>`
-  return `<section class="ai-lessons" data-i18n-system data-i18n-report><h3>Выводы ИИ-комбата</h3>${items.map(item).join('')}</section>`
+  return `<section class="ai-lessons" data-i18n-system data-i18n-report><h2 class="report-heading">Выводы ИИ-комбата</h2>${items.map(item).join('')}</section>`
 }
 
 /** Lessons the AI applied at the start of this battle (for the same report). */
