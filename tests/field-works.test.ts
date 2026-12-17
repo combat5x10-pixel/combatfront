@@ -39,9 +39,10 @@ const post = (id: string, side: 'blue' | 'red', x: number, y: number, troops = 2
   const level = troops >= 75 ? 4 : troops >= 50 ? 3 : troops >= 20 ? 2 : 1
   return {id, side, x, y, troops, ready: true, level, size: level, range: level, buildTimer: 0, buildDuration: 0, connected: true, withdrawalLocked: false}
 }
-function game(mode: FieldRulesChoice): GameState {
+function game(mode: FieldRulesChoice, revision?: 1 | 2): GameState {
   const g = initGameState('blue', {match: withFieldRules({...createMatchConfig('brigade-8', 'blue', 700), terrainRules: 2, logisticsRules: undefined}, mode)})
   g.stats.gameStartTime = 0
+  if (revision && g.fieldWorks) g.fieldWorks.revision = revision
   return g
 }
 const step = (g: GameState, seconds: number) => { for (let i = 0; i < Math.round(seconds / DT); i++) updateGameState(g, DT) }
@@ -90,12 +91,17 @@ test('stages, enemy occupier gets half the protection, and the works decay under
   withMap(() => {
     const g = game('entrench')
     g.fieldWorks!.cells = [{col: 1, row: 9, side: 'blue', value: 70}]
-    assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 0.70, concealment: 2})
+    // Revision 2 concealment: half a cell / one cell (revision 1: one / two).
+    assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 0.70, concealment: 1})
     const enemy = fortificationProtection(g, 'red', 1, 9)
     assert.ok(Math.abs(enemy.directDamage - 0.85) < 1e-12)
-    assert.equal(enemy.concealment, 1)
+    assert.equal(enemy.concealment, 0.5)
+    g.fieldWorks!.revision = 1
+    assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 0.70, concealment: 2})
+    assert.equal(fortificationProtection(g, 'red', 1, 9).concealment, 1)
+    g.fieldWorks!.revision = 2
     g.fieldWorks!.cells[0].value = 40
-    assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 0.85, concealment: 1})
+    assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 0.85, concealment: 0.5})
     g.fieldWorks!.cells[0].value = 10
     assert.deepEqual(fortificationProtection(g, 'blue', 1, 9), {directDamage: 1, concealment: 0})
     g.fieldWorks!.cells[0].value = 70
@@ -156,10 +162,10 @@ test('every shell landing on the cell removes part of the works', () => {
   })
 })
 
-test('concealment: the enemy sees a dug-in post only from 1/2 cells closer', () => {
+test('revision 1 concealment: the enemy sees a dug-in post only from 1/2 cells closer', () => {
   withMap(() => {
     const seen = (value: number, distance: number, mode: FieldRulesChoice = 'entrench'): boolean => {
-      const g = game(mode)
+      const g = game(mode, 1)
       // A small post (fire range 1): a post that fires gives itself away.
       const target = post('b', 'blue', 1, 9, 15)
       g.outposts = [target, post('r', 'red', 1, 9 - distance, 22)]
@@ -232,10 +238,10 @@ test('links: what only an unlinked post sees is not refreshed on the commander m
   })
 })
 
-test('EW: posts above stage 2 jam radius 1 — enemy links through the zone break, observation −1', () => {
+test('revision 1 EW: posts above stage 2 jam radius 1 — enemy links through the zone break, observation −1', () => {
   withMap(() => {
     const chain = (value: number): boolean => {
-      const g = game('entrench-links')
+      const g = game('entrench-links', 1)
       // Base (5,16) → b0 (5,13) → b1 (5,11, relay 5 cells) → b2 (5,6): the last hop crosses rows 8–10.
       g.outposts = [post('r', 'red', 5, 9, 22), post('b0', 'blue', 5, 13, 22), post('b1', 'blue', 5, 11, 75), post('b2', 'blue', 5, 6, 22)]
       g.fieldWorks!.cells = [{col: 5, row: 9, side: 'red', value}]
@@ -247,7 +253,7 @@ test('EW: posts above stage 2 jam radius 1 — enemy links through the zone brea
     assert.equal(chain(80), true)
     assert.equal(chain(95), false)
     const observes = (value: number): boolean => {
-      const g = game('entrench-links')
+      const g = game('entrench-links', 1)
       g.outposts = [post('r', 'red', 5, 15, 22)]
       g.fieldWorks!.cells = [{col: 5, row: 15, side: 'red', value}]
       return canSideObserveCell(g, 'blue', 5, 13)
