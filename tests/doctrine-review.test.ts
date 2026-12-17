@@ -14,7 +14,7 @@ import { summarizeTacticalReplay } from '../src/game/tacticalDebrief'
 import { reviewDoctrine, doctrineMechanics, DOCTRINE_DETECTORS, type DoctrineFinding } from '../src/game/doctrine/detectors'
 import { DOCTRINE_RULES, DOCTRINE_PRINCIPLES } from '../src/game/doctrine/catalog'
 import { battlePhasesHtml } from '../src/ui/battleReport'
-import { doctrineLessonHtml, doctrineReviewHtml, doctrineText, fillDoctrineReview, type DoctrineLibrary } from '../src/ui/doctrineReview'
+import { DOCTRINE_VERDICT, decisiveMoments, doctrineEnemyHtml, doctrineLessonHtml, doctrineReviewHtml, doctrineText, doctrineVerdictHtml, exampleTitle, fillDoctrineReview, keyMoments, measuredPart, phaseSpans, type DoctrineLibrary } from '../src/ui/doctrineReview'
 import { EXPLAIN } from '../src/game/doctrine/source/explain.mjs'
 import { escapeHtml as esc } from '../src/ui/commandUi'
 import { registerLocaleCatalog, translate, type GameLocale } from '../src/i18n'
@@ -302,11 +302,22 @@ test('engine battle: a bounded, prioritized, translated review with lesson, task
       }
       for (const o of f.overlay ?? []) for (const c of o.kind === 'zone' ? o.cells : o.kind === 'arrow' ? [o.from, o.to] : [o.cell]) assert.match(c, /^[A-J](?:[1-9]|1\d|20)$/u, `${f.rule} overlay ${c}`)
     }
-    // Rendering: grouped by principle, with links, enemy design, lesson and task; all strings translated.
-    const html = doctrineReviewHtml(review) + doctrineLessonHtml(review)
-    for (const [i, f] of review.findings.entries()) { assert.ok(html.includes(esc(f.text)), f.rule); assert.ok(html.includes(`data-doctrine-focus="${i}"`)) }
-    for (const heading of ['Разбор по принципам доктрины', 'Замысел противника', 'Главный урок', 'Задание на следующий бой', 'Что было:', 'Почему такой вывод:', 'Связь с этим боем:', 'соблюдено: 1 · нарушено: 2']) { if (!/·|Связь/u.test(heading)) assert.ok(html.includes(heading), heading); complete(heading, 'uk'); complete(heading, 'en') }
-    for (const label of ['Как надо было:', 'Почему это сработало:', 'Почему отступление оправдалось:', 'Слои разбора', '← к пункту разбора', 'Ход боя, ключевые моменты и численность']) { complete(label, 'uk'); complete(label, 'en') }
+    // Rendering (report v3): key moments by phase with links, the decisive moments, enemy design, AI slot, lesson and task; all strings translated.
+    const html = doctrineVerdictHtml(review, { side: perspective.side }) + doctrineEnemyHtml(review) + doctrineReviewHtml(review, '', { side: perspective.side, phases: report.phases, duration: perspective.durationSeconds, losses: () => [12, 7] }) + doctrineLessonHtml(review)
+    for (const [i, f] of review.findings.entries()) { assert.ok(html.includes(esc(f.text)), f.rule); assert.ok(html.includes(`data-doctrine-focus="${i}"`)); assert.ok(html.includes(`id="doctrine-point-${i}"`)) }
+    for (const heading of ['Бой решили', 'Ключевые моменты боя', 'Главный урок', 'Задание на следующий бой', ...(review.enemy.doctrine ? ['Замысел противника'] : [])]) { assert.ok(html.includes(heading), heading); complete(heading, 'uk'); complete(heading, 'en') }
+    assert.match(html, /<div data-ai-lessons><\/div>/u, 'empty slot for the AI lessons')
+    for (const label of ['Почему', 'Почему сработало', 'Как надо было', 'Как использовать', 'Исторический пример:', 'Связь с этим боем:', 'Источник ↗', 'Завязка', 'Переломы', 'Повтор и ход боя', 'Слои и обозначения', 'Численность, все бойцы стороны', 'Замеров численности нет', 'Смотреть этот момент', 'Смотреть момент 1:05', 'Все наблюдения по доктрине (3)', 'Потери за 0:20–1:55: ваши — 12, противника — 7.', `Потери: ваши ${Math.round(perspective.ownLosses)}, противника ${Math.round(perspective.enemyLosses)}.`, 'Назад на 10 с', 'Вперёд на 10 с', 'Слои разбора', '← к пункту разбора', 'Ход боя, ключевые моменты и численность',
+      ...Object.values(DOCTRINE_VERDICT).flatMap(Object.values).flatMap((v: string) => [v, v.toLocaleLowerCase('ru')])]) { complete(label, 'uk'); complete(label, 'en') }
+    // Key moments: at most two per phase, every finding shown once (moments or «all observations»); 2–3 decisive moments with both sides when both acted.
+    const { key, rest } = keyMoments(review)
+    assert.deepEqual([...key, ...rest].sort((a, b) => a - b), review.findings.map((_, i) => i))
+    for (const phase of ['start', 'opening', 'turning', 'finale']) assert.ok(key.filter(i => review.findings[i].phase === phase).length <= 2, phase)
+    const decisive = decisiveMoments(review)
+    assert.ok(decisive.length >= 1 && decisive.length <= 3)
+    if (new Set(review.findings.filter(f => f.mark !== 'violated-ok').map(f => f.side)).size === 2) assert.equal(new Set(decisive.map(i => review.findings[i].side)).size, 2)
+    const spans = phaseSpans(report.phases, perspective.durationSeconds)
+    for (const [i, s] of spans.entries()) { assert.ok(s.end > s.start); if (i) assert.ok(s.start >= spans[i - 1].end - 1e-6) }
     for (const f of review.findings) for (const text of [DOCTRINE_PRINCIPLES[f.principle], library.rules.find(r => r.id === f.rule)!.title]) { complete(text, 'uk'); complete(text, 'en') }
   }
 })
@@ -324,11 +335,29 @@ test('library placeholders are filled with verified texts only', () => {
   const root = { querySelectorAll: (selector: string) => elements.filter(e => Object.keys(e.dataset).some(k => selector.includes(k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)))) }
   fillDoctrineReview(root as unknown as ParentNode, library)
   const filled = elements.map(e => e.innerHTML + e.textContent).join('\n')
-  assert.ok(elements.some(e => e.dataset.doctrineLesson) && elements.find(e => e.dataset.doctrineLesson)!.innerHTML.includes('Исторический пример:'))
+  assert.ok(elements.some(e => e.dataset.doctrineLesson) && elements.find(e => e.dataset.doctrineLesson)!.innerHTML.length > 20)
+  const refs = elements.filter(e => e.dataset.doctrineRef)
+  assert.ok(refs.length && refs.every(e => !e.hidden && e.innerHTML.includes('Исторический пример:') && e.innerHTML.includes('Связь с этим боем:')), 'history under a toggle with its relation line')
   assert.ok(elements.find(e => e.dataset.doctrineTask)!.textContent.length > 20)
   for (const e of elements.filter(e => e.dataset.doctrineTitle)) assert.equal(e.textContent, library.rules.find(r => r.id === e.dataset.doctrineTitle)!.title)
   for (const [id, e] of Object.entries(EXAMPLES)) if (!(e as { verified: boolean }).verified) assert.ok(!filled.includes(esc((e as { text: string[] }).text[0])), id)
   for (const text of filled.match(/<span>([^<]+)<\/span>/g) ?? []) complete(text.replace(/<\/?span>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'), 'en')
+})
+
+test('report v3: measured half of a why line and example titles in every language; title and link fields are used when present', () => {
+  const catalog: string[][] = JSON.parse(readFileSync('src/i18n/catalogs/doctrine-library.json', 'utf8'))
+  for (const [ru, uk, en] of catalog.filter(row => row[0].startsWith('Правило'))) {
+    for (const text of [ru, uk, en]) { const part = measuredPart(text); assert.ok(part.length < text.length && /^(Измерено|Виміряно|Measured)/u.test(part), text) }
+  }
+  const texts = new Map(catalog.map(row => [row[0], row]))
+  for (const [id, example] of Object.entries(library.examples)) for (const text of texts.get(example.text) ?? [example.text]) { const [title, body] = exampleTitle(text); assert.ok(title && body, `${id}: ${text}`) }
+  const rule = library.rules.find(r => r.examples.some(id => library.examples[id]))!
+  const id = rule.examples.find(x => library.examples[x])!
+  const enriched: DoctrineLibrary = { ...library, examples: Object.fromEntries(Object.entries(library.examples).map(([key, e]) => [key, { ...e, title: 'Заголовок примера', link: 'https://example.org/x' }])) }
+  const el = { dataset: { doctrineRef: rule.id, doctrineMark: 'complies', doctrineIndex: '0' } as Record<string, string>, innerHTML: '', hidden: true }
+  fillDoctrineReview({ querySelectorAll: (selector: string) => selector === '[data-doctrine-ref]' ? [el] : [] } as unknown as ParentNode, enriched)
+  assert.ok(el.innerHTML.includes('Заголовок примера') && el.innerHTML.includes('href="https://example.org/x"') && el.innerHTML.includes(esc(rule.comply)), el.innerHTML)
+  assert.ok(library.examples[id])
 })
 
 test('old saved reports without a doctrinal review render exactly as before', () => {

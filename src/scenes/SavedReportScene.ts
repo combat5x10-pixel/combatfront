@@ -12,7 +12,8 @@ import type { BrigadeRecording } from '../game/brigade/debrief'
 import type { EnemyBattleReport } from '../game/enemy/battle-report'
 import { resolveSavedReport, savedReportRequest, savedReportText, savedReportTimestamp, savedReportTitle, SavedReportRequestError, type SavedReportRequest } from '../game/savedReportNavigation'
 import { battlePhasesHtml, playerReportEpisodes } from '../ui/battleReport'
-import { doctrineLessonHtml, doctrineReviewHtml, doctrineStart, readableDoctrine } from '../ui/doctrineReview'
+import { doctrineEnemyHtml, doctrineLessonHtml, doctrineReviewHtml, doctrineStart, doctrineVerdictHtml, readableDoctrine } from '../ui/doctrineReview'
+import { mountBattleTimeline, type BattleTimelineHandle } from '../ui/battleTimeline'
 import { openInstitutionMessenger } from '../ui/institutionMessenger'
 import { openBrigadeDebrief } from '../ui/brigadeDebrief'
 import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
@@ -22,7 +23,7 @@ import '../ui/savedReport.css'
 export class SavedReportScene implements Scene {
   private abort: AbortController | null = null
   private stopAuth: (() => void) | null = null
-  private chart: StrengthChartHandle | null = null
+  private chart: StrengthChartHandle | BattleTimelineHandle | null = null
   private closeOverlay: (() => void) | null = null
   private ctx: SceneCtx | null = null
   private request: SavedReportRequest | null = null
@@ -119,27 +120,30 @@ export class SavedReportScene implements Scene {
     ])].slice(0, 3)
     const outcome = battle ? ({ victory: 'Победа', defeat: 'Поражение', draw: 'Ничья', abandoned: 'Бой прекращён' }[battle.outcome] ?? '')
       : /поражение/iu.test(report.title) ? 'Поражение' : /победа/iu.test(report.title) ? 'Победа' : ''
+    const review = readableDoctrine(tactical?.doctrine)
     const mode = report.count === 1 ? (battle?.mode === 'training' ? 'Учебный бой комбата' : 'Бой комбата') : `Бой комбрига · ${report.count} районов`
-    const shell = this.show(`<header class="saved-report-heading">
+    const shell = this.show(`<header class="saved-report-heading${review ? " saved-report-v3" : ""}">
       <p class="saved-report-eyebrow">${esc(mode)}${outcome ? ` · <strong>${esc(outcome)}</strong>` : ''}</p>
       <h1 class="command-title compact">${text(savedReportTitle(report, mapNames))}</h1>
       <p class="saved-report-date">${timestamp === null ? 'Дата боя не сохранилась' : esc(formatBattleDate(timestamp))} · ${formatDuration(report.durationSeconds)}</p>
       ${mapNames.length > 2 ? `<details class="saved-report-areas"><summary>Районы этого боя</summary><p>${mapNames.map(esc).join(' · ')}</p></details>` : ''}
     </header>
-    <section class="command-card saved-report-summary"><h2>Итог боя</h2>
+    ${review ? `<section data-i18n-system data-i18n-report class="report-hero saved-report-verdict">${doctrineVerdictHtml(review, { side: report.side })}${doctrineEnemyHtml(review)}</section>
+    <section class="battle-panel saved-report-panel" aria-label="Ход боя"><div class="bp-head"><p class="report-kicker">Ход боя</p></div><div data-report-strength></div></section>` : `<section class="command-card saved-report-summary"><h2>Итог боя</h2>
       <p class="saved-report-conclusion">${text(tactical?.conclusion || report.conclusion || 'В отчёте сохранился исход, но причинный разбор недоступен.')}</p>
       ${tactical?.summary ? `<p>${text(tactical.summary)}</p>` : ''}
-      <div data-i18n-system data-i18n-report>${doctrineLessonHtml(tactical?.doctrine)}</div>
       <div data-report-strength></div>
-    </section>
+    </section>`}
     <section class="command-card saved-report-controls"><div class="saved-report-actions">
       <button class="command-button" type="button" data-report-discuss>Разбор боя</button>
       <button class="command-button quiet" type="button" data-report-replay hidden>Смотреть повтор</button>
       <button class="command-button quiet" type="button" data-report-leave>В лобби</button>
     </div>${this.request?.replaySeconds!==undefined?`<p class="result-note">Эпизод: ${formatDuration(this.request.replaySeconds)}${this.request.replaySector!==undefined?` · РО ${String(this.request.replaySector+1+(9-report.count)/2).padStart(2,'0')}`:''}</p>`:''}<p class="result-note" data-report-action-status role="status"></p>
     <p class="result-note" data-report-replay-status>${report.count === 1 ? (battle?.replayAvailable ? 'Повтор доступен в архиве боя.' : 'Повтор этого боя недоступен. Сохранённый отчёт можно обсудить с Генштабом.') : 'Проверяем наличие повтора на этом устройстве…'}</p></section>
-    ${doctrineReviewHtml(tactical?.doctrine, 'command-card saved-report-review')}
+    ${doctrineReviewHtml(review, 'saved-report-review', { side: report.side, phases: tactical?.phases, duration: report.durationSeconds })}
+    ${doctrineLessonHtml(review)}
     <details class="command-card saved-report-details"><summary>Ход боя, ключевые моменты и численность</summary>
+    ${review && tactical?.conclusion ? `<p class="saved-report-conclusion">${text(tactical.conclusion)}</p>` : ''}
     ${battlePhasesHtml(tactical?.phases, 2, 'saved-report-phases')}
     ${episodes.length ? `<section class="saved-report-moments"><h2>Что изменило ход боя</h2>${episodes.map(episode => `<article class="saved-report-moment">
       <time>${formatDuration(episode.seconds)}</time><h3>${text(episode.title)}</h3><p>${text(episode.assessment || episode.consequence)}</p>
@@ -151,16 +155,33 @@ export class SavedReportScene implements Scene {
     ${recommendations.length ? `<section class="saved-report-next"><h2>В следующем бою</h2><ol>${recommendations.map(value => `<li>${text(value)}</li>`).join('')}</ol></section>` : ''}
     </details>`)
     const graph = shell.querySelector<HTMLElement>('[data-report-strength]')!
-    if (report.strengthTimeline) this.chart = mountStrengthChart(graph, report.strengthTimeline, { side: report.side })
+    // Doctrinal links open the replay at the point; without a replay they stay inactive.
+    const canReplay = !!battle?.replayAvailable && battle.id === report.id
+    const openAt = (index: number) => {
+      const f = review?.findings[index]
+      if (f && canReplay && this.ownerActive(generation)) void this.ctx?.manager.goTo('replay', { record: battle!, startSeconds: doctrineStart(f), doctrineFocus: { rule: f.rule, side: f.side } })
+    }
+    const showCard = (index: number) => {
+      shell.querySelectorAll('.moment.active').forEach(item => item.classList.remove('active'))
+      const card = shell.querySelector<HTMLElement>(`#doctrine-point-${index}`)
+      if (card?.closest('details:not([open])')) card.closest('details')!.open = true
+      card?.classList.add('active')
+      card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      ;(this.chart as BattleTimelineHandle | null)?.setFocus?.(index)
+    }
+    if (review) this.chart = mountBattleTimeline(graph, { side: report.side, duration: report.durationSeconds, timeline: report.strengthTimeline, phases: tactical?.phases, findings: review.findings,
+      onFocus: index => canReplay ? openAt(index) : showCard(index) })
+    else if (report.strengthTimeline) this.chart = mountStrengthChart(graph, report.strengthTimeline, { side: report.side })
     else graph.innerHTML = '<p class="result-note">Замеры численности в этом отчёте не сохранились.</p>'
     shell.querySelector('[data-report-discuss]')!.addEventListener('click', () => void this.discuss(report, shell, generation), { signal: this.abort!.signal })
     const replayButton = shell.querySelector<HTMLButtonElement>('[data-report-replay]')!
-    // Doctrinal links open the replay at the point; without a replay they stay inactive.
-    const review = readableDoctrine(tactical?.doctrine), canReplay = !!battle?.replayAvailable && battle.id === report.id
     shell.querySelectorAll<HTMLButtonElement>('[data-doctrine-focus]').forEach(link => {
-      const f = review?.findings[Number(link.dataset.doctrineFocus)]
-      link.disabled = !canReplay || !f
-      link.addEventListener('click', () => { if (f && this.ownerActive(generation)) void this.ctx?.manager.goTo('replay', { record: battle!, startSeconds: doctrineStart(f), doctrineFocus: { rule: f.rule, side: f.side } }) }, { signal: this.abort!.signal })
+      const index = Number(link.dataset.doctrineFocus)
+      link.disabled = !canReplay || !review?.findings[index]
+      link.addEventListener('click', () => openAt(index), { signal: this.abort!.signal })
+    })
+    shell.querySelectorAll<HTMLButtonElement>('[data-moment-link]').forEach(link => {
+      link.addEventListener('click', () => showCard(Number(link.dataset.momentLink)), { signal: this.abort!.signal })
     })
     if (canReplay) {
       replayButton.hidden = false

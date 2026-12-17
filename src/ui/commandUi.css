@@ -678,46 +678,7 @@ body.command-ui-active #portrait-warning { display: none !important; }
 .battle-phases > h3 { margin:20px 0 8px; font-size:19px; }
 .battle-phase h4, .battle-phase h3 { margin:14px 0 6px; font-size:16px; color:#8dc2cc; }
 .battle-phase p { margin:6px 0; font-size:16px; line-height:1.5; }
-/* Doctrinal review (14 December 2026, revision 2): large type, grouped by principle, links to the replay. */
-.doctrine-review, .doctrine-summary { font:17px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-.doctrine-review > h2 { margin:4px 0 12px; font-size:22px; }
-.doctrine-group { margin:18px 0 6px; }
-.doctrine-group > h3 { margin:0 0 8px; padding-bottom:6px; font-size:20px; color:#e6efed; border-bottom:1px solid #294044; }
-.doctrine-group > h3 small { display:block; font-size:14px; font-weight:400; color:#9fb3b8; }
-.doctrine-enemy ul { margin:4px 0; padding-left:20px; }
-.doctrine-label { margin:8px 0 4px; font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:#9fb3b8; }
-.doctrine-point { margin:12px 0; padding:10px 12px; border-left:4px solid #3d5f66; background:#0b1719; scroll-margin:80px; }
-.doctrine-point.active { background:#12262a; outline:1px solid #7fd7e7; }
-.doctrine-point p { margin:6px 0; }
-.doctrine-point-head { font-size:18px; }
-.doctrine-point-head span { color:#c8d6d9; margin-left:6px; }
-.doctrine-links { display:flex; flex-wrap:wrap; gap:6px; }
-.doctrine-links button, .doctrine-review button, .doctrine-summary button { min-height:40px; padding:6px 12px; border:1px solid #3d6a70; background:#0f2226; color:#9fe8ff; font-family:inherit; font-size:16px; line-height:1.2; font-variant-numeric:tabular-nums; cursor:pointer; }
-.doctrine-links button:disabled { color:#6f8589; cursor:default; }
-.doctrine-complies { border-left-color:#7fd49a; } .doctrine-complies .doctrine-mark { color:#7fd49a; }
-.doctrine-violated-costly { border-left-color:#ff8a7a; } .doctrine-violated-costly .doctrine-mark { color:#ff8a7a; }
-.doctrine-violated-ok { border-left-color:#f0c674; } .doctrine-violated-ok .doctrine-mark { color:#f0c674; }
-.doctrine-deviation-worked { border-left-color:#8dc2cc; } .doctrine-deviation-worked .doctrine-mark { color:#8dc2cc; }
-.doctrine-point strong { color:#e6efed; }
-.doctrine-ref, .doctrine-history, .doctrine-parallel { color:#b9c7ca; }
-.doctrine-summary section { margin-top:16px; }
-.doctrine-summary h3 { margin:0 0 6px; font-size:20px; color:#f0da8a; }
-.doctrine-source { font-size:14px; color:#9fb3b8; }
-.doctrine-legend { margin:10px 0; padding:10px 12px; border:1px solid #294044; font-size:15px; }
-.doctrine-legend label { display:flex; gap:8px; align-items:center; min-height:34px; }
-.doctrine-marks { display:flex; flex-wrap:wrap; gap:4px 14px; color:#9fb3b8; font-size:14px; }
-.doctrine-marks i { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:-1px; }
-.doctrine-caption { margin:8px 0 0; color:#e6efed; font-size:16px; line-height:1.45; }
-.doctrine-ticks { position:relative; height:16px; margin:4px 8px -2px; }
-.doctrine-tick { position:absolute; top:0; width:10px; height:16px; margin-left:-5px; padding:0; border:0; cursor:pointer; }
-.doctrine-return { position:fixed; left:12px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:5; width:auto; }
-.report-details > summary { font-size:18px; }
-@media (min-width:1100px) {
-  .command-page:has(.report-workspace) { width:min(100%, 1240px); }
-  .report-workspace { display:grid; grid-template-columns:minmax(380px, 520px) minmax(0, 1fr); gap:24px; align-items:start; }
-  .report-stage { position:sticky; top:0; max-height:100vh; overflow-y:auto; }
-  .report-stage .replay-canvas-wrap.compact { width:min(100%, 340px); }
-}
+/* Doctrinal review and report layout: src/ui/battleReport.css (report v3, 17 December 2026). */
 
 /* Whole-battle summary stays primary; detailed orders are expandable. */
 .replay-instructor .battle-course { font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
