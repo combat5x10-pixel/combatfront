@@ -18,14 +18,14 @@ export function doctrineReviewContext(review){
  const principleIds=new Set(rules.map(rule=>rule.principle));
  const principles=library.principles.filter(p=>principleIds.has(p.id)).map(({id,name,formulation,source})=>({id,name,formulation,source}));
  const exampleIds=new Set(rules.flatMap(rule=>[...rule.examples,...(rule.deviation?[rule.deviation.example]:[])]));
- const examples=Object.fromEntries([...exampleIds].filter(id=>library.examples[id]).map(id=>{const {era,year,text}=library.examples[id];return [id,{era,year,text}]}));
+ const examples=Object.fromEntries([...exampleIds].filter(id=>library.examples[id]).map(id=>{const {era,year,title,text}=library.examples[id];return [id,{era,year,title,text}]}));
  const sourceKeys=new Set([...rules.map(rule=>rule.source.key),...principles.map(p=>p.source)]);
  const sources=Object.fromEntries([...sourceKeys].filter(key=>library.sources[key]).map(key=>{const {title,author,year}=library.sources[key];return [key,{title,author,year}]}));
  return {
   revision:1,libraryRevision:library.revision,mechanics:review.mechanics,
   findings:review.findings.map(({rule,principle,phase,side,mark,seconds,text,why,should})=>({rule,principle,phase,side,mark,seconds,text,...explainLine('why',why),...explainLine('should',should)})),
   enemy:review.enemy,lesson:review.lesson,task:review.task,
-  library:{principles,rules:rules.map(({id,principle,title,formulation,counter,task,source,examples,deviation})=>({id,principle,title,formulation,counter,task,source,examples,deviation})),examples,sources},
+  library:{principles,rules:rules.map(({id,principle,title,formulation,counter,task,source,examples,links,deviation})=>({id,principle,title,formulation,counter,task,source,examples,links,deviation})),examples,sources},
   evidenceNote:'Детерминированный доктринальный разбор: отметки вычислены по записи боя с учётом того, что сторона видела в момент решения. Исторические примеры — только проверенные записи библиотеки.',
  };
 }
