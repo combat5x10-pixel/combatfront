@@ -13,6 +13,7 @@ import type { EnemyBattleReport } from '../game/enemy/battle-report'
 import { resolveSavedReport, savedReportRequest, savedReportText, savedReportTimestamp, savedReportTitle, SavedReportRequestError, type SavedReportRequest } from '../game/savedReportNavigation'
 import { battlePhasesHtml, playerReportEpisodes } from '../ui/battleReport'
 import { doctrineLessonHtml, doctrineReviewHtml, doctrineStart, readableDoctrine } from '../ui/doctrineReview'
+import { fillReportAiLessons } from '../ui/aiLessonsSlot'
 import { openInstitutionMessenger } from '../ui/institutionMessenger'
 import { openBrigadeDebrief } from '../ui/brigadeDebrief'
 import { mountStrengthChart, type StrengthChartHandle } from '../ui/strengthChart'
@@ -155,6 +156,8 @@ export class SavedReportScene implements Scene {
     else graph.innerHTML = '<p class="result-note">Замеры численности в этом отчёте не сохранились.</p>'
     shell.querySelector('[data-report-discuss]')!.addEventListener('click', () => void this.discuss(report, shell, generation), { signal: this.abort!.signal })
     const replayButton = shell.querySelector<HTMLButtonElement>('[data-report-replay]')!
+    // «Выводы ИИ-комбата» (lessonRules:1) from this device's lesson memory, if the report has the slot.
+    if (battle) fillReportAiLessons(shell, battle)
     // Doctrinal links open the replay at the point; without a replay they stay inactive.
     const review = readableDoctrine(tactical?.doctrine), canReplay = !!battle?.replayAvailable && battle.id === report.id
     shell.querySelectorAll<HTMLButtonElement>('[data-doctrine-focus]').forEach(link => {

@@ -1,0 +1,43 @@
+import { escapeHtml as esc, formatDuration as time } from './commandUi'
+import { hydrateDoctrineReview } from './doctrineReview'
+import { DOCTRINE_PRINCIPLES } from '../game/doctrine/catalog'
+import { AI_LESSON_TEXT, aiLessonsForReport, type AiLessonItem } from '../game/doctrine/lessons'
+import type { LessonSnapshot } from '../../shared/ai-lessons.mjs'
+
+/** «Выводы ИИ-комбата» (lessonRules:1). The report screens place
+ * `<div data-ai-lessons>`; `fillAiLessons` writes this section into it. */
+export { aiLessonsForReport, type AiLessonItem }
+
+const KIND_LABEL: Record<AiLessonItem['kind'], string> = {
+  repeated: 'Повторная ошибка — урок усилен',
+  learned: 'Новый урок',
+  kept: 'Урок усвоен: правило соблюдено',
+}
+const pct = (s: number) => `${Math.round(s * 100)}%`
+
+export function aiLessonsHtml(items: readonly AiLessonItem[]): string {
+  if (!items.length) return ''
+  const item = (x: AiLessonItem) => `<article class="ai-lesson ai-lesson-${x.kind}" data-ai-lesson="${esc(x.rule)}">
+  <p class="ai-lesson-head"><strong>${esc(KIND_LABEL[x.kind])}</strong> · <span>${esc(DOCTRINE_PRINCIPLES[x.principle] ?? x.principle)}</span> · <span data-doctrine-title="${esc(x.rule)}"></span> · <span class="ai-lesson-time">${time(x.seconds)}</span>${(x.cells ?? []).map(c => ` <span class="ai-lesson-cell">${esc(c)}</span>`).join('')}</p>
+  <p class="ai-lesson-fact"><strong>${x.kind === 'kept' ? 'Что было:' : 'Ошибка:'}</strong> <span>${esc(x.fact)}</span></p>
+  ${x.why ? `<p class="doctrine-why" data-doctrine-line="${esc(JSON.stringify(x.why))}" hidden><strong>Почему такой вывод:</strong> <span></span></p>` : ''}
+  ${x.kind === 'kept' ? '' : `<p class="ai-lesson-next"><strong>Что изменится:</strong> <span>${esc(x.next)}</span></p>`}
+  <p class="ai-lesson-strength">Сила урока: ${pct(x.before)} → ${pct(x.after)}.</p>
+</article>`
+  return `<section class="ai-lessons" data-i18n-system data-i18n-report><h3>Выводы ИИ-комбата</h3>${items.map(item).join('')}</section>`
+}
+
+/** Lessons the AI applied at the start of this battle (for the same report). */
+export function aiLessonsAppliedHtml(before: LessonSnapshot | undefined): string {
+  const list = Object.entries(before ?? {}).filter(([rule, s]) => (s ?? 0) >= .3 && rule in AI_LESSON_TEXT).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 4)
+  if (!list.length) return ''
+  return `<p class="ai-lessons-applied" data-i18n-system data-i18n-report><strong>Учебный комбат учёл уроки:</strong> ${list.map(([rule]) => `<span>${esc(AI_LESSON_TEXT[rule as keyof typeof AI_LESSON_TEXT].short)}</span>`).join(', ')}</p>`
+}
+
+/** Fill every `[data-ai-lessons]` slot below `root`; an empty result leaves the slot empty. */
+export function fillAiLessons(root: ParentNode, items: readonly AiLessonItem[], before?: LessonSnapshot): void {
+  const html = aiLessonsAppliedHtml(before) + aiLessonsHtml(items)
+  const slots = Array.from(root.querySelectorAll<HTMLElement>('[data-ai-lessons]'))
+  for (const slot of slots) { slot.innerHTML = html; slot.hidden = !html }
+  if (html && slots.length) void hydrateDoctrineReview(root)
+}

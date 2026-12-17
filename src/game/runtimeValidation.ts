@@ -21,6 +21,7 @@ import type { ActionType, MatchEndReason, Side } from '../core/types'
 import { compareReplayEvents, replayFrameStateHash } from './replayChunks'
 import {isPosture, type Contact} from '../core/mechanics/mechanic1/terrain-experiment'
 import {validAiIntent} from '../core/mechanics/mechanic1/doctrine'
+import {normalizeLessonSnapshot} from '../../shared/ai-lessons.mjs'
 
 /**
  * Hard limits for data that crosses a persistence or network boundary.
@@ -605,6 +606,10 @@ export function normalizeReplayRecording(value: unknown): ReplayRecording | null
   // doctrineRules:1 plan per AI side; an invalid entry is dropped, not the replay.
   const intents = recordValue(source.aiIntent), aiIntent = intents ? Object.fromEntries((['blue', 'red'] as const).flatMap(side => validAiIntent(intents[side]) && intents[side].side === side ? [[side, intents[side]]] : [])) : {}
   if (Object.keys(aiIntent).length) recording.aiIntent = aiIntent
+  // lessonRules:1 snapshot of the AI side; an invalid entry is dropped, not the replay.
+  const lessons = recordValue(source.aiLessons)
+  if (lessons && lessons.revision === 1 && (lessons.side === 'blue' || lessons.side === 'red') && typeof lessons.commander === 'string' && lessons.commander.length >= 1 && lessons.commander.length <= 120 && recordValue(lessons.before))
+    recording.aiLessons = { revision: 1, side: lessons.side, commander: lessons.commander, before: normalizeLessonSnapshot(lessons.before) }
   if (mapRevision != null) recording.mapRevision = mapRevision
 
   const seed = boundedInteger(source.seed, 0, 0xffff_ffff)

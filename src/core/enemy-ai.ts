@@ -8,7 +8,9 @@ export type EnemyNumericField=keyof typeof presets.levels.exam
 export type EnemyTuning=typeof presets.levels.exam & {tacticalPlans?:import('../game/tactics/domain').TacticalPlan[];academySkills?:Partial<Record<import('../game/academy/curriculum').CurriculumSkillId,number>>}
 export type EnemyMode='battalion'|'brigade'
 export interface EnemyLevel {explicit?:{staff:Array<EnemyNumericField>;officers:Record<string,Array<EnemyNumericField>>};staff:EnemyTuning;officers:Record<string,Partial<EnemyTuning>>}
-export interface EnemyProfile {academy?:AcademyOperational;memory?:Partial<Record<EnemyMode,CommanderMemory>>;revision:1;levels:Record<EnemyMode,Record<TrainingDifficulty,EnemyLevel>>}
+export interface EnemyProfile {academy?:AcademyOperational;memory?:Partial<Record<EnemyMode,CommanderMemory>>;revision:1;levels:Record<EnemyMode,Record<TrainingDifficulty,EnemyLevel>>
+ /** Learned lessons of the training commander (lessonRules:1, shared/ai-lessons.mjs). */
+ lessons?:import('../../shared/ai-lessons.mjs').LessonMemory}
 export interface EnemyField {label:string;min:number;max:number;help:string;step?:number;scale?:number;unit?:string}
 export const ENEMY_FIELDS:Record<EnemyNumericField,EnemyField>=presets.fields
 export const ENEMY_OFFICERS=presets.officers

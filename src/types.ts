@@ -208,6 +208,9 @@ export interface ReplayRecording {
   /** doctrineRules:1 — training opponent's plan per side, for the doctrinal
    * review. Local only: stripped from Firebase replays. */
   aiIntent?: Partial<Record<Side, import('./core/mechanics/mechanic1/doctrine').AiIntent>>
+  /** lessonRules:1 — the AI commander's lesson snapshot its controller was
+   * created with (`before`), for «Выводы ИИ-комбата». Local only: stripped from Firebase replays. */
+  aiLessons?: { revision: 1; side: Side; commander: string; before: import('../shared/ai-lessons.mjs').LessonSnapshot }
   /** Sparse field evidence for the doctrinal review (see FieldEvidence). Local
    * and server archives only: never part of the Firebase replay representation. */
   fieldEvidence?: FieldEvidence

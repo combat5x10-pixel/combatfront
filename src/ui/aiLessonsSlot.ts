@@ -1,0 +1,21 @@
+import { updateLessonStrengths, worstMarks } from '../../shared/ai-lessons.mjs'
+import { aiFindings, aiLessonsForReport, fullDoctrineReview } from '../game/doctrine/lessons'
+import { storedAiLessons } from '../game/enemy/lessonStore'
+import { fillAiLessons } from './aiLessons'
+import type { BattleRecord, ReplayRecording } from '../types'
+
+/** Report screens: fill the `[data-ai-lessons]` slot of a battle report.
+ * The stored lesson memory of this device answers first (it holds exactly what
+ * was learned); otherwise a recording with the battle's lesson snapshot is
+ * reviewed again. Battles without lessons leave the slot empty. */
+export function fillReportAiLessons(root: ParentNode, record: Pick<BattleRecord, 'id'> & Partial<BattleRecord>, recording?: ReplayRecording | null): void {
+  if (!root.querySelector('[data-ai-lessons]')) return
+  const stored = storedAiLessons(record.id)
+  if (stored) { fillAiLessons(root, stored.items, stored.before); return }
+  const before = recording?.aiLessons?.before
+  if (!recording || !before || !record.side) return
+  const review = fullDoctrineReview(recording, record as BattleRecord)
+  if (!review) return
+  const after = updateLessonStrengths(before, worstMarks(aiFindings(review)))
+  fillAiLessons(root, aiLessonsForReport(review, before, after), before)
+}

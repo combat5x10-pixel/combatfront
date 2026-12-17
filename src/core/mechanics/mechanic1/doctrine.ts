@@ -14,9 +14,11 @@ import type {TrainingDifficulty} from '../../training'
 import {deterministicHash} from '../../deterministic'
 import {getMapCell,getDirectDamageTakenMultiplier} from '../../maps/terrain'
 import {canSideObserveCell,isGroundPositionInContact} from './update'
-import {fortificationAt,jammers,fieldWorksActive} from './fortification'
+import {fortificationAt,jammers,fieldWorksActive,linksActive} from './fortification'
+import {experimental,type Posture} from './terrain-experiment'
+import type {LessonRule,LessonSnapshot} from '../../../../shared/ai-lessons.mjs'
 import {troopsToTier} from './unit-tier'
-import type {OrderValueHook,TempoStage} from './tempo'
+import type {OrderCandidate,OrderValueHook,TempoStage} from './tempo'
 
 /** Controllers without this marker (saved battles, academy proofs, tournament
  * ladders, championship and brigade controllers) keep their decisions. */
@@ -100,6 +102,17 @@ export interface DoctrineMemory {
   reconAt?:number;reconFlank?:0|1
   feintAt?:number;feints?:number
   intent:AiIntent
+  /** lessonRules:1 only: sector observations the corrective behaviours need. */
+  lesson?:LessonTrack
+}
+/** Per sector (0 left, 1 centre, 2 right); -1 = never. */
+export interface LessonTrack {
+  /** Peak own troops beyond midfield since the last repulse, and when it was repulsed (П11.1). */
+  ownPeak:number[];repelled:number[]
+  /** Peak visible enemy troops on our half, and when that attack was repelled (П11.2). */
+  enemyPeak:number[];counterAt:number[]
+  /** Last shot at the visible enemy gun (П8.1). */
+  gunFireAt?:number
 }
 export interface DoctrineContext {
   state:GameState
@@ -113,14 +126,20 @@ export interface DoctrineContext {
   /** The finaleRules race is pressing the enemy gun (bot.finale mode 'press'). */
   race:boolean
   reservesLeft:number
+  /** lessonRules:1 — strengths of the lessons this controller was created with. */
+  lessons?:LessonSnapshot
 }
 export interface DoctrineOrder {
   kind:'screen'|'recon'|'assembly'|'reserve'|'feint'|'fix'|'strike'|'raid'|'follow'
+    /** Corrective orders of learned lessons (lessonRules:1). */
+    |'guard'|'support'|'depth'|'cover'|'drain'|'counter'
   from:string
   to:Cell
   /** Troops to move; Infinity = the whole group in one move. */
   count:number
   trigger?:ReserveTrigger
+  /** Concealed posture of a small forward post (П12.1 lesson, terrain rules only). */
+  posture?:Posture
 }
 
 const sectorOf=(x:number):0|1|2=>x<=2?0:x>=7?2:1
@@ -130,6 +149,66 @@ export const rowAt=(side:Side,d:number)=>side==='red'?d:GRID.rows-1-d
 const cheb=(a:Cell,b:Cell)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))
 const roll=(state:GameState,side:Side,what:string,bucket:number)=>deterministicHash(state.match.seed,'doctrine',side,what,bucket)/0x1_0000_0000
 const cell=(c:Cell):IntentCell=>({col:Math.round(c.x),row:Math.round(c.y)})
+
+// ---- Lessons (lessonRules:1) -------------------------------------------------
+/** Strength of a learned lesson in this decision's controller (0 = none). */
+export const lessonStrength=(ctx:Pick<DoctrineContext,'lessons'>,rule:LessonRule):number=>ctx.lessons?.[rule]??0
+/** A lesson acts in this battle with probability = its strength, decided once
+ * per battle and seat (deterministic by the seed); strength 1 always acts.
+ * Without a lesson every corrective behaviour is skipped, so controllers
+ * without lessons keep their decisions exactly. */
+export function lessonActive(ctx:Pick<DoctrineContext,'lessons'|'state'|'side'>,rule:LessonRule):boolean {
+  const s=lessonStrength(ctx,rule)
+  return s>0&&(s>=1||roll(ctx.state,ctx.side,`lesson:${rule}`,0)<s)
+}
+const LESSON_CONFIG_DOCTRINE={
+  /** Rows the early-warning screens move toward the enemy (П3.2). */
+  warningRows:2,
+  /** Minimum strength of a raid at the gun at full lesson strength (П6.2). */
+  raidTroops:50,
+  /** Base share of all own troops kept as a reserve before contact (П10.1). */
+  reserveShare:.18,
+  /** Seconds an axis stays closed after an own attack there was repelled (П11.1). */
+  repelSeconds:60,
+  /** Seconds to answer a repelled enemy attack with an own advance (П11.2). */
+  counterSeconds:60,
+  /** A base above this many troops with no threat is drained to `drainKeep` (П6.1). */
+  idleBase:34,drainKeep:20,
+  guardTroops:8,supportTroops:5,
+} as const
+export {LESSON_CONFIG_DOCTRINE}
+function restoreLessonTrack(v:unknown):LessonTrack|undefined {
+  const t=v as Partial<LessonTrack>|undefined
+  const three=(a:unknown):a is number[]=>Array.isArray(a)&&a.length===3&&a.every(n=>typeof n==='number'&&Number.isFinite(n))
+  if(!t||typeof t!=='object'||!three(t.ownPeak)||!three(t.repelled)||!three(t.enemyPeak)||!three(t.counterAt))return undefined
+  return {ownPeak:[...t.ownPeak],repelled:[...t.repelled],enemyPeak:[...t.enemyPeak],counterAt:[...t.counterAt],...(Number.isFinite(t.gunFireAt)?{gunFireAt:t.gunFireAt}:{})}
+}
+/** Sector observations for П11.1/П11.2: an own advance beyond midfield that
+ * lost half its strength in sight of the enemy was repelled; an enemy attack on
+ * our half that lost half its visible strength was repelled by us. */
+export function observeLessons(memory:DoctrineMemory,ctx:DoctrineContext):void {
+  if(!lessonActive(ctx,'P11.1')&&!lessonActive(ctx,'P11.2'))return
+  const t=memory.lesson??={ownPeak:[0,0,0],repelled:[-1,-1,-1],enemyPeak:[0,0,0],counterAt:[-1,-1,-1]}
+  const own=[0,0,0],enemy=[0,0,0]
+  for(const p of ctx.state.outposts)if(p.side===ctx.side&&p.troops>0&&depthOf(ctx.side,p.y)>=10)own[sectorOf(p.x)]+=p.troops
+  for(const c of ctx.state.columns)if(c.side===ctx.side&&!c.arrived&&c.troops>0&&depthOf(ctx.side,c.y)>=9.5)own[sectorOf(Math.round(c.x))]+=c.troops
+  for(const e of ctx.sightings)if(depthOf(ctx.side,e.y)<=9)enemy[sectorOf(Math.round(e.x))]+=e.troops
+  for(const s of [0,1,2]){
+    if(own[s]>t.ownPeak[s])t.ownPeak[s]=own[s]
+    else if(t.ownPeak[s]>=10&&own[s]<=t.ownPeak[s]*.5&&ctx.enemies.some(e=>sectorOf(Math.round(e.x))===s&&depthOf(ctx.side,e.y)>=9)){t.repelled[s]=ctx.state.time;t.ownPeak[s]=own[s]}
+    if(enemy[s]>t.enemyPeak[s])t.enemyPeak[s]=enemy[s]
+    else if(t.enemyPeak[s]>=10&&enemy[s]<=t.enemyPeak[s]*.5){t.counterAt[s]=ctx.state.time;t.enemyPeak[s]=enemy[s]}
+  }
+}
+/** Bookkeeping of a corrective order that was given. */
+export function noteLessonOrder(memory:DoctrineMemory,order:DoctrineOrder,time:number):void {
+  if(order.kind==='counter'&&memory.lesson)memory.lesson.counterAt[sectorOf(order.to.x)]=-1
+  void time
+}
+/** Early-warning screens stand further forward with the П3.2 lesson. */
+export function screenDepthOf(ctx:DoctrineContext):number {
+  return DOCTRINE_CONFIG.screenDepth+(lessonActive(ctx,'P3.2')?Math.max(1,Math.round(LESSON_CONFIG_DOCTRINE.warningRows*lessonStrength(ctx,'P3.2'))):0)
+}
 
 /** Deterministic doctrine for a seat when none is set. */
 export function chooseDoctrine(seed:number,side:Side):DoctrineId {
@@ -157,6 +236,7 @@ export function restoreDoctrineMemory(value:unknown):DoctrineMemory|undefined {
   if(okCell(v.assembly))out.assembly={x:v.assembly.x,y:v.assembly.y}
   for(const k of ['strikeAtEntry','progressAt','progressDepth','reserveAt','reconAt','feintAt','feints'] as const)if(num(v[k]))(out as unknown as Record<string,number>)[k]=v[k] as number
   if(v.reconFlank===0||v.reconFlank===1)out.reconFlank=v.reconFlank
+  const track=restoreLessonTrack(v.lesson);if(track)out.lesson=track
   return out
 }
 
@@ -263,10 +343,13 @@ function pushPhase(memory:DoctrineMemory,ctx:DoctrineContext,phase:DoctrinePhase
 export function advanceDoctrine(memory:DoctrineMemory,ctx:DoctrineContext):void {
   const t=ctx.state.time,p=profileOf(memory),q=DOCTRINE_QUALITY[ctx.difficulty],slow=2-q
   const inPhase=t-memory.since
+  if(ctx.lessons)observeLessons(memory,ctx)
   if(memory.phase==='start'){
-    const screens=ownPosts(ctx).filter(o=>o.ready&&o.troops<=8&&Math.abs(depthOf(ctx.side,o.y)-DOCTRINE_CONFIG.screenDepth)<=1).length
+    const depth=screenDepthOf(ctx)
+    const screens=ownPosts(ctx).filter(o=>o.ready&&o.troops<=8&&Math.abs(depthOf(ctx.side,o.y)-depth)<=1).length
     const contact=ctx.sightings.some(e=>depthOf(ctx.side,e.y)<=10)
-    if(inPhase>=p.startMin*slow&&(screens>=2||contact)||inPhase>=p.startMax*slow){
+    // П3.1 lesson: the start lasts until a screen stands on every axis.
+    if(inPhase>=p.startMin*slow&&(screens>=(lessonActive(ctx,'P3.1')?3:2)||contact)||inPhase>=p.startMax*slow){
       memory.sector=chooseSector(ctx);memory.sectorSince=t;memory.assembly=chooseAssembly(ctx,memory.sector)
       pushPhase(memory,ctx,'engagement')
     }
@@ -329,19 +412,23 @@ export function pinned(ctx:Pick<DoctrineContext,'state'|'side'>,enemy:Force):boo
     ||ctx.state.columns.some(c=>c.side===ctx.side&&!c.arrived&&c.troops>=4&&near({x:c.tx,y:c.ty}))
 }
 /** Raid on the gun (П9): a big enough group, and every known rescuer pinned. */
-export function raidConditions(ctx:DoctrineContext,raider:Force):{ready:boolean;unpinned:Force[]} {
+export function raidConditions(ctx:DoctrineContext,raider:Force,minTroops=20):{ready:boolean;unpinned:Force[]} {
   if(!ctx.enemyGun)return {ready:false,unpinned:[]}
   const gun={x:Math.round(ctx.enemyGun.x),y:Math.round(ctx.enemyGun.y)}
   const unpinned=gunRescuers(ctx,gun).filter(e=>!pinned(ctx,e)&&cheb(e,raider)>1.05)
   const defenders=ctx.enemies.filter(e=>cheb(e,gun)<=1.5).reduce((n,e)=>n+e.troops,0)
-  return {ready:raider.troops>=20&&raider.troops>defenders*1.2&&unpinned.length===0,unpinned}
+  return {ready:raider.troops>=minTroops&&raider.troops>defenders*1.2&&unpinned.length===0,unpinned}
 }
 
 /** Standing positions the routine logic must not march away while the plan needs them. */
 export function doctrineKeep(memory:DoctrineMemory,ctx:DoctrineContext):Map<string,number> {
   const keep=new Map<string,number>()
-  if(ctx.reservesLeft===0||memory.phase==='finale')return keep
-  for(const p of ownPosts(ctx))if(p.ready&&p.troops<=8&&Math.abs(depthOf(ctx.side,p.y)-DOCTRINE_CONFIG.screenDepth)<=1)keep.set(p.id,p.troops)
+  if(ctx.reservesLeft===0)return keep
+  // П14.1 lesson: the gun guard stays where it is in every phase.
+  if(lessonActive(ctx,'P14.1')){const gun=ownGun(ctx);if(gun.hp>0)for(const p of ownPosts(ctx))if(p.troops<=LESSON_CONFIG_DOCTRINE.guardTroops+4&&cheb(p,gun)<=2)keep.set(p.id,p.troops)}
+  if(memory.phase==='finale')return keep
+  const depth=screenDepthOf(ctx)
+  for(const p of ownPosts(ctx))if(p.ready&&p.troops<=8&&Math.abs(depthOf(ctx.side,p.y)-depth)<=1)keep.set(p.id,p.troops)
   return keep
 }
 
@@ -361,23 +448,37 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
   const idle=(o:Outpost|Base)=>!o.withdrawalLocked&&!isGroundPositionInContact(ctx.state,o)
   const inbound=(c:Cell)=>ctx.state.columns.some(k=>k.side===side&&!k.arrived&&cheb({x:k.tx,y:k.ty},c)<=1)
   const exhausted=ctx.reservesLeft===0
+  const L=(rule:LessonRule)=>lessonActive(ctx,rule),S=(rule:LessonRule)=>lessonStrength(ctx,rule)
+  // П10.1 lesson: bases keep a reserve share of all own troops until contact.
+  const reserveFloor=L('P10.1')?reserveFloorOf(ctx):0,baseTotal=bases.reduce((n,b)=>n+b.troops,0)
+  const screenDepth=screenDepthOf(ctx)
   // Screens on the approaches (start; restored later if lost).
   const screenCells=([0,1,2] as const).map(s=>{
     let best:Cell&{score:number}|undefined
-    for(const x of SECTOR_COLS[s])for(const d of [DOCTRINE_CONFIG.screenDepth,DOCTRINE_CONFIG.screenDepth-1,DOCTRINE_CONFIG.screenDepth+1]){
+    for(const x of SECTOR_COLS[s])for(const d of [screenDepth,screenDepth-1,screenDepth+1]){
       const y=rowAt(side,d);if(!passable(ctx,x,y))continue
-      const score=cover(ctx,x,y)*3+Math.abs(d-DOCTRINE_CONFIG.screenDepth)+SECTOR_COLS[s].indexOf(x)*.2
+      let score=cover(ctx,x,y)*3+Math.abs(d-screenDepth)+SECTOR_COLS[s].indexOf(x)*.2
+      // Lessons: cover (П2.1), standing works (П5.3), a command link (П13.2).
+      if(ctx.lessons){
+        if(L('P2.1'))score+=cover(ctx,x,y)*12*S('P2.1')
+        if(L('P5.3'))score-=ownWorks(ctx,x,y)/25
+        if(L('P13.2')&&!linkable(ctx,{x,y}))score+=10
+      }
       if(!best||score<best.score)best={x,y,score}
     }
     return best
   })
   const screenNeeded=(c:Cell)=>!posts.some(o=>cheb(o,c)<=1)&&!inbound(c)&&!ctx.sightings.some(e=>cheb(e,c)<=troopsToTier(e.troops)+1)
-  const fromBase=(to:Cell,count:number,keep=0)=>bases.filter(b=>idle(b)&&b.troops-keep>=count+2).sort((a,b)=>cheb(a,to)-cheb(b,to)||b.troops-a.troops||a.id.localeCompare(b.id))[0]
+  const fromBase=(to:Cell,count:number,keep=0)=>bases.filter(b=>idle(b)&&b.troops-keep>=count+2&&(!reserveFloor||baseTotal-count>=reserveFloor)).sort((a,b)=>cheb(a,to)-cheb(b,to)||b.troops-a.troops||a.id.localeCompare(b.id))[0]
+  // П3.1 lesson: every axis gets its screen; a base may give one down to 4 troops.
+  const allAxes=L('P3.1'),screenKeep=allAxes?Math.max(4,8-Math.round(4*S('P3.1'))):8
+  const stealth=L('P12.1')&&experimental(ctx.state)
   if(!exhausted&&memory.phase!=='finale')for(const c of screenCells){
     if(!c||!screenNeeded(c))continue
-    const b=fromBase(c,DOCTRINE_CONFIG.screenTroops,8);if(b)out.push({kind:'screen',from:b.id,to:{x:c.x,y:c.y},count:DOCTRINE_CONFIG.screenTroops})
-    if(memory.phase==='start')break
+    const b=fromBase(c,DOCTRINE_CONFIG.screenTroops,screenKeep);if(b)out.push({kind:'screen',from:b.id,to:{x:c.x,y:c.y},count:DOCTRINE_CONFIG.screenTroops,...(stealth?{posture:'stealth' as const}:{})})
+    if(memory.phase==='start'&&!allAxes)break
   }
+  if(ctx.lessons&&!exhausted)out.push(...lessonOrders(memory,ctx,{posts,bases,idle,inbound,fromBase}))
   if(memory.phase==='start')return out
 
   const assembly=memory.assembly
@@ -401,7 +502,7 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
     // Build the strike group in the concealed area from base surplus and rear groups.
     if(assembly&&!exhausted){
       for(const b of [...bases].sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id))){
-        const surplus=free(b)-p.baseKeep
+        const surplus=reserveFloor?Math.min(free(b)-p.baseKeep,Math.floor(baseTotal-reserveFloor)):free(b)-p.baseKeep
         if(surplus>=p.minGroup&&idle(b)){out.push({kind:'assembly',from:b.id,to:assembly,count:surplus});break}
       }
       const rear=posts.filter(o=>o.troops>=p.minGroup&&depthOf(side,o.y)<=3&&cheb(o,assembly)>1&&idle(o)&&cheb(o,ownGun(ctx))>2)
@@ -435,12 +536,23 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
     .sort((a,b)=>b.troops-a.troops||depthOf(side,b.y)-depthOf(side,a.y)||a.id.localeCompare(b.id))[0]
   const fixers=(e:Force)=>posts.filter(o=>o.id!==lead?.id&&o.troops>=p.minGroup&&idle(o)&&cheb(o,e)<=5&&cheb(o,e)>1.05)
     .sort((a,b)=>cheb(a,e)-cheb(b,e)||b.troops-a.troops||a.id.localeCompare(b.id))
-  if(lead&&ctx.enemyGun){
-    const raid=raidConditions(ctx,{id:lead.id,x:lead.x,y:lead.y,troops:lead.troops})
-    if(raid.ready||q<.6&&lead.troops>=20)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
+  // П6.2 lesson: only a strong group goes for the gun; П9.2: free enemy groups are pinned first.
+  const minRaid=L('P6.2')?Math.round(20+(LESSON_CONFIG_DOCTRINE.raidTroops-20)*S('P6.2')):20
+  let holdRaid=false
+  if(lead&&ctx.enemyGun&&L('P9.2')){
+    const gun=ctx.enemyGun,loose=ctx.sightings.filter(e=>e.troops>=4&&cheb(e,gun)>4&&!pinned(ctx,e)).sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id))
+    const looseTroops=loose.reduce((n,e)=>n+e.troops,0)
+    if(looseTroops>=10&&lead.troops<looseTroops*3){
+      holdRaid=true
+      for(const e of loose){const f=fixers(e).filter(o=>o.troops>=Math.min(e.troops*.6,p.minGroup))[0];if(f){out.push({kind:'fix',from:f.id,to:{x:Math.round(e.x),y:Math.round(e.y)},count:Infinity});break}}
+    }
+  }
+  if(lead&&ctx.enemyGun&&!holdRaid){
+    const raid=raidConditions(ctx,{id:lead.id,x:lead.x,y:lead.y,troops:lead.troops},minRaid)
+    if(raid.ready||q<.6&&lead.troops>=minRaid)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
     else for(const e of raid.unpinned){const f=fixers(e)[0];if(f){out.push({kind:'fix',from:f.id,to:{x:Math.round(e.x),y:Math.round(e.y)},count:Infinity});break}}
     // No fixer available: an overwhelming group raids anyway.
-    if(!raid.ready&&raid.unpinned.reduce((n,e)=>n+e.troops,0)*2<=lead.troops)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
+    if(!raid.ready&&raid.unpinned.reduce((n,e)=>n+e.troops,0)*2<=lead.troops&&lead.troops>=minRaid)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
   }
   if(lead&&!ctx.enemyGun)out.push({kind:'strike',from:lead.id,to:objective,count:Infinity})
   // Pin enemy groups elsewhere on the front so they cannot shift to the focus.
@@ -453,6 +565,178 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
     if(surplus>=p.minGroup&&idle(b)){out.push({kind:'follow',from:b.id,to:{x:lead.x,y:lead.y},count:surplus});break}
   }
   return out
+}
+
+// ---- Corrective behaviours of lessons (lessonRules:1) ---------------------------
+/** Base troops kept back until contact by the П10.1 lesson. */
+/** П2.1 lesson: a new post on its own half in the open goes to the adjacent
+ * free cell with cover instead (not deeper towards the enemy). */
+export function coverSnap(ctx:DoctrineContext,to:Cell):Cell|undefined {
+  if(!lessonActive(ctx,'P2.1')||cover(ctx,to.x,to.y)<=.85||depthOf(ctx.side,to.y)>=10)return
+  const s=ctx.state,taken=(x:number,y:number)=>s.outposts.some(o=>o.troops>0&&o.x===x&&o.y===y)||[...s.blueBases,...s.redBases].some(b=>b.x===x&&b.y===y)
+  return [[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]].map(([dx,dy])=>({x:to.x+dx,y:to.y+dy}))
+    .filter(c=>passable(ctx,c.x,c.y)&&!taken(c.x,c.y)&&cover(ctx,c.x,c.y)<=.85&&depthOf(ctx.side,c.y)<=depthOf(ctx.side,to.y)+.5&&!ctx.sightings.some(e=>cheb(e,c)<=1))
+    .sort((a,b)=>cover(ctx,a.x,a.y)-cover(ctx,b.x,b.y)||a.x-b.x||a.y-b.y)[0]
+}
+export function reserveFloorOf(ctx:DoctrineContext):number {
+  if(memoryContact(ctx))return 0
+  const total=[...ownBases(ctx),...ownPosts(ctx),...ctx.state.columns.filter(c=>c.side===ctx.side&&!c.arrived)].reduce((n,p)=>n+p.troops,0)
+  return total*LESSON_CONFIG_DOCTRINE.reserveShare*lessonStrength(ctx,'P10.1')
+}
+const memoryContact=(ctx:DoctrineContext)=>ctx.sightings.some(e=>depthOf(ctx.side,e.y)<=10)
+/** Own fortification of a cell (fortification modes only). */
+function ownWorks(ctx:DoctrineContext,x:number,y:number):number {
+  if(!fieldWorksActive(ctx.state))return 0
+  const c=fortificationAt(ctx.state,Math.round(x),Math.round(y))
+  return c&&c.side===ctx.side?c.value:0
+}
+/** A new post at `c` would have a command link: near a base or a linked ready post (links mode). */
+export function linkable(ctx:Pick<DoctrineContext,'state'|'side'>,c:Cell):boolean {
+  const bases=(ctx.side==='red'?ctx.state.redBases:ctx.state.blueBases).filter(b=>b.troops>0)
+  return bases.some(b=>Math.hypot(b.x-c.x,b.y-c.y)<=3)
+    ||ctx.state.outposts.some(p=>p.side===ctx.side&&p.troops>0&&p.ready&&p.connected&&Math.hypot(p.x-c.x,p.y-c.y)<=Math.max(2,p.range+1))
+}
+/** A neighbour covers `p` when `p` is within its fire range or next to it (detector П4.1). */
+const supported=(posts:ReadonlyArray<Outpost>,p:Outpost)=>posts.some(q=>q!==p&&q.troops>0&&(Math.hypot(q.x-p.x,q.y-p.y)<=troopsToTier(q.troops)||cheb(q,p)<=1.05))
+interface LessonHelpers {
+  posts:Outpost[];bases:Base[]
+  idle:(o:Outpost|Base)=>boolean
+  inbound:(c:Cell)=>boolean
+  fromBase:(to:Cell,count:number,keep?:number)=>Base|undefined
+}
+/** Orders of the corrective behaviours, in priority order. Each acts only with
+ * its lesson; the caller gives at most one order per decision. */
+function lessonOrders(memory:DoctrineMemory,ctx:DoctrineContext,h:LessonHelpers):DoctrineOrder[] {
+  const out:DoctrineOrder[]=[],side=ctx.side,p=profileOf(memory),t=ctx.state.time
+  const L=(rule:LessonRule)=>lessonActive(ctx,rule)
+  const free=(c:Cell)=>passable(ctx,c.x,c.y)&&!ownPosts(ctx).some(o=>o.x===c.x&&o.y===c.y)&&!h.inbound(c)
+  const safe=(c:Cell,r=2)=>!ctx.sightings.some(e=>cheb(e,c)<=r)
+  const C=LESSON_CONFIG_DOCTRINE
+  const gun=ownGun(ctx)
+  // П14.1: a guard post next to the own gun, toward the enemy.
+  if(L('P14.1')&&gun.hp>0&&!ctx.state.outposts.some(o=>o.side===side&&o.troops>=3&&cheb(o,gun)<=2)&&!h.inbound(gun)){
+    const g={x:Math.round(gun.x),y:Math.round(gun.y)},options:Cell[]=[]
+    for(const dy of [1,0,-1])for(const dx of [0,-1,1]){const c={x:g.x+dx,y:rowAt(side,depthOf(side,g.y)+dy)};if((dx||dy)&&free(c))options.push(c)}
+    const to=options[0],b=to&&h.fromBase(to,C.guardTroops,4)
+    if(to&&b)out.push({kind:'guard',from:b.id,to,count:C.guardTroops})
+  }
+  if(memory.phase!=='finale'){
+    // П4.1: an isolated small forward post gets a neighbour within mutual fire range.
+    if(L('P4.1')){
+      const lonely=h.posts.filter(o=>o.troops<=20&&depthOf(side,o.y)>=3&&h.idle(o)&&!supported(ctx.state.outposts.filter(q=>q.side===side),o))
+        .sort((a,b)=>depthOf(side,b.y)-depthOf(side,a.y)||a.x-b.x)
+      for(const o of lonely){
+        const back=depthOf(side,o.y)-1,to=[{x:o.x,y:rowAt(side,back)},{x:o.x-1,y:o.y},{x:o.x+1,y:o.y},{x:o.x-1,y:rowAt(side,back)},{x:o.x+1,y:rowAt(side,back)}].find(c=>c.x>=0&&c.x<GRID.cols&&free(c)&&safe(c))
+        const b=to&&h.fromBase(to,C.supportTroops,8)
+        if(to&&b){out.push({kind:'support',from:b.id,to,count:C.supportTroops});break}
+      }
+    }
+    // П4.2: posts on the own half in one line get a post in depth behind the middle one.
+    const defending=!ctx.state.outposts.some(o=>o.side===side&&o.troops>=10&&depthOf(side,o.y)>=10)
+    const half=h.posts.filter(o=>depthOf(side,o.y)<9.5&&depthOf(side,o.y)>=3)
+    if(L('P4.2')&&defending&&half.length>=3){
+      const ds=half.map(o=>depthOf(side,o.y))
+      if(Math.max(...ds)-Math.min(...ds)<=.5){
+        const m=[...half].sort((a,b)=>a.x-b.x||a.y-b.y)[half.length>>1],d=depthOf(side,m.y)-2
+        const to=[m.x,m.x-1,m.x+1].map(x=>({x,y:rowAt(side,d)})).find(c=>c.x>=0&&c.x<GRID.cols&&d>=2&&free(c))
+        const b=to&&h.fromBase(to,C.supportTroops,8)
+        if(to&&b)out.push({kind:'depth',from:b.id,to,count:C.supportTroops})
+      }
+    }
+    // П2.1: a post standing in the open moves to the adjacent cover before contact.
+    if(L('P2.1'))for(const o of h.posts){
+      if(o.troops<3||o.troops>40||!h.idle(o)||cover(ctx,o.x,o.y)<=.85||!safe(o,4)||memory.assembly&&cheb(o,memory.assembly)<=1)continue
+      const to=[[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]].map(([dx,dy])=>({x:o.x+dx,y:o.y+dy}))
+        .filter(c=>c.x>=0&&c.x<GRID.cols&&c.y>=0&&c.y<GRID.rows&&free(c)&&cover(ctx,c.x,c.y)<=.85&&depthOf(side,c.y)<=depthOf(side,o.y)+.5)
+        .sort((a,b)=>cover(ctx,a.x,a.y)-cover(ctx,b.x,b.y)||a.x-b.x||a.y-b.y)[0]
+      if(to){out.push({kind:'cover',from:o.id,to,count:Infinity});break}
+    }
+    // П6.1: a full base without a threat sends its surplus forward instead of idling.
+    if(L('P6.1'))for(const b of [...h.bases].sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id))){
+      if(b.troops<C.idleBase||!h.idle(b)||!safe(b,3))continue
+      const count=Math.floor(b.troops-C.drainKeep)
+      const to=memory.phase==='engagement'&&memory.assembly?memory.assembly
+        :[b.x,b.x-1,b.x+1].map(x=>({x,y:rowAt(side,Math.max(4,depthOf(side,b.y)+2))})).find(c=>c.x>=0&&c.x<GRID.cols&&passable(ctx,c.x,c.y))
+      if(to&&count>=p.minGroup){out.push({kind:'drain',from:b.id,to,count});break}
+    }
+  }
+  // П11.2: a repelled enemy attack is answered on that axis within a minute.
+  if(L('P11.2')&&memory.phase==='engagement'&&memory.lesson)for(const s of [0,1,2] as const){
+    const at=memory.lesson.counterAt[s]
+    if(at<0||t-at>C.counterSeconds)continue
+    let to:Cell|undefined
+    for(const x of SECTOR_COLS[s])for(const d of [10,9,11]){const y=rowAt(side,d);if(!to&&passable(ctx,x,y))to={x,y}}
+    const src=h.posts.filter(o=>sectorOf(o.x)===s&&o.troops>=p.minGroup&&h.idle(o)&&depthOf(side,o.y)<10).sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id))[0]
+    if(to&&src&&!ctx.sightings.some(e=>cheb(e,to!)<=2&&e.troops>src.troops)){out.push({kind:'counter',from:src.id,to,count:Infinity});break}
+  }
+  return out
+}
+
+/** Value factor of the corrective lessons for an order of the ordinary
+ * controller (1 = unchanged, 0 = veto). Explicit commands and the rescue of
+ * the own gun are never touched. */
+export function lessonOrderFactor(memory:DoctrineMemory,ctx:DoctrineContext,c:OrderCandidate,state:GameState,stage:TempoStage):number {
+  if(stage==='command'||stage==='rescue')return 1
+  const side=ctx.side,L=(rule:LessonRule)=>lessonActive(ctx,rule),S=(rule:LessonRule)=>lessonStrength(ctx,rule)
+  let k=1
+  if(c.type==='artillery'){
+    const g=ctx.enemyGun,atGun=!!g&&cheb(c.to,g)<=1.05
+    if(atGun){if(memory.lesson||L('P8.1'))(memory.lesson??={ownPeak:[0,0,0],repelled:[-1,-1,-1],enemyPeak:[0,0,0],counterAt:[-1,-1,-1]}).gunFireAt=state.time;return 1}
+    // П8.1: the seen enemy gun is the first target.
+    if(g&&L('P8.1')&&state.time-(memory.lesson?.gunFireAt??-1e9)>15)k*=1-S('P8.1')
+    // П8.2: fire only at enemies seen near the aim point.
+    if(L('P8.2')&&!ctx.sightings.some(e=>cheb(e,c.to)<=1.05))k*=1-S('P8.2')
+    return k
+  }
+  if(c.type!=='deploy')return 1
+  const p=profileOf(memory),count=c.count??0,dTo=depthOf(side,c.to.y),dFrom=c.from?depthOf(side,c.from.y):dTo,forward=dTo>dFrom
+  const routine=stage==='perimeter'||stage==='routine'||stage==='plan'||stage==='recovery'||stage==='assembly'||stage==='reconnaissance'
+  const bases=ownBases(ctx),base=c.from&&bases.find(b=>b.x===c.from!.x&&b.y===c.from!.y)
+  const source=c.from&&state.outposts.find(o=>o.side===side&&o.troops>0&&o.x===c.from!.x&&o.y===c.from!.y)
+  const gun=ownGun(ctx),keyPoint=(cc:Cell)=>gun.hp>0&&cheb(cc,gun)<=2||bases.some(b=>cheb(cc,b)<=2)
+  // П6.2: no small group to a defended enemy gun.
+  if(L('P6.2')&&ctx.enemyGun&&cheb(c.to,ctx.enemyGun)<=1.05&&count<20){
+    const defenders=ctx.enemies.filter(e=>cheb(e,ctx.enemyGun!)<=2).reduce((n,e)=>n+e.troops,0)
+    if(defenders>=Math.max(5,count*.5))k*=1-S('P6.2')
+  }
+  if(stage==='finale'||stage==='doctrine')return k
+  // П5.1: no new post next to a seen enemy group it cannot beat.
+  if(L('P5.1')&&!c.merge&&(routine||stage==='threat'&&!keyPoint(c.to))){
+    const e=ctx.sightings.filter(e=>e.troops>=3&&cheb(e,c.to)<=3).sort((a,b)=>b.troops-a.troops)[0]
+    if(e&&count<e.troops*1.5)k*=1-S('P5.1')
+  }
+  // П10.2: no small packets from the bases into the field.
+  if(L('P10.2')&&base&&count<p.minGroup&&forward&&dTo>=5&&(routine||stage==='threat'&&!keyPoint(c.to)))k*=1-S('P10.2')
+  // П10.1: before contact the bases keep a reserve.
+  if(L('P10.1')&&base&&routine){const floor=reserveFloorOf(ctx);if(floor&&bases.reduce((n,b)=>n+b.troops,0)-count<floor)k*=1-S('P10.1')}
+  if(!routine)return k
+  // П7.2: fewer merges into standing groups.
+  if(L('P7.2')&&c.merge){
+    const target=state.outposts.find(o=>o.side===side&&o.troops>0&&o.x===c.to.x&&o.y===c.to.y)
+    k*=count<p.minGroup&&!(target&&isGroundPositionInContact(state,target))?1-S('P7.2'):1-.8*S('P7.2')
+  }
+  // П7.1: at most two attack axes beyond midfield.
+  if(L('P7.1')&&forward&&dTo>=10){
+    const axes=new Set<number>()
+    for(const o of state.outposts)if(o.side===side&&o.troops>=5&&depthOf(side,o.y)>=10)axes.add(sectorOf(o.x))
+    for(const col of state.columns)if(col.side===side&&!col.arrived&&col.troops>=5&&depthOf(side,col.ty)>=10)axes.add(sectorOf(Math.round(col.tx)))
+    if(axes.size>=2&&!axes.has(sectorOf(c.to.x)))k*=1-S('P7.1')
+  }
+  // П9.1: no frontal attack on a covered or fortified enemy without a clear superiority.
+  if(L('P9.1')&&forward&&dTo>=8){
+    const e=ctx.enemies.filter(e=>cheb(e,c.to)<=1.5&&(cover(ctx,Math.round(e.x),Math.round(e.y))<=.85||knownEnemyWorks(ctx,e.x,e.y)>=30)).sort((a,b)=>b.troops-a.troops)[0]
+    if(e&&count<e.troops*(1.5+S('P9.1')))k*=1-S('P9.1')
+  }
+  // П11.1: a repelled axis is not fed with new groups for a while.
+  if(L('P11.1')&&forward&&dTo>=10&&count<p.minStrike&&memory.lesson){
+    const at=memory.lesson.repelled[sectorOf(c.to.x)]
+    if(at>=0&&state.time-at<=LESSON_CONFIG_DOCTRINE.repelSeconds*S('P11.1'))k*=1-S('P11.1')
+  }
+  // П5.3: a post on its own works stays there until contact.
+  if(L('P5.3')&&source&&source.ready&&count>=source.troops*.9&&memory.phase!=='finale'&&ownWorks(ctx,source.x,source.y)>=30&&!ctx.sightings.some(e=>cheb(e,source)<=3))k*=1-S('P5.3')
+  // П13.2: a new post keeps a command link (links mode).
+  if(L('P13.2')&&!c.merge&&linksActive(state)&&!linkable(ctx,c.to))k*=1-S('P13.2')
+  return k
 }
 
 /** Artillery priorities of the plan: enemy gun, EW nodes (links mode),
@@ -476,7 +760,18 @@ export function doctrineFireTargets(memory:DoctrineMemory,ctx:DoctrineContext):C
 
 /** Re-rank orders of the ordinary controller (tempo order-value hook). A value
  * of 0 is a veto: the order does not serve the plan and is not given at all. */
-export function doctrineOrderHook(memory:DoctrineMemory,side:Side,exhausted:boolean):OrderValueHook {
+export function doctrineOrderHook(memory:DoctrineMemory,side:Side,exhausted:boolean,ctx?:DoctrineContext):OrderValueHook {
+  const base=planHook(memory,side,exhausted)
+  // lessonRules:1 — corrective lessons scale the plan's value; without lessons the hook is unchanged.
+  if(!ctx?.lessons||!Object.keys(ctx.lessons).length)return base
+  return (c,value,state,stage)=>{
+    const k=lessonOrderFactor(memory,ctx,c,state,stage)
+    if(k<=0)return 0
+    const v=base(c,value,state,stage)
+    return k===1?v:v*k
+  }
+}
+function planHook(memory:DoctrineMemory,side:Side,exhausted:boolean):OrderValueHook {
   const p=profileOf(memory)
   return (c,value,state,stage:TempoStage)=>{
     if(stage==='doctrine')return Math.max(value,.8)
