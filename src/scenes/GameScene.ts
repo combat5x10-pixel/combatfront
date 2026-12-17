@@ -127,6 +127,8 @@ import { battleCellAt, battleCellRect, beginBattleGesture, moveBattleGesture, ba
   type BattleGesture, type BattleViewport } from '../core/battleGesture'
 import { onCapturedDragMove, handleCapturedDrag, rejectedMoveReason } from '../core/mechanics/mechanic1/input'
 import { flashRejectedCell, reportBattleStatus } from '../ui/battleFeedback'
+/** Exit tries to confirm the last moves, but never waits longer than this. */
+const ACADEMY_EXIT_FLUSH_MS=8000
 import { drawBattleGesture } from '../ui/battleGesture'
 
 const DRAG_THRESHOLD = 12
@@ -154,6 +156,8 @@ function settleWithin<T>(promise: Promise<T>, milliseconds: number): Promise<T |
 export class GameScene implements Scene {
   private academyPlay:AcademyPlayerClient|null=null
   private academyNoticeError=''
+  private academyWaiting=false
+  private academyFatalShown=false
   private academyCommandChanged=false
   private ctx: SceneCtx | null = null
   private abort: AbortController | null = null
@@ -269,7 +273,7 @@ export class GameScene implements Scene {
 
     const d = data as SceneGameData
     this.academyPlay=d.academyPlayer?new AcademyPlayerClient(structuredClone(d.academyPlayer),auth.currentUser?.uid??''):null
-    this.academyNoticeError=''
+    this.academyNoticeError='';this.academyWaiting=false;this.academyFatalShown=false
     this.statusSince=performance.now()
     this.academyCommandChanged=false
     if (d.campaign && (!d.offline || d.side !== 'blue' || (d.mechanic && d.mechanic.id !== 'mechanic1')
@@ -638,7 +642,11 @@ export class GameScene implements Scene {
   private updateAcademyPlayer(dt:number):void{
     const client=this.academyPlay!;if(this.menuPaused)return
     this.accumulator+=Math.min(.25,Math.max(0,dt));let steps=0
-    while(this.accumulator>=.05&&steps++<MAX_STEPS_PER_FRAME&&client.run.status==='active'){this.presentation.beforeStep(this.gameState,this.mySide);client.step();this.accumulator-=.05}
+    while(this.accumulator>=.05&&steps++<MAX_STEPS_PER_FRAME&&client.run.status==='active'&&!client.fatal){this.presentation.beforeStep(this.gameState,this.mySide);client.step();this.accumulator-=.05}
+    // A reload of the confirmed match replaces the run and its field.
+    if(client.run.runtime&&this.gameState!==client.game){this.gameState=client.game;this.presentation.reset();this.lastHudUpdate=-1}
+    this.setAcademyWaiting(client.waiting)
+    if(client.fatal){this.isEnding=true;this.showAcademyFatal(client.fatal);return}
     if(client.run.runtime?.scenario?.command?.changed&&!this.academyCommandChanged){this.academyCommandChanged=true;this.showAcademyObjective()}
     if(this.gameState.time-this.lastHudUpdate>=.1||this.lastHudUpdate<0){this.mechanic.updateHud(this.gameState,this.mySide);this.lastHudUpdate=this.gameState.time}
     this.renderFrame()
@@ -650,7 +658,25 @@ export class GameScene implements Scene {
     const client=this.academyPlay;if(!client)return
     try{await client.flush();const result=client.result;if(!result)throw Error('Результат ещё проверяется сервером')
       this.closeCampaignDialog=campaignDialog({eyebrow:'КОМБАТ · АКАДЕМИЯ',title:result.title,content:`<p>${escapeHtml(result.reason)}</p><p>Результат сохранён. ${client.run.mode==='lesson'?'Это результат вашей попытки. Испытания ИИ-комбатов учитываются отдельно.':'Чемпионат продолжится после перерыва между матчами.'}</p>`,dismissible:false,buttons:[{text:'В Академию',action:()=>{void this.ctx?.manager.goTo('academy',{section:client.run.mode==='championship'?'trials':'learning'})}}]})
-    }catch(e){this.closeCampaignDialog=campaignDialog({eyebrow:'КОМБАТ · АКАДЕМИЯ',title:'Подтверждение результата',content:`<p>${escapeHtml((e as Error).message)}</p><p>Не удалось получить подтверждение сервера. Повторная проверка вернёт сохранённый результат; очки повторно не начисляются.</p>`,dismissible:false,buttons:[{text:'Повторить сохранение',action:()=>{void this.finishAcademyPlayer()}}]})}
+    }catch(e){this.closeCampaignDialog=campaignDialog({eyebrow:'КОМБАТ · АКАДЕМИЯ',title:'Подтверждение результата',content:`<p>${escapeHtml((e as Error).message)}</p><p>Не удалось получить подтверждение сервера. Повторная проверка вернёт сохранённый результат; очки повторно не начисляются. Можно вернуться в Академию: подтверждение завершится при следующем входе в матч.</p>`,dismissible:false,buttons:[{text:'Повторить сохранение',action:()=>{void this.finishAcademyPlayer()}},{text:'В Академию',action:()=>{this.leaveAcademyPlayer()}}]})}
+  }
+  /** Wordless status: the opponent dot pulses amber while play waits for the
+   * server, so a held match is distinguishable from a frozen screen. */
+  private setAcademyWaiting(waiting:boolean):void{
+    if(this.academyWaiting===waiting)return
+    this.academyWaiting=waiting
+    const dot=document.getElementById('opponent-status-dot');if(dot)dot.className=waiting?'reconnecting':'online'
+  }
+  private showAcademyFatal(message:string):void{
+    if(this.academyFatalShown)return
+    this.academyFatalShown=true;this.closeCampaignDialog?.()
+    this.closeCampaignDialog=campaignDialog({eyebrow:'КОМБАТ · АКАДЕМИЯ',title:'Матч остановлен',content:`<p>${escapeHtml(message)}</p>`,dismissible:false,buttons:[{text:'В Академию',action:()=>{this.leaveAcademyPlayer()}}]})
+  }
+  /** Leaving never depends on the server: unconfirmed orders stay in the
+   * browser and are replayed when the match is opened again. */
+  private leaveAcademyPlayer():void{
+    const client=this.academyPlay;client?.persist()
+    void this.ctx?.manager.goTo('academy',{section:client?.run.mode==='lesson'?'learning':'trials'})
   }
   private async abandonAcademyAttempt():Promise<void>{
     const client=this.academyPlay;if(!client||client.run.mode!=='lesson')return
@@ -1070,7 +1096,7 @@ export class GameScene implements Scene {
 
   private async exitToLobby(): Promise<void> {
     if (this.isEnding) return
-    if(this.academyPlay){this.menuPaused=true;try{await this.academyPlay.flush();await this.ctx?.manager.goTo('academy',{section:this.academyPlay.run.mode==='championship'?'trials':'learning'})}catch(e){this.reportStatus((e as Error).message,true)}return}
+    if(this.academyPlay){this.menuPaused=true;try{await this.academyPlay.flush(ACADEMY_EXIT_FLUSH_MS)}catch(e){this.reportStatus((e as Error).message,true)}this.leaveAcademyPlayer();return}
     if (this.campaign) {
       this.isEnding = true
       this.captureReplayFrameNow(true)

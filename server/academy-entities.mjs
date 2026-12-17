@@ -14,9 +14,24 @@ const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
 const fail=()=>{throw Object.assign(new Error('Не удалось проверить целостность сохранения Академии. Последняя подтверждённая запись не изменена.'),{status:503,code:'ACADEMY_ENTITY_INTEGRITY'});};
 const atPath=(object,path)=>path.reduce((value,key)=>value?.[key],object);
 const parentAt=(object,path)=>atPath(object,path.slice(0,-1));
+// Most entities are unchanged between saves, and a warm isolate saves the
+// same account repeatedly (championship player-step every few seconds). The
+// JS SHA-256 of every entity cost ~40 ms per save; identical text has the
+// identical digest, so it is remembered. Bounded by characters held.
+const DIGEST_CACHE_CHARS=16*1024*1024;
+const digests=new Map();let digestChars=0;
+export function contentDigest(text){
+ const known=digests.get(text);if(known!==undefined)return known;
+ const digest=hash(text);
+ if(text.length>=1024&&text.length<=DIGEST_CACHE_CHARS){
+  if(digestChars+text.length>DIGEST_CACHE_CHARS){digests.clear();digestChars=0;}
+  digests.set(text,digest);digestChars+=text.length;
+ }
+ return digest;
+}
 function entity(kind,entityId,value,previous,now){
  const text=JSON.stringify(value),byteLength=new TextEncoder().encode(text).length;if(byteLength>MAX_ENTITY_BYTES)tooLarge();
- const digest=hash(text);
+ const digest=contentDigest(text);
  if(previous?.kind===kind&&previous?.entityId===entityId&&previous?.hash===digest)return {ref:{...previous},entries:[]};
  const revision=(previous?.revision??0)+1,id=`${entityId}:${digest}`,entries=[];
  for(let i=0;i<text.length;i+=CHUNK_CHARS)entries.push({kind,id:`${id}:${entries.length}`,at:now,payload:{text:text.slice(i,i+CHUNK_CHARS)}});
