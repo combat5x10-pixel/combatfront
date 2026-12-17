@@ -3,7 +3,7 @@ import { setLocalizedText } from '../engine/ui'
 import {waitForOnlineAdmission,releaseOnlineAdmission} from '../game/admission'
 import {activateModalFocus} from '../ui/modalFocus'
 import {validInviteCode} from '../game/roomInvite'
-import {firebaseTerrainReady} from '../firebase/terrainCapability'
+import {firebaseFieldRulesReady,firebaseTerrainReady} from '../firebase/terrainCapability'
 import { mountCommandMessenger } from '../ui/commandContacts'
 import { brigadeApi } from '../game/brigade/network'
 import { assertMapAccess } from '../core/access'
@@ -37,9 +37,9 @@ import {
 import { hide as hideQrOverlay, hideButton } from '../ui/qrOverlay'
 import { hideButton as hideFsBtn } from '../ui/fullscreenBtn'
 import { experimentalConfig } from '@core/mechanics/mechanic1/terrain-experiment'
-import { createMatchConfig, withFieldRules } from '@core/match'
-import type { FieldRulesChoice } from '@core/types'
-import { FIELD_RULES_DESCRIPTIONS, FIELD_RULES_LABELS, nextFieldRules, readStoredFieldRules, storeFieldRules } from '../ui/fieldRules'
+import { createMatchConfig, withFieldRules, withForces } from '@core/match'
+import { FIELD_RULES_LABELS } from '../ui/fieldRules'
+import { DEFAULT_CONDITIONS, chooseBattleConditions, type BattleConditions, type ConditionsSummary } from '../ui/battleConditions'
 import { DEFAULT_MAP_ID, battalionMapChoices, getMapDefinition, isMapId } from '@core/maps/catalog'
 import type { MapId } from '@core/types'
 import {isWorkshopMapId} from '../core/maps/types'
@@ -53,7 +53,7 @@ import {
   navigateCommandTab,
   mountLanguageSelector,
 } from '../ui/commandUi'
-import { isLocalQa } from '../ui/localQa'
+import { isLocalQa, localQaScreen } from '../ui/localQa'
 import { showBattleObjective } from '../ui/battleObjective'
 import { auth } from '../firebase/config'
 import {
@@ -151,7 +151,6 @@ export class LobbyScene implements Scene {
   private scenarioEnabled = false
   private scenarioLookup = 0
   private trainingDifficulty: TrainingDifficulty = 'basic'
-  private fieldRules: FieldRulesChoice = readStoredFieldRules()
   private waitingRooms: WaitingRoom[] = []
   private onlineTransition = false
   private roomsUnsubscribe: (() => void) | null = null
@@ -193,6 +192,9 @@ export class LobbyScene implements Scene {
     hideButton()
     hideFsBtn()
 
+    // Development-only QA screens; the branch and its module are absent from production builds.
+    const qaScreen = import.meta.env.DEV ? localQaScreen() : null
+    if (import.meta.env.DEV && qaScreen === 'lobby-brigade') this.brigadeEnabled = true
     this.buildUi(ctx)
     const lobbySignal=this.abort.signal
     void firebaseTerrainReady().then(ready=>{if(lobbySignal.aborted)return;this.terrainBackendReady=ready;this.updateCommandMap()})
@@ -200,6 +202,7 @@ export class LobbyScene implements Scene {
     this.showLobbyUi(this.abort.signal)
     void this.refreshScenario()
     this.showTrainingContinuation()
+    if (import.meta.env.DEV && qaScreen) void import('../dev/lobbyQa').then(module => module.openLobbyQa(qaScreen, lobbySignal, this.trainingDifficulty))
     const inviteCode=(data as {inviteCode?:unknown}|undefined)?.inviteCode
     if(validInviteCode(inviteCode))this.requireNickname(()=>this.showCodeInputOverlay(inviteCode))
 
@@ -387,13 +390,6 @@ export class LobbyScene implements Scene {
           <button id="command-brigade" class="map-picker-random" type="button" aria-pressed="${this.brigadeEnabled}">Комбриг</button>
         </div>
         <p id="training-level-description">${getTrainingLevel(this.trainingDifficulty).description}</p>
-        <div class="map-picker lobby-selector field-rules-picker" role="group" aria-labelledby="field-rules-label" aria-describedby="field-rules-description">
-          <span id="field-rules-label" class="map-picker-label">Правила боя:</span>
-          <button id="command-rules-prev" class="map-picker-arrow" type="button" aria-label="Предыдущие правила" ${this.brigadeEnabled ? 'disabled' : ''}>‹</button>
-          <span id="command-rules-name" class="map-picker-name" data-rules="${this.fieldRules}" aria-live="polite" aria-atomic="true">${FIELD_RULES_LABELS[this.fieldRules]}</span>
-          <button id="command-rules-next" class="map-picker-arrow" type="button" aria-label="Следующие правила" ${this.brigadeEnabled ? 'disabled' : ''}>›</button>
-        </div>
-        <p id="field-rules-description">${FIELD_RULES_DESCRIPTIONS[this.fieldRules]}</p>
       </section>
       <div class="command-actions lobby-actions">
         <button id="command-continue" class="command-button" type="button" style="display:none"></button>
@@ -426,7 +422,6 @@ export class LobbyScene implements Scene {
       shell.querySelector('#command-brigade')!.setAttribute('aria-pressed', String(this.brigadeEnabled))
       if(this.brigadeEnabled){ this.selectedMapId='mining-v1'; storeMapId(this.selectedMapId) }
       for(const id of ['command-map-prev','command-map-next'])shell.querySelector<HTMLButtonElement>('#'+id)!.disabled=this.brigadeEnabled || battalionMapChoices().length < 2
-      for(const id of ['command-rules-prev','command-rules-next'])shell.querySelector<HTMLButtonElement>('#'+id)!.disabled=this.brigadeEnabled
       void this.refreshScenario()
     }, { signal })
     const changeDifficulty = (offset: number): void => {
@@ -439,17 +434,6 @@ export class LobbyScene implements Scene {
       name.dataset.level = level.id
       shell.querySelector('#training-level-description')!.textContent = level.description
     }
-    const changeFieldRules = (offset: number): void => {
-      if (this.isLoading || this.brigadeEnabled) return
-      this.fieldRules = nextFieldRules(this.fieldRules, offset)
-      storeFieldRules(this.fieldRules)
-      const name = shell.querySelector<HTMLElement>('#command-rules-name')!
-      name.textContent = FIELD_RULES_LABELS[this.fieldRules]
-      name.dataset.rules = this.fieldRules
-      shell.querySelector('#field-rules-description')!.textContent = FIELD_RULES_DESCRIPTIONS[this.fieldRules]
-    }
-    shell.querySelector('#command-rules-prev')!.addEventListener('click', () => changeFieldRules(-1), { signal })
-    shell.querySelector('#command-rules-next')!.addEventListener('click', () => changeFieldRules(1), { signal })
     shell.querySelector('#command-level-prev')!.addEventListener('click', () => changeDifficulty(-1), { signal })
     shell.querySelector('#command-level-next')!.addEventListener('click', () => changeDifficulty(1), { signal })
     shell.querySelector('#command-nickname')?.addEventListener('click', () => {
@@ -540,9 +524,12 @@ export class LobbyScene implements Scene {
     const mapId=this.selectedMapId, scenario=this.activeScenario()
     try { if(!isWorkshopMapId(mapId))await assertMapAccess(mapId) } catch(error) { if (active()) this.setError((error as Error).message,true); return }
     if (!active() || this.selectedMapId!==mapId || this.activeScenario()!==scenario) return
-    const config = withFieldRules(experimentalConfig(createMatchConfig(mapId, 'blue')), this.fieldRules)
+    const base = experimentalConfig(createMatchConfig(mapId, 'blue'))
+    // «Условия боя»: rule mode and starting forces, recorded in the match config.
+    const conditions = await this.confirmBattleObjective(scenario,base.seed,'training')
+    if(!conditions||!active())return
+    const config = withForces(withFieldRules(base, conditions.fieldRules), scenario ? undefined : conditions)
     if(scenario)config.scenario=scenario
-    if(!await this.confirmBattleObjective(scenario,config.seed)||!active())return
     const now = Date.now()
     const randomPart = typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -1168,7 +1155,9 @@ export class LobbyScene implements Scene {
       if(this.abort!==activation || activation.signal.aborted)return
       const roomRules = offer ? undefined : this.waitingRooms.find(room => room.code === code)?.config.fieldRules ?? await getRoomFieldRules(code).catch(() => undefined)
       if(this.abort!==activation || activation.signal.aborted)return
-      if(!await showBattleObjective(activation.signal,offer?.scenario ?? undefined,roomRules) || activation.signal.aborted)return
+      // Online rooms always play the standard forces; only the rule mode can differ.
+      const summary: ConditionsSummary = offer?.scenario ? {fieldRules:'classic'} : {fieldRules:roomRules ?? 'classic', forces:{baseTroops:DEFAULT_CONDITIONS.baseTroops,reserve:DEFAULT_CONDITIONS.reserve}}
+      if(!await showBattleObjective(activation.signal,offer?.scenario ?? undefined,summary) || activation.signal.aborted)return
       this.setError('Подключаемся…', false)
       if(!await waitForOnlineAdmission(activation.signal)||activation.signal.aborted)return
       const { side, config, ownerUid } = await joinRoom(code, this.nickname)
@@ -1226,7 +1215,8 @@ export class LobbyScene implements Scene {
     }
     if (this.blockNewOnlineSession()) return
     // A guest can join as soon as the room exists.
-    if (!await this.confirmBattleObjective(scenario)){releaseOnlineAdmission();return}
+    const conditions = await this.confirmBattleObjective(scenario,undefined,'online')
+    if (!conditions){releaseOnlineAdmission();return}
     this.isLoading = true
     this.createBtn.setBg(0x3388bb)
     this.setError('Создаём бой…', false)
@@ -1236,7 +1226,7 @@ export class LobbyScene implements Scene {
 
     try {
       if(!await waitForOnlineAdmission(activation.signal)||activation.signal.aborted){this.isLoading=false;this.createBtn.setBg(0x4aaeff);return}
-      const { code, side, config, ownerUid } = await createRoom(this.nickname, mapId, scenario, this.fieldRules)
+      const { code, side, config, ownerUid } = await createRoom(this.nickname, mapId, scenario, conditions.fieldRules)
       if (this.abort !== activation || activation.signal.aborted) {
         void deleteRoom(code).catch(error => console.error('[LobbyScene] Failed to remove stale room', error))
         return
@@ -1265,25 +1255,40 @@ export class LobbyScene implements Scene {
     }
   }
 
-  private async confirmBattleObjective(scenario?: BattleScenario,seed?:number): Promise<boolean> {
+  /** Workshop check → «Условия боя» → briefing with the conditions summary.
+   * Resolves with the chosen conditions, or null when the player went back. */
+  private async confirmBattleObjective(scenario: BattleScenario | undefined, seed: number | undefined, mode: 'training' | 'online'): Promise<BattleConditions | null> {
     const activation = this.abort
-    if (!activation || !this.ctx || this.isLoading) return false
+    if (!activation || !this.ctx || this.isLoading) return null
     this.isLoading = true
     try {
       if(isWorkshopMapId(this.selectedMapId)){
         // Workshop diagnostics belong to the workshop group; load them on use.
         const [{assessWorkshopPlayability},{showWorkshopPlayabilityWarning}]=await Promise.all([import('../core/maps/workshopDiagnostics'),import('../ui/workshopPlayabilityWarning')])
-        if(this.abort!==activation||activation.signal.aborted)return false
+        if(this.abort!==activation||activation.signal.aborted)return null
         const check=assessWorkshopPlayability(getMapDefinition(this.selectedMapId),{seed,scenario})
         if(check.issues.length){
           const choice=await showWorkshopPlayabilityWarning(check.issues,activation.signal)
-          if(this.abort!==activation||activation.signal.aborted)return false
-          if(choice==='edit'){void this.ctx?.manager.goTo('profile',{section:'workshop'});return false}
-          if(choice!=='continue')return false
+          if(this.abort!==activation||activation.signal.aborted)return null
+          if(choice==='edit'){void this.ctx?.manager.goTo('profile',{section:'workshop'});return null}
+          if(choice!=='continue')return null
         }
       }
-      const confirmed = await showBattleObjective(activation.signal,scenario,isWorkshopMapId(this.selectedMapId)?undefined:this.fieldRules)
-      return confirmed && this.abort === activation && !activation.signal.aborted
+      const live = () => this.abort === activation && !activation.signal.aborted
+      // Online rooms: the rule mode only, and only with the released room schema
+      // (custom maps and scenarios are classic); otherwise the setup screen is skipped.
+      const choose = mode === 'training' || (!scenario && !isWorkshopMapId(this.selectedMapId) && await firebaseTerrainReady() && await firebaseFieldRulesReady())
+      if (!live()) return null
+      const conditions = choose
+        ? await chooseBattleConditions(activation.signal, {online: mode === 'online', scenario, difficulty: this.trainingDifficulty})
+        : {...DEFAULT_CONDITIONS}
+      if (!conditions || !live()) return null
+      const confirmed = await showBattleObjective(activation.signal, scenario, {
+        fieldRules: conditions.fieldRules,
+        ...(scenario ? {} : {forces: {baseTroops: conditions.baseTroops, reserve: conditions.reserve}}),
+        ...(mode === 'training' ? {difficulty: this.trainingDifficulty} : {}),
+      })
+      return confirmed && live() ? conditions : null
     } finally {
       if (this.abort === activation) this.isLoading = false
     }

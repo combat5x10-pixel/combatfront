@@ -4,7 +4,7 @@ import {ACADEMY_RULES,ACADEMY_DIFFICULTY,academyTuning,currentBehavior,operation
 import {recordPlayerBout} from './commander-rating'
 import {ALL_LESSON_KINDS} from '../src/game/academy/curriculum'
 import {tournamentFixtures,playerFixture,rebuildStandings,validBout} from '../src/game/academy/benchmarks'
-import {createPlayerLesson,createPlayerChampionship,strongestAcademyCommander,verifyPlayerSlice,playerGameState,playerRulesCompatible,type AcademyPlayerGame} from '../src/game/academy/player-runtime'
+import {createPlayerLesson,createPlayerChampionship,strongestAcademyCommander,verifyPlayerSlice,playerGameState,playerRulesCompatible,PLAYER_STEP_MAX_TICKS,type AcademyPlayerGame} from '../src/game/academy/player-runtime'
 import {tournamentRulesCompatible} from '../src/game/academy/tournament-compatibility'
 import {enemyDefaults,type EnemyTuning} from '../src/core/enemy-ai'
 import {nextChampionshipAt} from '../src/game/academy/championship'
@@ -64,7 +64,7 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
    }else if(body.action==='player-step'){
     if(!playerRulesCompatible(run!))fail(409,'Эта попытка сохранена на прежних правилах')
     if(run!.rulesVersion!==ACADEMY_RULES){const season=state.tournaments?.find(t=>t.id===run!.seasonId);if(!season||!tournamentRulesCompatible(season)||!['queued','running'].includes(season.status)||season.playerSessionId!==run!.id||season.completed!==run!.fixtureIndex)fail(409,'Чемпионат изменился; сохранённый матч не продолжен')}
-    try{verifyPlayerSlice(run!,body.commands,body.tick,900)}catch(e){fail(400,(e as Error).message)}
+    try{verifyPlayerSlice(run!,body.commands,body.tick,900,PLAYER_STEP_MAX_TICKS)}catch(e){fail(400,(e as Error).message)}
     if(run!.status==='done'&&run!.runtime){
      run!.result!.at=now
      if(run!.mode==='championship'){

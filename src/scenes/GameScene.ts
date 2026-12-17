@@ -1485,6 +1485,7 @@ export class GameScene implements Scene {
       && match.rulesRevision === this.config.rulesRevision
       && match.terrainRules === this.config.terrainRules
       && match.fieldRules === this.config.fieldRules
+      && JSON.stringify(match.forces) === JSON.stringify(this.config.forces)
       && match.mapId === this.config.mapId
       && match.mapRevision === this.config.mapRevision
       && match.seed === this.config.seed
@@ -2229,6 +2230,7 @@ export class GameScene implements Scene {
       ...(this.config.logisticsRules ? {logisticsRules: this.config.logisticsRules} : {}),
       ...(this.config.terrainRules ? {terrainRules: this.config.terrainRules} : {}),
       ...(this.config.fieldRules ? {fieldRules: this.config.fieldRules} : {}),
+      ...(this.config.forces ? {forces: this.config.forces} : {}),
       ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.doctrine?{aiIntent:{[this.botCtx.doctrine.intent.side]:structuredClone(this.botCtx.doctrine.intent)}}:{}),
       ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),

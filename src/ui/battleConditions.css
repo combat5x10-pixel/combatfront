@@ -1,0 +1,46 @@
+/* «Условия боя» — pre-battle setup screen (17.12.2026). Shares the full-screen
+   frame of the battle briefing (.battle-objective) and its palette. */
+.battle-objective.battle-conditions { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.battle-conditions-content { width: min(100%, 480px); margin: auto; }
+.battle-conditions .battle-objective-label { margin-bottom: 6px; }
+.battle-conditions h1 { font-size: clamp(30px, 8vw, 44px); }
+.bc-group { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.bc-group legend, .bc-group h2 { margin: 0 0 6px; padding: 0; color: #f0f1ec; font: 600 18px/1.3 var(--command-font, sans-serif); letter-spacing: .02em; }
+.bc-group[disabled] legend { color: #aeb7b8; }
+.bc-options { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; }
+.bc-option { position: relative; display: flex; min-width: 0; }
+.bc-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bc-option span {
+  display: flex; flex: 1; align-items: center; justify-content: center; min-height: 48px; padding: 6px 4px;
+  border: 1px solid #355a60; border-radius: 4px; background: #0a1b1e; color: #bac7c3;
+  font: 500 17px/1.15 var(--command-font, sans-serif); text-align: center; overflow-wrap: anywhere;
+}
+.bc-option input:checked + span { border-color: #69d1ed; background: #69d1ed; color: #061012; font-weight: 700; }
+.bc-option input:focus-visible + span { outline: 3px solid #f0f1ec; outline-offset: 2px; }
+.bc-option input:disabled { cursor: default; }
+.bc-option input:disabled + span { opacity: .45; }
+.bc-option input:disabled:checked + span { opacity: .6; }
+.bc-hint { min-height: 1.4em; margin: 6px 0 0; color: #aeb7b8; font-size: 16px; line-height: 1.4; }
+.bc-tempo .bc-hint { margin-top: 2px; }
+/* Two lines reserved: switching the rule mode does not push the form around. */
+#bc-rules-hint { min-height: 2.8em; }
+.bc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 22px; }
+.battle-objective.battle-conditions .bc-actions button {
+  width: auto; min-height: 48px; margin: 0; padding: 10px 12px; border: 1px solid #355a60; border-radius: 4px;
+  color: #d6e0de; background: #0a1b1e; font: 600 17px var(--command-font, sans-serif);
+}
+.battle-objective.battle-conditions .bc-actions button.primary { grid-column: 1 / -1; order: -1; border-color: #69d1ed; color: #061012; background: #69d1ed; font-size: 20px; font-weight: 700; }
+.battle-objective.battle-conditions .bc-actions button:disabled { opacity: .45; cursor: default; }
+
+/* Compact summary on the pre-battle briefing. */
+.battle-conditions-summary { display: grid; gap: 6px; margin: 22px 0 0; padding: 12px 14px; border: 1px solid #284a50; border-radius: 4px; background: #0a1b1e; }
+.battle-conditions-summary > div { display: flex; justify-content: space-between; gap: 12px; }
+.battle-conditions-summary dt { color: #aeb7b8; font-size: 16px; }
+.battle-conditions-summary dd { margin: 0; color: #f0f1ec; font-size: 16px; font-weight: 600; text-align: right; }
+.battle-conditions-summary dd[data-value="entrench"], .battle-conditions-summary dd[data-value="entrench-links"] { color: #69d1ed; }
+
+@media (max-height: 700px) {
+  .bc-group { margin-top: 14px; }
+  .bc-option span { min-height: 44px; }
+  .bc-actions { margin-top: 18px; }
+}

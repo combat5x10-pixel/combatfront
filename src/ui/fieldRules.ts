@@ -1,7 +1,7 @@
 import { FIELD_RULES_MODES, type FieldRulesChoice } from '@core/types'
 
-/** Pre-battle rule mode labels (ТЗ 14.12.2026, раздел 1). Shown in the lobby,
- * the room list, the pre-battle dialog and battle history — never on the field. */
+/** Pre-battle rule mode labels (ТЗ 14.12.2026, раздел 1). Shown on
+ * the «Условия боя» screen, the room list, the pre-battle dialog and battle history — never on the field. */
 export const FIELD_RULES_LABELS: Record<FieldRulesChoice, string> = {
   classic: 'Классика',
   entrench: 'Окопы',
@@ -22,8 +22,4 @@ export function readStoredFieldRules(): FieldRulesChoice {
 }
 export function storeFieldRules(choice: FieldRulesChoice): void {
   try { globalThis.localStorage?.setItem(STORAGE_KEY, choice) } catch { /* private mode: keep the in-memory choice */ }
-}
-export function nextFieldRules(current: FieldRulesChoice, offset: number): FieldRulesChoice {
-  const index = FIELD_RULES_MODES.indexOf(current)
-  return FIELD_RULES_MODES[(index + offset + FIELD_RULES_MODES.length) % FIELD_RULES_MODES.length]
 }

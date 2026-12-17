@@ -3,7 +3,7 @@ import type {GameState} from '../../core/mechanics/mechanic1/game-types'
 import type {BotCtx,BotControl} from '../../core/mechanics/mechanic1/bot'
 import type {PlayerAction} from '../../core/types'
 import {getMapCell} from '../../core/maps/terrain'
-import {reinforcementRemaining} from '../../core/mechanics/mechanic1/battle-limits'
+import {reinforcementRemaining,trainingReserve} from '../../core/mechanics/mechanic1/battle-limits'
 import {CONDITIONS,type TacticalBranch,type TacticalMemory,type TacticalPlan,type TacticalEvent} from './domain'
 
 type Force={id:string;x:number;y:number;troops:number}
@@ -22,7 +22,7 @@ function tacticalSituation(game:GameState,enemies:Force[],control:BotControl):Si
 }
 function conditionHolds(game:GameState,b:TacticalBranch,s:Situation,enemies:Force[],lastProgress:number):boolean{
  const budget=game.battleBudget as any
- switch(b.when){case 'rear':return s.near.length>0||s.gun.suppressed;case 'flank':return enemies.some(e=>(e.x<2||e.x>7)&&s.depth(e.y)<10);case 'pressure':return s.known>s.total*b.threshold/100;case 'opening':return game.time<=b.threshold;case 'no_contact':return !enemies.length;case 'losses':return s.losses>=(s.total+s.losses)*b.threshold/100;case 'stalled':return game.time-lastProgress>=b.threshold;case 'advantage':return s.known>0&&s.total>=s.known*b.threshold/100;case 'gun_seen':return s.visibleGun;case 'exhausted':return game.match.scenario?reinforcementRemaining(game,s.side)===0:!!budget&&budget.used?.[s.side]>=300;default:return true}
+ switch(b.when){case 'rear':return s.near.length>0||s.gun.suppressed;case 'flank':return enemies.some(e=>(e.x<2||e.x>7)&&s.depth(e.y)<10);case 'pressure':return s.known>s.total*b.threshold/100;case 'opening':return game.time<=b.threshold;case 'no_contact':return !enemies.length;case 'losses':return s.losses>=(s.total+s.losses)*b.threshold/100;case 'stalled':return game.time-lastProgress>=b.threshold;case 'advantage':return s.known>0&&s.total>=s.known*b.threshold/100;case 'gun_seen':return s.visibleGun;case 'exhausted':return game.match.scenario?reinforcementRemaining(game,s.side)===0:!!budget&&budget.used?.[s.side]>=trainingReserve(game.match);default:return true}
 }
 const activePlan=(game:GameState,control:BotControl)=>{const plans=control.tuning?.tacticalPlans?.filter(p=>p.mode===(control.tacticalMode??'battalion'));return plans?.find(p=>p.mapId===game.match.mapId)??plans?.find(p=>p.mapId==='any')}
 /** The branch whose conditional values apply to this decision: the first

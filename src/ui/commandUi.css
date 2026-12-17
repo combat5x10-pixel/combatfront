@@ -700,6 +700,8 @@ body.command-ui-active #portrait-warning { display: none !important; }
 .doctrine-deviation-worked { border-left-color:#8dc2cc; } .doctrine-deviation-worked .doctrine-mark { color:#8dc2cc; }
 .doctrine-point strong { color:#e6efed; }
 .doctrine-ref, .doctrine-history, .doctrine-parallel { color:#b9c7ca; }
+.doctrine-example > summary { cursor:pointer; }
+.doctrine-example > p { margin:.35em 0 0; }
 .doctrine-summary section { margin-top:16px; }
 .doctrine-summary h3 { margin:0 0 6px; font-size:20px; color:#f0da8a; }
 .doctrine-source { font-size:14px; color:#9fb3b8; }

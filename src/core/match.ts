@@ -3,10 +3,13 @@ import {
   FIXED_TICK_MS,
   PROTOCOL_REVISION,
   RULES_REVISION,
+  DEFAULT_BASE_TROOPS,
+  DEFAULT_RESERVE,
   type FieldRulesChoice,
   type MatchConfig,
   type Side,
   isFieldRulesMode,
+  isMatchForces,
 } from './types'
 import { getMapDefinition, isMapId } from './maps/catalog'
 import type { MapId } from './maps/types'
@@ -40,6 +43,8 @@ export function isSupportedMatchConfig(value: unknown): value is MatchConfig {
     && (config.battleLimits === undefined || config.battleLimits === 1)
     && (config.logisticsRules === undefined || config.logisticsRules === 1)
     && (config.fieldRules === undefined || isFieldRulesMode(config.fieldRules))
+    // Scenarios set their own placements and reserves; brigade sectors use the brigade model.
+    && (config.forces === undefined || isMatchForces(config.forces) && config.scenario === undefined && typeof config.mapId === 'string' && !config.mapId.startsWith('brigade-'))
     && (config.artilleryMobility === undefined || config.artilleryMobility === 1 && typeof config.mapId === 'string' && config.mapId.startsWith('brigade-'))
     && (config.academyCommanderId === undefined || /^(friendly|enemy):[0-8]$/.test(config.academyCommanderId))
     && (config.scenario === undefined || isBattleScenario(config.scenario) && config.scenario.mapId === config.mapId)
@@ -66,4 +71,19 @@ export function withFieldRules(config: MatchConfig, choice: FieldRulesChoice | u
 /** Mode of a recorded battle: records without the field are classic. */
 export function fieldRulesChoice(value: {fieldRules?: unknown} | null | undefined): FieldRulesChoice {
   return isFieldRulesMode(value?.fieldRules) ? value!.fieldRules as FieldRulesChoice : 'classic'
+}
+
+/** Effective starting forces of a battle; configs without `forces` use the historical numbers. */
+export function matchForces(config: Pick<MatchConfig, 'forces'>): {baseTroops: number; reserve: number} {
+  return isMatchForces(config.forces)
+    ? {baseTroops: config.forces.baseTroops, reserve: config.forces.reserve}
+    : {baseTroops: DEFAULT_BASE_TROOPS, reserve: DEFAULT_RESERVE}
+}
+
+/** Apply the chosen starting forces. The default pair (and any scenario battle)
+ * leaves the config byte-for-byte unchanged. */
+export function withForces(config: MatchConfig, forces: {baseTroops: number; reserve: number} | undefined): MatchConfig {
+  const {forces:_, ...rest} = config
+  const candidate = forces ? {revision: 1 as const, baseTroops: forces.baseTroops, reserve: forces.reserve} : undefined
+  return isMatchForces(candidate) && !rest.scenario ? {...rest, forces: candidate} : rest
 }

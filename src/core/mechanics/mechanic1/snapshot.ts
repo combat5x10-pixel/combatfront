@@ -1,5 +1,5 @@
 import { sameBattleScenario } from '../../scenario'
-import {validBattleBudget} from './battle-limits'
+import {validBattleBudget,trainingReserve} from './battle-limits'
 import { validBaseSupplyMemory } from '../../../../shared/base-supply.mjs'
 import { validArtilleryCounters } from '../../artilleryMetrics'
 import type { Side } from '../../types'
@@ -374,7 +374,7 @@ export function isValidGameSnapshot(value: unknown, campaign = false): boolean {
   if ([value.blueArt,value.redArt].some((gun:any)=>gun?.mobilityPath!==undefined&&mobility!==1 || mobility===1&&gun?.moving&&(!gun.mobilityPath?.length||gun.mobilityPath.at(-1).col!==gun.targetX||gun.mobilityPath.at(-1).row!==gun.targetY))) return false
   if (value.endReason === 'eliminated' && value.match.scenario?.objective !== 'eliminate'
     || value.endReason === 'time-limit' && value.match.scenario?.objective !== 'timed') return false
-  if(value.match.battleLimits===1 || value.match.scenario ? !validBattleBudget(value.battleBudget,value.match.scenario) : value.battleBudget!==undefined)return false
+  if(value.match.battleLimits===1 || value.match.scenario ? !validBattleBudget(value.battleBudget,value.match.scenario,trainingReserve(value.match)) : value.battleBudget!==undefined)return false
   if(value.baseSupply!==undefined&&(value.match.logisticsRules!==1||!validBaseSupplyMemory(value.baseSupply,value.blueBases,value.redBases,value.time)))return false
   if((value.match.terrainRules===1||value.match.terrainRules===2) ? !isValidFieldIntel(value.fieldIntel,map) : value.fieldIntel!==undefined)return false
   if(fieldWorksEnabled(value.match) ? !isValidFieldWorks(value.fieldWorks,map) : value.fieldWorks!==undefined)return false
