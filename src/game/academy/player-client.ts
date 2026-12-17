@@ -9,6 +9,8 @@ export async function startAcademyPlayer(mode:'lesson'|'championship',kind?:stri
  return response.game
 }
 export async function abandonAcademyLesson(id:string){return brigadeApi('academy',{institution:'academy',action:'player-abandon',id})}
+/** Unconfirmed ticks beyond one regular 5 s sync interval start catch-up. */
+const CATCH_UP_TICKS=100
 export class AcademyPlayerClient {
  pending:AcademyPlayerCommand[]=[];confirmedTick=0;confirmedSeq=0;error='';result?:AcademyPlayerResult
  private inflight:Promise<void>|null=null;private lastSave=-1;private nextSyncAt=0;private syncFailures=0
@@ -47,8 +49,12 @@ export class AcademyPlayerClient {
   this.persist();const tick=this.pending[256]?.tick??this.game.tick,commands=structuredClone(this.pending.slice(0,256))
   this.inflight=brigadeApi<{tick:number;ackSeq:number;status:string;result?:AcademyPlayerResult}>('academy',{institution:'academy',action:'player-step',id:this.run.id,tick,commands},15000).then(r=>{
    if(this.uid!==auth.currentUser?.uid)throw Error('Аккаунт изменился')
-   this.confirmedTick=r.tick;this.confirmedSeq=r.ackSeq;this.pending=this.pending.filter(c=>c.seq>r.ackSeq);this.error='';this.result=r.result;this.syncFailures=0;this.nextSyncAt=Date.now()+5000;this.persist()
-  }).catch(e=>{this.error=(e as Error).message;this.nextSyncAt=Date.now()+Math.min(30000,5000*2**Math.min(this.syncFailures++,3));throw e}).finally(()=>{this.inflight=null})
+   this.confirmedTick=r.tick;this.confirmedSeq=r.ackSeq;this.pending=this.pending.filter(c=>c.seq>r.ackSeq);this.error='';this.result=r.result;this.syncFailures=0
+   // The server verifies a bounded slice per request. While it is still more
+   // than one regular interval behind, ask again immediately: the backlog
+   // drains in bounded requests and the 30 s pause is not reached.
+   this.nextSyncAt=Date.now()+(r.status==='active'&&(this.game.tick-r.tick>CATCH_UP_TICKS||this.pending.length>256)?0:5000);this.persist()
+  }).catch(e=>{this.error=(e as Error).message;this.nextSyncAt=Date.now()+Math.min(10000,5000*2**Math.min(this.syncFailures++,3));throw e}).finally(()=>{this.inflight=null})
   return this.inflight
  }
  async flush(){for(let i=0;i<12;i++){await this.sync();if(this.confirmedTick>=this.game.tick&&!this.pending.length)return}throw Error('Сервер продолжает проверку хода. Повторите сохранение.')}
