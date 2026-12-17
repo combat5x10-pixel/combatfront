@@ -20,6 +20,9 @@ import type {LessonRule,LessonSnapshot} from '../../../../shared/ai-lessons.mjs'
 import {troopsToTier} from './unit-tier'
 import type {OrderCandidate,OrderValueHook,TempoStage} from './tempo'
 
+import {matchForces} from '../../match'
+import {DEFAULT_BASE_TROOPS} from '../../types'
+
 /** Controllers without this marker (saved battles, academy proofs, tournament
  * ladders, championship and brigade controllers) keep their decisions. */
 export const DOCTRINE_RULES=1 as const
@@ -652,9 +655,11 @@ function lessonOrders(memory:DoctrineMemory,ctx:DoctrineContext,h:LessonHelpers)
       if(to){out.push({kind:'cover',from:o.id,to,count:Infinity});break}
     }
     // П6.1: a full base without a threat sends its surplus forward instead of idling.
+    // Thresholds scale with the battle's starting base strength (MatchConfig.forces).
+    const forceScale=Math.max(1,matchForces(ctx.state.match).baseTroops/DEFAULT_BASE_TROOPS),idleBase=C.idleBase*forceScale,drainKeep=C.drainKeep*forceScale
     if(L('P6.1'))for(const b of [...h.bases].sort((a,b)=>b.troops-a.troops||a.id.localeCompare(b.id))){
-      if(b.troops<C.idleBase||!h.idle(b)||!safe(b,3))continue
-      const count=Math.floor(b.troops-C.drainKeep)
+      if(b.troops<idleBase||!h.idle(b)||!safe(b,3))continue
+      const count=Math.floor(b.troops-drainKeep)
       const to=memory.phase==='engagement'&&memory.assembly?memory.assembly
         :[b.x,b.x-1,b.x+1].map(x=>({x,y:rowAt(side,Math.max(4,depthOf(side,b.y)+2))})).find(c=>c.x>=0&&c.x<GRID.cols&&passable(ctx,c.x,c.y))
       if(to&&count>=p.minGroup){out.push({kind:'drain',from:b.id,to,count});break}
