@@ -208,9 +208,12 @@ export function loadDoctrineLibrary(): Promise<DoctrineLibrary> {
 
 const ERA_RANK: Record<string, number> = { modern: 0, postwar: 1, classic: 2 }
 /** Example for a point: the most recent era available (owner feedback of 17 December 2026),
- * rotating among that era's examples by the point index so neighbouring points differ. */
-export const exampleFor = (library: DoctrineLibrary, ids: string[], index: number): string | undefined => {
-  const known = ids.filter(id => library.examples[id])
+ * rotating among that era's examples by the point index so neighbouring points differ.
+ * `avoid` holds examples already shown in this report: cards do not repeat one while the rule has others. */
+export const exampleFor = (library: DoctrineLibrary, ids: string[], index: number, avoid?: ReadonlySet<string>): string | undefined => {
+  const all = ids.filter(id => library.examples[id])
+  const fresh = avoid ? all.filter(id => !avoid.has(id)) : all
+  const known = fresh.length ? fresh : all
   const best = Math.min(...known.map(id => ERA_RANK[library.examples[id].era] ?? 3))
   const top = known.filter(id => (ERA_RANK[library.examples[id].era] ?? 3) === best)
   return top.length ? top[Math.abs(index) % top.length] : undefined
@@ -261,6 +264,7 @@ function historyHtml(library: DoctrineLibrary, id: string, relation: string): st
  * verified examples exist in the runtime library, so nothing unverified is shown. */
 export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): void {
   const rules = new Map(library.rules.map(r => [r.id, r]))
+  const shown = new Set<string>()
   const each = (selector: string, fill: (el: HTMLElement) => void) => { for (const el of Array.from(root.querySelectorAll<HTMLElement>(selector))) fill(el) }
   each('[data-doctrine-line]', el => {
     let text: string | null = null
@@ -276,8 +280,9 @@ export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): 
     if (!rule) return
     const mark = el.dataset.doctrineMark
     const deviation = mark === 'deviation-worked' && rule.deviation && library.examples[rule.deviation.example]
-    const id = deviation ? rule.deviation!.example : exampleFor(library, rule.examples, Number(el.dataset.doctrineIndex) || 0)
+    const id = deviation ? rule.deviation!.example : exampleFor(library, rule.examples, Number(el.dataset.doctrineIndex) || 0, shown)
     if (!id || !library.examples[id]) return
+    shown.add(id)
     // The relation is the library's own line for this example (links), else its sign of compliance or violation — never an invented comparison.
     el.innerHTML = historyHtml(library, id, deviation ? rule.deviation!.text : rule.links?.[id] ?? (mark === 'complies' ? rule.comply : rule.violate))
     el.hidden = false
