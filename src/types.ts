@@ -205,6 +205,9 @@ export interface ReplayRecording {
   terrainRules?: 1 | 2
   /** Pre-battle rule mode; absent = «Классика». */
   fieldRules?: import('./core/types').FieldRulesMode
+  /** Chosen starting forces (MatchConfig.forces); absent = 4 × 25 on bases + 300 replacements.
+   * Local and server archives only: stripped from the Firebase replay representation. */
+  forces?: import('./core/types').MatchForces
   /** doctrineRules:1 — training opponent's plan per side, for the doctrinal
    * review. Local only: stripped from Firebase replays. */
   aiIntent?: Partial<Record<Side, import('./core/mechanics/mechanic1/doctrine').AiIntent>>

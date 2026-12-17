@@ -37,7 +37,7 @@ export function firebaseRoomReader(token:string,fetcher:typeof fetch=fetch):Room
  }
 }
 
-const rulesVersion=(config:any)=>JSON.stringify({log:BATTLE_LOG_REVISION,protocol:config?.protocolRevision??null,rules:config?.rulesRevision??null,map:config?.mapRevision??null,terrain:config?.terrainRules??null,logistics:config?.logisticsRules??null,...(config?.fieldRules?{field:config.fieldRules}:{})})
+const rulesVersion=(config:any)=>JSON.stringify({log:BATTLE_LOG_REVISION,protocol:config?.protocolRevision??null,rules:config?.rulesRevision??null,map:config?.mapRevision??null,terrain:config?.terrainRules??null,logistics:config?.logisticsRules??null,...(config?.fieldRules?{field:config.fieldRules}:{}),...(config?.forces?{forces:[config.forces.baseTroops,config.forces.reserve]}:{})})
 
 /** Freeze a finished room. Old rooms without a journal stay unconfirmed and are not queued. */
 export async function submitBattleVerdict(db:Db,uid:string,code:string,read:RoomReader,now:number):Promise<{status:string}>{

@@ -61,6 +61,9 @@ export function initGameState(mySide: Side, context?: GameInitContext): GameStat
     { id: 'red-base-3', side: 'red', x: cx,     y: 3, troops: 25, lastRegen: 0, withdrawalLocked: false },
   ]
 
+  // Chosen starting forces (17.12.2026); scenarios place their own troops below.
+  if (match.forces && !match.scenario) for (const base of [...blueBases, ...redBases]) base.troops = match.forces.baseTroops
+
   const outposts: Outpost[] = []
   if (match.scenario) {
     if (!isBattleScenario(match.scenario) || match.scenario.mapId !== match.mapId) throw new Error('Сценарий не соответствует карте или правилам боя.')

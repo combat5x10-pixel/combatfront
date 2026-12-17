@@ -1,10 +1,12 @@
-# Библиотека доктрины «Комбата» — 14 декабря 2026
+# Библиотека доктрины «Комбата» — 14 декабря 2026 (примеры пересмотрены 17 декабря 2026)
 
 Ревизия библиотеки: 1. Сгенерировано `scripts/build-doctrine-library.mjs` из `src/game/doctrine/source/`; правки вносить в источник, затем перезапустить скрипт.
 
-Принципов: 14. Частных правил: 41 (детекторов разбора: 24). Исторических примеров: 44, из них проверено: 43.
+Принципов: 14. Частных правил: 41 (детекторов разбора: 24). Исторических примеров: 79, из них проверено: 78.
 
-Примеры с пометкой «НЕ ПОДТВЕРЖДЁН» в разборы и подсказки модели не попадают. Факты примеров сверены 14.12.2026 по указанным страницам. Владельцу — вычитать до публикации.
+По эпохам: 2014–2026 — 41, 1945–2013 — 24, до 1945 — 14. В отчёте пример показывается свёрнутым: заголовок «место, год» и строка «связь с вашим боем»; раскрывается полный текст. Порядок показа: сначала 2014–2026, затем 1945–2013, затем более ранние войны.
+
+Примеры с пометкой «НЕ ПОДТВЕРЖДЁН» в разборы и подсказки модели не попадают. Факты примеров сверены 14.12.2026 и 17.12.2026 по указанным страницам. Владельцу — вычитать до публикации.
 
 ## Источники
 
@@ -26,7 +28,7 @@
 - UK: Своя гармата має лишатися поза досяжністю противника, чужа — стати ціллю до фіналу; кожен наказ або наближає захоплення чужої гармати, або віддаляє втрату своєї.
 - EN: Your own gun must stay out of the enemy’s reach and the enemy gun must become the target for the finale; every order either brings the capture of the enemy gun closer or puts off the loss of your own.
 - Источник: `fm3-0`
-- Примеры: midway1942, uranus1942, kherson2022
+- Примеры: kherson2022, bekaa1982, midway1942
 
 ### P1.1 Бить по известному орудию / Бити по відомій гарматі / Strike a located gun
 
@@ -62,22 +64,40 @@
 - UK: Перед фінальним кидком поставте спостерігача так, щоб бачити хоча б одну флангову колону тилу противника.
 - EN: Before the final thrust, place an observer that can see at least one flank column of the enemy rear.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **midway1942** (классика, 1942)
-  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
-  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
-  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
-- **kherson2022** (2022–2026, 2022)
+- **Херсон, 2022** (`kherson2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Удары шли по найденным мостам, складам и штабам, а не по площадям — как финальный бросок на засечённое орудие.
+  - Связь с боем, UK: Удари йшли по знайдених мостах, складах і штабах, а не по площах — як фінальний кидок на засічену гармату.
+  - Связь с боем, EN: Strikes went to bridges, depots and command posts that had been found, not to areas — like a final thrust at a located gun.
+  - Заголовок: Херсон, 2022 / Kherson, 2022
   - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
   - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
   - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
   - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **Долина Бекаа, 1982** (`bekaa1982`, 1945–2013, 1982)
+  - Связь с боем, RU: Сначала дроны нашли и вскрыли батареи, потом последовал удар — в игре так же: сперва засечь орудие, затем бросок.
+  - Связь с боем, UK: Спершу дрони знайшли й розкрили батареї, потім був удар — у грі так само: спершу засікти гармату, потім кидок.
+  - Связь с боем, EN: Drones found and exposed the batteries first and the strike came after — in the game too: locate the gun, then thrust.
+  - Заголовок: Долина Бекаа, 1982 / Bekaa Valley, 1982
+  - RU: Долина Бекаа, 9 июня 1982 г.: беспилотники заранее отслеживали сирийские зенитные ракетные батареи и вынудили их включить радары; затем израильские самолёты поразили их противорадиолокационными ракетами. По данным Air & Space Forces Magazine, все 19 батарей были уничтожены примерно за два часа без потери израильских самолётов.
+  - UK: Долина Бекаа, 9 червня 1982 р.: безпілотники заздалегідь відстежували сирійські зенітні ракетні батареї й змусили їх увімкнути радари; потім ізраїльські літаки уразили їх протирадіолокаційними ракетами. За даними Air & Space Forces Magazine, усі 19 батарей було знищено приблизно за дві години без втрати ізраїльських літаків.
+  - EN: Bekaa Valley, 9 June 1982: drones had tracked the Syrian surface-to-air missile batteries and drew their radars into switching on; Israeli aircraft then hit them with anti-radiation missiles. According to Air & Space Forces Magazine, all 19 batteries were destroyed in about two hours without the loss of an Israeli aircraft.
+  - Источники: https://www.airandspaceforces.com/article/0602bekaa/
+- **Мидуэй, 1942** (`midway1942`, до 1945, 1942)
+  - Связь с боем, RU: Кто первым нашёл авианосцы противника, тот первым и ударил — как группа, идущая к уже засечённому орудию.
+  - Связь с боем, UK: Хто першим знайшов авіаносці противника, той першим і вдарив — як група, що йде до вже засіченої гармати.
+  - Связь с боем, EN: Whoever found the enemy carriers first struck first — like a group heading for a gun already located.
+  - Заголовок: Мідвей, 1942 / Midway, 1942
+  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
+  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
+  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
 
 **Удачное отступление от правила**
 
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
@@ -120,29 +140,28 @@
 - UK: Перед фінальним кидком залиште біля своєї гармати хоча б один пост на підступі.
 - EN: Before the final thrust leave at least one post on the approach to your gun.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **marketGarden1944** (классика, 1944)
-  - RU: «Маркет Гарден», сентябрь 1944 г.: британская 1-я воздушно-десантная дивизия высадилась до 13 км от Арнемского моста, и к мосту прорвалась лишь небольшая часть; 30-й корпус, наступавший по единственной узкой дороге, не успел, и дивизия потеряла около трёх четвертей состава.
-  - UK: «Маркет Гарден», вересень 1944 р.: британська 1-ша повітряно-десантна дивізія висадилася до 13 км від Арнемського мосту, і до мосту прорвалася лише невелика частина; 30-й корпус, що наступав єдиною вузькою дорогою, не встиг, і дивізія втратила близько трьох чвертей складу.
-  - EN: Market Garden, September 1944: the British 1st Airborne Division landed up to 13 km from the Arnhem bridge and only a small force reached it; XXX Corps, advancing along a single narrow road, could not arrive in time and the division lost about three-quarters of its strength.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Market_Garden ; https://en.wikipedia.org/wiki/Battle_of_Arnhem
-- **hostomel2022** (2022–2026, 2022)
+- **Покровское направление, 2024** (`pokrovsk2024`, 2014–2026, 2024)
+  - Связь с боем, RU: Пока главные силы шли в Курскую область, противник продолжал давить на Покровск — как ответный рейд на орудие, пока ваши группы ушли вперёд.
+  - Связь с боем, UK: Поки головні сили йшли в Курську область, противник і далі тиснув на Покровськ — як зустрічний рейд на гармату, поки ваші групи пішли вперед.
+  - Связь с боем, EN: While the main forces went into Kursk, the enemy kept pressing on Pokrovsk — like a counter-raid on your gun while your groups are forward.
+  - Заголовок: Покровський напрямок, 2024 / Pokrovsk axis, 2024
+  - RU: Покровское направление, август 2024 г.: пока Украина наступала в Курской области, российские войска продолжали наступление на Покровск и заметно продвинулись. ISW оценивал, что Москва сохранила за Покровским направлением приоритет.
+  - UK: Покровський напрямок, серпень 2024 р.: поки Україна наступала в Курській області, російські війська продовжували наступ на Покровськ і помітно просунулися. ISW оцінював, що Москва зберегла за Покровським напрямком пріоритет.
+  - EN: Pokrovsk axis, August 2024: while Ukraine pushed into Russia’s Kursk region, Russian forces kept up their offensive toward Pokrovsk and made significant gains. ISW assessed that Moscow kept the Pokrovsk direction its priority.
+  - Источники: https://www.kyivpost.com/post/38061
+- **Гостомель, 2022** (`hostomel2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Десант взял аэродром раньше, чем к нему подошла помощь, и был отброшен контратакой — бросок, не рассчитанный по времени против ответа противника.
+  - Связь с боем, UK: Десант узяв аеродром раніше, ніж до нього підійшла допомога, і був відкинутий контратакою — кидок, не розрахований за часом проти відповіді противника.
+  - Связь с боем, EN: The air assault took the airfield before help could arrive and was thrown back by a counterattack — a thrust not timed against the enemy’s answer.
+  - Заголовок: Гостомель, 2022 / Hostomel, 2022
   - RU: Гостомель, 24 февраля 2022 г.: российский вертолётный десант захватил аэродром, но вечерняя украинская контратака отбросила его, и транспортные Ил-76 с подкреплением сесть не смогли; аэродром перешёл под российский контроль лишь 25 февраля, с подходом наземных сил, и был оставлен при отходе из-под Киева.
   - UK: Гостомель, 24 лютого 2022 р.: російський вертолітний десант захопив аеродром, але вечірня українська контратака відкинула його, і транспортні Іл-76 із підкріпленням сісти не змогли; аеродром перейшов під російський контроль лише 25 лютого, з підходом наземних сил, і був залишений під час відходу з-під Києва.
   - EN: Hostomel, 24 February 2022: a Russian helicopter-borne assault took the airfield, but a Ukrainian counterattack that evening pushed it back and the Il-76 transports with reinforcements could not land; Russian control came only on 25 February with ground forces, and the airfield was abandoned in the withdrawal from Kyiv.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport
 
-**Удачное отступление от правила**
-
-- **austerlitz1805** (классика, 1805)
-  - RU: Аустерлиц, 2 декабря 1805 г.: Наполеон намеренно ослабил правый фланг и оставил союзникам Праценские высоты, чтобы втянуть их в атаку на свой правый фланг; затем корпус Сульта ударом в центр взял высоты и рассёк союзную армию.
-  - UK: Аустерліц, 2 грудня 1805 р.: Наполеон навмисно послабив правий фланг і залишив союзникам Праценські висоти, щоб втягнути їх в атаку на свій правий фланг; потім корпус Сульта ударом у центр узяв висоти й розсік союзну армію.
-  - EN: Austerlitz, 2 December 1805: Napoleon deliberately weakened his right flank and left the Pratzen Heights to the Allies to draw them into attacking it; Soult’s corps then struck the centre, took the heights and split the Allied army.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Austerlitz
-  - Почему сработало, RU: Под Аустерлицем Наполеон сознательно подставил свой правый фланг, рассчитав, что успеет ударить в центр раньше, чем союзники используют успех.
-  - Почему сработало, UK: Під Аустерліцом Наполеон свідомо підставив свій правий фланг, розрахувавши, що встигне вдарити в центр раніше, ніж союзники скористаються успіхом.
-  - Почему сработало, EN: At Austerlitz Napoleon knowingly exposed his right flank, calculating that he would strike the centre before the Allies could exploit it.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P1.3 Решающая точка — орудие / Вирішальна точка — гармата / The decisive point is the gun
 
@@ -178,29 +197,37 @@
 - UK: Назвіть до бою напрямок до гармати противника й перевіряйте кожен наказ: чи служить він цьому напрямку.
 - EN: Before the battle name the axis to the enemy gun and check each order against it.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **uranus1942** (классика, 1942)
+- **Херсон, 2022** (`kherson2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Главные удары шли по мостам и снабжению, от которых зависела вся группировка на правом берегу, — как силы, потраченные на то, что приближает захват орудия.
+  - Связь с боем, UK: Головні удари йшли по мостах і постачанню, від яких залежало все угруповання на правому березі, — як сили, витрачені на те, що наближає захоплення гармати.
+  - Связь с боем, EN: The main strikes went to the bridges and supply on which the whole right-bank force depended — like forces spent on what brings the gun’s capture closer.
+  - Заголовок: Херсон, 2022 / Kherson, 2022
+  - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
+  - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
+  - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
+  - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **Абу-Агейла, 1967** (`abuageila1967`, 1945–2013, 1967)
+  - Связь с боем, RU: Парашютисты были высажены не на передний край, а к египетской артиллерии в тылу — туда, где решалась судьба позиции.
+  - Связь с боем, UK: Парашутистів висадили не на передній край, а до єгипетської артилерії в тилу — туди, де вирішувалася доля позиції.
+  - Связь с боем, EN: The paratroopers were landed not at the front line but at the Egyptian artillery in the rear — where the position’s fate was decided.
+  - Заголовок: Абу-Агейла, 1967 / Abu-Ageila, 1967
+  - RU: Абу-Агейла / Ум-Катеф, 5–6 июня 1967 г.: дивизия Шарона сначала сковала египетскую позицию с фронта; после мощного ночного артналёта пехотная бригада атаковала через дюны во фланг, высаженные с вертолётов парашютисты ударили по египетской артиллерии в тылу позиции, а затем прорвались танки.
+  - UK: Абу-Агейла / Ум-Катеф, 5–6 червня 1967 р.: дивізія Шарона спершу скувала єгипетську позицію з фронту; після потужного нічного артнальоту піхотна бригада атакувала через дюни у фланг, висаджені з гелікоптерів парашутисти вдарили по єгипетській артилерії в тилу позиції, а потім прорвалися танки.
+  - EN: Abu-Ageila / Um Katef, 5–6 June 1967: Sharon’s division first pinned the Egyptian position from the front; after a heavy night artillery bombardment an infantry brigade attacked through dunes on the flank, helicopter-landed paratroopers raided the Egyptian artillery behind the position, and tanks then broke through.
+  - Источники: https://warfarehistorynetwork.com/article/outfoxed-in-the-sinai/ ; https://en.wikipedia.org/wiki/Battle_of_Abu-Ageila_(1967)
+- **Операция «Уран», 1942** (`uranus1942`, до 1945, 1942)
+  - Связь с боем, RU: Удар пришёлся не по городу, где увязли немцы, а по слабым флангам — по тому, что решало исход.
+  - Связь с боем, UK: Удар припав не по місту, де загрузли німці, а по слабких флангах — по тому, що вирішувало результат.
+  - Связь с боем, EN: The blow fell not on the city where the Germans were mired but on the weak flanks — on what decided the outcome.
+  - Заголовок: Операція «Уран», 1942 / Operation Uranus, 1942
   - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
   - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
   - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
   - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
-- **kharkiv2022** (2022–2026, 2022)
-  - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
-  - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
-  - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
-  - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
 
-**Удачное отступление от правила**
-
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов отказался от одной решающей точки и атаковал на всём фронте, лишив противника возможности угадать главный удар.
-  - Почему сработало, UK: Брусилов відмовився від однієї вирішальної точки й атакував на всьому фронті, позбавивши противника змоги вгадати головний удар.
-  - Почему сработало, EN: Brusilov gave up a single decisive point and attacked along the whole front, so the enemy could not guess the main blow.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П2. Местность / Місцевість / Terrain
 
@@ -208,7 +235,7 @@
 - UK: Позиції обирають за спостереженням, укриттям, підступами й ключовими клітинками; переправи й відкриті клітинки — місця найбільшої вразливості.
 - EN: Positions are chosen for observation, cover, avenues of approach and key cells; crossings and open cells are where forces are most vulnerable.
 - Источник: `fm3-90`
-- Примеры: waterloo1815, bastogne1944, bilohorivka2022
+- Примеры: donetskairport2014, hermon1973, bastogne1944
 
 ### P2.1 Посты к контакту — в укрытии / Пости до контакту — в укритті / Posts in cover at contact
 
@@ -244,22 +271,49 @@
 - UK: До контакту переставте пости на клітинки з укриттям на тому ж підступі.
 - EN: Before contact move your posts onto covering cells on the same approach.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **waterloo1815** (классика, 1815)
-  - RU: Ватерлоо, 18 июня 1815 г.: Веллингтон поставил пехоту за гребнем хребта (обратный скат), укрыв её от французской артиллерии; укреплённые фермы Угумон и Ла-Э-Сент впереди линии разбивали и поглощали французские атаки — у Угумона было связано около 14 тыс. французов.
-  - UK: Ватерлоо, 18 червня 1815 р.: Веллінгтон поставив піхоту за гребенем хребта (зворотний схил), укривши її від французької артилерії; укріплені ферми Угумон і Ла-Е-Сент попереду лінії розбивали й поглинали французькі атаки — біля Угумона було скуто близько 14 тис. французів.
-  - EN: Waterloo, 18 June 1815: Wellington placed his infantry behind the crest of the ridge (a reverse slope), sheltering it from French artillery; the fortified farms of Hougoumont and La Haye Sainte in front of his line broke up and absorbed French attacks — Hougoumont alone drew in about 14,000 French troops.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Waterloo
-- **icds2025** (2022–2026, 2025)
+- **Донецкий аэропорт, 2014–2015** (`donetskairport2014`, 2014–2026, 2014)
+  - Связь с боем, RU: Защитники 242 дня держались в зданиях терминалов — как пост на клетке застройки, которая снижает прямой урон.
+  - Связь с боем, UK: Захисники 242 дні трималися в будівлях терміналів — як пост на клітинці забудови, що зменшує пряму шкоду.
+  - Связь с боем, EN: The defenders held for 242 days in the terminal buildings — like a post on a built-up cell that reduces direct damage.
+  - Заголовок: Донецький аеропорт, 2014–2015 / Donetsk airport, 2014–2015
+  - RU: Донецкий аэропорт, 2014–2015 гг.: украинские силы удерживали аэропорт с 26 мая 2014 г. до 21–22 января 2015 г., около 242 дней, сражаясь из зданий терминалов. Лишь после разрушения диспетчерской вышки и подрыва несущих конструкций терминала Киев приказал отойти.
+  - UK: Донецький аеропорт, 2014–2015 рр.: українські сили утримували аеропорт з 26 травня 2014 р. до 21–22 січня 2015 р., близько 242 днів, б’ючись із будівель терміналів. Лише після руйнування диспетчерської вежі й підриву несних конструкцій терміналу Київ наказав відійти.
+  - EN: Donetsk airport, 2014–2015: Ukrainian forces held the airport from 26 May 2014 until 21–22 January 2015, about 242 days, fighting from the terminal buildings. Only after the control tower was destroyed and the terminal’s supporting structure was blown up did Kyiv order a withdrawal.
+  - Источники: https://kyivpost.com/post/11191
+- **Зеленополье, 2014** (`zelenopillia2014`, 2014–2026, 2014)
+  - Связь с боем, RU: Батальоны стояли в чистом поле и были накрыты одним залпом — как посты на открытой клетке рядом с лесом.
+  - Связь с боем, UK: Батальйони стояли в чистому полі й були накриті одним залпом — як пости на відкритій клітинці поруч із лісом.
+  - Связь с боем, EN: The battalions stood in an open field and were hit by a single barrage — like posts on open cells next to woods.
+  - Заголовок: Зеленопілля, 2014 / Zelenopillia, 2014
+  - RU: Зеленополье, 11 июля 2014 г.: батальоны трёх украинских бригад, собранные в открытом поле у Зеленополья (Луганская обл.), накрыл ракетный залп длительностью около трёх минут; перед этим над ними замечали беспилотники. Украина заявила, что пуск был с территории России, позднейший анализ открытых источников это подтвердил.
+  - UK: Зеленопілля, 11 липня 2014 р.: батальйони трьох українських бригад, зібрані в чистому полі біля Зеленопілля (Луганська обл.), накрив ракетний залп тривалістю близько трьох хвилин; перед цим над ними помічали безпілотники. Україна заявила, що пуск здійснено з території Росії, пізніший аналіз відкритих джерел це підтвердив.
+  - EN: Zelenopillia, 11 July 2014: battalions of three Ukrainian brigades assembled in an open field near Zelenopillia (Luhansk oblast) were hit by a rocket barrage lasting about three minutes; drones had been reported overhead beforehand. Ukraine said the rockets were fired from Russian territory, and later open-source analysis supported this.
+  - Источники: https://mwi.westpoint.edu/return-king-battle-russia-breaks-big-guns/ ; https://dupuyinstitute.org/2017/03/29/the-russian-artillery-strike-that-spooked-the-u-s-army/ ; https://en.wikipedia.org/wiki/Zelenopillia_rocket_attack
+- **Фортификация против дронов, 2025** (`icds2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Небольшие укрытые позиции вместо крупных опорных пунктов — тот же выбор клетки, где пост меньше теряет от огня.
+  - Связь с боем, UK: Невеликі вкриті позиції замість великих опорних пунктів — той самий вибір клітинки, де пост менше втрачає від вогню.
+  - Связь с боем, EN: Small covered positions instead of large strongpoints — the same choice of a cell where a post loses less to fire.
+  - Заголовок: Фортифікація проти дронів, 2025 / Fortification against drones, 2025
   - RU: Укрепления эпохи дронов, 2025 г. (Центр безопасности им. Сагайдачного, издание ICDS): вместо опорных пунктов на 30–100 человек предлагается сеть малых скрытых позиций по 3–8 бойцов и рубежи в 400–600 м один от другого.
   - UK: Укріплення доби дронів, 2025 р. (Центр безпеки ім. Сагайдачного, видання ICDS): замість опорних пунктів на 30–100 осіб пропонується мережа малих прихованих позицій по 3–8 бійців і рубежі за 400–600 м один від одного.
   - EN: Fortification for drone warfare, 2025 (Sahaidachnyi Security Center, published by ICDS): instead of strongpoints for 30–100 people, a network of small concealed positions for three to eight soldiers, with defensive lines 400–600 m apart.
   - Источники: https://icds.ee/en/russias-war-in-ukraine-fortification-for-drone-warfare/
+- **Южный Ливан, 2006** (`lebanon2006`, 1945–2013, 2006)
+  - Связь с боем, RU: Оборона опиралась на бункеры и застройку — в игре это посты на клетках леса и зданий.
+  - Связь с боем, UK: Оборона спиралася на бункери й забудову — у грі це пости на клітинках лісу й будівель.
+  - Связь с боем, EN: The defence relied on bunkers and buildings — in the game, posts on woods and building cells.
+  - Заголовок: Південний Ліван, 2006 / Southern Lebanon, 2006
+  - RU: Южный Ливан, 2006 г.: «Хезболла» оборонялась из бункеров, туннелей и минированных районов и заранее пристреляла пути подхода израильтян для засад с ПТУР. В Бинт-Джбейле израильская пехота попала под огонь с подготовленных позиций в городе; в Вади-Салуки танковую колонну остановили, и, по исследованию Института боевых исследований армии США, ракеты поразили 11 из 24 танков.
+  - UK: Південний Ліван, 2006 р.: «Хезболла» оборонялася з бункерів, тунелів і замінованих районів і заздалегідь пристріляла шляхи підходу ізраїльтян для засідок із ПТКР. У Бінт-Джбейлі ізраїльська піхота потрапила під вогонь із підготовлених позицій у місті; у Ваді-Салукі танкову колону зупинили, і, за дослідженням Інституту бойових досліджень армії США, ракети уразили 11 з 24 танків.
+  - EN: Southern Lebanon, 2006: Hezbollah defended from bunkers, tunnels and mined areas and had pre-sighted Israeli approach routes for anti-tank missile ambushes. At Bint Jbeil Israeli infantry met fire from prepared positions in the town; at Wadi Saluki a tank column was stopped and, according to a US Army Combat Studies Institute study, missiles hit 11 of 24 tanks.
+  - Источники: https://archive.org/stream/DTIC_ADA477851/DTIC_ADA477851_djvu.txt
 
 **Удачное отступление от правила**
 
-- **bastogne1944** (классика, 1944)
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
   - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
   - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
   - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
@@ -302,29 +356,47 @@
 - UK: На мапі з річками заздалегідь оберіть переправу й поставте пост на ближньому березі, перш ніж вести через неї групи.
 - EN: On a river map pick the crossing in advance and post a group on the near bank before moving others across.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **bilohorivka2022** (2022–2026, 2022)
+- **Северский Донец у Белогоровки, 2022** (`bilohorivka2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Понтонные переправы засекли и разбили, пока колонны скапливались у реки, — как группы, застрявшие на броде под огнём.
+  - Связь с боем, UK: Понтонні переправи засікли й розбили, поки колони скупчувалися біля річки, — як групи, що застрягли на броді під вогнем.
+  - Связь с боем, EN: The pontoon crossings were spotted and smashed while columns bunched at the river — like groups stuck on a ford under fire.
+  - Заголовок: Сіверський Донець біля Білогорівки, 2022 / Siverskyi Donets at Bilohorivka, 2022
   - RU: Северский Донец у Белогоровки, май 2022 г.: попытки 74-й мотострелковой бригады переправиться по понтонам 5–13 мая обнаружили дроны, и артиллерия с авиацией разбили переправы; по оценкам ISW и NYT — около 485 убитых и раненых и более 80 единиц техники.
   - UK: Сіверський Донець біля Білогорівки, травень 2022 р.: спроби 74-ї мотострілецької бригади переправитися понтонами 5–13 травня виявили дрони, і артилерія з авіацією розбили переправи; за оцінками ISW і NYT — близько 485 убитих і поранених та понад 80 одиниць техніки.
   - EN: Siverskyi Donets near Bilohorivka, May 2022: drones spotted the 74th Motor Rifle Brigade’s pontoon crossings of 5–13 May and artillery and aircraft destroyed them; ISW and the NYT estimated about 485 killed or wounded and over 80 vehicles lost.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_the_Siverskyi_Donets
-- **marketGarden1944** (классика, 1944)
-  - RU: «Маркет Гарден», сентябрь 1944 г.: британская 1-я воздушно-десантная дивизия высадилась до 13 км от Арнемского моста, и к мосту прорвалась лишь небольшая часть; 30-й корпус, наступавший по единственной узкой дороге, не успел, и дивизия потеряла около трёх четвертей состава.
-  - UK: «Маркет Гарден», вересень 1944 р.: британська 1-ша повітряно-десантна дивізія висадилася до 13 км від Арнемського мосту, і до мосту прорвалася лише невелика частина; 30-й корпус, що наступав єдиною вузькою дорогою, не встиг, і дивізія втратила близько трьох чвертей складу.
-  - EN: Market Garden, September 1944: the British 1st Airborne Division landed up to 13 km from the Arnhem bridge and only a small force reached it; XXX Corps, advancing along a single narrow road, could not arrive in time and the division lost about three-quarters of its strength.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Market_Garden ; https://en.wikipedia.org/wiki/Battle_of_Arnhem
+- **Крынки, 2023–2024** (`krynky2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Всё снабжение плацдарма шло лодками через реку под огнём — как группы, которые по одной тянутся через мост.
+  - Связь с боем, UK: Усе постачання плацдарму йшло човнами через річку під вогнем — як групи, що по одній тягнуться через міст.
+  - Связь с боем, EN: All supply to the bridgehead crossed the river by boat under fire — like groups trickling one by one over a bridge.
+  - Заголовок: Кринки, 2023–2024 / Krynky, 2023–2024
+  - RU: Крынки, октябрь 2023 – июль 2024 г.: украинская морская пехота переправилась через Днепр и удерживала узкий плацдарм, снабжаемый малыми лодками под огнём артиллерии, планирующих бомб и дронов. Он продвинулся не более чем на 2,5 км; к середине июля 2024 г. сообщалось, что позиции разрушены, а войска отведены.
+  - UK: Кринки, жовтень 2023 – липень 2024 р.: українська морська піхота переправилася через Дніпро й утримувала вузький плацдарм, який постачали малими човнами під вогнем артилерії, керованих авіабомб і дронів. Він просунувся щонайбільше на 2,5 км; до середини липня 2024 р. повідомлялося, що позиції зруйновано, а війська відведено.
+  - EN: Krynky, October 2023 – July 2024: Ukrainian marines crossed the Dnipro and held a narrow bridgehead, resupplied by small boats under artillery, glide-bomb and drone attack. It advanced at most about 2.5 km; by mid-July 2024 the positions were reported destroyed and the troops withdrawn.
+  - Источники: https://kyivindependent.com/fighting-in-krynky-ongoing/ ; https://www.kyivpost.com/post/24399
+- **Форсирование Суэцкого канала, 1973** (`suezcrossing1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Переправа шла сразу по всему каналу и под прикрытием ПВО — быстрый массовый проход, а не очередь у одного моста.
+  - Связь с боем, UK: Переправа йшла одразу по всьому каналу й під прикриттям ППО — швидкий масовий прохід, а не черга біля одного мосту.
+  - Связь с боем, EN: The crossing went along the whole canal at once under air-defence cover — a fast mass passage, not a queue at one bridge.
+  - Заголовок: Форсування Суецького каналу, 1973 / Suez Canal crossing, 1973
+  - RU: Форсирование Суэцкого канала, 6 октября 1973 г.: египетская пехота переправлялась волнами по всей длине канала, а сапёры размывали десятки проходов в израильском песчаном валу водомётами. К вечеру работали паромы, ночью навели первые тяжёлые мосты — всё под прикрытием египетских зенитных ракетных комплексов.
+  - UK: Форсування Суецького каналу, 6 жовтня 1973 р.: єгипетська піхота переправлялася хвилями по всій довжині каналу, а сапери розмивали десятки проходів в ізраїльському піщаному валу водометами. До вечора працювали пороми, уночі навели перші важкі мости — усе під прикриттям єгипетських зенітних ракетних комплексів.
+  - EN: Suez Canal crossing, 6 October 1973: Egyptian infantry crossed in waves along the whole length of the canal while engineers cut dozens of gaps in the Israeli sand rampart with high-pressure water pumps. Ferries were working by evening and the first heavy bridges were laid that night, all under the cover of Egyptian surface-to-air missile batteries.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Operation_Badr_(1973)
 
 **Удачное отступление от правила**
 
-- **sedan1940** (классика, 1940)
-  - RU: Седан, май 1940 г.: главный удар немцы нанесли через Арденны на Седан, а наступление группы армий «Б» в Бельгии стало отвлекающим и увлекло союзные подвижные силы на линию Диля; 13 мая XIX танковый корпус Гудериана форсировал Маас у Седана после многочасового массированного удара авиации.
-  - UK: Седан, травень 1940 р.: головний удар німці завдали через Арденни на Седан, а наступ групи армій «Б» у Бельгії став відволікальним і втягнув союзні рухливі сили на лінію Діля; 13 травня XIX танковий корпус Гудеріана форсував Маас біля Седана після багатогодинного масованого удару авіації.
-  - EN: Sedan, May 1940: the Germans made their main effort through the Ardennes towards Sedan while Army Group B’s attack into Belgium acted as a diversion and drew the Allied mobile forces to the Dyle line; on 13 May Guderian’s XIX Panzer Corps forced the Meuse at Sedan after hours of massed air attack.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Sedan_(1940)
-  - Почему сработало, RU: У Седана Гудериан форсировал Маас в лоб, потому что многочасовой удар авиации подавил оборону на переправе.
-  - Почему сработало, UK: Біля Седана Гудеріан форсував Маас у лоб, бо багатогодинний удар авіації придушив оборону на переправі.
-  - Почему сработало, EN: At Sedan Guderian forced the Meuse head-on because hours of air attack had suppressed the defence of the crossing.
+- **Фао, 1986** (`faw1986`, 1945–2013, 1986)
+  - Заголовок: Фао, 1986 / Al-Faw, 1986
+  - RU: Фао, февраль 1986 г.: в ночь на 10 февраля иранские войска переправились через Шатт-эль-Араб на резиновых лодках и по мосту, притопленному почти под воду, и высадились на полуострове, где у Ирака было мало войск. Иракское командование считало реку естественной преградой, а атаку — отвлекающей; Фао пал примерно за сутки.
+  - UK: Фао, лютий 1986 р.: у ніч на 10 лютого іранські війська переправилися через Шатт-ель-Араб гумовими човнами й мостом, притопленим майже під воду, і висадилися на півострові, де в Іраку було мало військ. Іракське командування вважало річку природною перешкодою, а атаку — відволікальною; Фао впав приблизно за добу.
+  - EN: Al-Faw, February 1986: on the night of 9–10 February Iranian forces crossed the Shatt al-Arab by rubber boat and over a bridge kept almost underwater, landing on a peninsula Iraq held with few troops. Iraqi commanders had treated the river as a natural barrier and the attack as a feint; Faw fell within about a day.
+  - Источники: https://en.wikipedia.org/wiki/First_Battle_of_al-Faw ; https://www.aljazeera.net/news/2021/2/11/من-أقسى-المعارك-بين-العراق-وإيران-سقوط
+  - Почему сработало, RU: У Фао иранцы переправлялись медленно, на лодках и по притопленному мосту, но берег почти не обороняли, а Ирак счёл атаку отвлекающей — уязвимостью переправы никто не воспользовался.
+  - Почему сработало, UK: Біля Фао іранці переправлялися повільно, човнами й притопленим мостом, але берег майже не обороняли, а Ірак вважав атаку відволікальною — вразливістю переправи ніхто не скористався.
+  - Почему сработало, EN: At Faw the Iranians crossed slowly, by boat and over a submerged bridge, but the far bank was barely held and Iraq took the attack for a feint — no one exploited the crossing’s vulnerability.
 
 ### P2.3 Держать ключевые клетки / Тримати ключові клітинки / Hold key cells
 
@@ -360,34 +432,55 @@
 - UK: Перед боєм позначте на мапі дві ключові клітинки на підступах до своєї гармати й займіть їх першими наказами.
 - EN: Before the battle mark two key cells on the approaches to your gun and take them with your first orders.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **bastogne1944** (классика, 1944)
-  - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
-  - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
-  - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
-  - Источники: https://en.wikipedia.org/wiki/Siege_of_Bastogne
-- **bulge1944** (классика, 1944)
-  - RU: Арденны, декабрь 1944 г.: немецкое наступление выдохлось, не дойдя до Мааса, — острие остановили 24 декабря у Фуа-Нотр-Дам; сказались нехватка горючего и боеприпасов и упорная оборона дорожных узлов Сен-Вит (16–21 декабря вместо одного дня по плану) и Бастонь.
-  - UK: Арденни, грудень 1944 р.: німецький наступ видихся, не дійшовши до Маасу, — вістря зупинили 24 грудня біля Фуа-Нотр-Дам; далися взнаки брак пального й боєприпасів та вперта оборона дорожніх вузлів Сен-Віт (16–21 грудня замість одного дня за планом) і Бастонь.
-  - EN: Ardennes, December 1944: the German offensive ran out of steam short of the Meuse — its spearhead was stopped at Foy-Notre-Dame on 24 December; fuel and ammunition shortages and the stubborn defence of the road junctions of St. Vith (16–21 December instead of one day as planned) and Bastogne told.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_the_Bulge ; https://en.wikipedia.org/wiki/Battle_of_St._Vith
-- **hostomel2022** (2022–2026, 2022)
+- **Африн, высота Бурсая, 2018** (`afrin2018`, 2014–2026, 2018)
+  - Связь с боем, RU: Одной из первых целей стала господствующая высота Бурсая — высота, которую занимают раньше противника.
+  - Связь с боем, UK: Однією з перших цілей стала панівна висота Бурсая — висота, яку займають раніше за противника.
+  - Связь с боем, EN: One of the first objectives was the dominant height of Bursaya — a height taken before the enemy.
+  - Заголовок: Африн, висота Бурсая, 2018 / Afrin, Mount Bursaya, 2018
+  - RU: Африн, операция «Оливковая ветвь», 2018 г.: операция началась 20 января с боёв в горах; уже в январе турецкие и союзные сирийские силы взяли господствующую пограничную высоту Бурсая, которую Carnegie назвал ключевой. Город Африн пал 18 марта, примерно через два месяца.
+  - UK: Африн, операція «Оливкова гілка», 2018 р.: операція почалася 20 січня з боїв у горах; уже в січні турецькі й союзні сирійські сили взяли панівну прикордонну висоту Бурсая, яку Carnegie назвав ключовою. Місто Африн упало 18 березня, приблизно через два місяці.
+  - EN: Afrin, Operation Olive Branch, 2018: the operation began on 20 January with mountain fighting; within January Turkish and allied Syrian forces took the dominant border height of Mount Bursaya, which Carnegie called the key high ground. Afrin town fell on 18 March, after about two months.
+  - Источники: https://carnegieendowment.org/europe/posts/2018/01/operation-olive-branch-a-political-military-assessment ; https://www.pbs.org/newshour/world/turkeys-forces-capture-syrian-kurdish-town-of-afrin
+- **Гостомель, 2022** (`hostomel2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Обе стороны бились за аэродром как за узел, через который пошло бы подкрепление, — ключевая клетка на пути к цели.
+  - Связь с боем, UK: Обидві сторони билися за аеродром як за вузол, через який пішло б підкріплення, — ключова клітинка на шляху до цілі.
+  - Связь с боем, EN: Both sides fought for the airfield as the node reinforcements would come through — a key cell on the route to the objective.
+  - Заголовок: Гостомель, 2022 / Hostomel, 2022
   - RU: Гостомель, 24 февраля 2022 г.: российский вертолётный десант захватил аэродром, но вечерняя украинская контратака отбросила его, и транспортные Ил-76 с подкреплением сесть не смогли; аэродром перешёл под российский контроль лишь 25 февраля, с подходом наземных сил, и был оставлен при отходе из-под Киева.
   - UK: Гостомель, 24 лютого 2022 р.: російський вертолітний десант захопив аеродром, але вечірня українська контратака відкинула його, і транспортні Іл-76 із підкріпленням сісти не змогли; аеродром перейшов під російський контроль лише 25 лютого, з підходом наземних сил, і був залишений під час відходу з-під Києва.
   - EN: Hostomel, 24 February 2022: a Russian helicopter-borne assault took the airfield, but a Ukrainian counterattack that evening pushed it back and the Il-76 transports with reinforcements could not land; Russian control came only on 25 February with ground forces, and the airfield was abandoned in the withdrawal from Kyiv.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport
+- **Хермон, 1973** (`hermon1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Противник первым взял гору с наблюдательным постом, и вернуть её удалось лишь через две недели — высота, занятая врагом первым.
+  - Связь с боем, UK: Противник першим узяв гору зі спостережним постом, і повернути її вдалося лише через два тижні — висота, яку ворог зайняв першим.
+  - Связь с боем, EN: The enemy took the observation mountain first, and it was retaken only two weeks later — a height the enemy occupied first.
+  - Заголовок: Хермон, 1973 / Mount Hermon, 1973
+  - RU: Хермон, октябрь 1973 г.: 6 октября сирийские войска захватили израильский наблюдательный пост на горе Хермон, господствующей над Голанскими высотами. Израиль вернул пост и соседние сирийские позиции лишь 21–22 октября после ночных боёв.
+  - UK: Хермон, жовтень 1973 р.: 6 жовтня сирійські війська захопили ізраїльський спостережний пост на горі Хермон, що панує над Голанськими висотами. Ізраїль повернув пост і сусідні сирійські позиції лише 21–22 жовтня після нічних боїв.
+  - EN: Mount Hermon, October 1973: on 6 October Syrian forces captured the Israeli observation post on Mount Hermon, which overlooks the Golan Heights. Israel retook the post and nearby Syrian positions only on 21–22 October after night fighting.
+  - Источники: https://www.jta.org/archive/mt-hermon-positions-recaptured
+- **Дьенбьенфу, 1954** (`dienbienphu1954`, 1945–2013, 1954)
+  - Связь с боем, RU: Высоты вокруг долины достались противнику, и его орудия били сверху по базе — высота даёт обзор и огонь тому, кто на ней.
+  - Связь с боем, UK: Висоти довкола долини дісталися противникові, і його гармати били згори по базі — висота дає огляд і вогонь тому, хто на ній.
+  - Связь с боем, EN: The heights around the valley went to the enemy, whose guns fired down on the base — height gives sight and fire to whoever holds it.
+  - Заголовок: Дьєнб’єнфу, 1954 / Dien Bien Phu, 1954
+  - RU: Дьенбьенфу, 1954 г.: Вьетминь затащил артиллерию на высоты вокруг французской базы в долине и укрыл её в замаскированных казематах. Французский контрбатарейный огонь не смог подавить эти орудия, ускользавшие и от воздушной разведки; командующий французской артиллерией полковник Шарль Пиро, обещавший их подавить, 15 марта покончил с собой.
+  - UK: Дьєнб’єнфу, 1954 р.: В’єтмінь затягнув артилерію на висоти довкола французької бази в долині й сховав її в замаскованих казематах. Французький контрбатарейний вогонь не зміг придушити ці гармати, які вислизали й від повітряної розвідки; командувач французької артилерії полковник Шарль Піро, що обіцяв їх придушити, 15 березня наклав на себе руки.
+  - EN: Dien Bien Phu, 1954: the Viet Minh hauled artillery onto the heights around the French valley base and dug it into camouflaged casemates. French counter-battery fire could not silence these guns, which also escaped aerial observation; the French artillery commander, Colonel Charles Piroth, who had promised to neutralise them, killed himself on 15 March.
+  - Источники: https://historynet.com/what-the-french-lost-at-dien-bien-phu/ ; https://encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/dien-bien-phu-battle ; https://en.wikipedia.org/wiki/Battle_of_Dien_Bien_Phu
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Связь с боем, RU: Город держали ради узла семи дорог — клетки, через которую идёт много путей.
+  - Связь с боем, UK: Місто тримали заради вузла семи доріг — клітинки, через яку йде багато шляхів.
+  - Связь с боем, EN: The town was held for its junction of seven roads — a cell crossed by many routes.
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
+  - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
+  - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
+  - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
+  - Источники: https://en.wikipedia.org/wiki/Siege_of_Bastogne
 
-**Удачное отступление от правила**
-
-- **austerlitz1805** (классика, 1805)
-  - RU: Аустерлиц, 2 декабря 1805 г.: Наполеон намеренно ослабил правый фланг и оставил союзникам Праценские высоты, чтобы втянуть их в атаку на свой правый фланг; затем корпус Сульта ударом в центр взял высоты и рассёк союзную армию.
-  - UK: Аустерліц, 2 грудня 1805 р.: Наполеон навмисно послабив правий фланг і залишив союзникам Праценські висоти, щоб втягнути їх в атаку на свій правий фланг; потім корпус Сульта ударом у центр узяв висоти й розсік союзну армію.
-  - EN: Austerlitz, 2 December 1805: Napoleon deliberately weakened his right flank and left the Pratzen Heights to the Allies to draw them into attacking it; Soult’s corps then struck the centre, took the heights and split the Allied army.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Austerlitz
-  - Почему сработало, RU: Наполеон сам отдал Праценские высоты, чтобы выманить союзников, и взял их обратно ударом в центр.
-  - Почему сработало, UK: Наполеон сам віддав Праценські висоти, щоб виманити союзників, і взяв їх назад ударом у центр.
-  - Почему сработало, EN: Napoleon gave up the Pratzen Heights himself to lure the Allies, then retook them with a blow at the centre.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П3. Охранение и разведка / Охорона і розвідка / Security and reconnaissance
 
@@ -395,7 +488,7 @@
 - UK: Кожен підступ прикривається охороною попереду головних сил, а противник і його гармата виявляються раніше, ніж вступають у бій.
 - EN: Every avenue of approach is screened ahead of the main body, and the enemy and his gun are found before they engage.
 - Источник: `fm3-90`
-- Примеры: waterloo1815, suomussalmi1939, kyiv2022
+- Примеры: droneline2025, khafji1991, midway1942
 
 ### P3.1 Растяжки на всех подступах / Розтяжки на всіх підступах / Tripwires on every approach
 
@@ -431,34 +524,37 @@
 - UK: Першими 3–4 наказами бою виставте малі пости (5–7 бійців) на лівому фланзі, у центрі та на правому фланзі попереду баз.
 - EN: With the first 3–4 orders of the battle place small posts (5–7 troops) on the left, in the centre and on the right ahead of your bases.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **waterloo1815** (классика, 1815)
-  - RU: Ватерлоо, 18 июня 1815 г.: Веллингтон поставил пехоту за гребнем хребта (обратный скат), укрыв её от французской артиллерии; укреплённые фермы Угумон и Ла-Э-Сент впереди линии разбивали и поглощали французские атаки — у Угумона было связано около 14 тыс. французов.
-  - UK: Ватерлоо, 18 червня 1815 р.: Веллінгтон поставив піхоту за гребенем хребта (зворотний схил), укривши її від французької артилерії; укріплені ферми Угумон і Ла-Е-Сент попереду лінії розбивали й поглинали французькі атаки — біля Угумона було скуто близько 14 тис. французів.
-  - EN: Waterloo, 18 June 1815: Wellington placed his infantry behind the crest of the ridge (a reverse slope), sheltering it from French artillery; the fortified farms of Hougoumont and La Haye Sainte in front of his line broke up and absorbed French attacks — Hougoumont alone drew in about 14,000 French troops.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Waterloo
-- **suomussalmi1939** (классика, 1939)
-  - RU: Суомуссалми, декабрь 1939 – январь 1940 г.: подвижные финские лыжные отряды рассекли привязанные к дорогам советские 163-ю и 44-ю дивизии на изолированные «мотти» и уничтожили их по частям.
-  - UK: Суомуссалмі, грудень 1939 – січень 1940 р.: рухливі фінські лижні загони розсікли прив’язані до доріг радянські 163-тю і 44-ту дивізії на ізольовані «мотті» та знищили їх частинами.
-  - EN: Suomussalmi, December 1939 – January 1940: mobile Finnish ski troops cut the road-bound Soviet 163rd and 44th Divisions into isolated pockets (“motti”) and destroyed them piecemeal.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Suomussalmi ; https://en.wikipedia.org/wiki/Pocket_(military)
-- **kyiv2022** (2022–2026, 2022)
-  - RU: Киевское направление, февраль–апрель 2022 г.: российские колонны, наступавшие по дорогам из Беларуси, застряли (колонна севернее Киева к 28 февраля растянулась примерно на 64 км) из-за провалов снабжения и сопротивления — по украинским данным, засад малых групп, подорванных мостов и артиллерии по колоннам; к началу апреля войска ушли из Киевской области.
-  - UK: Київський напрямок, лютий–квітень 2022 р.: російські колони, що наступали дорогами з Білорусі, застрягли (колона на північ від Києва до 28 лютого розтяглася приблизно на 64 км) через провали постачання й опір — за українськими даними, засідки малих груп, підірвані мости й артилерію по колонах; на початку квітня війська пішли з Київської області.
-  - EN: Kyiv axis, February–April 2022: Russian columns advancing on roads from Belarus stalled (the convoy north of Kyiv had grown to about 64 km by 28 February) through supply failures and resistance — reportedly small-unit ambushes, demolished bridges and artillery on the convoys; by early April the forces had left the Kyiv region.
-  - Источники: https://en.wikipedia.org/wiki/Kyiv_offensive_(2022)
+- **«Линия дронов», 2025** (`droneline2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Зона поражения дронов перед позициями должна останавливать наступающих ещё на подходе — как пост на каждом направлении перед базами.
+  - Связь с боем, UK: Зона ураження дронів перед позиціями має зупиняти наступальні сили ще на підході — як пост на кожному напрямку перед базами.
+  - Связь с боем, EN: A drone kill zone in front of the positions is meant to stop attackers on the approach — like a post on every axis ahead of the bases.
+  - Заголовок: «Лінія дронів», 2025 / Drone Line, 2025
+  - RU: «Линия дронов», 2025 г.: в феврале 2025 г. Минобороны Украины объявило проект, объединяющий пехоту и подразделения дронов в единую ударную систему с зоной поражения глубиной 10–15 км, где дроны должны обнаруживать и уничтожать наступающих ещё до подхода к украинским позициям.
+  - UK: «Лінія дронів», 2025 р.: у лютому 2025 р. Міноборони України оголосило проєкт, що об’єднує піхоту й підрозділи дронів в єдину ударну систему із зоною ураження завглибшки 10–15 км, де дрони мають виявляти й знищувати наступальні сили ще до підходу до українських позицій.
+  - EN: Drone Line, 2025: in February 2025 Ukraine’s Defence Ministry announced a project combining infantry and drone units into one strike system with a kill zone 10–15 km deep, where drones are meant to detect and destroy attacking forces before they reach Ukrainian positions.
+  - Источники: https://kyivindependent.com/ukraine-to-launch-drone-line-project-to-enhance-battlefield-operations
+- **Курская область, 2024** (`kursk2024`, 2014–2026, 2024)
+  - Связь с боем, RU: Слабо прикрытый участок границы не остановил прорыв — направление без поста впереди баз.
+  - Связь с боем, UK: Слабко прикрита ділянка кордону не зупинила прорив — напрямок без поста попереду баз.
+  - Связь с боем, EN: A weakly held border sector did not stop the incursion — an axis with no post ahead of the bases.
+  - Заголовок: Курська область, 2024 / Kursk region, 2024
+  - RU: Курская область, август 2024 г.: ВСУ внезапно пересекли границу на слабо прикрытом участке и к середине августа заняли около 1000 км²; к октябрю продвижение остановилось, к концу ноября Россия вернула около половины, а мартовский контрудар 2025 г. вытеснил основную часть украинских сил.
+  - UK: Курська область, серпень 2024 р.: ЗСУ раптово перетнули кордон на слабо прикритій ділянці й до середини серпня зайняли близько 1000 км²; до жовтня просування зупинилося, до кінця листопада Росія повернула близько половини, а березневий контрудар 2025 р. витіснив основну частину українських сил.
+  - EN: Kursk Oblast, August 2024: Ukrainian forces crossed the border by surprise on a weakly held sector and held about 1,000 km² by mid-August; the advance stalled by October, Russia regained about half by the end of November, and a March 2025 counterattack forced most Ukrainian forces out.
+  - Источники: https://en.wikipedia.org/wiki/2024_Kursk_offensive
+- **Граница Газы, 2023** (`gazaBorder2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Атака началась с ослепления вышек и камер, а затем забор проломили в нескольких местах — направления остались без передового наблюдения.
+  - Связь с боем, UK: Атака почалася з осліплення веж і камер, а потім паркан проломили в кількох місцях — напрямки лишилися без передового спостереження.
+  - Связь с боем, EN: The attack began by blinding towers and cameras, then broke the fence at several points — the axes were left without forward observation.
+  - Заголовок: Кордон Гази, 2023 / Gaza border, 2023
+  - RU: Граница Газы, 7 октября 2023 г.: нападение ХАМАС началось с того, что дроны сбрасывали взрывчатку на израильские наблюдательные вышки, а стрелки били по наблюдательным постам и камерам вдоль заграждения; израильские военные говорили, что потеряли возможность наблюдать за границей. Затем боевики подорвали проходы в заборе и проломили его бульдозерами в нескольких местах.
+  - UK: Кордон Гази, 7 жовтня 2023 р.: напад ХАМАС почався з того, що дрони скидали вибухівку на ізраїльські спостережні вежі, а стрільці били по спостережних постах і камерах уздовж загородження; ізраїльські військові казали, що втратили змогу спостерігати за кордоном. Потім бойовики підірвали проходи в паркані й проломили його бульдозерами в кількох місцях.
+  - EN: Gaza border, 7 October 2023: the Hamas attack began with drones dropping explosives on Israeli observation towers and gunmen firing at observation posts and cameras along the barrier; Israeli soldiers said they lost the ability to watch the border. Militants then blew gaps in the fence and broke through with bulldozers at multiple locations.
+  - Источники: https://www.al-monitor.com/originals/2023/10/snipers-drones-bulldozers-gaza-border-guards-recount-hamas-attack
 
-**Удачное отступление от правила**
-
-- **torresVedras1810** (классика, 1810)
-  - RU: Линии Торрес-Ведрас, 1809–1810 гг.: Веллингтон с ноября 1809 г. в тайне построил укреплённые линии севернее Лиссабона. Массена вышел к ним 11 октября 1810 г., после неудачной разведки боем у Собрала признал их слишком сильными и в середине ноября отошёл из-за нехватки продовольствия и фуража; в марте 1811 г. его голодающая армия ушла из Португалии.
-  - UK: Лінії Торрес-Ведрас, 1809–1810 рр.: Веллінгтон з листопада 1809 р. таємно збудував укріплені лінії на північ від Лісабона. Массена вийшов до них 11 жовтня 1810 р., після невдалої розвідки боєм біля Собрала визнав їх надто сильними й у середині листопада відійшов через брак продовольства й фуражу; у березні 1811 р. його голодна армія залишила Португалію.
-  - EN: Lines of Torres Vedras, 1809–1810: from November 1809 Wellington had fortified lines built north of Lisbon in great secrecy. Masséna reached them on 11 October 1810, judged them too strong after a failed probe at Sobral and fell back in mid-November for lack of food and fodder; his starving army left Portugal in March 1811.
-  - Источники: https://en.wikipedia.org/wiki/Lines_of_Torres_Vedras
-  - Почему сработало, RU: Веллингтон не стал удерживать передний край и отошёл за подготовленные линии, где наступление противника выдохлось само.
-  - Почему сработало, UK: Веллінгтон не став утримувати передній край і відійшов за підготовлені лінії, де наступ противника видихся сам.
-  - Почему сработало, EN: Wellington did not hold forward and fell back behind prepared lines, where the enemy offensive ran out of steam by itself.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P3.2 Увидеть противника раньше контакта / Побачити противника раніше за контакт / See the enemy before contact
 
@@ -494,22 +590,49 @@
 - UK: Поставте спостерігача на висоту чи край лісу, звідки видно головний підступ противника.
 - EN: Place an observer on a height or wood edge that overlooks the enemy’s main approach.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **midway1942** (классика, 1942)
-  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
-  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
-  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
-- **bilohorivka2022** (2022–2026, 2022)
+- **Северский Донец у Белогоровки, 2022** (`bilohorivka2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Дроны увидели колонны у переправ раньше, чем те вступили в бой, и артиллерия успела ударить — противник, замеченный заранее.
+  - Связь с боем, UK: Дрони побачили колони біля переправ раніше, ніж ті вступили в бій, і артилерія встигла вдарити — противник, помічений заздалегідь.
+  - Связь с боем, EN: Drones saw the columns at the crossings before they could fight, and artillery had time to strike — an enemy seen in advance.
+  - Заголовок: Сіверський Донець біля Білогорівки, 2022 / Siverskyi Donets at Bilohorivka, 2022
   - RU: Северский Донец у Белогоровки, май 2022 г.: попытки 74-й мотострелковой бригады переправиться по понтонам 5–13 мая обнаружили дроны, и артиллерия с авиацией разбили переправы; по оценкам ISW и NYT — около 485 убитых и раненых и более 80 единиц техники.
   - UK: Сіверський Донець біля Білогорівки, травень 2022 р.: спроби 74-ї мотострілецької бригади переправитися понтонами 5–13 травня виявили дрони, і артилерія з авіацією розбили переправи; за оцінками ISW і NYT — близько 485 убитих і поранених та понад 80 одиниць техніки.
   - EN: Siverskyi Donets near Bilohorivka, May 2022: drones spotted the 74th Motor Rifle Brigade’s pontoon crossings of 5–13 May and artillery and aircraft destroyed them; ISW and the NYT estimated about 485 killed or wounded and over 80 vehicles lost.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_the_Siverskyi_Donets
+- **«Линия дронов», 2025** (`droneline2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Глубина 10–15 км нужна, чтобы увидеть противника задолго до позиций, — как запас времени, чтобы пост успел развернуться.
+  - Связь с боем, UK: Глибина 10–15 км потрібна, щоб побачити противника задовго до позицій, — як запас часу, щоб пост устиг розгорнутися.
+  - Связь с боем, EN: The 10–15 km depth is there to see the enemy long before the positions — like the time a post needs to deploy.
+  - Заголовок: «Лінія дронів», 2025 / Drone Line, 2025
+  - RU: «Линия дронов», 2025 г.: в феврале 2025 г. Минобороны Украины объявило проект, объединяющий пехоту и подразделения дронов в единую ударную систему с зоной поражения глубиной 10–15 км, где дроны должны обнаруживать и уничтожать наступающих ещё до подхода к украинским позициям.
+  - UK: «Лінія дронів», 2025 р.: у лютому 2025 р. Міноборони України оголосило проєкт, що об’єднує піхоту й підрозділи дронів в єдину ударну систему із зоною ураження завглибшки 10–15 км, де дрони мають виявляти й знищувати наступальні сили ще до підходу до українських позицій.
+  - EN: Drone Line, 2025: in February 2025 Ukraine’s Defence Ministry announced a project combining infantry and drone units into one strike system with a kill zone 10–15 km deep, where drones are meant to detect and destroy attacking forces before they reach Ukrainian positions.
+  - Источники: https://kyivindependent.com/ukraine-to-launch-drone-line-project-to-enhance-battlefield-operations
+- **Хафджи, 1991** (`khafji1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Радарные самолёты видели иракские колонны на марше, и многие из них разбили до боя — ранняя разведка, а не встреча вплотную.
+  - Связь с боем, UK: Радарні літаки бачили іракські колони на марші, і багато з них розбили до бою — рання розвідка, а не зустріч упритул.
+  - Связь с боем, EN: Radar aircraft saw the Iraqi columns on the march and many were broken before the fight — early sighting, not a meeting at point-blank range.
+  - Заголовок: Хафджі, 1991 / Khafji, 1991
+  - RU: Хафджи, январь 1991 г.: два опытных самолёта радиолокационной разведки Joint STARS отслеживали, где находятся и куда движутся иракские войска, и подтвердили, что крупных подкреплений не будет. Авиация коалиции била по иракским частям на марше к границе, многие так и не вступили в бой; позже с воздуха обнаружили и уничтожили и попытку подвоза.
+  - UK: Хафджі, січень 1991 р.: два дослідні літаки радіолокаційної розвідки Joint STARS відстежували, де перебувають і куди рухаються іракські війська, і підтвердили, що великих підкріплень не буде. Авіація коаліції била по іракських частинах на марші до кордону, багато з них так і не вступили в бій; пізніше з повітря виявили й знищили й спробу підвезення.
+  - EN: Khafji, January 1991: two experimental Joint STARS radar aircraft tracked where Iraqi forces were and where they were moving, and confirmed that no larger reinforcement was coming. Coalition aircraft hit Iraqi units as they moved toward the border, many never joined the attack, and a later Iraqi resupply effort was also spotted and destroyed from the air.
+  - Источники: https://www.army.mil/article/141322/JSTARS_plays_critical_role_in_Operation_Desert_Storm ; https://en.wikipedia.org/wiki/Battle_of_Khafji
+- **Китайские войска в Корее, 1950** (`chinese1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Противника не видели до самого удара, и наступление стало внезапным — как колонна, появившаяся за мгновение до столкновения.
+  - Связь с боем, UK: Противника не бачили до самого удару, і наступ став раптовим — як колона, що з’явилася за мить до зіткнення.
+  - Связь с боем, EN: The enemy was not seen until the blow fell, and the offensive came as a surprise — like a column appearing a moment before contact.
+  - Заголовок: Китайські війська в Кореї, 1950 / Chinese forces in Korea, 1950
+  - RU: Корея, октябрь 1950 г.: китайские войска перешли Ялу и двигались по горам, совершая марши ночью и укрываясь днём от воздушного наблюдения; по официальной истории Корпуса морской пехоты США, их численность и намерения оставались для командования ООН загадкой, и удары конца октября и ноября оказались внезапными.
+  - UK: Корея, жовтень 1950 р.: китайські війська перейшли Ялу й рухалися горами, здійснюючи марші вночі й ховаючись удень від повітряного спостереження; за офіційною історією Корпусу морської піхоти США, їхня чисельність і наміри лишалися для командування ООН загадкою, і удари кінця жовтня та листопада виявилися раптовими.
+  - EN: Korea, October 1950: Chinese forces crossed the Yalu and moved through the mountains marching by night and hiding by day from air observation; according to the official US Marine Corps history, their numbers and intentions remained a mystery to UN commands, and the attacks of late October and November came as a surprise.
+  - Источники: https://gutenberg.org/cache/epub/65009/pg65009-images.html
 
 **Удачное отступление от правила**
 
-- **alamein1942** (классика, 1942)
+- **Эль-Аламейн, 1942** (`alamein1942`, до 1945, 1942)
+  - Заголовок: Ель-Аламейн, 1942 / El Alamein, 1942
   - RU: Эль-Аламейн, октябрь 1942 г.: в операции «Бертрам» около 500 макетов танков, ложный водопровод и маскировка танков под грузовики убедили противника, что главный удар будет на юге и на два дня позже.
   - UK: Ель-Аламейн, жовтень 1942 р.: в операції «Бертрам» близько 500 макетів танків, фальшивий водогін і маскування танків під вантажівки переконали противника, що головний удар буде на півдні й на два дні пізніше.
   - EN: El Alamein, October 1942: Operation Bertram used about 500 dummy tanks, a dummy water pipeline and canopies that made tanks look like lorries to make the Axis expect the main attack in the south and two days later.
@@ -552,34 +675,46 @@
 - UK: Виведіть малу групу на клітинку, з якої видно флангову колону тилу противника, і тримайте її там.
 - EN: Push a small group to a cell overlooking a flank column of the enemy rear and keep it there.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **midway1942** (классика, 1942)
-  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
-  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
-  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
-- **tannenberg1914** (классика, 1914)
-  - RU: Танненберг, август 1914 г.: русская 2-я армия передавала приказы по радио незашифрованными; перехваты вместе с захваченной картой помогли немцам сосредоточиться против армии Самсонова и окружить её к 29 августа.
-  - UK: Танненберг, серпень 1914 р.: російська 2-га армія передавала накази радіо незашифрованими; перехоплення разом із захопленою мапою допомогли німцям зосередитися проти армії Самсонова й оточити її до 29 серпня.
-  - EN: Tannenberg, August 1914: the Russian Second Army sent its orders by radio unencrypted; the intercepts, together with a captured map, helped the Germans concentrate against Samsonov’s army and encircle it by 29 August.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Tannenberg
-- **kherson2022** (2022–2026, 2022)
+- **«Ланцеты» против артиллерии, 2023** (`lancet2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Разведывательный дрон находит орудие, а барражирующий боеприпас его поражает — так засечённое орудие становится целью обстрела и броска.
+  - Связь с боем, UK: Розвідувальний дрон знаходить гармату, а баражувальний боєприпас її уражає — так засічена гармата стає ціллю обстрілу й кидка.
+  - Связь с боем, EN: A reconnaissance drone finds the gun and a loitering munition strikes it — this is how a located gun becomes the target of fire and a thrust.
+  - Заголовок: «Ланцети» проти артилерії, 2023 / Lancets against artillery, 2023
+  - RU: Барражирующие боеприпасы «Ланцет», 2023 г.: Россия широко применяла «Ланцеты» против украинской артиллерии и других ценных целей, часто в паре с разведывательными дронами «Орлан-10», находившими цели. RUSI отмечал, что российская артиллерия всё больше полагалась на барражирующие боеприпасы в контрбатарейной борьбе; украинские расчёты в ответ окружали гаубицы металлическими сетками.
+  - UK: Баражувальні боєприпаси «Ланцет», 2023 р.: Росія широко застосовувала «Ланцети» проти української артилерії та інших цінних цілей, часто в парі з розвідувальними дронами «Орлан-10», що знаходили цілі. RUSI зазначав, що російська артилерія дедалі більше покладалася на баражувальні боєприпаси в контрбатарейній боротьбі; українські обслуги у відповідь оточували гаубиці металевими сітками.
+  - EN: Lancet loitering munitions, 2023: Russia made wide use of Lancets against Ukrainian artillery and other high-value targets, often paired with Orlan-10 reconnaissance drones that found the targets. RUSI noted Russian artillery increasingly relied on loitering munitions for counter-battery fire; Ukrainian crews responded by putting metal netting around their howitzers.
+  - Источники: https://www.kyivpost.com/analysis/23923 ; https://www.rferl.org/a/lancet-drones-russia-invasion-counteroffensive-kamikaze/32493513.html ; https://rusi.org/explore-our-research/publications/special-resources/meatgrinder-russian-tactics-second-year-its-invasion-ukraine
+- **Херсон, 2022** (`kherson2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Удары по мостам и штабам стали возможны потому, что их нашла разведка, — без поиска цели нет и удара.
+  - Связь с боем, UK: Удари по мостах і штабах стали можливі тому, що їх знайшла розвідка, — без пошуку цілі немає й удару.
+  - Связь с боем, EN: Strikes on bridges and command posts were possible because reconnaissance had found them — no search, no strike.
+  - Заголовок: Херсон, 2022 / Kherson, 2022
   - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
   - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
   - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
   - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **Долина Бекаа, 1982** (`bekaa1982`, 1945–2013, 1982)
+  - Связь с боем, RU: Разведка дронами искала прежде всего батареи — главную цель; найденные, они были уничтожены за часы.
+  - Связь с боем, UK: Розвідка дронами шукала передусім батареї — головну ціль; знайдені, вони були знищені за години.
+  - Связь с боем, EN: Drone reconnaissance looked above all for the batteries — the main target; once found, they were destroyed within hours.
+  - Заголовок: Долина Бекаа, 1982 / Bekaa Valley, 1982
+  - RU: Долина Бекаа, 9 июня 1982 г.: беспилотники заранее отслеживали сирийские зенитные ракетные батареи и вынудили их включить радары; затем израильские самолёты поразили их противорадиолокационными ракетами. По данным Air & Space Forces Magazine, все 19 батарей были уничтожены примерно за два часа без потери израильских самолётов.
+  - UK: Долина Бекаа, 9 червня 1982 р.: безпілотники заздалегідь відстежували сирійські зенітні ракетні батареї й змусили їх увімкнути радари; потім ізраїльські літаки уразили їх протирадіолокаційними ракетами. За даними Air & Space Forces Magazine, усі 19 батарей було знищено приблизно за дві години без втрати ізраїльських літаків.
+  - EN: Bekaa Valley, 9 June 1982: drones had tracked the Syrian surface-to-air missile batteries and drew their radars into switching on; Israeli aircraft then hit them with anti-radiation missiles. According to Air & Space Forces Magazine, all 19 batteries were destroyed in about two hours without the loss of an Israeli aircraft.
+  - Источники: https://www.airandspaceforces.com/article/0602bekaa/
+- **Мидуэй, 1942** (`midway1942`, до 1945, 1942)
+  - Связь с боем, RU: Победил тот, кто первым нашёл главную цель противника, — разведка, нацеленная на орудие.
+  - Связь с боем, UK: Переміг той, хто першим знайшов головну ціль противника, — розвідка, націлена на гармату.
+  - Связь с боем, EN: The side that found the enemy’s main target first won — reconnaissance aimed at the gun.
+  - Заголовок: Мідвей, 1942 / Midway, 1942
+  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
+  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
+  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
 
-**Удачное отступление от правила**
-
-- **cambrai1917** (классика, 1917)
-  - RU: Камбре, 20 ноября 1917 г.: около 437 танков и 1003 орудия, стрелявшие без пристрелки, добились внезапности и вклинились в линию Гинденбурга до 8 км; развить успех было нечем, и после немецкого контрудара 30 ноября бо́льшая часть захваченного была оставлена к 7 декабря.
-  - UK: Камбре, 20 листопада 1917 р.: близько 437 танків і 1003 гармати, що стріляли без пристрілки, досягли раптовості й вклинилися в лінію Гінденбурга до 8 км; розвинути успіх не було чим, і після німецького контрудару 30 листопада більшу частину захопленого було залишено до 7 грудня.
-  - EN: Cambrai, 20 November 1917: about 437 tanks and 1,003 guns firing without prior registration achieved surprise and broke up to 8 km into the Hindenburg Line; exploitation faltered, and after the German counterattack of 30 November most gains were given up by 7 December.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Cambrai_(1917)
-  - Почему сработало, RU: Под Камбре артиллерия стреляла без пристрелки по расчётным данным и именно этим добилась внезапности.
-  - Почему сработало, UK: Під Камбре артилерія стріляла без пристрілки за розрахунковими даними й саме цим досягла раптовості.
-  - Почему сработало, EN: At Cambrai the artillery fired without registration from predicted data and gained surprise precisely by that.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П4. Глубина и взаимная поддержка / Глибина і взаємна підтримка / Depth and mutual support
 
@@ -587,7 +722,7 @@
 - UK: Оборону будують у кілька смуг, і кожен пост прикритий вогнем сусіднього, щоб противник не міг атакувати один, не потрапивши під вогонь іншого.
 - EN: Defence is built in several belts and every post is covered by its neighbour’s fire, so the enemy cannot attack one without coming under fire from another.
 - Источник: `fm3-90`
-- Примеры: kursk1943, waterloo1815, zaporizhzhia2023
+- Примеры: zaporizhzhia2023, barlev1973, kursk1943
 
 ### P4.1 Пост под огнём соседа / Пост під вогнем сусіда / Each post covered by a neighbour
 
@@ -623,29 +758,38 @@
 - UK: Ставте пости парами так, щоб сусідній пост діставав вогнем до клітинки першого.
 - EN: Place posts in pairs so that the neighbouring post reaches the first one’s cell with its fire.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **waterloo1815** (классика, 1815)
-  - RU: Ватерлоо, 18 июня 1815 г.: Веллингтон поставил пехоту за гребнем хребта (обратный скат), укрыв её от французской артиллерии; укреплённые фермы Угумон и Ла-Э-Сент впереди линии разбивали и поглощали французские атаки — у Угумона было связано около 14 тыс. французов.
-  - UK: Ватерлоо, 18 червня 1815 р.: Веллінгтон поставив піхоту за гребенем хребта (зворотний схил), укривши її від французької артилерії; укріплені ферми Угумон і Ла-Е-Сент попереду лінії розбивали й поглинали французькі атаки — біля Угумона було скуто близько 14 тис. французів.
-  - EN: Waterloo, 18 June 1815: Wellington placed his infantry behind the crest of the ridge (a reverse slope), sheltering it from French artillery; the fortified farms of Hougoumont and La Haye Sainte in front of his line broke up and absorbed French attacks — Hougoumont alone drew in about 14,000 French troops.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Waterloo
-- **vuhledar2023** (2022–2026, 2023)
+- **Угледар, 2023** (`vuhledar2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Атакующие колонны попадали одновременно под мины, артиллерию и противотанковый огонь — оборона, где огонь одних прикрывает других.
+  - Связь с боем, UK: Атакувальні колони потрапляли одночасно під міни, артилерію й протитанковий вогонь — оборона, де вогонь одних прикриває інших.
+  - Связь с боем, EN: Attacking columns met mines, artillery and anti-tank fire at once — a defence where each element’s fire covers the others.
+  - Заголовок: Вугледар, 2023 / Vuhledar, 2023
   - RU: Угледар, январь–февраль 2023 г.: российские морские пехотные бригады раз за разом атаковали бронеколоннами по открытой заминированной местности; мины, артиллерия и противотанковый огонь останавливали атаки, наступление захлебнулось, а 155-я бригада, по оценке Минобороны Великобритании, понесла крайне высокие потери.
   - UK: Вугледар, січень–лютий 2023 р.: російські бригади морської піхоти раз у раз атакували бронеколонами по відкритій замінованій місцевості; міни, артилерія та протитанковий вогонь зупиняли атаки, наступ захлинувся, а 155-та бригада, за оцінкою Міноборони Великої Британії, зазнала надзвичайно високих втрат.
   - EN: Vuhledar, January–February 2023: Russian naval infantry brigades repeatedly attacked with armoured columns across open, heavily mined ground; mines, artillery and anti-tank fire stopped the attacks, the offensive stalled and, according to the UK Ministry of Defence, the 155th Brigade apparently suffered extremely high casualties.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Vuhledar ; https://www.rferl.org/a/ukraine-russia-battle-vuhledar/32276547.html
+- **Линия Бар-Лева, 1973** (`barlev1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Опорные пункты стояли в километрах друг от друга; египтяне прошли между ними, отрезали их, и за несколько дней почти все пали — как посты вне огня соседей.
+  - Связь с боем, UK: Опорні пункти стояли за кілометри один від одного; єгиптяни пройшли між ними, відрізали їх, і за кілька днів майже всі впали — як пости поза вогнем сусідів.
+  - Связь с боем, EN: The forts stood kilometres apart; the Egyptians passed between them, cut them off, and within days nearly all had fallen — like posts outside their neighbours’ fire.
+  - Заголовок: Лінія Бар-Лева, 1973 / Bar-Lev Line, 1973
+  - RU: Линия Бар-Лева, октябрь 1973 г.: Израиль держал Суэцкий канал примерно шестнадцатью небольшими опорными пунктами, в среднем в нескольких километрах друг от друга, с гарнизонами в общей сложности менее 500 резервистов. 6 октября египтяне переправились между ними и отрезали их; за несколько дней почти все были взяты или их гарнизоны прорвались к своим — всю войну продержался лишь пункт «Будапешт».
+  - UK: Лінія Бар-Лева, жовтень 1973 р.: Ізраїль тримав Суецький канал приблизно шістнадцятьма невеликими опорними пунктами, в середньому за кілька кілометрів один від одного, із гарнізонами загалом менш ніж 500 резервістів. 6 жовтня єгиптяни переправилися між ними й відрізали їх; за кілька днів майже всі було захоплено або їхні гарнізони прорвалися до своїх — усю війну протримався лише пункт «Будапешт».
+  - EN: Bar-Lev Line, October 1973: Israel held the Suez Canal with about sixteen small forts, on average several kilometres apart and manned by fewer than 500 reservists in all. On 6 October Egyptian forces crossed between them and cut them off; within days nearly all had been captured or their garrisons had broken out — only Fort Budapest held throughout the war.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Bar_Lev_Line
 
 **Удачное отступление от правила**
 
-- **suomussalmi1939** (классика, 1939)
-  - RU: Суомуссалми, декабрь 1939 – январь 1940 г.: подвижные финские лыжные отряды рассекли привязанные к дорогам советские 163-ю и 44-ю дивизии на изолированные «мотти» и уничтожили их по частям.
-  - UK: Суомуссалмі, грудень 1939 – січень 1940 р.: рухливі фінські лижні загони розсікли прив’язані до доріг радянські 163-тю і 44-ту дивізії на ізольовані «мотті» та знищили їх частинами.
-  - EN: Suomussalmi, December 1939 – January 1940: mobile Finnish ski troops cut the road-bound Soviet 163rd and 44th Divisions into isolated pockets (“motti”) and destroyed them piecemeal.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Suomussalmi ; https://en.wikipedia.org/wiki/Pocket_(military)
-  - Почему сработало, RU: Под Суомуссалми финские отряды действовали порознь, без взаимной огневой поддержки, но превосходили противника в подвижности.
-  - Почему сработало, UK: Під Суомуссалмі фінські загони діяли окремо, без взаємної вогневої підтримки, але переважали противника в рухливості.
-  - Почему сработало, EN: At Suomussalmi Finnish detachments fought apart, without mutual fire support, but outmatched the enemy in mobility.
+- **Рассредоточение под дронами, 2023–2025** (`dispersal2025`, 2014–2026, 2025)
+  - Заголовок: Розосередження під дронами, 2023–2025 / Dispersal under drones, 2023–2025
+  - RU: Рассредоточение под дронами, 2023–2025 гг.: по оценке RUSI, постоянное наблюдение дронов и датчиков сделало внезапность трудной, а скопления войск быстро теряли людей и технику от высокоточного огня. Пехотный бой свёлся к действиям отделений, крупные массы пехоты почти не сходились — этого требовали трудность снабжения и необходимость оставаться незамеченными.
+  - UK: Розосередження під дронами, 2023–2025 рр.: за оцінкою RUSI, постійне спостереження дронів і датчиків зробило раптовість важкою, а скупчення військ швидко втрачали людей і техніку від високоточного вогню. Піхотний бій звівся до дій відділень, великі маси піхоти майже не сходилися — цього вимагали складність постачання й потреба лишатися непоміченими.
+  - EN: Dispersal under drones, 2023–2025: according to RUSI, constant drone and sensor observation made surprise hard and concentrated forces quickly lost men and equipment to precision fire. Infantry combat came to revolve around sections or squads, rarely meeting in large numbers, driven by the difficulty of resupply and of staying concealed.
+  - Источники: https://static.rusi.org/emergent-approaches-combined-arms-manoeuvre-ukraine-oct-25.pdf
+  - Почему сработало, RU: Под постоянным наблюдением дронов пехота рассредоточилась по малым разрозненным позициям: скрытность оказалась важнее взаимной огневой поддержки.
+  - Почему сработало, UK: Під постійним наглядом дронів піхота розосередилася малими розрізненими позиціями: прихованість виявилася важливішою за взаємну вогневу підтримку.
+  - Почему сработало, EN: Under constant drone observation infantry dispersed into small separate positions: concealment mattered more than mutual fire support.
 
 ### P4.2 Две полосы обороны / Дві смуги оборони / Two defensive belts
 
@@ -681,22 +825,40 @@
 - UK: Поставте хоча б два пости на 1–2 клітинки позаду передніх — другу смугу.
 - EN: Place at least two posts 1–2 cells behind the forward ones as a second belt.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **zaporizhzhia2023** (2022–2026, 2023)
+- **Запорожское направление, 2023** (`zaporizhzhia2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Три подготовленные линии и минные поля: прорыв первой упирался во вторую — оборона в два и более пояса.
+  - Связь с боем, UK: Три підготовлені лінії й мінні поля: прорив першої впирався в другу — оборона у два й більше пояси.
+  - Связь с боем, EN: Three prepared lines and minefields: breaching the first ran into the second — a defence in two or more belts.
+  - Заголовок: Запорізький напрямок, 2023 / Zaporizhzhia axis, 2023
   - RU: Запорожское направление, 2023 г.: главный удар ВСУ от Орехова встретил эшелонированную оборону — три подготовленных рубежа («линия Суровикина»), плотные минные поля; к 23 августа взяли Работино, до Токмака не дошли. RUSI отметил, что силы распылили по нескольким направлениям в ущерб главному.
   - UK: Запорізький напрямок, 2023 р.: головний удар ЗСУ від Оріхова натрапив на ешелоновану оборону — три підготовлені рубежі («лінія Суровікіна»), щільні мінні поля; до 23 серпня взяли Роботине, до Токмака не дійшли. RUSI зазначив, що сили розпорошили на кілька напрямків на шкоду головному.
   - EN: Zaporizhzhia axis, 2023: Ukraine’s main effort from Orikhiv met a defence in depth — three prepared lines (the “Surovikin line”) and dense minefields; Robotyne was taken by 23 August and Tokmak was never reached. RUSI found that forces were spread across several axes at the expense of the main effort.
   - Источники: https://en.wikipedia.org/wiki/2023_Ukrainian_counteroffensive ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-ukraines-offensive-operations-2022-23
+- **Басра, «Кербела-5», 1987** (`karbala5_1987`, 1945–2013, 1987)
+  - Связь с боем, RU: Повторные штурмы брали землю, но упирались в следующие рубежи и так и не прорвали оборону — эшелонированная оборона в действии.
+  - Связь с боем, UK: Повторні штурми брали землю, але впиралися в наступні рубежі й так і не прорвали оборону — ешелонована оборона в дії.
+  - Связь с боем, EN: Repeated assaults took ground but ran into the next lines and never broke through — defence in depth at work.
+  - Заголовок: Басра, «Кербела-5», 1987 / Basra, Karbala-5, 1987
+  - RU: «Кербела-5», январь–февраль 1987 г.: Иран атаковал восточнее Басры укреплённые иракские рубежи в глубину, построенные вокруг затопленного «Рыбного озера». Повторные штурмы отвоёвывали землю и подошли к Басре примерно на 15 км, но так и не прорвали оборону; иранские потери были очень тяжёлыми, бои перешли в окопную войну.
+  - UK: «Кербела-5», січень–лютий 1987 р.: Іран атакував на схід від Басри укріплені іракські рубежі в глибину, побудовані довкола затопленого «Рибного озера». Повторні штурми відвойовували землю й підійшли до Басри приблизно на 15 км, але так і не прорвали оборону; іранські втрати були дуже тяжкими, бої перейшли в окопну війну.
+  - EN: Karbala-5, January–February 1987: Iran attacked east of Basra against fortified Iraqi lines in depth built around the flooded Fish Lake barrier. Repeated assaults took ground and came within about 15 km of Basra but never broke through; Iranian losses were very heavy and the fighting settled into a trench war.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Karbala-5 ; https://content.time.com/time/subscriber/article/0,33009,963453,00.html
+- **Курская дуга, 1943** (`kursk1943`, до 1945, 1943)
+  - Связь с боем, RU: Три полосы обороны с противотанковыми опорными пунктами поглотили удар — классический пример двух и более поясов.
+  - Связь с боем, UK: Три смуги оборони з протитанковими опорними пунктами поглинули удар — класичний приклад двох і більше поясів.
+  - Связь с боем, EN: Three defensive belts with anti-tank strongpoints absorbed the blow — the classic case of two or more belts.
+  - Заголовок: Курська дуга, 1943 / Kursk salient, 1943
+  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
+  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
+  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
 
 **Удачное отступление от правила**
 
-- **bastogne1944** (классика, 1944)
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
   - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
   - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
   - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
@@ -739,29 +901,37 @@
 - UK: Оберіть клітинку на головному підступі й поставте довкола неї три пости по 5–10 бійців.
 - EN: Pick a cell on the main approach and place three posts of 5–10 troops around it.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **vuhledar2023** (2022–2026, 2023)
+- **Угледар, 2023** (`vuhledar2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Колонны раз за разом шли по одному открытому заминированному полю под огонь мин, артиллерии и противотанковых средств — клетка, на которую сходится огонь нескольких постов.
+  - Связь с боем, UK: Колони раз у раз ішли тим самим відкритим замінованим полем під вогонь мін, артилерії й протитанкових засобів — клітинка, на яку сходиться вогонь кількох постів.
+  - Связь с боем, EN: Columns kept advancing over the same open, mined field into mines, artillery and anti-tank fire — a cell where several posts’ fire converges.
+  - Заголовок: Вугледар, 2023 / Vuhledar, 2023
   - RU: Угледар, январь–февраль 2023 г.: российские морские пехотные бригады раз за разом атаковали бронеколоннами по открытой заминированной местности; мины, артиллерия и противотанковый огонь останавливали атаки, наступление захлебнулось, а 155-я бригада, по оценке Минобороны Великобритании, понесла крайне высокие потери.
   - UK: Вугледар, січень–лютий 2023 р.: російські бригади морської піхоти раз у раз атакували бронеколонами по відкритій замінованій місцевості; міни, артилерія та протитанковий вогонь зупиняли атаки, наступ захлинувся, а 155-та бригада, за оцінкою Міноборони Великої Британії, зазнала надзвичайно високих втрат.
   - EN: Vuhledar, January–February 2023: Russian naval infantry brigades repeatedly attacked with armoured columns across open, heavily mined ground; mines, artillery and anti-tank fire stopped the attacks, the offensive stalled and, according to the UK Ministry of Defence, the 155th Brigade apparently suffered extremely high casualties.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Vuhledar ; https://www.rferl.org/a/ukraine-russia-battle-vuhledar/32276547.html
+- **Южный Ливан, 2006** (`lebanon2006`, 1945–2013, 2006)
+  - Связь с боем, RU: Засады с ПТУР ждали на заранее пристрелянных путях подхода; в Вади-Салуки колонну остановили — заранее подготовленная зона огня.
+  - Связь с боем, UK: Засідки з ПТКР чекали на заздалегідь пристріляних шляхах підходу; у Ваді-Салукі колону зупинили — заздалегідь підготовлена зона вогню.
+  - Связь с боем, EN: Anti-tank ambushes waited on pre-sighted approach routes; at Wadi Saluki the column was stopped — a kill zone prepared in advance.
+  - Заголовок: Південний Ліван, 2006 / Southern Lebanon, 2006
+  - RU: Южный Ливан, 2006 г.: «Хезболла» оборонялась из бункеров, туннелей и минированных районов и заранее пристреляла пути подхода израильтян для засад с ПТУР. В Бинт-Джбейле израильская пехота попала под огонь с подготовленных позиций в городе; в Вади-Салуки танковую колонну остановили, и, по исследованию Института боевых исследований армии США, ракеты поразили 11 из 24 танков.
+  - UK: Південний Ліван, 2006 р.: «Хезболла» оборонялася з бункерів, тунелів і замінованих районів і заздалегідь пристріляла шляхи підходу ізраїльтян для засідок із ПТКР. У Бінт-Джбейлі ізраїльська піхота потрапила під вогонь із підготовлених позицій у місті; у Ваді-Салукі танкову колону зупинили, і, за дослідженням Інституту бойових досліджень армії США, ракети уразили 11 з 24 танків.
+  - EN: Southern Lebanon, 2006: Hezbollah defended from bunkers, tunnels and mined areas and had pre-sighted Israeli approach routes for anti-tank missile ambushes. At Bint Jbeil Israeli infantry met fire from prepared positions in the town; at Wadi Saluki a tank column was stopped and, according to a US Army Combat Studies Institute study, missiles hit 11 of 24 tanks.
+  - Источники: https://archive.org/stream/DTIC_ADA477851/DTIC_ADA477851_djvu.txt
+- **Долина слёз, Голаны, 1973** (`valleyoftears1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Сирийские танки должны были пройти ров под огнём израильских танков с подготовленных позиций — проход под сосредоточенным огнём.
+  - Связь с боем, UK: Сирійські танки мали пройти рів під вогнем ізраїльських танків із підготовлених позицій — прохід під зосередженим вогнем.
+  - Связь с боем, EN: Syrian tanks had to cross the ditch under fire from prepared Israeli positions — a passage under concentrated fire.
+  - Заголовок: Долина сліз, Голани, 1973 / Valley of Tears, Golan, 1973
+  - RU: Долина слёз, Голаны, 6–9 октября 1973 г.: 7-я бронетанковая бригада Израиля, выдвинутая в северный сектор незадолго до войны, вела бой с подготовленных танковых позиций за валами и противотанковым рвом и сдержала во много раз более сильную сирийскую бронетанковую атаку; к 9 октября сирийское наступление выдохлось.
+  - UK: Долина сліз, Голани, 6–9 жовтня 1973 р.: 7-ма бронетанкова бригада Ізраїлю, висунута в північний сектор незадовго до війни, вела бій із підготовлених танкових позицій за валами й протитанковим ровом і стримала в багато разів сильнішу сирійську бронетанкову атаку; до 9 жовтня сирійський наступ видихся.
+  - EN: Valley of Tears, Golan, 6–9 October 1973: Israel’s 7th Armored Brigade, moved into the northern sector shortly before the war, fought from prepared tank positions behind ramparts and an anti-tank ditch and held off a Syrian armoured attack many times its size; by 9 October the Syrian offensive had run out of steam.
+  - Источники: https://www.historynet.com/yom-kippur-war-sacrificial-stand-in-the-golan-heights/ ; https://en.wikipedia.org/wiki/Battle_of_the_Valley_of_Tears
 
-**Удачное отступление от правила**
-
-- **suomussalmi1939** (классика, 1939)
-  - RU: Суомуссалми, декабрь 1939 – январь 1940 г.: подвижные финские лыжные отряды рассекли привязанные к дорогам советские 163-ю и 44-ю дивизии на изолированные «мотти» и уничтожили их по частям.
-  - UK: Суомуссалмі, грудень 1939 – січень 1940 р.: рухливі фінські лижні загони розсікли прив’язані до доріг радянські 163-тю і 44-ту дивізії на ізольовані «мотті» та знищили їх частинами.
-  - EN: Suomussalmi, December 1939 – January 1940: mobile Finnish ski troops cut the road-bound Soviet 163rd and 44th Divisions into isolated pockets (“motti”) and destroyed them piecemeal.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Suomussalmi ; https://en.wikipedia.org/wiki/Pocket_(military)
-  - Почему сработало, RU: Финны под Суомуссалми не строили огневых мешков, а рассекали колонны на части подвижными отрядами.
-  - Почему сработало, UK: Фіни під Суомуссалмі не будували вогневих мішків, а розсікали колони на частини рухливими загонами.
-  - Почему сработало, EN: At Suomussalmi the Finns built no kill zones but cut the columns into pieces with mobile detachments.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П5. Готовность обороны / Готовність оборони / Prepared defence
 
@@ -769,7 +939,7 @@
 - UK: Оборона підготовлена, якщо вона готова на момент контакту: пост зайнятий і розгорнутий раніше, ніж до нього підійде противник.
 - EN: A defence is prepared if it is ready at the moment of contact: the post is occupied and deployed before the enemy reaches it.
 - Источник: `fm3-90`
-- Примеры: kursk1943, torresVedras1810, zaporizhzhia2023
+- Примеры: zaporizhzhia2023, dovecote1973, kursk1943
 
 ### P5.1 Пост готов к моменту контакта / Пост готовий на момент контакту / Post ready at the moment of contact
 
@@ -805,22 +975,40 @@
 - UK: Якщо колону противника видно, ставте пост на клітинку глибше — туди, куди вона дійде пізніше, ніж він розгорнеться.
 - EN: If an enemy column is visible, place the post one cell deeper, where it will arrive after the post has deployed.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **vuhledar2023** (2022–2026, 2023)
+- **Угледар, 2023** (`vuhledar2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Оборона стояла на месте и встретила колонны минами, артиллерией и противотанковым огнём — готовые посты против идущих в бой с ходу.
+  - Связь с боем, UK: Оборона стояла на місці й зустріла колони мінами, артилерією та протитанковим вогнем — готові пости проти тих, хто йде в бій із ходу.
+  - Связь с боем, EN: The defence was in place and met the columns with mines, artillery and anti-tank fire — ready posts against units attacking on the move.
+  - Заголовок: Вугледар, 2023 / Vuhledar, 2023
   - RU: Угледар, январь–февраль 2023 г.: российские морские пехотные бригады раз за разом атаковали бронеколоннами по открытой заминированной местности; мины, артиллерия и противотанковый огонь останавливали атаки, наступление захлебнулось, а 155-я бригада, по оценке Минобороны Великобритании, понесла крайне высокие потери.
   - UK: Вугледар, січень–лютий 2023 р.: російські бригади морської піхоти раз у раз атакували бронеколонами по відкритій замінованій місцевості; міни, артилерія та протитанковий вогонь зупиняли атаки, наступ захлинувся, а 155-та бригада, за оцінкою Міноборони Великої Британії, зазнала надзвичайно високих втрат.
   - EN: Vuhledar, January–February 2023: Russian naval infantry brigades repeatedly attacked with armoured columns across open, heavily mined ground; mines, artillery and anti-tank fire stopped the attacks, the offensive stalled and, according to the UK Ministry of Defence, the 155th Brigade apparently suffered extremely high casualties.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Vuhledar ; https://www.rferl.org/a/ukraine-russia-battle-vuhledar/32276547.html
+- **Долина слёз, Голаны, 1973** (`valleyoftears1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Бригада заняла позиции до атаки и встретила её уже развёрнутой — пост, готовый к моменту столкновения.
+  - Связь с боем, UK: Бригада зайняла позиції до атаки й зустріла її вже розгорнутою — пост, готовий до моменту зіткнення.
+  - Связь с боем, EN: The brigade took its positions before the attack and met it already deployed — a post ready at the moment of contact.
+  - Заголовок: Долина сліз, Голани, 1973 / Valley of Tears, Golan, 1973
+  - RU: Долина слёз, Голаны, 6–9 октября 1973 г.: 7-я бронетанковая бригада Израиля, выдвинутая в северный сектор незадолго до войны, вела бой с подготовленных танковых позиций за валами и противотанковым рвом и сдержала во много раз более сильную сирийскую бронетанковую атаку; к 9 октября сирийское наступление выдохлось.
+  - UK: Долина сліз, Голани, 6–9 жовтня 1973 р.: 7-ма бронетанкова бригада Ізраїлю, висунута в північний сектор незадовго до війни, вела бій із підготовлених танкових позицій за валами й протитанковим ровом і стримала в багато разів сильнішу сирійську бронетанкову атаку; до 9 жовтня сирійський наступ видихся.
+  - EN: Valley of Tears, Golan, 6–9 October 1973: Israel’s 7th Armored Brigade, moved into the northern sector shortly before the war, fought from prepared tank positions behind ramparts and an anti-tank ditch and held off a Syrian armoured attack many times its size; by 9 October the Syrian offensive had run out of steam.
+  - Источники: https://www.historynet.com/yom-kippur-war-sacrificial-stand-in-the-golan-heights/ ; https://en.wikipedia.org/wiki/Battle_of_the_Valley_of_Tears
+- **Синай, план «Голубятня», 1973** (`dovecote1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Танки мчались к позициям у канала и вступали в бой с ходу, а противник уже ждал там, — пост, поставленный под удар раньше, чем развернулся.
+  - Связь с боем, UK: Танки мчали до позицій біля каналу й вступали в бій із ходу, а противник уже чекав там, — пост, поставлений під удар раніше, ніж розгорнувся.
+  - Связь с боем, EN: Tanks raced to positions on the canal and fought on the move while the enemy was already waiting there — a post hit before it had deployed.
+  - Заголовок: Синай, план «Голубник», 1973 / Sinai, Dovecote plan, 1973
+  - RU: Синай, 6 октября 1973 г.: по заранее отработанному плану обороны «Голубятня» израильские танки помчались к огневым позициям у канала, где их уже ждали переправившиеся египетские пехотные противотанковые группы с ПТУР «Малютка» и РПГ. Израильская бронетанковая дивизия за первые сутки потеряла значительную часть танков.
+  - UK: Синай, 6 жовтня 1973 р.: за заздалегідь відпрацьованим планом оборони «Голубник» ізраїльські танки помчали до вогневих позицій біля каналу, де на них уже чекали єгипетські піхотні протитанкові групи з ПТКР «Малютка» й РПГ, що переправилися раніше. Ізраїльська бронетанкова дивізія за першу добу втратила значну частину танків.
+  - EN: Sinai, 6 October 1973: under the pre-planned “Dovecote” defence, Israeli tanks raced to firing positions along the canal, where Egyptian infantry tank-hunting teams with Sagger missiles and RPGs had already crossed and were waiting. The Israeli armoured division lost a large share of its tanks within the first day.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Badr_(1973) ; https://historynet.com/slugfest-on-the-suez/
 
 **Удачное отступление от правила**
 
-- **bastogne1944** (классика, 1944)
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
   - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
   - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
   - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
@@ -863,18 +1051,44 @@
 - UK: Першим наказом бою займіть найближчу до центру ключову клітинку.
 - EN: Take the key cell nearest the centre with your first order of the battle.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **bastogne1944** (классика, 1944)
-  - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
-  - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
-  - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
-  - Источники: https://en.wikipedia.org/wiki/Siege_of_Bastogne
-- **hostomel2022** (2022–2026, 2022)
+- **Гостомель, 2022** (`hostomel2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Десант первым занял аэродром, но контратака в тот же вечер отбросила его, а самолёты с подкреплением не смогли сесть, — мало прийти первым, надо успеть развернуться.
+  - Связь с боем, UK: Десант першим зайняв аеродром, але контратака того ж вечора відкинула його, а літаки з підкріпленням не змогли сісти, — мало прийти першим, треба встигнути розгорнутися.
+  - Связь с боем, EN: The air assault took the airfield first, but a counterattack that evening pushed it back and the reinforcement aircraft could not land — arriving first is not enough, you must deploy in time.
+  - Заголовок: Гостомель, 2022 / Hostomel, 2022
   - RU: Гостомель, 24 февраля 2022 г.: российский вертолётный десант захватил аэродром, но вечерняя украинская контратака отбросила его, и транспортные Ил-76 с подкреплением сесть не смогли; аэродром перешёл под российский контроль лишь 25 февраля, с подходом наземных сил, и был оставлен при отходе из-под Киева.
   - UK: Гостомель, 24 лютого 2022 р.: російський вертолітний десант захопив аеродром, але вечірня українська контратака відкинула його, і транспортні Іл-76 із підкріпленням сісти не змогли; аеродром перейшов під російський контроль лише 25 лютого, з підходом наземних сил, і був залишений під час відходу з-під Києва.
   - EN: Hostomel, 24 February 2022: a Russian helicopter-borne assault took the airfield, but a Ukrainian counterattack that evening pushed it back and the Il-76 transports with reinforcements could not land; Russian control came only on 25 February with ground forces, and the airfield was abandoned in the withdrawal from Kyiv.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport
+- **Синай, план «Голубятня», 1973** (`dovecote1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Египетская пехота заняла рубеж у канала раньше израильских танков и встретила их там — ключевую клетку выигрывает тот, кто развернулся на ней первым.
+  - Связь с боем, UK: Єгипетська піхота зайняла рубіж біля каналу раніше за ізраїльські танки й зустріла їх там — ключову клітинку виграє той, хто розгорнувся на ній першим.
+  - Связь с боем, EN: Egyptian infantry reached the line on the canal before the Israeli tanks and met them there — the key cell goes to whoever deployed on it first.
+  - Заголовок: Синай, план «Голубник», 1973 / Sinai, Dovecote plan, 1973
+  - RU: Синай, 6 октября 1973 г.: по заранее отработанному плану обороны «Голубятня» израильские танки помчались к огневым позициям у канала, где их уже ждали переправившиеся египетские пехотные противотанковые группы с ПТУР «Малютка» и РПГ. Израильская бронетанковая дивизия за первые сутки потеряла значительную часть танков.
+  - UK: Синай, 6 жовтня 1973 р.: за заздалегідь відпрацьованим планом оборони «Голубник» ізраїльські танки помчали до вогневих позицій біля каналу, де на них уже чекали єгипетські піхотні протитанкові групи з ПТКР «Малютка» й РПГ, що переправилися раніше. Ізраїльська бронетанкова дивізія за першу добу втратила значну частину танків.
+  - EN: Sinai, 6 October 1973: under the pre-planned “Dovecote” defence, Israeli tanks raced to firing positions along the canal, where Egyptian infantry tank-hunting teams with Sagger missiles and RPGs had already crossed and were waiting. The Israeli armoured division lost a large share of its tanks within the first day.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Badr_(1973) ; https://historynet.com/slugfest-on-the-suez/
+- **Хермон, 1973** (`hermon1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Сирийцы первыми заняли гору, и вернуть её удалось лишь через две недели — первым развёрнутый пост держит клетку.
+  - Связь с боем, UK: Сирійці першими зайняли гору, і повернути її вдалося лише через два тижні — першим розгорнутий пост тримає клітинку.
+  - Связь с боем, EN: The Syrians took the mountain first, and it was retaken only two weeks later — the post deployed first holds the cell.
+  - Заголовок: Хермон, 1973 / Mount Hermon, 1973
+  - RU: Хермон, октябрь 1973 г.: 6 октября сирийские войска захватили израильский наблюдательный пост на горе Хермон, господствующей над Голанскими высотами. Израиль вернул пост и соседние сирийские позиции лишь 21–22 октября после ночных боёв.
+  - UK: Хермон, жовтень 1973 р.: 6 жовтня сирійські війська захопили ізраїльський спостережний пост на горі Хермон, що панує над Голанськими висотами. Ізраїль повернув пост і сусідні сирійські позиції лише 21–22 жовтня після нічних боїв.
+  - EN: Mount Hermon, October 1973: on 6 October Syrian forces captured the Israeli observation post on Mount Hermon, which overlooks the Golan Heights. Israel retook the post and nearby Syrian positions only on 21–22 October after night fighting.
+  - Источники: https://www.jta.org/archive/mt-hermon-positions-recaptured
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Связь с боем, RU: Американцы вошли в город раньше немцев и удержали узел — первым развёрнутый пост держит клетку.
+  - Связь с боем, UK: Американці увійшли до міста раніше за німців і втримали вузол — першим розгорнутий пост тримає клітинку.
+  - Связь с боем, EN: The Americans got into the town before the Germans and held the junction — the post deployed first holds the cell.
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
+  - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
+  - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
+  - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
+  - Источники: https://en.wikipedia.org/wiki/Siege_of_Bastogne
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -912,22 +1126,40 @@
 - UK: Виставте пости на ключових клітинках у перші секунди, щоб вони встигли окопатися.
 - EN: Place posts on key cells in the first seconds so they have time to dig in.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **torresVedras1810** (классика, 1810)
-  - RU: Линии Торрес-Ведрас, 1809–1810 гг.: Веллингтон с ноября 1809 г. в тайне построил укреплённые линии севернее Лиссабона. Массена вышел к ним 11 октября 1810 г., после неудачной разведки боем у Собрала признал их слишком сильными и в середине ноября отошёл из-за нехватки продовольствия и фуража; в марте 1811 г. его голодающая армия ушла из Португалии.
-  - UK: Лінії Торрес-Ведрас, 1809–1810 рр.: Веллінгтон з листопада 1809 р. таємно збудував укріплені лінії на північ від Лісабона. Массена вийшов до них 11 жовтня 1810 р., після невдалої розвідки боєм біля Собрала визнав їх надто сильними й у середині листопада відійшов через брак продовольства й фуражу; у березні 1811 р. його голодна армія залишила Португалію.
-  - EN: Lines of Torres Vedras, 1809–1810: from November 1809 Wellington had fortified lines built north of Lisbon in great secrecy. Masséna reached them on 11 October 1810, judged them too strong after a failed probe at Sobral and fell back in mid-November for lack of food and fodder; his starving army left Portugal in March 1811.
-  - Источники: https://en.wikipedia.org/wiki/Lines_of_Torres_Vedras
-- **zaporizhzhia2023** (2022–2026, 2023)
+- **Запорожское направление, 2023** (`zaporizhzhia2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Наступление 2023 г. встретили заранее подготовленные линии и минные поля — укрепления, выросшие до контакта.
+  - Связь с боем, UK: Наступ 2023 р. зустріли заздалегідь підготовлені лінії й мінні поля — укріплення, що виросли до контакту.
+  - Связь с боем, EN: The 2023 offensive met lines and minefields prepared in advance — fortification built up before contact.
+  - Заголовок: Запорізький напрямок, 2023 / Zaporizhzhia axis, 2023
   - RU: Запорожское направление, 2023 г.: главный удар ВСУ от Орехова встретил эшелонированную оборону — три подготовленных рубежа («линия Суровикина»), плотные минные поля; к 23 августа взяли Работино, до Токмака не дошли. RUSI отметил, что силы распылили по нескольким направлениям в ущерб главному.
   - UK: Запорізький напрямок, 2023 р.: головний удар ЗСУ від Оріхова натрапив на ешелоновану оборону — три підготовлені рубежі («лінія Суровікіна»), щільні мінні поля; до 23 серпня взяли Роботине, до Токмака не дійшли. RUSI зазначив, що сили розпорошили на кілька напрямків на шкоду головному.
   - EN: Zaporizhzhia axis, 2023: Ukraine’s main effort from Orikhiv met a defence in depth — three prepared lines (the “Surovikin line”) and dense minefields; Robotyne was taken by 23 August and Tokmak was never reached. RUSI found that forces were spread across several axes at the expense of the main effort.
   - Источники: https://en.wikipedia.org/wiki/2023_Ukrainian_counteroffensive ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-ukraines-offensive-operations-2022-23
+- **Волчанск, 2024** (`vovchansk2024`, 2014–2026, 2024)
+  - Связь с боем, RU: По сообщениям военных и журналистов, укрепления на границе были слабыми или отсутствовали, и наступление сразу продвинулось — посты, простоявшие без укрепления.
+  - Связь с боем, UK: За повідомленнями військових і журналістів, укріплення на кордоні були слабкими або їх не було, і наступ одразу просунувся — пости, що простояли без укріплення.
+  - Связь с боем, EN: Soldiers and journalists reported weak or missing border fortifications, and the attack advanced at once — posts that stood without digging in.
+  - Заголовок: Вовчанськ, 2024 / Vovchansk, 2024
+  - RU: Север Харьковщины, май 2024 г.: 10 мая Россия перешла границу, заняла около десяти сёл и вышла к Волчанску. Украинские журналисты и военные сообщали, что приграничные укрепления были слабыми или отсутствовали, а местные власти говорили, что строить оборону мешали постоянные обстрелы; командующего участком сменили за несколько дней.
+  - UK: Північ Харківщини, травень 2024 р.: 10 травня Росія перетнула кордон, зайняла близько десяти сіл і вийшла до Вовчанська. Українські журналісти й військові повідомляли, що прикордонні укріплення були слабкими або їх не було, а місцева влада казала, що будувати оборону заважали постійні обстріли; командувача ділянки змінили за кілька днів.
+  - EN: North of Kharkiv, May 2024: on 10 May Russia attacked across the border, took about ten villages and reached Vovchansk. Ukrainian journalists and soldiers reported that border fortifications were weak or missing, while local authorities said constant shelling had made building defences difficult; the sector commander was replaced within days.
+  - Источники: https://www.kyivpost.com/post/32640 ; https://kyivindependent.com/fortifications-vovchansk-extremely-difficult/
+- **Южный Ливан, 2006** (`lebanon2006`, 1945–2013, 2006)
+  - Связь с боем, RU: Бункеры, туннели и минные районы были готовы до начала боёв — ключевые клетки укреплены заранее.
+  - Связь с боем, UK: Бункери, тунелі й заміновані райони були готові до початку боїв — ключові клітинки укріплено заздалегідь.
+  - Связь с боем, EN: Bunkers, tunnels and mined areas were ready before the fighting — key cells fortified in advance.
+  - Заголовок: Південний Ліван, 2006 / Southern Lebanon, 2006
+  - RU: Южный Ливан, 2006 г.: «Хезболла» оборонялась из бункеров, туннелей и минированных районов и заранее пристреляла пути подхода израильтян для засад с ПТУР. В Бинт-Джбейле израильская пехота попала под огонь с подготовленных позиций в городе; в Вади-Салуки танковую колонну остановили, и, по исследованию Института боевых исследований армии США, ракеты поразили 11 из 24 танков.
+  - UK: Південний Ліван, 2006 р.: «Хезболла» оборонялася з бункерів, тунелів і замінованих районів і заздалегідь пристріляла шляхи підходу ізраїльтян для засідок із ПТКР. У Бінт-Джбейлі ізраїльська піхота потрапила під вогонь із підготовлених позицій у місті; у Ваді-Салукі танкову колону зупинили, і, за дослідженням Інституту бойових досліджень армії США, ракети уразили 11 з 24 танків.
+  - EN: Southern Lebanon, 2006: Hezbollah defended from bunkers, tunnels and mined areas and had pre-sighted Israeli approach routes for anti-tank missile ambushes. At Bint Jbeil Israeli infantry met fire from prepared positions in the town; at Wadi Saluki a tank column was stopped and, according to a US Army Combat Studies Institute study, missiles hit 11 of 24 tanks.
+  - Источники: https://archive.org/stream/DTIC_ADA477851/DTIC_ADA477851_djvu.txt
 
 **Удачное отступление от правила**
 
-- **bastogne1944** (классика, 1944)
+- **Бастонь, 1944** (`bastogne1944`, до 1945, 1944)
+  - Заголовок: Бастонь, 1944 / Bastogne, 1944
   - RU: Бастонь, декабрь 1944 г.: 101-ю воздушно-десантную дивизию с частями 10-й танковой спешно бросили в Бастонь, где сходились семь главных дорог; в окружении с 20–21 декабря они держались до деблокады 26 декабря, лишив немецкое наступление дорожного узла.
   - UK: Бастонь, грудень 1944 р.: 101-шу повітряно-десантну дивізію з частинами 10-ї танкової спішно кинули в Бастонь, де сходилися сім головних доріг; в оточенні з 20–21 грудня вони трималися до деблокади 26 грудня, позбавивши німецький наступ дорожнього вузла.
   - EN: Bastogne, December 1944: the 101st Airborne Division with elements of the 10th Armored Division was rushed into Bastogne, where seven main roads met; encircled from 20–21 December, they held until relieved on 26 December, denying the German offensive the road junction.
@@ -942,7 +1174,7 @@
 - UK: Поки фронт тримається, сили накопичуються для вирішального удару, а накопичення противника зривається.
 - EN: While the front holds, combat power is built up for the decisive blow and the enemy’s build-up is disrupted.
 - Источник: `fm3-90`
-- Примеры: kursk1943, moscow1941, kherson2022
+- Примеры: kharkiv2022, kherson2022, pusan1950
 
 ### P6.1 Базы ниже 20 — быстрее пополнение / Бази нижче 20 — швидше поповнення / Bases below 20 refill faster
 
@@ -978,34 +1210,28 @@
 - UK: Кожні 30–40 с виводьте з повних баз пакет у 10–15 бійців у збірний район за своїми постами.
 - EN: Every 30–40 s move a 10–15-strong package from full bases to an assembly area behind your posts.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **moscow1941** (классика, 1941)
-  - RU: Москва, декабрь 1941 г.: когда немецкое наступление выдохлось на подступах к городу, Красная армия 5–6 декабря перешла в контрнаступление, используя накопленные с осени резервы, в том числе дивизии из Сибири и с Дальнего Востока.
-  - UK: Москва, грудень 1941 р.: коли німецький наступ видихся на підступах до міста, Червона армія 5–6 грудня перейшла в контрнаступ, використавши накопичені з осені резерви, зокрема дивізії із Сибіру та Далекого Сходу.
-  - EN: Moscow, December 1941: when the German offensive ran out of steam short of the city, the Red Army counterattacked on 5–6 December with reserves built up since the autumn, including divisions from Siberia and the Far East.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Moscow
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **dobropillia2025** (2022–2026, 2025)
-  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
-  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
-  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
-  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Резервы России после Харькова, 2022** (`mobilisation2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Готовых резервов не хватило, и восполнять их пришлось мобилизацией уже после прорыва — силы, не набранные вовремя, потом не догнать.
+  - Связь с боем, UK: Готових резервів забракло, і поповнювати їх довелося мобілізацією вже після прориву — сили, не набрані вчасно, потім не наздогнати.
+  - Связь с боем, EN: Ready reserves ran short and had to be rebuilt by mobilisation after the breakthrough — strength not built in time cannot be caught up later.
+  - Заголовок: Резерви Росії після Харкова, 2022 / Russian reserves after Kharkiv, 2022
+  - RU: Харьковская область, сентябрь 2022 г.: украинское контрнаступление прорвало редко занятые российские позиции; аналитики отмечали, что многие российские части ушли на юг и готовых резервов почти не осталось. 21 сентября Россия объявила частичную мобилизацию до 300 тыс. резервистов.
+  - UK: Харківщина, вересень 2022 р.: український контрнаступ прорвав рідко зайняті російські позиції; аналітики зазначали, що багато російських частин пішли на південь і готових резервів майже не лишилося. 21 вересня Росія оголосила часткову мобілізацію до 300 тис. резервістів.
+  - EN: Kharkiv region, September 2022: the Ukrainian counteroffensive broke through thinly manned Russian lines; analysts noted that many Russian units had been sent south and few ready reserves remained. On 21 September Russia announced a partial mobilisation of up to 300,000 reservists.
+  - Источники: https://www.aljazeera.com/news/2022/9/21/russia-reacts-to-ukraine-success-mobilisation-polls-and-threats ; https://jamestown.org/?p=93795
+- **Пусанский периметр, 1950** (`pusan1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Немногие резервы не стояли в тылу, а перебрасывались туда, где были нужны, — как излишек с базы, выведенный в район сбора.
+  - Связь с боем, UK: Нечисленні резерви не стояли в тилу, а перекидалися туди, де були потрібні, — як надлишок із бази, виведений у район збору.
+  - Связь с боем, EN: The few reserves did not sit in the rear but were moved where they were needed — like a base’s surplus sent to an assembly area.
+  - Заголовок: Пусанський периметр, 1950 / Pusan Perimeter, 1950
+  - RU: Пусанский периметр, август–сентябрь 1950 г.: генерал-лейтенант Уолтон Уокер по внутренним линиям перебрасывал несколько подвижных «пожарных команд» — среди них 1-ю временную бригаду морской пехоты и части 27-го пехотного полка — на тот участок, которому угрожали северокорейцы, затем выводил их и перебрасывал снова.
+  - UK: Пусанський периметр, серпень–вересень 1950 р.: генерал-лейтенант Волтон Вокер внутрішніми лініями перекидав кілька рухливих «пожежних команд» — серед них 1-шу тимчасову бригаду морської піхоти й частини 27-го піхотного полку — на ту ділянку, якій загрожували північнокорейці, потім виводив їх і перекидав знову.
+  - EN: Pusan Perimeter, August–September 1950: Lieutenant General Walton Walker used interior lines to move a few mobile “fire brigades” — among them the 1st Provisional Marine Brigade and elements of the 27th Infantry Regiment — to whichever sector North Korean attacks threatened, then pulled them out and moved them again.
+  - Источники: https://historynet.com/stand-or-die-1950-defense-of-koreas-pusan-perimeter/ ; https://gutenberg.org/files/65008/old/65008-h/65008-h.htm
 
-**Удачное отступление от правила**
-
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов наступал без крупного накопления резервов на одном участке, полагаясь на одновременность атак.
-  - Почему сработало, UK: Брусилов наступав без великого накопичення резервів на одній ділянці, покладаючись на одночасність атак.
-  - Почему сработало, EN: Brusilov attacked without a large build-up of reserves on one sector, relying on simultaneous attacks.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P6.2 Ударная группа нужной силы / Ударна група потрібної сили / A strike group strong enough
 
@@ -1041,29 +1267,56 @@
 - UK: Перед кидком зберіть ударну групу з 50 бійців і більше в прихованому районі.
 - EN: Before the thrust assemble a strike group of 50 or more in a concealed area.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **uranus1942** (классика, 1942)
-  - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
-  - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
-  - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Удар нанесли собранной группировкой по ослабленному участку и быстро дошли до Оскола — группа достаточной силы берёт цель быстро.
+  - Связь с боем, UK: Удар завдали зібраним угрупованням по ослабленій ділянці й швидко дійшли до Осколу — група достатньої сили бере ціль швидко.
+  - Связь с боем, EN: A concentrated force struck the thinned sector and quickly reached the Oskil — a group strong enough takes its objective fast.
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
   - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
+- **Крынки, 2023–2024** (`krynky2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Небольшие силы на плацдарме продвинулись не более чем на 2,5 км и расширить его не смогли — группа, слишком малая для захвата.
+  - Связь с боем, UK: Невеликі сили на плацдармі просунулися щонайбільше на 2,5 км і розширити його не змогли — група, замала для захоплення.
+  - Связь с боем, EN: The small force in the bridgehead advanced at most 2.5 km and could not expand it — a group too small for the capture.
+  - Заголовок: Кринки, 2023–2024 / Krynky, 2023–2024
+  - RU: Крынки, октябрь 2023 – июль 2024 г.: украинская морская пехота переправилась через Днепр и удерживала узкий плацдарм, снабжаемый малыми лодками под огнём артиллерии, планирующих бомб и дронов. Он продвинулся не более чем на 2,5 км; к середине июля 2024 г. сообщалось, что позиции разрушены, а войска отведены.
+  - UK: Кринки, жовтень 2023 – липень 2024 р.: українська морська піхота переправилася через Дніпро й утримувала вузький плацдарм, який постачали малими човнами під вогнем артилерії, керованих авіабомб і дронів. Він просунувся щонайбільше на 2,5 км; до середини липня 2024 р. повідомлялося, що позиції зруйновано, а війська відведено.
+  - EN: Krynky, October 2023 – July 2024: Ukrainian marines crossed the Dnipro and held a narrow bridgehead, resupplied by small boats under artillery, glide-bomb and drone attack. It advanced at most about 2.5 km; by mid-July 2024 the positions were reported destroyed and the troops withdrawn.
+  - Источники: https://kyivindependent.com/fighting-in-krynky-ongoing/ ; https://www.kyivpost.com/post/24399
+- **Доброполье, 2025** (`dobropillia2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Малые группы прошли 10–15 км, но не смогли ни закрепиться, ни развить успех — маленькой группе захват не по силам.
+  - Связь с боем, UK: Малі групи пройшли 10–15 км, але не змогли ні закріпитися, ні розвинути успіх — маленькій групі захоплення не під силу.
+  - Связь с боем, EN: Small groups pushed 10–15 km but could neither consolidate nor exploit — a small group cannot complete a capture.
+  - Заголовок: Добропілля, 2025 / Dobropillia, 2025
+  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
+  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
+  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
+  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Багдад, «Громовой рейд», 2003** (`thunderrun2003`, 1945–2013, 2003)
+  - Связь с боем, RU: В центр города вошла целая бригада и смогла там остаться — сильная группа удерживает захваченное.
+  - Связь с боем, UK: У центр міста увійшла ціла бригада й змогла там залишитися — сильна група втримує захоплене.
+  - Связь с боем, EN: A whole brigade drove into the city centre and was able to stay — a strong group holds what it takes.
+  - Заголовок: Багдад, «Громовий рейд», 2003 / Baghdad, Thunder Run, 2003
+  - RU: Багдад, 7 апреля 2003 г.: 2-я бригада 3-й пехотной дивизии ввела танковые батальоны в центр Багдада и осталась там, а не отошла. Пехота 3-го батальона 15-го полка захватила три укреплённые развязки — объекты «Мо», «Ларри» и «Кёрли», — чтобы держать путь снабжения открытым; под сильными атаками колонна снабжения, попавшая в засаду у «Кёрли», всё же прошла.
+  - UK: Багдад, 7 квітня 2003 р.: 2-га бригада 3-ї піхотної дивізії ввела танкові батальйони в центр Багдада й залишилася там, а не відійшла. Піхота 3-го батальйону 15-го полку захопила три укріплені розв’язки — об’єкти «Мо», «Ларрі» і «Керлі», — щоб тримати шлях постачання відкритим; під сильними атаками колона постачання, що потрапила в засідку біля «Керлі», все ж пройшла.
+  - EN: Baghdad, 7 April 2003: 2nd Brigade, 3rd Infantry Division drove its tank battalions into central Baghdad and stayed instead of pulling out. Infantry of the 3rd Battalion, 15th Infantry seized three fortified highway interchanges — Objectives Moe, Larry and Curly — to keep the supply route open; under heavy attack, a resupply convoy ambushed at Curly still got through.
+  - Источники: https://www.dvidshub.net/news/printable/534049
 
 **Удачное отступление от правила**
 
-- **suomussalmi1939** (классика, 1939)
-  - RU: Суомуссалми, декабрь 1939 – январь 1940 г.: подвижные финские лыжные отряды рассекли привязанные к дорогам советские 163-ю и 44-ю дивизии на изолированные «мотти» и уничтожили их по частям.
-  - UK: Суомуссалмі, грудень 1939 – січень 1940 р.: рухливі фінські лижні загони розсікли прив’язані до доріг радянські 163-тю і 44-ту дивізії на ізольовані «мотті» та знищили їх частинами.
-  - EN: Suomussalmi, December 1939 – January 1940: mobile Finnish ski troops cut the road-bound Soviet 163rd and 44th Divisions into isolated pockets (“motti”) and destroyed them piecemeal.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Suomussalmi ; https://en.wikipedia.org/wiki/Pocket_(military)
-  - Почему сработало, RU: Под Суомуссалми малые финские отряды уничтожали целые дивизии, потому что те были скованы дорогами и разрезаны.
-  - Почему сработало, UK: Під Суомуссалмі малі фінські загони знищували цілі дивізії, бо ті були скуті дорогами й розрізані.
-  - Почему сработало, EN: At Suomussalmi small Finnish detachments destroyed whole divisions because those were road-bound and cut apart.
+- **Просачивание малыми группами, 2025** (`infiltration2025`, 2014–2026, 2025)
+  - Заголовок: Просочування малими групами, 2025 / Infiltration by small groups, 2025
+  - RU: Российская инфильтрация, 2025 г.: по данным RUSI, к середине 2025 г. российские подразделения обычно проникали в украинскую оборону группами по два–пять человек, укрываясь от тепловизоров дронов под термоплёнкой и окапываясь на позициях, выбранных командным пунктом по данным дронов. Быстрые группы на мотоциклах, багги или броне шли по стыкам частей в основном тогда, когда украинское наблюдение ослабевало, часто в непогоду.
+  - UK: Російська інфільтрація, 2025 р.: за даними RUSI, до середини 2025 р. російські підрозділи зазвичай проникали в українську оборону групами по два–п’ять осіб, ховаючись від тепловізорів дронів під термоплівкою й окопуючись на позиціях, обраних командним пунктом за даними дронів. Швидкі групи на мотоциклах, баггі чи броні йшли стиками частин здебільшого тоді, коли українське спостереження слабшало, часто в негоду.
+  - EN: Russian infiltration, 2025: according to RUSI, by mid-2025 Russian units usually entered Ukrainian lines in groups of two to five soldiers, hiding from drone thermal cameras under thermal sheeting and digging in at positions chosen by a drone-guided command post. Faster groups on bikes, buggies or armour pushed along unit seams mainly when Ukrainian surveillance was degraded, often in bad weather.
+  - Источники: https://static.rusi.org/emergent-approaches-combined-arms-manoeuvre-ukraine-oct-25.pdf ; https://www.aljazeera.com/news/2025/11/6/russia-infiltrates-pokrovsk-with-new-tactics-that-test-ukraines-drones
+  - Почему сработало, RU: Российская инфильтрация группами по два–пять человек продвигалась потому, что такие группы прятались от дронов там, где крупную группу сразу бы поразили.
+  - Почему сработало, UK: Російська інфільтрація групами по два–п’ять осіб просувалася тому, що такі групи ховалися від дронів там, де велику групу одразу б уразили.
+  - Почему сработало, EN: Russian infiltration in groups of two to five advanced because such groups could hide from drones where a large group would have been struck at once.
 
 ### P6.3 Срывать накопление противника / Зривати накопичення противника / Disrupt the enemy build-up
 
@@ -1099,22 +1352,49 @@
 - UK: Виведіть малий пост на клітинку за дві клітинки від баз противника й утримуйте її.
 - EN: Push a small post to a cell two cells from the enemy bases and hold it.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **torresVedras1810** (классика, 1810)
-  - RU: Линии Торрес-Ведрас, 1809–1810 гг.: Веллингтон с ноября 1809 г. в тайне построил укреплённые линии севернее Лиссабона. Массена вышел к ним 11 октября 1810 г., после неудачной разведки боем у Собрала признал их слишком сильными и в середине ноября отошёл из-за нехватки продовольствия и фуража; в марте 1811 г. его голодающая армия ушла из Португалии.
-  - UK: Лінії Торрес-Ведрас, 1809–1810 рр.: Веллінгтон з листопада 1809 р. таємно збудував укріплені лінії на північ від Лісабона. Массена вийшов до них 11 жовтня 1810 р., після невдалої розвідки боєм біля Собрала визнав їх надто сильними й у середині листопада відійшов через брак продовольства й фуражу; у березні 1811 р. його голодна армія залишила Португалію.
-  - EN: Lines of Torres Vedras, 1809–1810: from November 1809 Wellington had fortified lines built north of Lisbon in great secrecy. Masséna reached them on 11 October 1810, judged them too strong after a failed probe at Sobral and fell back in mid-November for lack of food and fodder; his starving army left Portugal in March 1811.
-  - Источники: https://en.wikipedia.org/wiki/Lines_of_Torres_Vedras
-- **kherson2022** (2022–2026, 2022)
+- **Херсон, 2022** (`kherson2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Удары по мостам и складам отрезали группировку от снабжения, и она ушла с правого берега — как присутствие у баз противника, останавливающее его пополнение.
+  - Связь с боем, UK: Удари по мостах і складах відрізали угруповання від постачання, і воно пішло з правого берега — як присутність біля баз противника, що зупиняє його поповнення.
+  - Связь с боем, EN: Strikes on bridges and depots cut the force off from supply and it left the right bank — like presence near enemy bases halting their refill.
+  - Заголовок: Херсон, 2022 / Kherson, 2022
   - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
   - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
   - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
   - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **Суджа, 2025** (`kursk2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Оптоволоконные дроны держали под наблюдением дорогу снабжения, и выступ стал неудержимым — перерезанные каналы подвоза.
+  - Связь с боем, UK: Оптоволоконні дрони тримали під наглядом дорогу постачання, і виступ став неутримним — перерізані канали підвезення.
+  - Связь с боем, EN: Fibre-optic drones watched the supply road and the salient became untenable — delivery channels cut.
+  - Заголовок: Суджа, 2025 / Sudzha, 2025
+  - RU: Курский выступ, начало 2025 г.: российские войска массово запускали защищённые от РЭБ оптоволоконные дроны над главной дорогой снабжения удерживаемого Украиной выступа, и бойцы говорили, что под наблюдением каждый маршрут. После российского прорыва в начале марта Украина оставила Суджу; Генштаб подтвердил отход 16 марта 2025 г.
+  - UK: Курський виступ, початок 2025 р.: російські війська масово запускали захищені від РЕБ оптоволоконні дрони над головною дорогою постачання утримуваного Україною виступу, і бійці казали, що під наглядом кожен маршрут. Після російського прориву на початку березня Україна залишила Суджу; Генштаб підтвердив відхід 16 березня 2025 р.
+  - EN: Kursk salient, early 2025: Russian forces flew large numbers of jam-proof fibre-optic drones over the main supply road into the Ukrainian-held salient, and soldiers described every route as watched. After a Russian breakthrough in early March, Ukraine pulled out of Sudzha; its General Staff confirmed the withdrawal on 16 March 2025.
+  - Источники: https://kyivindependent.com/general-staff-confirms-withdrawal-from-sudzha-kursk-oblast/ ; https://kyivindependent.com/as-russias-fiber-optic-drones-flood-the-battlefield-ukraine-is-racing-to-catch-up
+- **Киевское направление, 2022** (`kyiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Колонны на дорогах из Беларуси встали из-за срывов снабжения и ударов по ним — противник, которому не дают пополниться.
+  - Связь с боем, UK: Колони на дорогах із Білорусі стали через зриви постачання й удари по них — противник, якому не дають поповнитися.
+  - Связь с боем, EN: Columns on the roads from Belarus stalled amid supply failures and strikes on them — an enemy denied his build-up.
+  - Заголовок: Київський напрямок, 2022 / Kyiv axis, 2022
+  - RU: Киевское направление, февраль–апрель 2022 г.: российские колонны, наступавшие по дорогам из Беларуси, застряли (колонна севернее Киева к 28 февраля растянулась примерно на 64 км) из-за провалов снабжения и сопротивления — по украинским данным, засад малых групп, подорванных мостов и артиллерии по колоннам; к началу апреля войска ушли из Киевской области.
+  - UK: Київський напрямок, лютий–квітень 2022 р.: російські колони, що наступали дорогами з Білорусі, застрягли (колона на північ від Києва до 28 лютого розтяглася приблизно на 64 км) через провали постачання й опір — за українськими даними, засідки малих груп, підірвані мости й артилерію по колонах; на початку квітня війська пішли з Київської області.
+  - EN: Kyiv axis, February–April 2022: Russian columns advancing on roads from Belarus stalled (the convoy north of Kyiv had grown to about 64 km by 28 February) through supply failures and resistance — reportedly small-unit ambushes, demolished bridges and artillery on the convoys; by early April the forces had left the Kyiv region.
+  - Источники: https://en.wikipedia.org/wiki/Kyiv_offensive_(2022)
+- **Хафджи, 1991** (`khafji1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Авиация била по подкреплениям ещё на марше, и многие так и не дошли до боя — сорванное наращивание сил.
+  - Связь с боем, UK: Авіація била по підкріпленнях ще на марші, і багато з них так і не дійшли до бою — зірване нарощування сил.
+  - Связь с боем, EN: Aircraft hit reinforcements on the march and many never reached the fight — a build-up disrupted.
+  - Заголовок: Хафджі, 1991 / Khafji, 1991
+  - RU: Хафджи, январь 1991 г.: два опытных самолёта радиолокационной разведки Joint STARS отслеживали, где находятся и куда движутся иракские войска, и подтвердили, что крупных подкреплений не будет. Авиация коалиции била по иракским частям на марше к границе, многие так и не вступили в бой; позже с воздуха обнаружили и уничтожили и попытку подвоза.
+  - UK: Хафджі, січень 1991 р.: два дослідні літаки радіолокаційної розвідки Joint STARS відстежували, де перебувають і куди рухаються іракські війська, і підтвердили, що великих підкріплень не буде. Авіація коаліції била по іракських частинах на марші до кордону, багато з них так і не вступили в бій; пізніше з повітря виявили й знищили й спробу підвезення.
+  - EN: Khafji, January 1991: two experimental Joint STARS radar aircraft tracked where Iraqi forces were and where they were moving, and confirmed that no larger reinforcement was coming. Coalition aircraft hit Iraqi units as they moved toward the border, many never joined the attack, and a later Iraqi resupply effort was also spotted and destroyed from the air.
+  - Источники: https://www.army.mil/article/141322/JSTARS_plays_critical_role_in_Operation_Desert_Storm ; https://en.wikipedia.org/wiki/Battle_of_Khafji
 
 **Удачное отступление от правила**
 
-- **kursk1943** (классика, 1943)
+- **Курская дуга, 1943** (`kursk1943`, до 1945, 1943)
+  - Заголовок: Курська дуга, 1943 / Kursk salient, 1943
   - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
   - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
   - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
@@ -1129,7 +1409,7 @@
 - UK: Перевагу створюють у вибраній точці, а на інших напрямках лишають мінімально достатнє прикриття; у грі вогонь дає кількість готових позицій, а маса потрібна для захоплення.
 - EN: Superiority is created at the chosen point while other axes keep the minimum sufficient cover; in the game fire comes from the number of ready positions, and mass is needed for the capture.
 - Источник: `mearsheimer`
-- Примеры: sedan1940, uranus1942, zaporizhzhia2023
+- Примеры: axes2022, suezcrossing1973, sedan1940
 
 ### P7.1 Не больше двух направлений удара / Не більше двох напрямків удару / No more than two axes of attack
 
@@ -1165,29 +1445,47 @@
 - UK: Оберіть один напрямок головного удару й один допоміжний; третій прикрийте одним постом.
 - EN: Pick one main axis and one supporting axis; cover the third with a single post.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **sedan1940** (классика, 1940)
-  - RU: Седан, май 1940 г.: главный удар немцы нанесли через Арденны на Седан, а наступление группы армий «Б» в Бельгии стало отвлекающим и увлекло союзные подвижные силы на линию Диля; 13 мая XIX танковый корпус Гудериана форсировал Маас у Седана после многочасового массированного удара авиации.
-  - UK: Седан, травень 1940 р.: головний удар німці завдали через Арденни на Седан, а наступ групи армій «Б» у Бельгії став відволікальним і втягнув союзні рухливі сили на лінію Діля; 13 травня XIX танковий корпус Гудеріана форсував Маас біля Седана після багатогодинного масованого удару авіації.
-  - EN: Sedan, May 1940: the Germans made their main effort through the Ardennes towards Sedan while Army Group B’s attack into Belgium acted as a diversion and drew the Allied mobile forces to the Dyle line; on 13 May Guderian’s XIX Panzer Corps forced the Meuse at Sedan after hours of massed air attack.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Sedan_(1940)
-- **zaporizhzhia2023** (2022–2026, 2023)
+- **Начало вторжения, 2022** (`axes2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Наступление сразу по нескольким расходящимся направлениям распылило силы, и несколько ударов застряли — атака по всем трём осям.
+  - Связь с боем, UK: Наступ одразу кількома розбіжними напрямками розпорошив сили, і кілька ударів застрягли — атака по всіх трьох осях.
+  - Связь с боем, EN: Attacking along several divergent axes at once spread the forces, and several thrusts stalled — an attack on all three axes.
+  - Заголовок: Початок вторгнення, 2022 / Opening of the invasion, 2022
+  - RU: Вторжение в Украину, февраль 2022 г.: Россия наступала сразу по нескольким направлениям — на Киев с севера, на Харьков, в Донбассе и из Крыма. Аналитики указывали, что это распылило её боевую мощь и несколько ударов застряли; RUSI отметил, что план рассчитывал на десятидневную кампанию и не имел запасных вариантов.
+  - UK: Вторгнення в Україну, лютий 2022 р.: Росія наступала одразу кількома напрямками — на Київ із півночі, на Харків, на Донбасі та з Криму. Аналітики вказували, що це розпорошило її бойову міць і кілька ударів застрягли; RUSI зазначив, що план розраховував на десятиденну кампанію й не мав запасних варіантів.
+  - EN: Invasion of Ukraine, February 2022: Russia attacked along several axes at once — on Kyiv from the north, on Kharkiv, in the Donbas and from Crimea. Analysts argued this diluted its combat power and left several thrusts stalled; RUSI found the plan assumed a ten-day campaign and lacked fallback options.
+  - Источники: https://newlinesmag.com/argument/how-russias-conquest-of-ukraine-went-sideways/ ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-conventional-warfighting-russias-invasion-ukraine-february-july-2022
+- **Запорожское направление, 2023** (`zaporizhzhia2023`, 2014–2026, 2023)
+  - Связь с боем, RU: RUSI отметил, что силы распределили по нескольким направлениям в ущерб главному удару — главное направление осталось без массы.
+  - Связь с боем, UK: RUSI зазначив, що сили розподілили кількома напрямками на шкоду головному удару — головний напрямок лишився без маси.
+  - Связь с боем, EN: RUSI found forces spread across several axes at the expense of the main effort — the main axis was left without mass.
+  - Заголовок: Запорізький напрямок, 2023 / Zaporizhzhia axis, 2023
   - RU: Запорожское направление, 2023 г.: главный удар ВСУ от Орехова встретил эшелонированную оборону — три подготовленных рубежа («линия Суровикина»), плотные минные поля; к 23 августа взяли Работино, до Токмака не дошли. RUSI отметил, что силы распылили по нескольким направлениям в ущерб главному.
   - UK: Запорізький напрямок, 2023 р.: головний удар ЗСУ від Оріхова натрапив на ешелоновану оборону — три підготовлені рубежі («лінія Суровікіна»), щільні мінні поля; до 23 серпня взяли Роботине, до Токмака не дійшли. RUSI зазначив, що сили розпорошили на кілька напрямків на шкоду головному.
   - EN: Zaporizhzhia axis, 2023: Ukraine’s main effort from Orikhiv met a defence in depth — three prepared lines (the “Surovikin line”) and dense minefields; Robotyne was taken by 23 August and Tokmak was never reached. RUSI found that forces were spread across several axes at the expense of the main effort.
   - Источники: https://en.wikipedia.org/wiki/2023_Ukrainian_counteroffensive ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-ukraines-offensive-operations-2022-23
+- **Седан, 1940** (`sedan1940`, до 1945, 1940)
+  - Связь с боем, RU: Главный удар через Арденны на Седан, вспомогательный — в Бельгии: одно главное направление и отвлекающее.
+  - Связь с боем, UK: Головний удар через Арденни на Седан, допоміжний — у Бельгії: один головний напрямок і відволікальний.
+  - Связь с боем, EN: Main effort through the Ardennes to Sedan, a diversion in Belgium: one main axis and a feint.
+  - Заголовок: Седан, 1940 / Sedan, 1940
+  - RU: Седан, май 1940 г.: главный удар немцы нанесли через Арденны на Седан, а наступление группы армий «Б» в Бельгии стало отвлекающим и увлекло союзные подвижные силы на линию Диля; 13 мая XIX танковый корпус Гудериана форсировал Маас у Седана после многочасового массированного удара авиации.
+  - UK: Седан, травень 1940 р.: головний удар німці завдали через Арденни на Седан, а наступ групи армій «Б» у Бельгії став відволікальним і втягнув союзні рухливі сили на лінію Діля; 13 травня XIX танковий корпус Гудеріана форсував Маас біля Седана після багатогодинного масованого удару авіації.
+  - EN: Sedan, May 1940: the Germans made their main effort through the Ardennes towards Sedan while Army Group B’s attack into Belgium acted as a diversion and drew the Allied mobile forces to the Dyle line; on 13 May Guderian’s XIX Panzer Corps forced the Meuse at Sedan after hours of massed air attack.
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Sedan_(1940)
 
 **Удачное отступление от правила**
 
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов атаковал на многих участках сразу, и противник не смог собрать резервы против одного удара.
-  - Почему сработало, UK: Брусилов атакував на багатьох ділянках одразу, і противник не зміг зібрати резерви проти одного удару.
-  - Почему сработало, EN: Brusilov attacked on many sectors at once and the enemy could not mass reserves against a single blow.
+- **«Левый хук», 1991** (`lefthook1991`, 1945–2013, 1991)
+  - Заголовок: «Лівий хук», 1991 / The “left hook”, 1991
+  - RU: «Буря в пустыне», февраль 1991 г.: пока морская пехота и арабские силы коалиции наступали на север в Кувейт, XVIII воздушно-десантный и VII корпуса ударили из Саудовской Аравии вглубь Ирака, западнее иракской обороны в Кувейте. XVIII корпус перекрыл путь отхода по долине Евфрата, и оба корпуса повернули на восток, чтобы зажать дивизии Республиканской гвардии.
+  - UK: «Буря в пустелі», лютий 1991 р.: поки морська піхота й арабські сили коаліції наступали на північ у Кувейт, XVIII повітрянодесантний і VII корпуси вдарили із Саудівської Аравії вглиб Іраку, на захід від іракської оборони в Кувейті. XVIII корпус перекрив шлях відходу долиною Євфрату, і обидва корпуси повернули на схід, щоб затиснути дивізії Республіканської гвардії.
+  - EN: Desert Storm, February 1991: while Marine and Arab coalition forces attacked north into Kuwait, XVIII Airborne Corps and VII Corps struck from Saudi Arabia deep into Iraq, west of the Iraqi defences in Kuwait. XVIII Airborne Corps blocked the Euphrates valley escape route, and both corps turned east to trap the Republican Guard divisions.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm ; http://www.dvidshub.net/news/8783/left-hook-into-kuwait-third-army-desert-storm
+  - Почему сработало, RU: В 1991 г. коалиция наступала сразу на нескольких участках, но удары в Кувейт сковывали иракские войска, пока главные корпуса шли в обход, — несколько направлений работали на один замысел.
+  - Почему сработало, UK: У 1991 р. коаліція наступала одразу на кількох ділянках, але удари в Кувейт сковували іракські війська, поки головні корпуси йшли в обхід, — кілька напрямків працювали на один задум.
+  - Почему сработало, EN: In 1991 the coalition attacked on several sectors at once, but the thrusts into Kuwait fixed Iraqi forces while the main corps went around — several axes served one plan.
 
 ### P7.2 Не сливать группы без цели / Не зливати групи без мети / Do not merge groups without purpose
 
@@ -1223,29 +1521,47 @@
 - UK: Висувайте підкріплення на сусідню клітинку, а не в той самий пост.
 - EN: Send reinforcements to the adjacent cell, not into the same post.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **icds2025** (2022–2026, 2025)
+- **Рассредоточение под дронами, 2023–2025** (`dispersal2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Скопления войск быстро несли потери от точного огня, и бой свёлся к действиям отделений — сливать группы без цели опасно.
+  - Связь с боем, UK: Скупчення військ швидко зазнавали втрат від точного вогню, і бій звівся до дій відділень — зливати групи без мети небезпечно.
+  - Связь с боем, EN: Concentrations quickly lost men to precision fire and combat came down to squads — merging groups without purpose is dangerous.
+  - Заголовок: Розосередження під дронами, 2023–2025 / Dispersal under drones, 2023–2025
+  - RU: Рассредоточение под дронами, 2023–2025 гг.: по оценке RUSI, постоянное наблюдение дронов и датчиков сделало внезапность трудной, а скопления войск быстро теряли людей и технику от высокоточного огня. Пехотный бой свёлся к действиям отделений, крупные массы пехоты почти не сходились — этого требовали трудность снабжения и необходимость оставаться незамеченными.
+  - UK: Розосередження під дронами, 2023–2025 рр.: за оцінкою RUSI, постійне спостереження дронів і датчиків зробило раптовість важкою, а скупчення військ швидко втрачали людей і техніку від високоточного вогню. Піхотний бій звівся до дій відділень, великі маси піхоти майже не сходилися — цього вимагали складність постачання й потреба лишатися непоміченими.
+  - EN: Dispersal under drones, 2023–2025: according to RUSI, constant drone and sensor observation made surprise hard and concentrated forces quickly lost men and equipment to precision fire. Infantry combat came to revolve around sections or squads, rarely meeting in large numbers, driven by the difficulty of resupply and of staying concealed.
+  - Источники: https://static.rusi.org/emergent-approaches-combined-arms-manoeuvre-ukraine-oct-25.pdf
+- **Макеевка, 2023** (`makiivka2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Мобилизованных разместили вместе в одном здании, и один удар нанёс тяжёлые потери — укрупнение, ставшее мишенью.
+  - Связь с боем, UK: Мобілізованих розмістили разом в одній будівлі, і один удар завдав тяжких втрат — укрупнення, що стало мішенню.
+  - Связь с боем, EN: Mobilised soldiers were quartered together in one building and a single strike caused heavy losses — consolidation that became a target.
+  - Заголовок: Макіївка, 2023 / Makiivka, 2023
+  - RU: Макеевка, 1 января 2023 г.: ракеты HIMARS попали в бывшее профтехучилище, где вместе разместили российских мобилизованных. Минобороны России сообщило о 89 погибших и объяснило удар запрещённым использованием мобильных телефонов, по которым, по его словам, Украина определила место.
+  - UK: Макіївка, 1 січня 2023 р.: ракети HIMARS влучили в колишнє профтехучилище, де разом розмістили російських мобілізованих. Міноборони Росії повідомило про 89 загиблих і пояснило удар забороненим користуванням мобільними телефонами, за якими, за його словами, Україна визначила місце.
+  - EN: Makiivka, 1 January 2023: HIMARS rockets hit a former vocational school where Russian mobilised soldiers were quartered together. Russia’s defence ministry said 89 servicemen were killed and blamed the troops’ banned use of mobile phones, which it said let Ukraine locate them.
+  - Источники: https://www.aljazeera.com/news/2023/1/4/russia-now-says-89-killed-in-ukraine-attack-blames-mobile-phones
+- **Фортификация против дронов, 2025** (`icds2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Позиции на три–восемь человек вместо опорных пунктов на 30–100 — много малых постов вместо одного большого.
+  - Связь с боем, UK: Позиції на три–вісім осіб замість опорних пунктів на 30–100 — багато малих постів замість одного великого.
+  - Связь с боем, EN: Positions for three to eight soldiers instead of strongpoints for 30–100 — many small posts instead of one big one.
+  - Заголовок: Фортифікація проти дронів, 2025 / Fortification against drones, 2025
   - RU: Укрепления эпохи дронов, 2025 г. (Центр безопасности им. Сагайдачного, издание ICDS): вместо опорных пунктов на 30–100 человек предлагается сеть малых скрытых позиций по 3–8 бойцов и рубежи в 400–600 м один от другого.
   - UK: Укріплення доби дронів, 2025 р. (Центр безпеки ім. Сагайдачного, видання ICDS): замість опорних пунктів на 30–100 осіб пропонується мережа малих прихованих позицій по 3–8 бійців і рубежі за 400–600 м один від одного.
   - EN: Fortification for drone warfare, 2025 (Sahaidachnyi Security Center, published by ICDS): instead of strongpoints for 30–100 people, a network of small concealed positions for three to eight soldiers, with defensive lines 400–600 m apart.
   - Источники: https://icds.ee/en/russias-war-in-ukraine-fortification-for-drone-warfare/
-- **michael1918** (классика, 1918)
-  - RU: Операция «Михаэль», март–апрель 1918 г.: штурмовые группы просачиванием продвинулись до 65 км, но снабжение и тяжёлая артиллерия отстали на изрытом поле Соммы; наступление выдохлось перед Амьеном, не достигнув стратегических целей.
-  - UK: Операція «Міхаель», березень–квітень 1918 р.: штурмові групи просочуванням просунулися до 65 км, але постачання й важка артилерія відстали на зритому полі Сомми; наступ видихся перед Ам’єном, не досягнувши стратегічних цілей.
-  - EN: Operation Michael, March–April 1918: stormtroop infiltration gained up to 65 km, but supplies and heavy artillery could not keep up across the old Somme battlefield; the attack ran out of steam before Amiens without reaching its strategic objectives.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Michael
 
 **Удачное отступление от правила**
 
-- **uranus1942** (классика, 1942)
-  - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
-  - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
-  - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
-  - Почему сработало, RU: Для «Урана» силы сводили в крупные ударные группировки: масса была нужна там, где решался прорыв и окружение.
-  - Почему сработало, UK: Для «Урана» сили зводили у великі ударні угруповання: маса була потрібна там, де вирішувався прорив і оточення.
-  - Почему сработало, EN: For Uranus forces were massed into large strike groups: mass was needed where breakthrough and encirclement were decided.
+- **Форсирование Суэцкого канала, 1973** (`suezcrossing1973`, 1945–2013, 1973)
+  - Заголовок: Форсування Суецького каналу, 1973 / Suez Canal crossing, 1973
+  - RU: Форсирование Суэцкого канала, 6 октября 1973 г.: египетская пехота переправлялась волнами по всей длине канала, а сапёры размывали десятки проходов в израильском песчаном валу водомётами. К вечеру работали паромы, ночью навели первые тяжёлые мосты — всё под прикрытием египетских зенитных ракетных комплексов.
+  - UK: Форсування Суецького каналу, 6 жовтня 1973 р.: єгипетська піхота переправлялася хвилями по всій довжині каналу, а сапери розмивали десятки проходів в ізраїльському піщаному валу водометами. До вечора працювали пороми, уночі навели перші важкі мости — усе під прикриттям єгипетських зенітних ракетних комплексів.
+  - EN: Suez Canal crossing, 6 October 1973: Egyptian infantry crossed in waves along the whole length of the canal while engineers cut dozens of gaps in the Israeli sand rampart with high-pressure water pumps. Ferries were working by evening and the first heavy bridges were laid that night, all under the cover of Egyptian surface-to-air missile batteries.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Operation_Badr_(1973)
+  - Почему сработало, RU: При форсировании канала Египет бросил массу пехоты сразу по всему фронту переправы: там, где решается прорыв, нужна масса.
+  - Почему сработало, UK: Під час форсування каналу Єгипет кинув масу піхоти одразу по всьому фронту переправи: там, де вирішується прорив, потрібна маса.
+  - Почему сработало, EN: Crossing the canal, Egypt threw a mass of infantry across the whole crossing front at once: where the breakthrough is decided, mass is needed.
 
 ### P7.3 Местный перевес в точке удара / Місцева перевага в точці удару / Local superiority at the point of attack
 
@@ -1281,34 +1597,37 @@
 - UK: Перед атакою виставте 2–3 пости по 5–10 бійців поруч із ціллю й лише потім вводьте основну групу.
 - EN: Before attacking place 2–3 posts of 5–10 troops next to the target, then commit the main group.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **uranus1942** (классика, 1942)
-  - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
-  - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
-  - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Пока противник стягивал войска к Херсону, удар пришёлся по ослабленному участку — перевес в точке атаки.
+  - Связь с боем, UK: Поки противник стягував війська до Херсона, удар припав по ослабленій ділянці — перевага в точці атаки.
+  - Связь с боем, EN: While the enemy moved troops toward Kherson, the blow fell on the thinned sector — superiority at the point of attack.
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
   - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
-- **sedan1940** (классика, 1940)
-  - RU: Седан, май 1940 г.: главный удар немцы нанесли через Арденны на Седан, а наступление группы армий «Б» в Бельгии стало отвлекающим и увлекло союзные подвижные силы на линию Диля; 13 мая XIX танковый корпус Гудериана форсировал Маас у Седана после многочасового массированного удара авиации.
-  - UK: Седан, травень 1940 р.: головний удар німці завдали через Арденни на Седан, а наступ групи армій «Б» у Бельгії став відволікальним і втягнув союзні рухливі сили на лінію Діля; 13 травня XIX танковий корпус Гудеріана форсував Маас біля Седана після багатогодинного масованого удару авіації.
-  - EN: Sedan, May 1940: the Germans made their main effort through the Ardennes towards Sedan while Army Group B’s attack into Belgium acted as a diversion and drew the Allied mobile forces to the Dyle line; on 13 May Guderian’s XIX Panzer Corps forced the Meuse at Sedan after hours of massed air attack.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Sedan_(1940)
+- **Форсирование Суэцкого канала, 1973** (`suezcrossing1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Против немногочисленных гарнизонов опорных пунктов переправились волны пехоты — подавляющий перевес на участке атаки.
+  - Связь с боем, UK: Проти нечисленних гарнізонів опорних пунктів переправилися хвилі піхоти — значна перевага на ділянці атаки.
+  - Связь с боем, EN: Waves of infantry crossed against the thin garrisons of the forts — overwhelming superiority at the point of attack.
+  - Заголовок: Форсування Суецького каналу, 1973 / Suez Canal crossing, 1973
+  - RU: Форсирование Суэцкого канала, 6 октября 1973 г.: египетская пехота переправлялась волнами по всей длине канала, а сапёры размывали десятки проходов в израильском песчаном валу водомётами. К вечеру работали паромы, ночью навели первые тяжёлые мосты — всё под прикрытием египетских зенитных ракетных комплексов.
+  - UK: Форсування Суецького каналу, 6 жовтня 1973 р.: єгипетська піхота переправлялася хвилями по всій довжині каналу, а сапери розмивали десятки проходів в ізраїльському піщаному валу водометами. До вечора працювали пороми, уночі навели перші важкі мости — усе під прикриттям єгипетських зенітних ракетних комплексів.
+  - EN: Suez Canal crossing, 6 October 1973: Egyptian infantry crossed in waves along the whole length of the canal while engineers cut dozens of gaps in the Israeli sand rampart with high-pressure water pumps. Ferries were working by evening and the first heavy bridges were laid that night, all under the cover of Egyptian surface-to-air missile batteries.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Operation_Badr_(1973)
+- **Операция «Уран», 1942** (`uranus1942`, до 1945, 1942)
+  - Связь с боем, RU: Удар по слабым румынским армиям, а не по немцам — сила против слабости в точке прорыва.
+  - Связь с боем, UK: Удар по слабких румунських арміях, а не по німцях — сила проти слабкості в точці прориву.
+  - Связь с боем, EN: The blow fell on weak Romanian armies, not on the Germans — strength against weakness at the breakthrough point.
+  - Заголовок: Операція «Уран», 1942 / Operation Uranus, 1942
+  - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
+  - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
+  - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
 
-**Удачное отступление от правила**
-
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов не создавал подавляющего перевеса на одном участке и добился прорыва внезапностью и одновременностью.
-  - Почему сработало, UK: Брусилов не створював переважної переваги на одній ділянці й досяг прориву раптовістю та одночасністю.
-  - Почему сработало, EN: Brusilov did not create overwhelming superiority on one sector and broke through by surprise and simultaneity.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П8. Огонь / Вогонь / Fires
 
@@ -1316,7 +1635,7 @@
 - UK: Наступ будується довкола вогню: знайдена гармата противника — перша ціль своєї артилерії, а штурм починається після того, як вогнева база готова.
 - EN: Offence is built around fire: a located enemy gun is the first target of your own artillery, and the assault begins once the fire base is ready.
 - Источник: `mcdp1-3`
-- Примеры: somme1916, kurskCounterprep1943, novodarivka2023
+- Примеры: gisarta2022, counterbattery1991, novodarivka2023
 
 ### P8.1 Дуэль орудий: бить по видимому орудию / Дуель гармат: бити по видимій гарматі / Gun duel: fire at a visible gun
 
@@ -1352,34 +1671,37 @@
 - UK: Щойно гармата противника з’явиться на мапі, дайте по ній 2–3 постріли поспіль.
 - EN: As soon as the enemy gun appears on the map, fire 2–3 shells at it in a row.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **midway1942** (классика, 1942)
-  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
-  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
-  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
-- **kurskCounterprep1943** (классика, 1943)
-  - RU: Курск, ночь на 5 июля 1943 г.: советская артиллерия провела контрподготовку по сосредоточившимся для атаки немецким войскам; она задержала, но не сорвала начало операции «Цитадель».
-  - UK: Курськ, ніч на 5 липня 1943 р.: радянська артилерія провела контрпідготовку по німецьких військах, що зосередилися для атаки; вона затримала, але не зірвала початок операції «Цитадель».
-  - EN: Kursk, night of 4/5 July 1943: Soviet artillery fired a counter-preparation against German forces massing to attack; it delayed but did not derail the start of Operation Citadel.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **kherson2022** (2022–2026, 2022)
-  - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
-  - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
-  - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
-  - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **«Ланцеты» против артиллерии, 2023** (`lancet2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Найденные дроном орудия становились первой целью «Ланцетов» — видимое орудие противника бьют первым.
+  - Связь с боем, UK: Знайдені дроном гармати ставали першою ціллю «Ланцетів» — видиму гармату противника б’ють першою.
+  - Связь с боем, EN: Guns found by drones became the Lancets’ first targets — a visible enemy gun is hit first.
+  - Заголовок: «Ланцети» проти артилерії, 2023 / Lancets against artillery, 2023
+  - RU: Барражирующие боеприпасы «Ланцет», 2023 г.: Россия широко применяла «Ланцеты» против украинской артиллерии и других ценных целей, часто в паре с разведывательными дронами «Орлан-10», находившими цели. RUSI отмечал, что российская артиллерия всё больше полагалась на барражирующие боеприпасы в контрбатарейной борьбе; украинские расчёты в ответ окружали гаубицы металлическими сетками.
+  - UK: Баражувальні боєприпаси «Ланцет», 2023 р.: Росія широко застосовувала «Ланцети» проти української артилерії та інших цінних цілей, часто в парі з розвідувальними дронами «Орлан-10», що знаходили цілі. RUSI зазначав, що російська артилерія дедалі більше покладалася на баражувальні боєприпаси в контрбатарейній боротьбі; українські обслуги у відповідь оточували гаубиці металевими сітками.
+  - EN: Lancet loitering munitions, 2023: Russia made wide use of Lancets against Ukrainian artillery and other high-value targets, often paired with Orlan-10 reconnaissance drones that found the targets. RUSI noted Russian artillery increasingly relied on loitering munitions for counter-battery fire; Ukrainian crews responded by putting metal netting around their howitzers.
+  - Источники: https://www.kyivpost.com/analysis/23923 ; https://www.rferl.org/a/lancet-drones-russia-invasion-counteroffensive-kamikaze/32493513.html ; https://rusi.org/explore-our-research/publications/special-resources/meatgrinder-russian-tactics-second-year-its-invasion-ukraine
+- **Нагорный Карабах, 2020** (`karabakh2020`, 2014–2026, 2020)
+  - Связь с боем, RU: Дроны находили и поражали артиллерию и ПВО далеко за фронтом — видимое орудие становится главной целью.
+  - Связь с боем, UK: Дрони знаходили й уражали артилерію та ППО далеко за фронтом — видима гармата стає головною ціллю.
+  - Связь с боем, EN: Drones found and struck artillery and air defence far behind the front — a visible gun becomes the main target.
+  - Заголовок: Нагірний Карабах, 2020 / Nagorno-Karabakh, 2020
+  - RU: Нагорный Карабах, 2020 г.: Азербайджан с помощью дронов TB2 и барражирующих боеприпасов находил и поражал цели далеко за линией фронта; по оценкам аналитиков, дроны помогли вывести из строя много армянских танков, орудий и средств ПВО. CSIS отмечал, что части обеих сторон часто стояли неподвижно, плохо маскировались и скучивались.
+  - UK: Нагірний Карабах, 2020 р.: Азербайджан за допомогою дронів TB2 і баражувальних боєприпасів знаходив і уражав цілі далеко за лінією фронту; за оцінками аналітиків, дрони допомогли вивести з ладу багато вірменських танків, гармат і засобів ППО. CSIS зазначав, що частини обох сторін часто стояли нерухомо, погано маскувалися й скупчувалися.
+  - EN: Nagorno-Karabakh, 2020: Azerbaijan used TB2 drones and loitering munitions to find and strike targets well behind the front; analysts reported that drones helped disable many Armenian tanks, artillery pieces and air-defence systems. CSIS noted that units on both sides were often static, poorly concealed and clustered.
+  - Источники: https://missilethreat.csis.org/?p=7434 ; https://ecfr.eu/article/military-lessons-from-nagorno-karabakh-reason-for-europe-to-worry/
+- **Контрбатарейная борьба в Персидском заливе, 1991** (`counterbattery1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Радары засекали стрелявшие орудия, и ответный огонь быстро их подавлял — выстрел выдаёт орудие, и по нему бьют сразу.
+  - Связь с боем, UK: Радари засікали гармати, що стріляли, і вогонь у відповідь швидко їх придушував — постріл видає гармату, і по ній б’ють одразу.
+  - Связь с боем, EN: Radars located the guns that fired and return fire quickly silenced them — a shot gives the gun away, and it is hit at once.
+  - Заголовок: Контрбатарейна боротьба в Перській затоці, 1991 / Gulf War counter-battery fire, 1991
+  - RU: Контрбатарейная борьба, 1991 г.: американские радары Firefinder по траектории иракских снарядов определяли стрелявшие орудия, и реактивная и ствольная артиллерия быстро накрывала эти позиции. По официальной истории армии США, это быстро и надолго подавило иракскую артиллерию; в полосе XVIII воздушно-десантного корпуса вражеские батареи почти не давали о себе знать.
+  - UK: Контрбатарейна боротьба, 1991 р.: американські радари Firefinder за траєкторією іракських снарядів визначали гармати, що стріляли, і реактивна та ствольна артилерія швидко накривала ці позиції. За офіційною історією армії США, це швидко й надовго придушило іракську артилерію; у смузі XVIII повітрянодесантного корпусу ворожі батареї майже не давали про себе знати.
+  - EN: Counter-battery fire, 1991: US Firefinder radars tracked incoming Iraqi rounds back to the guns that fired them, and rocket launchers and cannon artillery quickly hit those positions. According to the US Army’s official history this suppressed Iraqi artillery quickly and permanently; in XVIII Airborne Corps’ sector enemy batteries were rarely heard from.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm
 
-**Удачное отступление от правила**
-
-- **friedland1807** (классика, 1807)
-  - RU: Фридланд, 14 июня 1807 г.: генерал Сенармон выдвинул массу орудий на дистанцию картечного огня к русской линии; их огонь за считаные минуты сломил оборону и стал решающим для победы французов.
-  - UK: Фрідланд, 14 червня 1807 р.: генерал Сенармон висунув масу гармат на дистанцію картечного вогню до російської лінії; їхній вогонь за лічені хвилини зламав оборону й став вирішальним для перемоги французів.
-  - EN: Friedland, 14 June 1807: General Sénarmont pushed a mass of guns forward to canister range of the Russian line; their fire broke the defence within minutes and was decisive for the French victory.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Friedland
-  - Почему сработало, RU: Под Фридландом Сенармон бил не по артиллерии противника, а по пехоте с картечной дистанции, и это решило бой.
-  - Почему сработало, UK: Під Фрідландом Сенармон бив не по артилерії противника, а по піхоті з картечної дистанції, і це вирішило бій.
-  - Почему сработало, EN: At Friedland Sénarmont fired not at the enemy artillery but at the infantry from canister range, and that decided the battle.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P8.2 Стрелять по видимым целям / Стріляти по видимих цілях / Fire at observed targets
 
@@ -1415,22 +1737,31 @@
 - UK: Стріляйте лише по клітинках, де противника видно зараз, а без цілей тримайте постріл для його гармати.
 - EN: Fire only at cells where the enemy is visible now; with no targets, hold the shot for his gun.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **somme1916** (классика, 1916)
-  - RU: Сомма, 1 июля 1916 г.: недельная артподготовка на юге резала проволоку и разрушала оборону, но на многих северных участках немецкие пулемёты и гарнизоны глубоких блиндажей уцелели; потери британцев в первый день — 57 470 человек, из них 19 240 убитыми.
-  - UK: Сомма, 1 липня 1916 р.: тижнева артпідготовка на півдні різала дріт і руйнувала оборону, але на багатьох північних ділянках німецькі кулемети й гарнізони глибоких бліндажів уціліли; втрати британців першого дня — 57 470 осіб, із них 19 240 убитими.
-  - EN: Somme, 1 July 1916: the week-long bombardment cut the wire and wrecked defences in the south, but in many northern sectors German machine guns and deep-dugout garrisons survived; British casualties on the first day were 57,470, of whom 19,240 were killed.
-  - Источники: https://en.wikipedia.org/wiki/First_day_on_the_Somme
-- **novodarivka2023** (2022–2026, 2023)
-  - RU: Новодаровка и Ровнополь, июнь 2023 г. (разбор Army.mil «Blocked and Bloodied»): у Новодаровки прорыв минного поля провалился — без дыма и без группы огневой поддержки одна артиллерия не подавила обороняющихся; у Ровнополя батарея и танки подавили оборону, дым и ложная атака отвлекли внимание, а третий взвод тихо проделал проходы — рота противника отошла.
-  - UK: Новодарівка і Рівнопіль, червень 2023 р. (розбір Army.mil «Blocked and Bloodied»): біля Новодарівки прорив мінного поля провалився — без диму й без групи вогневої підтримки сама артилерія не придушила оборонців; біля Рівнополя батарея й танки придушили оборону, дим і хибна атака відволікли увагу, а третій взвод тихо зробив проходи — рота противника відійшла.
-  - EN: Novodarivka and Rivnopil, June 2023 (Army.mil, “Blocked and Bloodied”): at Novodarivka the minefield breach failed — with no smoke and no direct-fire support force, artillery alone could not suppress the defenders; at Rivnopil a battery and tanks suppressed the defence, smoke and a feint drew attention away and a third platoon quietly opened lanes — the enemy company withdrew.
-  - Источники: https://www.army.mil/article/286857
+- **«ГИС Арта», 2022** (`gisarta2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Цели от дронов и наблюдателей шли к орудиям, которые до них доставали, — огонь по наблюдаемым целям, а не по площадям.
+  - Связь с боем, UK: Цілі від дронів і спостерігачів ішли до гармат, що до них діставали, — вогонь по спостережуваних цілях, а не по площах.
+  - Связь с боем, EN: Targets from drones and observers went to the guns in range — fire at observed targets, not at areas.
+  - Заголовок: «ГІС Арта», 2022 / GIS Arta, 2022
+  - RU: Украинская артиллерия, 2022–2023 гг.: программа «ГИС Арта» передавала цели от дронов, наблюдателей с телефонами, радаров и спутниковых снимков тем орудиям, которые до них доставали, — меньшее число стволов быстро поражало наблюдаемые цели. Россия делала ставку на объём: по данным RUSI, к июню 2022 г. её перевес в количестве огня был около 10:1.
+  - UK: Українська артилерія, 2022–2023 рр.: програма «ГІС Арта» передавала цілі від дронів, спостерігачів із телефонами, радарів і супутникових знімків тим гарматам, що до них діставали, — менша кількість стволів швидко уражала спостережувані цілі. Росія робила ставку на обсяг: за даними RUSI, до червня 2022 р. її перевага в кількості вогню була близько 10:1.
+  - EN: Ukrainian artillery, 2022–2023: the GIS Arta software passed targets from drones, observers with phones, radars and satellite imagery to whichever guns were in range, so a smaller number of guns could hit observed targets quickly. Russia relied on volume: RUSI found that by June 2022 it had about a 10:1 advantage in fire volume.
+  - Источники: https://www.newamerica.org/insights/how-ukraines-uber-for-artillery-is-leading-the-software-war-against-russia/ ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-conventional-warfighting-russias-invasion-ukraine-february-july-2022
+- **Нагорный Карабах, 2020** (`karabakh2020`, 2014–2026, 2020)
+  - Связь с боем, RU: Дроны обнаруживали позиции и технику, а удар приходился по обнаруженному — снаряд идёт туда, где противник виден.
+  - Связь с боем, UK: Дрони виявляли позиції й техніку, а удар припадав по виявленому — снаряд іде туди, де противника видно.
+  - Связь с боем, EN: Drones spotted positions and vehicles and the strike went to what was spotted — the shell goes where the enemy is seen.
+  - Заголовок: Нагірний Карабах, 2020 / Nagorno-Karabakh, 2020
+  - RU: Нагорный Карабах, 2020 г.: Азербайджан с помощью дронов TB2 и барражирующих боеприпасов находил и поражал цели далеко за линией фронта; по оценкам аналитиков, дроны помогли вывести из строя много армянских танков, орудий и средств ПВО. CSIS отмечал, что части обеих сторон часто стояли неподвижно, плохо маскировались и скучивались.
+  - UK: Нагірний Карабах, 2020 р.: Азербайджан за допомогою дронів TB2 і баражувальних боєприпасів знаходив і уражав цілі далеко за лінією фронту; за оцінками аналітиків, дрони допомогли вивести з ладу багато вірменських танків, гармат і засобів ППО. CSIS зазначав, що частини обох сторін часто стояли нерухомо, погано маскувалися й скупчувалися.
+  - EN: Nagorno-Karabakh, 2020: Azerbaijan used TB2 drones and loitering munitions to find and strike targets well behind the front; analysts reported that drones helped disable many Armenian tanks, artillery pieces and air-defence systems. CSIS noted that units on both sides were often static, poorly concealed and clustered.
+  - Источники: https://missilethreat.csis.org/?p=7434 ; https://ecfr.eu/article/military-lessons-from-nagorno-karabakh-reason-for-europe-to-worry/
 
 **Удачное отступление от правила**
 
-- **cambrai1917** (классика, 1917)
+- **Камбре, 1917** (`cambrai1917`, до 1945, 1917)
+  - Заголовок: Камбре, 1917 / Cambrai, 1917
   - RU: Камбре, 20 ноября 1917 г.: около 437 танков и 1003 орудия, стрелявшие без пристрелки, добились внезапности и вклинились в линию Гинденбурга до 8 км; развить успех было нечем, и после немецкого контрудара 30 ноября бо́льшая часть захваченного была оставлена к 7 декабря.
   - UK: Камбре, 20 листопада 1917 р.: близько 437 танків і 1003 гармати, що стріляли без пристрілки, досягли раптовості й вклинилися в лінію Гінденбурга до 8 км; розвинути успіх не було чим, і після німецького контрудару 30 листопада більшу частину захопленого було залишено до 7 грудня.
   - EN: Cambrai, 20 November 1917: about 437 tanks and 1,003 guns firing without prior registration achieved surprise and broke up to 8 km into the Hindenburg Line; exploitation faltered, and after the German counterattack of 30 November most gains were given up by 7 December.
@@ -1473,29 +1804,46 @@
 - UK: Перед наступною атакою на пост спочатку поставте два пости на сусідніх клітинках з різних боків.
 - EN: Before your next attack on a post, first place two posts on adjacent cells from different sides.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **novodarivka2023** (2022–2026, 2023)
+- **Новодаровка и Ровнополь, 2023** (`novodarivka2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Без дымов и огня прямой наводкой прорыв у Новодаровки сорвался, а у Ровнополя подавление открыло путь — огневая база перед штурмом.
+  - Связь с боем, UK: Без димів і вогню прямим наведенням прорив біля Новодарівки зірвався, а біля Рівнополя придушення відкрило шлях — вогнева база перед штурмом.
+  - Связь с боем, EN: Without smoke or direct fire the Novodarivka breach failed, while at Rivnopil suppression opened the way — a fire base before the assault.
+  - Заголовок: Новодарівка і Рівнопіль, 2023 / Novodarivka and Rivnopil, 2023
   - RU: Новодаровка и Ровнополь, июнь 2023 г. (разбор Army.mil «Blocked and Bloodied»): у Новодаровки прорыв минного поля провалился — без дыма и без группы огневой поддержки одна артиллерия не подавила обороняющихся; у Ровнополя батарея и танки подавили оборону, дым и ложная атака отвлекли внимание, а третий взвод тихо проделал проходы — рота противника отошла.
   - UK: Новодарівка і Рівнопіль, червень 2023 р. (розбір Army.mil «Blocked and Bloodied»): біля Новодарівки прорив мінного поля провалився — без диму й без групи вогневої підтримки сама артилерія не придушила оборонців; біля Рівнополя батарея й танки придушили оборону, дим і хибна атака відволікли увагу, а третій взвод тихо зробив проходи — рота противника відійшла.
   - EN: Novodarivka and Rivnopil, June 2023 (Army.mil, “Blocked and Bloodied”): at Novodarivka the minefield breach failed — with no smoke and no direct-fire support force, artillery alone could not suppress the defenders; at Rivnopil a battery and tanks suppressed the defence, smoke and a feint drew attention away and a third platoon quietly opened lanes — the enemy company withdrew.
   - Источники: https://www.army.mil/article/286857
-- **somme1916** (классика, 1916)
-  - RU: Сомма, 1 июля 1916 г.: недельная артподготовка на юге резала проволоку и разрушала оборону, но на многих северных участках немецкие пулемёты и гарнизоны глубоких блиндажей уцелели; потери британцев в первый день — 57 470 человек, из них 19 240 убитыми.
-  - UK: Сомма, 1 липня 1916 р.: тижнева артпідготовка на півдні різала дріт і руйнувала оборону, але на багатьох північних ділянках німецькі кулемети й гарнізони глибоких бліндажів уціліли; втрати британців першого дня — 57 470 осіб, із них 19 240 убитими.
-  - EN: Somme, 1 July 1916: the week-long bombardment cut the wire and wrecked defences in the south, but in many northern sectors German machine guns and deep-dugout garrisons survived; British casualties on the first day were 57,470, of whom 19,240 were killed.
-  - Источники: https://en.wikipedia.org/wiki/First_day_on_the_Somme
+- **Контрудар на Синае, 8 октября 1973** (`sinai8oct1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Танковые части шли в лоб почти без пехоты и артиллерии и были отбиты — штурм одной группой без огневой базы.
+  - Связь с боем, UK: Танкові частини йшли в лоб майже без піхоти й артилерії та були відбиті — штурм однією групою без вогневої бази.
+  - Связь с боем, EN: Tank units attacked head-on with little infantry or artillery and were repelled — an assault by a single group without a fire base.
+  - Заголовок: Контрудар на Синаї, 8 жовтня 1973 / Sinai counterattack, 8 October 1973
+  - RU: Синай, 8 октября 1973 г.: израильские резервные бронетанковые дивизии контратаковали египетские плацдармы плохо согласованными ударами отдельных частей, почти без пехоты и артиллерии. Египетская пехота с ПТУР при поддержке танков и артиллерии отбила их, израильтяне понесли тяжёлые потери.
+  - UK: Синай, 8 жовтня 1973 р.: ізраїльські резервні бронетанкові дивізії контратакували єгипетські плацдарми погано узгодженими ударами окремих частин, майже без піхоти й артилерії. Єгипетська піхота з ПТКР за підтримки танків і артилерії відбила їх, ізраїльтяни зазнали тяжких втрат.
+  - EN: Sinai, 8 October 1973: Israeli reserve armoured divisions counterattacked the Egyptian bridgeheads in poorly coordinated attacks by separate units, with little infantry or artillery support. Egyptian infantry with anti-tank missiles, backed by tanks and artillery, repelled them with heavy Israeli losses.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Yom_Kippur_War
+- **Абу-Агейла, 1967** (`abuageila1967`, 1945–2013, 1967)
+  - Связь с боем, RU: Сначала сковывающая атака с фронта и артналёт, затем удар пехоты во фланг — огневая база готова до главного удара.
+  - Связь с боем, UK: Спершу сковувальна атака з фронту й артнальот, потім удар піхоти у фланг — вогнева база готова до головного удару.
+  - Связь с боем, EN: First a pinning attack from the front and a bombardment, then the infantry blow on the flank — the fire base in place before the main assault.
+  - Заголовок: Абу-Агейла, 1967 / Abu-Ageila, 1967
+  - RU: Абу-Агейла / Ум-Катеф, 5–6 июня 1967 г.: дивизия Шарона сначала сковала египетскую позицию с фронта; после мощного ночного артналёта пехотная бригада атаковала через дюны во фланг, высаженные с вертолётов парашютисты ударили по египетской артиллерии в тылу позиции, а затем прорвались танки.
+  - UK: Абу-Агейла / Ум-Катеф, 5–6 червня 1967 р.: дивізія Шарона спершу скувала єгипетську позицію з фронту; після потужного нічного артнальоту піхотна бригада атакувала через дюни у фланг, висаджені з гелікоптерів парашутисти вдарили по єгипетській артилерії в тилу позиції, а потім прорвалися танки.
+  - EN: Abu-Ageila / Um Katef, 5–6 June 1967: Sharon’s division first pinned the Egyptian position from the front; after a heavy night artillery bombardment an infantry brigade attacked through dunes on the flank, helicopter-landed paratroopers raided the Egyptian artillery behind the position, and tanks then broke through.
+  - Источники: https://warfarehistorynetwork.com/article/outfoxed-in-the-sinai/ ; https://en.wikipedia.org/wiki/Battle_of_Abu-Ageila_(1967)
+- **Грозный, 1994** (`grozny1994`, 1945–2013, 1994)
+  - Связь с боем, RU: Бронеколонны вошли в город с нехваткой пехоты и были расстреляны из зданий — штурм без поддержки.
+  - Связь с боем, UK: Бронеколони увійшли до міста з нестачею піхоти й були розстріляні з будівель — штурм без підтримки.
+  - Связь с боем, EN: Armoured columns entered the city short of infantry and were shot up from the buildings — an assault without support.
+  - Заголовок: Грозний, 1994 / Grozny, 1994
+  - RU: Грозный, 31 декабря 1994 г.: российские бронеколонны, которым не хватало подготовленной пехоты, вошли в город. 131-я (Майкопская) мотострелковая бригада без боя вышла к вокзалу и попала в засаду из окружающих зданий; отрезанная и без подкреплений, она потеряла большую часть бронетехники.
+  - UK: Грозний, 31 грудня 1994 р.: російські бронеколони, яким бракувало підготовленої піхоти, увійшли до міста. 131-ша (Майкопська) мотострілецька бригада без бою вийшла до вокзалу й потрапила в засідку з навколишніх будівель; відрізана й без підкріплень, вона втратила більшу частину бронетехніки.
+  - EN: Grozny, 31 December 1994: Russian armoured columns, short of trained infantry, drove into the city. The 131st (Maikop) Motor Rifle Brigade reached the railway station unopposed and was then ambushed from surrounding buildings; cut off without reinforcements, it lost most of its armoured vehicles.
+  - Источники: https://www.military.com/daily-news/investigations-and-features/2025/12/11/welcome-hell-russia-once-lost-2000-men-grozny-then-repeated-same-mistakes-ukraine.html ; https://en.wikipedia.org/wiki/Battle_of_Grozny_(1994–1995) ; https://www.historynet.com/taming-chechnya.htm
 
-**Удачное отступление от правила**
-
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов заменил долгую артподготовку короткой и точной — внезапность оказалась важнее длительности огня.
-  - Почему сработало, UK: Брусилов замінив довгу артпідготовку короткою й точною — раптовість виявилася важливішою за тривалість вогню.
-  - Почему сработало, EN: Brusilov replaced the long bombardment with a short, precise one — surprise mattered more than duration.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ## П9. Манёвр / Маневр / Manoeuvre
 
@@ -1503,7 +1851,7 @@
 - UK: Обхід і удар у стик кращі за лобову атаку; противника спочатку сковують, потім б’ють туди, де він не може відповісти.
 - EN: Envelopment and blows at the seams are preferred to frontal attack; the enemy is fixed first, then struck where he cannot respond.
 - Источник: `mcdp1-3`
-- Примеры: uranus1942, marne1914, kharkiv2022
+- Примеры: kharkiv2022, lefthook1991, inchon1950
 
 ### P9.1 Обход, а не лоб / Обхід, а не лоб / Envelop rather than attack frontally
 
@@ -1539,27 +1887,49 @@
 - UK: Знайдіть напрямок, де противника найменше, і ведіть удар туди, а не на його головні сили.
 - EN: Find the axis where the enemy is weakest and strike there, not at his main body.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **uranus1942** (классика, 1942)
-  - RU: Операция «Уран», ноябрь 1942 г.: 19–20 ноября советские войска ударили по более слабым румынским 3-й и 4-й армиям, прикрывавшим фланги 6-й армии, и 22–23 ноября замкнули кольцо у Калача и Советского.
-  - UK: Операція «Уран», листопад 1942 р.: 19–20 листопада радянські війська вдарили по слабших румунських 3-й і 4-й арміях, що прикривали фланги 6-ї армії, і 22–23 листопада замкнули кільце біля Калача й Радянського.
-  - EN: Operation Uranus, November 1942: on 19–20 November Soviet forces struck the weaker Romanian Third and Fourth Armies guarding the flanks of the German Sixth Army and closed the ring near Kalach and Sovetsky on 22–23 November.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Uranus
-- **marne1914** (классика, 1914)
-  - RU: Марна, сентябрь 1914 г.: развернувшись против французской 6-й армии, 1-я армия Клука открыла разрыв около 50 км со 2-й армией Бюлова; британцы и французская 5-я армия вошли в этот стык, и немцы отошли за Эну.
-  - UK: Марна, вересень 1914 р.: розвернувшись проти французької 6-ї армії, 1-ша армія Клука відкрила розрив близько 50 км із 2-ю армією Бюлова; британці й французька 5-та армія увійшли в цей стик, і німці відійшли за Ену.
-  - EN: Marne, September 1914: turning to face the French Sixth Army, Kluck’s First Army opened a gap of about 50 km to Bülow’s Second Army; the BEF and the French Fifth Army advanced into it and the Germans fell back to the Aisne.
-  - Источники: https://en.wikipedia.org/wiki/First_Battle_of_the_Marne
-- **vuhledar2023** (2022–2026, 2023)
+- **Угледар, 2023** (`vuhledar2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Атаки раз за разом шли в лоб по открытому заминированному полю и были отбиты — лобовой удар по готовой обороне.
+  - Связь с боем, UK: Атаки раз у раз ішли в лоб відкритим замінованим полем і були відбиті — лобовий удар по готовій обороні.
+  - Связь с боем, EN: Attacks went head-on over open mined ground again and again and were repelled — a frontal blow on a ready defence.
+  - Заголовок: Вугледар, 2023 / Vuhledar, 2023
   - RU: Угледар, январь–февраль 2023 г.: российские морские пехотные бригады раз за разом атаковали бронеколоннами по открытой заминированной местности; мины, артиллерия и противотанковый огонь останавливали атаки, наступление захлебнулось, а 155-я бригада, по оценке Минобороны Великобритании, понесла крайне высокие потери.
   - UK: Вугледар, січень–лютий 2023 р.: російські бригади морської піхоти раз у раз атакували бронеколонами по відкритій замінованій місцевості; міни, артилерія та протитанковий вогонь зупиняли атаки, наступ захлинувся, а 155-та бригада, за оцінкою Міноборони Великої Британії, зазнала надзвичайно високих втрат.
   - EN: Vuhledar, January–February 2023: Russian naval infantry brigades repeatedly attacked with armoured columns across open, heavily mined ground; mines, artillery and anti-tank fire stopped the attacks, the offensive stalled and, according to the UK Ministry of Defence, the 155th Brigade apparently suffered extremely high casualties.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Vuhledar ; https://www.rferl.org/a/ukraine-russia-battle-vuhledar/32276547.html
+- **«Левый хук», 1991** (`lefthook1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Главные корпуса обошли иракскую оборону в Кувейте с запада, а не штурмовали её, — обход вместо лобовой атаки.
+  - Связь с боем, UK: Головні корпуси обійшли іракську оборону в Кувейті з заходу, а не штурмували її, — обхід замість лобової атаки.
+  - Связь с боем, EN: The main corps went around the Iraqi defences in Kuwait from the west instead of storming them — envelopment instead of a frontal attack.
+  - Заголовок: «Лівий хук», 1991 / The “left hook”, 1991
+  - RU: «Буря в пустыне», февраль 1991 г.: пока морская пехота и арабские силы коалиции наступали на север в Кувейт, XVIII воздушно-десантный и VII корпуса ударили из Саудовской Аравии вглубь Ирака, западнее иракской обороны в Кувейте. XVIII корпус перекрыл путь отхода по долине Евфрата, и оба корпуса повернули на восток, чтобы зажать дивизии Республиканской гвардии.
+  - UK: «Буря в пустелі», лютий 1991 р.: поки морська піхота й арабські сили коаліції наступали на північ у Кувейт, XVIII повітрянодесантний і VII корпуси вдарили із Саудівської Аравії вглиб Іраку, на захід від іракської оборони в Кувейті. XVIII корпус перекрив шлях відходу долиною Євфрату, і обидва корпуси повернули на схід, щоб затиснути дивізії Республіканської гвардії.
+  - EN: Desert Storm, February 1991: while Marine and Arab coalition forces attacked north into Kuwait, XVIII Airborne Corps and VII Corps struck from Saudi Arabia deep into Iraq, west of the Iraqi defences in Kuwait. XVIII Airborne Corps blocked the Euphrates valley escape route, and both corps turned east to trap the Republican Guard divisions.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm ; http://www.dvidshub.net/news/8783/left-hook-into-kuwait-third-army-desert-storm
+- **Деверсуар, 1973** (`deversoir1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Переправа на стыке двух египетских армий — удар в шов, где оборона тоньше всего.
+  - Связь с боем, UK: Переправа на стику двох єгипетських армій — удар у шов, де оборона найтонша.
+  - Связь с боем, EN: The crossing at the seam between two Egyptian armies — a blow at the seam where the defence is thinnest.
+  - Заголовок: Деверсуар, 1973 / Deversoir, 1973
+  - RU: Деверсуар, октябрь 1973 г.: 14 октября Египет начал крупное танковое наступление за пределы своего зонтика ПВО, и оно провалилось с тяжёлыми потерями в танках. В ночь на 16 октября израильские войска форсировали канал у Деверсуара, севернее Большого Горького озера, — на стыке египетских 2-й и 3-й армий.
+  - UK: Деверсуар, жовтень 1973 р.: 14 жовтня Єгипет почав великий танковий наступ за межі своєї парасольки ППО, і він провалився з тяжкими втратами в танках. У ніч на 16 жовтня ізраїльські війська форсували канал біля Деверсуара, на північ від Великого Гіркого озера, — на стику єгипетських 2-ї та 3-ї армій.
+  - EN: Deversoir, October 1973: on 14 October Egypt launched a large armoured offensive that pushed beyond its air-defence umbrella and failed with heavy tank losses. On the night of 15–16 October Israeli forces crossed the canal near Deversoir, north of the Great Bitter Lake, at the gap between the Egyptian Second and Third Armies.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://www.timesofisrael.com/reversal-of-fortune-how-the-idf-turned-the-yom-kippur-war-around/ ; https://en.wikipedia.org/wiki/Battle_of_the_Sinai_(1973)
+- **Инчхон, 1950** (`inchon1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Десант далеко в тылу противника, увязшего у Пусана, — удар мимо главных сил.
+  - Связь с боем, UK: Десант далеко в тилу противника, що загруз біля Пусана, — удар повз головні сили.
+  - Связь с боем, EN: A landing far behind an enemy mired at Pusan — a blow past the main body.
+  - Заголовок: Інчхон, 1950 / Inchon, 1950
+  - RU: Инчхон, сентябрь 1950 г.: когда почти все северокорейские силы были втянуты в бои за Пусанский периметр, войска ООН 15 сентября высадились в Инчхоне, далеко у них в тылу. Наступление на Сеул перерезало главную коммуникацию КНА; 8-я армия вырвалась из периметра, и северокорейская армия рухнула и отступила на север.
+  - UK: Інчхон, вересень 1950 р.: коли майже всі північнокорейські сили були втягнуті в бої за Пусанський периметр, війська ООН 15 вересня висадилися в Інчхоні, далеко в них у тилу. Наступ на Сеул перерізав головну комунікацію КНА; 8-ма армія вирвалася з периметра, і північнокорейська армія розвалилася й відступила на північ.
+  - EN: Inchon, September 1950: with nearly all North Korean forces committed against the Pusan Perimeter, UN forces landed at Inchon on 15 September, far in their rear. The drive on Seoul cut the main North Korean line of communications; Eighth Army broke out of the perimeter and the North Korean army collapsed and withdrew north.
+  - Источники: https://gutenberg.org/files/65008/old/65008-h/65008-h.htm ; https://en.wikipedia.org/wiki/Battle_of_Inchon
 
 **Удачное отступление от правила**
 
-- **sedan1940** (классика, 1940)
+- **Седан, 1940** (`sedan1940`, до 1945, 1940)
+  - Заголовок: Седан, 1940 / Sedan, 1940
   - RU: Седан, май 1940 г.: главный удар немцы нанесли через Арденны на Седан, а наступление группы армий «Б» в Бельгии стало отвлекающим и увлекло союзные подвижные силы на линию Диля; 13 мая XIX танковый корпус Гудериана форсировал Маас у Седана после многочасового массированного удара авиации.
   - UK: Седан, травень 1940 р.: головний удар німці завдали через Арденни на Седан, а наступ групи армій «Б» у Бельгії став відволікальним і втягнув союзні рухливі сили на лінію Діля; 13 травня XIX танковий корпус Гудеріана форсував Маас біля Седана після багатогодинного масованого удару авіації.
   - EN: Sedan, May 1940: the Germans made their main effort through the Ardennes towards Sedan while Army Group B’s attack into Belgium acted as a diversion and drew the Allied mobile forces to the Dyle line; on 13 May Guderian’s XIX Panzer Corps forced the Meuse at Sedan after hours of massed air attack.
@@ -1602,27 +1972,49 @@
 - UK: Перед рейдом нав’яжіть бій малими групами всім постам противника, які можуть прийти на допомогу гарматі.
 - EN: Before the raid engage every enemy post that could help the gun with small groups.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **austerlitz1805** (классика, 1805)
-  - RU: Аустерлиц, 2 декабря 1805 г.: Наполеон намеренно ослабил правый фланг и оставил союзникам Праценские высоты, чтобы втянуть их в атаку на свой правый фланг; затем корпус Сульта ударом в центр взял высоты и рассёк союзную армию.
-  - UK: Аустерліц, 2 грудня 1805 р.: Наполеон навмисно послабив правий фланг і залишив союзникам Праценські висоти, щоб втягнути їх в атаку на свій правий фланг; потім корпус Сульта ударом у центр узяв висоти й розсік союзну армію.
-  - EN: Austerlitz, 2 December 1805: Napoleon deliberately weakened his right flank and left the Pratzen Heights to the Allies to draw them into attacking it; Soult’s corps then struck the centre, took the heights and split the Allied army.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Austerlitz
-- **plancenoit1815** (классика, 1815)
-  - RU: Ватерлоо, Планшенуа, 1815 г.: удар пруссаков по Планшенуа заставил Наполеона отправить туда Молодую гвардию и несколько батальонов Старой и Средней гвардии; для последней атаки на линию Веллингтона гвардии осталось меньше.
-  - UK: Ватерлоо, Плансенуа, 1815 р.: удар пруссаків по Плансенуа змусив Наполеона відправити туди Молоду гвардію та кілька батальйонів Старої й Середньої гвардії; для останньої атаки на лінію Веллінгтона гвардії лишилося менше.
-  - EN: Waterloo, Plancenoit, 1815: the Prussian assault on Plancenoit forced Napoleon to send the Young Guard and several Old and Middle Guard battalions to hold his right flank, leaving fewer Guard troops for the final attack on Wellington’s line.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Waterloo
-- **mariupol2022** (2022–2026, 2022)
+- **Мариуполь, 2022** (`mariupol2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Оборона города сковала значительные силы противника и задержала его наступление — связанные боем группы не могут перехватить удар в другом месте.
+  - Связь с боем, UK: Оборона міста скувала значні сили противника й затримала його наступ — зв’язані боєм групи не можуть перехопити удар деінде.
+  - Связь с боем, EN: The city’s defence tied down significant enemy forces and delayed his offensive — groups locked in combat cannot intercept a blow elsewhere.
+  - Заголовок: Маріуполь, 2022 / Mariupol, 2022
   - RU: Мариуполь, февраль–май 2022 г.: защитники, в конце сосредоточенные на «Азовстали», держались с 24 февраля до сдачи по приказу 16–20 мая; по словам украинских официальных лиц и тогдашней прессы, оборона сковывала значительные российские силы и задержала наступление в Донбассе.
   - UK: Маріуполь, лютий–травень 2022 р.: захисники, наприкінці зосереджені на «Азовсталі», трималися з 24 лютого до здачі за наказом 16–20 травня; за словами українських посадовців і тодішньої преси, оборона сковувала значні російські сили й затримала наступ на Донбасі.
   - EN: Mariupol, February–May 2022: the defenders, finally concentrated in the Azovstal works, held from 24 February until surrendering on orders on 16–20 May; Ukrainian officials and contemporary reporting said the defence tied down significant Russian forces and delayed the offensive in Donbas.
   - Источники: https://en.wikipedia.org/wiki/Siege_of_Mariupol
+- **Абу-Агейла, 1967** (`abuageila1967`, 1945–2013, 1967)
+  - Связь с боем, RU: Сначала египтян сковали атакой с фронта, и только потом пехота и парашютисты ударили во фланг и по артиллерии.
+  - Связь с боем, UK: Спершу єгиптян скували атакою з фронту, і лише потім піхота й парашутисти вдарили у фланг і по артилерії.
+  - Связь с боем, EN: The Egyptians were first pinned by a frontal attack; only then did infantry and paratroopers strike the flank and the guns.
+  - Заголовок: Абу-Агейла, 1967 / Abu-Ageila, 1967
+  - RU: Абу-Агейла / Ум-Катеф, 5–6 июня 1967 г.: дивизия Шарона сначала сковала египетскую позицию с фронта; после мощного ночного артналёта пехотная бригада атаковала через дюны во фланг, высаженные с вертолётов парашютисты ударили по египетской артиллерии в тылу позиции, а затем прорвались танки.
+  - UK: Абу-Агейла / Ум-Катеф, 5–6 червня 1967 р.: дивізія Шарона спершу скувала єгипетську позицію з фронту; після потужного нічного артнальоту піхотна бригада атакувала через дюни у фланг, висаджені з гелікоптерів парашутисти вдарили по єгипетській артилерії в тилу позиції, а потім прорвалися танки.
+  - EN: Abu-Ageila / Um Katef, 5–6 June 1967: Sharon’s division first pinned the Egyptian position from the front; after a heavy night artillery bombardment an infantry brigade attacked through dunes on the flank, helicopter-landed paratroopers raided the Egyptian artillery behind the position, and tanks then broke through.
+  - Источники: https://warfarehistorynetwork.com/article/outfoxed-in-the-sinai/ ; https://en.wikipedia.org/wiki/Battle_of_Abu-Ageila_(1967)
+- **Инчхон, 1950** (`inchon1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Почти все силы КНА были связаны боями у Пусана, когда десант ударил им в тыл, — сковать, потом бить.
+  - Связь с боем, UK: Майже всі сили КНА були зв’язані боями біля Пусана, коли десант ударив їм у тил, — скувати, потім бити.
+  - Связь с боем, EN: Nearly all North Korean forces were locked in battle at Pusan when the landing struck their rear — fix first, then strike.
+  - Заголовок: Інчхон, 1950 / Inchon, 1950
+  - RU: Инчхон, сентябрь 1950 г.: когда почти все северокорейские силы были втянуты в бои за Пусанский периметр, войска ООН 15 сентября высадились в Инчхоне, далеко у них в тылу. Наступление на Сеул перерезало главную коммуникацию КНА; 8-я армия вырвалась из периметра, и северокорейская армия рухнула и отступила на север.
+  - UK: Інчхон, вересень 1950 р.: коли майже всі північнокорейські сили були втягнуті в бої за Пусанський периметр, війська ООН 15 вересня висадилися в Інчхоні, далеко в них у тилу. Наступ на Сеул перерізав головну комунікацію КНА; 8-ма армія вирвалася з периметра, і північнокорейська армія розвалилася й відступила на північ.
+  - EN: Inchon, September 1950: with nearly all North Korean forces committed against the Pusan Perimeter, UN forces landed at Inchon on 15 September, far in their rear. The drive on Seoul cut the main North Korean line of communications; Eighth Army broke out of the perimeter and the North Korean army collapsed and withdrew north.
+  - Источники: https://gutenberg.org/files/65008/old/65008-h/65008-h.htm ; https://en.wikipedia.org/wiki/Battle_of_Inchon
+- **Угроза морского десанта в Кувейте, 1991** (`marinefeint1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Угроза десанта держала до четырёх иракских дивизий на побережье, пока главный удар шёл в обход.
+  - Связь с боем, UK: Загроза десанту тримала до чотирьох іракських дивізій на узбережжі, поки головний удар ішов в обхід.
+  - Связь с боем, EN: The landing threat held up to four Iraqi divisions on the coast while the main blow went around.
+  - Заголовок: Загроза морського десанту в Кувейті, 1991 / Amphibious threat off Kuwait, 1991
+  - RU: Побережье Кувейта, 1991 г.: крупная десантная группировка морской пехоты США у берега убедила иракское командование, что высадка с моря неизбежна; по официальной истории армии США, Ирак держал на обороне побережья до четырёх дивизий против десанта, который так и не состоялся, а главный удар пришёлся в другом месте.
+  - UK: Узбережжя Кувейту, 1991 р.: велике десантне угруповання морської піхоти США біля берега переконало іракське командування, що висадка з моря неминуча; за офіційною історією армії США, Ірак тримав на обороні узбережжя до чотирьох дивізій проти десанту, який так і не відбувся, а головний удар припав в іншому місці.
+  - EN: Kuwait coast, 1991: a large US Marine amphibious force offshore convinced Iraqi commanders that a landing from the sea was coming; according to the US Army’s official history, Iraq kept as many as four divisions on coastal defence against an amphibious assault that never materialised, while the main blow came elsewhere.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm
 
 **Удачное отступление от правила**
 
-- **kursk2024** (2022–2026, 2024)
+- **Курская область, 2024** (`kursk2024`, 2014–2026, 2024)
+  - Заголовок: Курська область, 2024 / Kursk region, 2024
   - RU: Курская область, август 2024 г.: ВСУ внезапно пересекли границу на слабо прикрытом участке и к середине августа заняли около 1000 км²; к октябрю продвижение остановилось, к концу ноября Россия вернула около половины, а мартовский контрудар 2025 г. вытеснил основную часть украинских сил.
   - UK: Курська область, серпень 2024 р.: ЗСУ раптово перетнули кордон на слабо прикритій ділянці й до середини серпня зайняли близько 1000 км²; до жовтня просування зупинилося, до кінця листопада Росія повернула близько половини, а березневий контрудар 2025 р. витіснив основну частину українських сил.
   - EN: Kursk Oblast, August 2024: Ukrainian forces crossed the border by surprise on a weakly held sector and held about 1,000 km² by mid-August; the advance stalled by October, Russia regained about half by the end of November, and a March 2025 counterattack forced most Ukrainian forces out.
@@ -1665,27 +2057,58 @@
 - UK: Пускайте рейд, лише коли за ним готова йти друга група.
 - EN: Launch a raid only when a second group is ready to follow.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **marketGarden1944** (классика, 1944)
+- **Суджа, 2025** (`kursk2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Когда дорогу снабжения взяли под наблюдение дроны, выступ удержать не удалось — глубокий рейд без маршрута подкрепления.
+  - Связь с боем, UK: Коли дорогу постачання взяли під нагляд дрони, виступ утримати не вдалося — глибокий рейд без маршруту підкріплення.
+  - Связь с боем, EN: Once drones watched the supply road, the salient could not be held — a deep raid with no route for reinforcement.
+  - Заголовок: Суджа, 2025 / Sudzha, 2025
+  - RU: Курский выступ, начало 2025 г.: российские войска массово запускали защищённые от РЭБ оптоволоконные дроны над главной дорогой снабжения удерживаемого Украиной выступа, и бойцы говорили, что под наблюдением каждый маршрут. После российского прорыва в начале марта Украина оставила Суджу; Генштаб подтвердил отход 16 марта 2025 г.
+  - UK: Курський виступ, початок 2025 р.: російські війська масово запускали захищені від РЕБ оптоволоконні дрони над головною дорогою постачання утримуваного Україною виступу, і бійці казали, що під наглядом кожен маршрут. Після російського прориву на початку березня Україна залишила Суджу; Генштаб підтвердив відхід 16 березня 2025 р.
+  - EN: Kursk salient, early 2025: Russian forces flew large numbers of jam-proof fibre-optic drones over the main supply road into the Ukrainian-held salient, and soldiers described every route as watched. After a Russian breakthrough in early March, Ukraine pulled out of Sudzha; its General Staff confirmed the withdrawal on 16 March 2025.
+  - Источники: https://kyivindependent.com/general-staff-confirms-withdrawal-from-sudzha-kursk-oblast/ ; https://kyivindependent.com/as-russias-fiber-optic-drones-flood-the-battlefield-ukraine-is-racing-to-catch-up
+- **Крынки, 2023–2024** (`krynky2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Плацдарм за рекой жил только лодками под огнём и не смог развиться — рейд, который нечем поддержать.
+  - Связь с боем, UK: Плацдарм за річкою жив тільки човнами під вогнем і не зміг розвинутися — рейд, який нічим підтримати.
+  - Связь с боем, EN: The bridgehead across the river lived only by boats under fire and could not develop — a raid that cannot be supported.
+  - Заголовок: Кринки, 2023–2024 / Krynky, 2023–2024
+  - RU: Крынки, октябрь 2023 – июль 2024 г.: украинская морская пехота переправилась через Днепр и удерживала узкий плацдарм, снабжаемый малыми лодками под огнём артиллерии, планирующих бомб и дронов. Он продвинулся не более чем на 2,5 км; к середине июля 2024 г. сообщалось, что позиции разрушены, а войска отведены.
+  - UK: Кринки, жовтень 2023 – липень 2024 р.: українська морська піхота переправилася через Дніпро й утримувала вузький плацдарм, який постачали малими човнами під вогнем артилерії, керованих авіабомб і дронів. Він просунувся щонайбільше на 2,5 км; до середини липня 2024 р. повідомлялося, що позиції зруйновано, а війська відведено.
+  - EN: Krynky, October 2023 – July 2024: Ukrainian marines crossed the Dnipro and held a narrow bridgehead, resupplied by small boats under artillery, glide-bomb and drone attack. It advanced at most about 2.5 km; by mid-July 2024 the positions were reported destroyed and the troops withdrawn.
+  - Источники: https://kyivindependent.com/fighting-in-krynky-ongoing/ ; https://www.kyivpost.com/post/24399
+- **Иловайск, 2014** (`ilovaisk2014`, 2014–2026, 2014)
+  - Связь с боем, RU: Батальоны вошли в город, обещанное подкрепление не пришло, и их окружили — рейд без пути для поддержки отрезают.
+  - Связь с боем, UK: Батальйони увійшли до міста, обіцяне підкріплення не прийшло, і їх оточили — рейд без шляху для підтримки відрізають.
+  - Связь с боем, EN: The battalions entered the town, the promised reinforcements never came and they were encircled — a raid without a support route gets cut off.
+  - Заголовок: Іловайськ, 2014 / Ilovaisk, 2014
+  - RU: Иловайск, август 2014 г.: украинские добровольческие батальоны и армейские части с боем вошли в город; бойцы позже говорили, что обещанное подкрепление так и не пришло. Около 24 августа вмешались регулярные войска России и окружили их, а 29 августа колонны, выходившие по обещанному «коридору», попали под огонь и понесли тяжёлые потери.
+  - UK: Іловайськ, серпень 2014 р.: українські добровольчі батальйони й армійські частини з боєм увійшли до міста; бійці згодом казали, що обіцяне підкріплення так і не прийшло. Близько 24 серпня втрутилися регулярні війська Росії й оточили їх, а 29 серпня колони, що виходили обіцяним «коридором», потрапили під вогонь і зазнали тяжких втрат.
+  - EN: Ilovaisk, August 2014: Ukrainian volunteer battalions and army units fought their way into the town; fighters later said promised reinforcements never came. Around 24 August Russian regular forces intervened and encircled them, and on 29 August the columns breaking out along a promised “corridor” came under fire with heavy losses.
+  - Источники: https://www.irishtimes.com/news/world/europe/ilovaisk-bloodbath-leaves-ukraine-s-volunteers-feeling-like-cannon-fodder-1.1928609
+- **Багдад, «Громовой рейд», 2003** (`thunderrun2003`, 1945–2013, 2003)
+  - Связь с боем, RU: Пехота держала три развязки на пути в центр, и колонны снабжения проходили — рейд с удерживаемым маршрутом.
+  - Связь с боем, UK: Піхота тримала три розв’язки на шляху до центру, і колони постачання проходили — рейд з утримуваним маршрутом.
+  - Связь с боем, EN: Infantry held three interchanges on the route to the centre and supply columns got through — a raid with a held route.
+  - Заголовок: Багдад, «Громовий рейд», 2003 / Baghdad, Thunder Run, 2003
+  - RU: Багдад, 7 апреля 2003 г.: 2-я бригада 3-й пехотной дивизии ввела танковые батальоны в центр Багдада и осталась там, а не отошла. Пехота 3-го батальона 15-го полка захватила три укреплённые развязки — объекты «Мо», «Ларри» и «Кёрли», — чтобы держать путь снабжения открытым; под сильными атаками колонна снабжения, попавшая в засаду у «Кёрли», всё же прошла.
+  - UK: Багдад, 7 квітня 2003 р.: 2-га бригада 3-ї піхотної дивізії ввела танкові батальйони в центр Багдада й залишилася там, а не відійшла. Піхота 3-го батальйону 15-го полку захопила три укріплені розв’язки — об’єкти «Мо», «Ларрі» і «Керлі», — щоб тримати шлях постачання відкритим; під сильними атаками колона постачання, що потрапила в засідку біля «Керлі», все ж пройшла.
+  - EN: Baghdad, 7 April 2003: 2nd Brigade, 3rd Infantry Division drove its tank battalions into central Baghdad and stayed instead of pulling out. Infantry of the 3rd Battalion, 15th Infantry seized three fortified highway interchanges — Objectives Moe, Larry and Curly — to keep the supply route open; under heavy attack, a resupply convoy ambushed at Curly still got through.
+  - Источники: https://www.dvidshub.net/news/printable/534049
+- **Арнем, «Маркет Гарден», 1944** (`marketGarden1944`, до 1945, 1944)
+  - Связь с боем, RU: Десант высадили далеко от моста, а помощь шла по единственной дороге и не успела — рейд без поддержки.
+  - Связь с боем, UK: Десант висадили далеко від мосту, а допомога йшла єдиною дорогою й не встигла — рейд без підтримки.
+  - Связь с боем, EN: The airborne force landed far from the bridge and relief came along a single road too late — a raid without support.
+  - Заголовок: Арнем, «Маркет Гарден», 1944 / Arnhem, Market Garden, 1944
   - RU: «Маркет Гарден», сентябрь 1944 г.: британская 1-я воздушно-десантная дивизия высадилась до 13 км от Арнемского моста, и к мосту прорвалась лишь небольшая часть; 30-й корпус, наступавший по единственной узкой дороге, не успел, и дивизия потеряла около трёх четвертей состава.
   - UK: «Маркет Гарден», вересень 1944 р.: британська 1-ша повітряно-десантна дивізія висадилася до 13 км від Арнемського мосту, і до мосту прорвалася лише невелика частина; 30-й корпус, що наступав єдиною вузькою дорогою, не встиг, і дивізія втратила близько трьох чвертей складу.
   - EN: Market Garden, September 1944: the British 1st Airborne Division landed up to 13 km from the Arnhem bridge and only a small force reached it; XXX Corps, advancing along a single narrow road, could not arrive in time and the division lost about three-quarters of its strength.
   - Источники: https://en.wikipedia.org/wiki/Operation_Market_Garden ; https://en.wikipedia.org/wiki/Battle_of_Arnhem
-- **dobropillia2025** (2022–2026, 2025)
-  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
-  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
-  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
-  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
-- **hostomel2022** (2022–2026, 2022)
-  - RU: Гостомель, 24 февраля 2022 г.: российский вертолётный десант захватил аэродром, но вечерняя украинская контратака отбросила его, и транспортные Ил-76 с подкреплением сесть не смогли; аэродром перешёл под российский контроль лишь 25 февраля, с подходом наземных сил, и был оставлен при отходе из-под Киева.
-  - UK: Гостомель, 24 лютого 2022 р.: російський вертолітний десант захопив аеродром, але вечірня українська контратака відкинула його, і транспортні Іл-76 із підкріпленням сісти не змогли; аеродром перейшов під російський контроль лише 25 лютого, з підходом наземних сил, і був залишений під час відходу з-під Києва.
-  - EN: Hostomel, 24 February 2022: a Russian helicopter-borne assault took the airfield, but a Ukrainian counterattack that evening pushed it back and the Il-76 transports with reinforcements could not land; Russian control came only on 25 February with ground forces, and the airfield was abandoned in the withdrawal from Kyiv.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport
 
 **Удачное отступление от правила**
 
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
@@ -1700,7 +2123,7 @@
 - UK: Резерв тримають поза вогнем противника, вводять за заздалегідь зрозумілою ознакою цілим пакетом і одразу відновлюють.
 - EN: The reserve is kept out of the enemy’s fire, committed on a clear trigger as one package and reconstituted at once.
 - Источник: `fm3-90`
-- Примеры: austerlitzGuard1805, kursk1943, dobropillia2025
+- Примеры: mobilisation2022, sinai8oct1973, pusan1950
 
 ### P10.1 Держать резерв / Тримати резерв / Keep a reserve
 
@@ -1736,34 +2159,37 @@
 - UK: До першого контакту тримайте на базах не менше п’ятої частини сил.
 - EN: Until first contact keep at least a fifth of your force on the bases.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **austerlitzGuard1805** (классика, 1805)
-  - RU: Аустерлиц, 1805 г.: Наполеон держал Императорскую гвардию в резерве и около полудня бросил её кавалерию против контратаки русской гвардии на Праценских высотах; гвардейская пехота так и осталась нетронутой.
-  - UK: Аустерліц, 1805 р.: Наполеон тримав Імператорську гвардію в резерві й близько полудня кинув її кінноту проти контратаки російської гвардії на Праценських висотах; гвардійська піхота так і лишилася незадіяною.
-  - EN: Austerlitz, 1805: Napoleon kept the Imperial Guard in reserve and around midday sent its cavalry against the Russian Guard’s counterattack on the Pratzen Heights; the Guard infantry stayed largely uncommitted.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Austerlitz ; https://www.frenchempire.net/battles/austerlitz/
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **dobropillia2025** (2022–2026, 2025)
+- **Резервы России после Харькова, 2022** (`mobilisation2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Линии держали тонко, а готовых резервов почти не было — прорыв нечем было остановить.
+  - Связь с боем, UK: Лінії тримали тонко, а готових резервів майже не було — прорив нічим було зупинити.
+  - Связь с боем, EN: Lines were thinly held and there were almost no ready reserves — nothing was left to stop the breakthrough.
+  - Заголовок: Резерви Росії після Харкова, 2022 / Russian reserves after Kharkiv, 2022
+  - RU: Харьковская область, сентябрь 2022 г.: украинское контрнаступление прорвало редко занятые российские позиции; аналитики отмечали, что многие российские части ушли на юг и готовых резервов почти не осталось. 21 сентября Россия объявила частичную мобилизацию до 300 тыс. резервистов.
+  - UK: Харківщина, вересень 2022 р.: український контрнаступ прорвав рідко зайняті російські позиції; аналітики зазначали, що багато російських частин пішли на південь і готових резервів майже не лишилося. 21 вересня Росія оголосила часткову мобілізацію до 300 тис. резервістів.
+  - EN: Kharkiv region, September 2022: the Ukrainian counteroffensive broke through thinly manned Russian lines; analysts noted that many Russian units had been sent south and few ready reserves remained. On 21 September Russia announced a partial mobilisation of up to 300,000 reservists.
+  - Источники: https://www.aljazeera.com/news/2022/9/21/russia-reacts-to-ukraine-success-mobilisation-polls-and-threats ; https://jamestown.org/?p=93795
+- **Доброполье, 2025** (`dobropillia2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Украинские резервы отрезали и зачистили выступ — сохранённый резерв закрывает прорыв.
+  - Связь с боем, UK: Українські резерви відрізали й зачистили виступ — збережений резерв закриває прорив.
+  - Связь с боем, EN: Ukrainian reserves cut off and cleared the salient — a reserve kept back closes a breach.
+  - Заголовок: Добропілля, 2025 / Dobropillia, 2025
   - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
   - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
   - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
   - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Пусанский периметр, 1950** (`pusan1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Уокер держал подвижные резервы и бросал их туда, где грозил прорыв, — резерв на базах решает в момент кризиса.
+  - Связь с боем, UK: Вокер тримав рухливі резерви й кидав їх туди, де загрожував прорив, — резерв на базах вирішує в момент кризи.
+  - Связь с боем, EN: Walker kept mobile reserves and sent them wherever a breach threatened — a reserve on the bases decides the crisis.
+  - Заголовок: Пусанський периметр, 1950 / Pusan Perimeter, 1950
+  - RU: Пусанский периметр, август–сентябрь 1950 г.: генерал-лейтенант Уолтон Уокер по внутренним линиям перебрасывал несколько подвижных «пожарных команд» — среди них 1-ю временную бригаду морской пехоты и части 27-го пехотного полка — на тот участок, которому угрожали северокорейцы, затем выводил их и перебрасывал снова.
+  - UK: Пусанський периметр, серпень–вересень 1950 р.: генерал-лейтенант Волтон Вокер внутрішніми лініями перекидав кілька рухливих «пожежних команд» — серед них 1-шу тимчасову бригаду морської піхоти й частини 27-го піхотного полку — на ту ділянку, якій загрожували північнокорейці, потім виводив їх і перекидав знову.
+  - EN: Pusan Perimeter, August–September 1950: Lieutenant General Walton Walker used interior lines to move a few mobile “fire brigades” — among them the 1st Provisional Marine Brigade and elements of the 27th Infantry Regiment — to whichever sector North Korean attacks threatened, then pulled them out and moved them again.
+  - Источники: https://historynet.com/stand-or-die-1950-defense-of-koreas-pusan-perimeter/ ; https://gutenberg.org/files/65008/old/65008-h/65008-h.htm
 
-**Удачное отступление от правила**
-
-- **brusilov1916** (классика, 1916)
-  - RU: Брусиловский прорыв, июнь 1916 г.: Юго-Западный фронт атаковал всеми четырьмя армиями на фронте около 300 км, с короткой точной артподготовкой и маскировкой; австро-венгерское командование не смогло собрать резервы против одного удара, и оборона была прорвана в нескольких местах.
-  - UK: Брусиловський прорив, червень 1916 р.: Південно-Західний фронт атакував усіма чотирма арміями на фронті близько 300 км, з короткою точною артпідготовкою й маскуванням; австро-угорське командування не змогло зібрати резерви проти одного удару, і оборону було прорвано в кількох місцях.
-  - EN: Brusilov offensive, June 1916: the Southwestern Front attacked with all four armies on a front of about 300 km, with short, precise bombardments and deception; the Austro-Hungarian command could not mass reserves against a single blow and its line broke in several places.
-  - Источники: https://en.wikipedia.org/wiki/Brusilov_offensive ; https://www.historyofwar.org/articles/battles_kovel_stanislav.html
-  - Почему сработало, RU: Брусилов наступал без крупных резервов, но одновременные удары не дали противнику использовать свои.
-  - Почему сработало, UK: Брусилов наступав без великих резервів, але одночасні удари не дали противнику використати свої.
-  - Почему сработало, EN: Brusilov attacked without large reserves, but simultaneous blows kept the enemy from using his.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P10.2 Вводить целым пакетом / Вводити цілим пакетом / Commit as one package
 
@@ -1799,29 +2225,28 @@
 - UK: Накопичуйте резерв до 15–20 бійців і вводьте його одним наказом.
 - EN: Build the reserve up to 15–20 troops and commit it with one order.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **moscow1941** (классика, 1941)
-  - RU: Москва, декабрь 1941 г.: когда немецкое наступление выдохлось на подступах к городу, Красная армия 5–6 декабря перешла в контрнаступление, используя накопленные с осени резервы, в том числе дивизии из Сибири и с Дальнего Востока.
-  - UK: Москва, грудень 1941 р.: коли німецький наступ видихся на підступах до міста, Червона армія 5–6 грудня перейшла в контрнаступ, використавши накопичені з осені резерви, зокрема дивізії із Сибіру та Далекого Сходу.
-  - EN: Moscow, December 1941: when the German offensive ran out of steam short of the city, the Red Army counterattacked on 5–6 December with reserves built up since the autumn, including divisions from Siberia and the Far East.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Moscow
-- **dobropillia2025** (2022–2026, 2025)
+- **Доброполье, 2025** (`dobropillia2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Малые группы просочились глубоко, но не смогли ни закрепиться, ни развить успех — мелкие порции гибнут поодиночке.
+  - Связь с боем, UK: Малі групи просочилися глибоко, але не змогли ні закріпитися, ні розвинути успіх — дрібні порції гинуть поодинці.
+  - Связь с боем, EN: Small groups infiltrated deep but could neither consolidate nor exploit — small drops die one by one.
+  - Заголовок: Добропілля, 2025 / Dobropillia, 2025
   - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
   - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
   - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
   - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Контрудар на Синае, 8 октября 1973** (`sinai8oct1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Резервные дивизии контратаковали разрозненно, отдельными частями, и были отбиты — резерв, введённый малыми порциями.
+  - Связь с боем, UK: Резервні дивізії контратакували розрізнено, окремими частинами, і були відбиті — резерв, уведений малими порціями.
+  - Связь с боем, EN: Reserve divisions counterattacked piecemeal, by separate units, and were repelled — a reserve committed in small drops.
+  - Заголовок: Контрудар на Синаї, 8 жовтня 1973 / Sinai counterattack, 8 October 1973
+  - RU: Синай, 8 октября 1973 г.: израильские резервные бронетанковые дивизии контратаковали египетские плацдармы плохо согласованными ударами отдельных частей, почти без пехоты и артиллерии. Египетская пехота с ПТУР при поддержке танков и артиллерии отбила их, израильтяне понесли тяжёлые потери.
+  - UK: Синай, 8 жовтня 1973 р.: ізраїльські резервні бронетанкові дивізії контратакували єгипетські плацдарми погано узгодженими ударами окремих частин, майже без піхоти й артилерії. Єгипетська піхота з ПТКР за підтримки танків і артилерії відбила їх, ізраїльтяни зазнали тяжких втрат.
+  - EN: Sinai, 8 October 1973: Israeli reserve armoured divisions counterattacked the Egyptian bridgeheads in poorly coordinated attacks by separate units, with little infantry or artillery support. Egyptian infantry with anti-tank missiles, backed by tanks and artillery, repelled them with heavy Israeli losses.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://en.wikipedia.org/wiki/Yom_Kippur_War
 
-**Удачное отступление от правила**
-
-- **stalingradCity1942** (классика, 1942) — **НЕ ПОДТВЕРЖДЁН**: Interpretive: the “limited reinforcement as bait” framing is not stated by Wikipedia; kept for proofreading only.
-  - RU: Сталинград, осень 1942 г.: 62-я армия получала через Волгу ровно столько подкреплений, сколько требовалось, чтобы удержать город, пока для «Урана» копились свежие силы (трактовка, не подтверждённая основным источником).
-  - UK: Сталінград, осінь 1942 р.: 62-га армія отримувала через Волгу рівно стільки підкріплень, скільки потрібно було, щоб утримати місто, поки для «Урана» накопичувалися свіжі сили (трактування, не підтверджене основним джерелом).
-  - EN: Stalingrad, autumn 1942: the 62nd Army received across the Volga just enough reinforcement to hold the city while fresh forces were massed for Uranus (an interpretation not confirmed by the main source).
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Stalingrad ; https://www.historyofwar.org/articles/battles_stalingrad_4_soviet_offensive.html
-  - Почему сработало, RU: В Сталинграде подкрепления подавались в город понемногу, чтобы удержать его до контрнаступления.
-  - Почему сработало, UK: У Сталінграді підкріплення подавали в місто потроху, щоб утримати його до контрнаступу.
-  - Почему сработало, EN: At Stalingrad reinforcements were fed into the city a little at a time to hold it until the counteroffensive.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P10.3 Восстанавливать резерв / Відновлювати резерв / Reconstitute the reserve
 
@@ -1857,18 +2282,26 @@
 - UK: Після введення резерву дайте базам знову набрати 15–20 бійців, перш ніж виводити наступну групу.
 - EN: After committing the reserve let the bases rebuild 15–20 troops before sending the next group.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **cambrai1917** (классика, 1917)
-  - RU: Камбре, 20 ноября 1917 г.: около 437 танков и 1003 орудия, стрелявшие без пристрелки, добились внезапности и вклинились в линию Гинденбурга до 8 км; развить успех было нечем, и после немецкого контрудара 30 ноября бо́льшая часть захваченного была оставлена к 7 декабря.
-  - UK: Камбре, 20 листопада 1917 р.: близько 437 танків і 1003 гармати, що стріляли без пристрілки, досягли раптовості й вклинилися в лінію Гінденбурга до 8 км; розвинути успіх не було чим, і після німецького контрудару 30 листопада більшу частину захопленого було залишено до 7 грудня.
-  - EN: Cambrai, 20 November 1917: about 437 tanks and 1,003 guns firing without prior registration achieved surprise and broke up to 8 km into the Hindenburg Line; exploitation faltered, and after the German counterattack of 30 November most gains were given up by 7 December.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Cambrai_(1917)
-- **dobropillia2025** (2022–2026, 2025)
-  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
-  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
-  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
-  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Резервы России после Харькова, 2022** (`mobilisation2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Когда резервы были исчерпаны, восполнять их пришлось мобилизацией — без нового резерва базы остаются пустыми.
+  - Связь с боем, UK: Коли резерви були вичерпані, поповнювати їх довелося мобілізацією — без нового резерву бази лишаються порожніми.
+  - Связь с боем, EN: Once reserves were spent they had to be rebuilt by mobilisation — without a new reserve the bases stay empty.
+  - Заголовок: Резерви Росії після Харкова, 2022 / Russian reserves after Kharkiv, 2022
+  - RU: Харьковская область, сентябрь 2022 г.: украинское контрнаступление прорвало редко занятые российские позиции; аналитики отмечали, что многие российские части ушли на юг и готовых резервов почти не осталось. 21 сентября Россия объявила частичную мобилизацию до 300 тыс. резервистов.
+  - UK: Харківщина, вересень 2022 р.: український контрнаступ прорвав рідко зайняті російські позиції; аналітики зазначали, що багато російських частин пішли на південь і готових резервів майже не лишилося. 21 вересня Росія оголосила часткову мобілізацію до 300 тис. резервістів.
+  - EN: Kharkiv region, September 2022: the Ukrainian counteroffensive broke through thinly manned Russian lines; analysts noted that many Russian units had been sent south and few ready reserves remained. On 21 September Russia announced a partial mobilisation of up to 300,000 reservists.
+  - Источники: https://www.aljazeera.com/news/2022/9/21/russia-reacts-to-ukraine-success-mobilisation-polls-and-threats ; https://jamestown.org/?p=93795
+- **Пусанский периметр, 1950** (`pusan1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Отработавший резерв выводили с участка и снова держали наготове для следующего прорыва — новый резерв сразу после ввода старого.
+  - Связь с боем, UK: Резерв, що відпрацював, виводили з ділянки й знову тримали напоготові для наступного прориву — новий резерв одразу після введення старого.
+  - Связь с боем, EN: A reserve that had done its job was pulled out and held ready for the next breach — a new reserve right after the old one is committed.
+  - Заголовок: Пусанський периметр, 1950 / Pusan Perimeter, 1950
+  - RU: Пусанский периметр, август–сентябрь 1950 г.: генерал-лейтенант Уолтон Уокер по внутренним линиям перебрасывал несколько подвижных «пожарных команд» — среди них 1-ю временную бригаду морской пехоты и части 27-го пехотного полка — на тот участок, которому угрожали северокорейцы, затем выводил их и перебрасывал снова.
+  - UK: Пусанський периметр, серпень–вересень 1950 р.: генерал-лейтенант Волтон Вокер внутрішніми лініями перекидав кілька рухливих «пожежних команд» — серед них 1-шу тимчасову бригаду морської піхоти й частини 27-го піхотного полку — на ту ділянку, якій загрожували північнокорейці, потім виводив їх і перекидав знову.
+  - EN: Pusan Perimeter, August–September 1950: Lieutenant General Walton Walker used interior lines to move a few mobile “fire brigades” — among them the 1st Provisional Marine Brigade and elements of the 27th Infantry Regiment — to whichever sector North Korean attacks threatened, then pulled them out and moved them again.
+  - Источники: https://historynet.com/stand-or-die-1950-defense-of-koreas-pusan-perimeter/ ; https://gutenberg.org/files/65008/old/65008-h/65008-h.htm
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -1878,7 +2311,7 @@
 - UK: Атаку, що захлинулася, не підживлюють; момент, коли видихся противник, використовують для удару.
 - EN: An attack that has culminated is not fed; the moment the enemy culminates is used to strike.
 - Источник: `clausewitz`
-- Примеры: michael1918, moscow1941, vuhledar2023
+- Примеры: avdiivka2023, deversoir1973, michael1918
 
 ### P11.1 Не кормить захлебнувшуюся атаку / Не годувати атаку, що захлинулася / Do not feed a culminated attack
 
@@ -1914,29 +2347,46 @@
 - UK: Якщо атаку відбито, наступні два накази віддайте на інший напрямок або на пост для закріплення.
 - EN: If an attack is repelled, give your next two orders to another axis or to a post to consolidate.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **michael1918** (классика, 1918)
-  - RU: Операция «Михаэль», март–апрель 1918 г.: штурмовые группы просачиванием продвинулись до 65 км, но снабжение и тяжёлая артиллерия отстали на изрытом поле Соммы; наступление выдохлось перед Амьеном, не достигнув стратегических целей.
-  - UK: Операція «Міхаель», березень–квітень 1918 р.: штурмові групи просочуванням просунулися до 65 км, але постачання й важка артилерія відстали на зритому полі Сомми; наступ видихся перед Ам’єном, не досягнувши стратегічних цілей.
-  - EN: Operation Michael, March–April 1918: stormtroop infiltration gained up to 65 km, but supplies and heavy artillery could not keep up across the old Somme battlefield; the attack ran out of steam before Amiens without reaching its strategic objectives.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Michael
-- **vuhledar2023** (2022–2026, 2023)
+- **Авдеевка, 2023–2024** (`avdiivka2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Волны бронетехники на тех же флангах несли большие потери; город пал лишь спустя месяцы, после перехода к пехотным штурмам, — новые группы по тому же пути дорого стоят.
+  - Связь с боем, UK: Хвилі бронетехніки на тих самих флангах зазнавали великих втрат; місто впало лише через місяці, після переходу до піхотних штурмів, — нові групи тим самим шляхом дорого коштують.
+  - Связь с боем, EN: Waves of armour on the same flanks took heavy losses; the town fell months later, after a shift to infantry assaults — new groups down the same path cost dearly.
+  - Заголовок: Авдіївка, 2023–2024 / Avdiivka, 2023–2024
+  - RU: Авдеевка, октябрь 2023 – февраль 2024 г.: с 9–10 октября российские войска волнами бросали бронетехнику на фланги города и в первые недели потеряли много машин. Они продолжали атаки, всё больше переходя к пехотным штурмам; 17 февраля 2024 г. главнокомандующий ВСУ объявил об отходе, чтобы избежать окружения.
+  - UK: Авдіївка, жовтень 2023 – лютий 2024 р.: з 9–10 жовтня російські війська хвилями кидали бронетехніку на фланги міста й у перші тижні втратили багато машин. Вони продовжували атаки, дедалі більше переходячи до піхотних штурмів; 17 лютого 2024 р. головнокомандувач ЗСУ оголосив про відхід, щоб уникнути оточення.
+  - EN: Avdiivka, October 2023 – February 2024: from 9–10 October Russian forces launched waves of armoured assaults on the town’s flanks and lost large numbers of vehicles in the first weeks. They kept attacking, shifting more to infantry assaults; on 17 February 2024 Ukraine’s commander-in-chief announced a withdrawal to avoid encirclement.
+  - Источники: https://kyivindependent.com/none-of-it-made-any-sense-understanding-russias-disastrous-offensive-on-avdiivka/ ; https://meduza.io/en/news/2024/02/17/ukraine-s-top-commander-announces-withdrawal-of-ukrainian-troops-from-avdiivka
+- **Угледар, 2023** (`vuhledar2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Колонны снова и снова шли по тому же полю после отбитых атак — повторный удар по направлению, где атака уже выдохлась.
+  - Связь с боем, UK: Колони знову й знову йшли тим самим полем після відбитих атак — повторний удар напрямком, де атака вже видихлася.
+  - Связь с боем, EN: Columns kept coming over the same field after repelled attacks — a repeat blow down an axis where the attack had already culminated.
+  - Заголовок: Вугледар, 2023 / Vuhledar, 2023
   - RU: Угледар, январь–февраль 2023 г.: российские морские пехотные бригады раз за разом атаковали бронеколоннами по открытой заминированной местности; мины, артиллерия и противотанковый огонь останавливали атаки, наступление захлебнулось, а 155-я бригада, по оценке Минобороны Великобритании, понесла крайне высокие потери.
   - UK: Вугледар, січень–лютий 2023 р.: російські бригади морської піхоти раз у раз атакували бронеколонами по відкритій замінованій місцевості; міни, артилерія та протитанковий вогонь зупиняли атаки, наступ захлинувся, а 155-та бригада, за оцінкою Міноборони Великої Британії, зазнала надзвичайно високих втрат.
   - EN: Vuhledar, January–February 2023: Russian naval infantry brigades repeatedly attacked with armoured columns across open, heavily mined ground; mines, artillery and anti-tank fire stopped the attacks, the offensive stalled and, according to the UK Ministry of Defence, the 155th Brigade apparently suffered extremely high casualties.
   - Источники: https://en.wikipedia.org/wiki/Battle_of_Vuhledar ; https://www.rferl.org/a/ukraine-russia-battle-vuhledar/32276547.html
+- **Басра, «Кербела-5», 1987** (`karbala5_1987`, 1945–2013, 1987)
+  - Связь с боем, RU: Штурм за штурмом шёл на ту же эшелонированную оборону и так и не прорвал её — подпитка выдохшейся атаки.
+  - Связь с боем, UK: Штурм за штурмом ішов на ту саму ешелоновану оборону й так і не прорвав її — підживлення атаки, що видихлася.
+  - Связь с боем, EN: Assault after assault hit the same layered defence and never broke it — feeding an attack that had culminated.
+  - Заголовок: Басра, «Кербела-5», 1987 / Basra, Karbala-5, 1987
+  - RU: «Кербела-5», январь–февраль 1987 г.: Иран атаковал восточнее Басры укреплённые иракские рубежи в глубину, построенные вокруг затопленного «Рыбного озера». Повторные штурмы отвоёвывали землю и подошли к Басре примерно на 15 км, но так и не прорвали оборону; иранские потери были очень тяжёлыми, бои перешли в окопную войну.
+  - UK: «Кербела-5», січень–лютий 1987 р.: Іран атакував на схід від Басри укріплені іракські рубежі в глибину, побудовані довкола затопленого «Рибного озера». Повторні штурми відвойовували землю й підійшли до Басри приблизно на 15 км, але так і не прорвали оборону; іранські втрати були дуже тяжкими, бої перейшли в окопну війну.
+  - EN: Karbala-5, January–February 1987: Iran attacked east of Basra against fortified Iraqi lines in depth built around the flooded Fish Lake barrier. Repeated assaults took ground and came within about 15 km of Basra but never broke through; Iranian losses were very heavy and the fighting settled into a trench war.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Karbala-5 ; https://content.time.com/time/subscriber/article/0,33009,963453,00.html
+- **Операция «Михаэль», 1918** (`michael1918`, до 1945, 1918)
+  - Связь с боем, RU: Наступление ушло дальше, чем успевали снабжение и тяжёлая артиллерия, и выдохлось — точка кульминации.
+  - Связь с боем, UK: Наступ пішов далі, ніж устигали постачання й важка артилерія, і видихся — точка кульмінації.
+  - Связь с боем, EN: The offensive outran its supplies and heavy artillery and ran out of steam — the culminating point.
+  - Заголовок: Операція «Міхаель», 1918 / Operation Michael, 1918
+  - RU: Операция «Михаэль», март–апрель 1918 г.: штурмовые группы просачиванием продвинулись до 65 км, но снабжение и тяжёлая артиллерия отстали на изрытом поле Соммы; наступление выдохлось перед Амьеном, не достигнув стратегических целей.
+  - UK: Операція «Міхаель», березень–квітень 1918 р.: штурмові групи просочуванням просунулися до 65 км, але постачання й важка артилерія відстали на зритому полі Сомми; наступ видихся перед Ам’єном, не досягнувши стратегічних цілей.
+  - EN: Operation Michael, March–April 1918: stormtroop infiltration gained up to 65 km, but supplies and heavy artillery could not keep up across the old Somme battlefield; the attack ran out of steam before Amiens without reaching its strategic objectives.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Michael
 
-**Удачное отступление от правила**
-
-- **stalingradCity1942** (классика, 1942) — **НЕ ПОДТВЕРЖДЁН**: Interpretive: the “limited reinforcement as bait” framing is not stated by Wikipedia; kept for proofreading only.
-  - RU: Сталинград, осень 1942 г.: 62-я армия получала через Волгу ровно столько подкреплений, сколько требовалось, чтобы удержать город, пока для «Урана» копились свежие силы (трактовка, не подтверждённая основным источником).
-  - UK: Сталінград, осінь 1942 р.: 62-га армія отримувала через Волгу рівно стільки підкріплень, скільки потрібно було, щоб утримати місто, поки для «Урана» накопичувалися свіжі сили (трактування, не підтверджене основним джерелом).
-  - EN: Stalingrad, autumn 1942: the 62nd Army received across the Volga just enough reinforcement to hold the city while fresh forces were massed for Uranus (an interpretation not confirmed by the main source).
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Stalingrad ; https://www.historyofwar.org/articles/battles_stalingrad_4_soviet_offensive.html
-  - Почему сработало, RU: В Сталинграде оборону подпитывали, хотя она несла огромные потери, — ради выигрыша времени для «Урана».
-  - Почему сработало, UK: У Сталінграді оборону підживлювали, хоча вона зазнавала величезних втрат, — заради виграшу часу для «Урана».
-  - Почему сработало, EN: At Stalingrad the defence was fed despite huge losses — to win time for Uranus.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P11.2 Ловить кульминацию противника / Ловити кульмінацію противника / Exploit the enemy’s culmination
 
@@ -1972,23 +2422,35 @@
 - UK: Щойно атаку противника відбито, введіть на цьому напрямку готовий пакет із баз.
 - EN: As soon as the enemy attack is repelled, commit a ready package from the bases on that axis.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **moscow1941** (классика, 1941)
-  - RU: Москва, декабрь 1941 г.: когда немецкое наступление выдохлось на подступах к городу, Красная армия 5–6 декабря перешла в контрнаступление, используя накопленные с осени резервы, в том числе дивизии из Сибири и с Дальнего Востока.
-  - UK: Москва, грудень 1941 р.: коли німецький наступ видихся на підступах до міста, Червона армія 5–6 грудня перейшла в контрнаступ, використавши накопичені з осені резерви, зокрема дивізії із Сибіру та Далекого Сходу.
-  - EN: Moscow, December 1941: when the German offensive ran out of steam short of the city, the Red Army counterattacked on 5–6 December with reserves built up since the autumn, including divisions from Siberia and the Far East.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Moscow
-- **kursk1943** (классика, 1943)
-  - RU: Курск, 1943 г.: зная о готовящемся ударе, советские фронты с апреля по июль построили оборону в глубину — по три главные полосы и тыловые рубежи, около 500 тыс. противотанковых мин, противотанковые опорные пункты; выдержав удар, они перешли в контрнаступление («Кутузов» с 12 июля, «Полководец Румянцев» с 3 августа) с вводом резервов, включая Степной фронт.
-  - UK: Курськ, 1943 р.: знаючи про підготовку удару, радянські фронти з квітня по липень збудували оборону в глибину — по три головні смуги й тилові рубежі, близько 500 тис. протитанкових мін, протитанкові опорні пункти; витримавши удар, вони перейшли в контрнаступ («Кутузов» з 12 липня, «Полководець Румянцев» з 3 серпня) із введенням резервів, зокрема Степового фронту.
-  - EN: Kursk, 1943: forewarned of the attack, the Soviet fronts built a defence in depth from April to July — three main belts each plus rear lines, some 500,000 anti-tank mines and anti-tank strongpoints; having absorbed the blow they counterattacked (Kutuzov from 12 July, Polkovodets Rumyantsev from 3 August) with reserves including the Steppe Front.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Kursk
-- **dobropillia2025** (2022–2026, 2025)
-  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
-  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
-  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
-  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Контрудары под Киевом, 2022** (`kyivcounter2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Как только наступление на Киев застряло, начались контрудары, вернувшие Макаров и Ирпень, — удар в окно слабости противника.
+  - Связь с боем, UK: Щойно наступ на Київ застряг, почалися контрудари, що повернули Макарів та Ірпінь, — удар у вікно слабкості противника.
+  - Связь с боем, EN: Once the push on Kyiv stalled, counterattacks retook Makariv and Irpin — a blow into the enemy’s window of weakness.
+  - Заголовок: Контрудари під Києвом, 2022 / Counterattacks near Kyiv, 2022
+  - RU: Киевщина, март 2022 г.: к середине марта российское наступление с целью охватить Киев с запада застряло в городских боях и под ударами по колоннам снабжения. С 20 марта украинские силы контратаковали, 22 марта вернули Макаров, 28 марта — Ирпень; 2 апреля Украина объявила область освобождённой.
+  - UK: Київщина, березень 2022 р.: до середини березня російський наступ з метою охопити Київ із заходу застряг у міських боях і під ударами по колонах постачання. З 20 березня українські сили контратакували, 22 березня повернули Макарів, 28 березня — Ірпінь; 2 квітня Україна оголосила область звільненою.
+  - EN: Kyiv region, March 2022: by mid-March the Russian push to encircle Kyiv from the west had stalled amid urban fighting and attacks on its supply convoys. From 20 March Ukrainian forces counterattacked, retaking Makariv on 22 March and Irpin on 28 March; on 2 April Ukraine declared the region free.
+  - Источники: https://kyivindependent.com/new-phase-in-war-opens-up-as-ukraine-defeats-russia-in-battle-of-kyiv/
+- **Деверсуар, 1973** (`deversoir1973`, 1945–2013, 1973)
+  - Связь с боем, RU: Сразу после провала египетского наступления 14 октября последовала переправа через канал — контрудар, пока противник не оправился.
+  - Связь с боем, UK: Одразу після провалу єгипетського наступу 14 жовтня відбулася переправа через канал — контрудар, поки противник не оговтався.
+  - Связь с боем, EN: Right after the failed Egyptian offensive of 14 October came the canal crossing — a counterblow before the enemy recovered.
+  - Заголовок: Деверсуар, 1973 / Deversoir, 1973
+  - RU: Деверсуар, октябрь 1973 г.: 14 октября Египет начал крупное танковое наступление за пределы своего зонтика ПВО, и оно провалилось с тяжёлыми потерями в танках. В ночь на 16 октября израильские войска форсировали канал у Деверсуара, севернее Большого Горького озера, — на стыке египетских 2-й и 3-й армий.
+  - UK: Деверсуар, жовтень 1973 р.: 14 жовтня Єгипет почав великий танковий наступ за межі своєї парасольки ППО, і він провалився з тяжкими втратами в танках. У ніч на 16 жовтня ізраїльські війська форсували канал біля Деверсуара, на північ від Великого Гіркого озера, — на стику єгипетських 2-ї та 3-ї армій.
+  - EN: Deversoir, October 1973: on 14 October Egypt launched a large armoured offensive that pushed beyond its air-defence umbrella and failed with heavy tank losses. On the night of 15–16 October Israeli forces crossed the canal near Deversoir, north of the Great Bitter Lake, at the gap between the Egyptian Second and Third Armies.
+  - Источники: https://historynet.com/slugfest-on-the-suez/ ; https://www.timesofisrael.com/reversal-of-fortune-how-the-idf-turned-the-yom-kippur-war-around/ ; https://en.wikipedia.org/wiki/Battle_of_the_Sinai_(1973)
+- **Хорремшехр, 1982** (`khorramshahr1982`, 1945–2013, 1982)
+  - Связь с боем, RU: Когда иракское вторжение остановилось, Иран перешёл в контрнаступление и вернул Хорремшехр — отбитая атака открывает окно для ответного удара.
+  - Связь с боем, UK: Коли іракське вторгнення зупинилося, Іран перейшов у контрнаступ і повернув Хорремшехр — відбита атака відкриває вікно для удару у відповідь.
+  - Связь с боем, EN: When the Iraqi invasion stalled, Iran went over to the counteroffensive and retook Khorramshahr — a repelled attack opens a window for the counterblow.
+  - Заголовок: Хорремшехр, 1982 / Khorramshahr, 1982
+  - RU: Хорремшехр, 1982 г.: иракское вторжение 1980 г. взяло Хорремшехр, но остановилось на реке Карун, а с 1981 г. Иран контратаковал. Весной 1982 г. иранская операция «Бейт-оль-Мукаддас» вошла в оккупированный Хузестан и 24 мая после двух дней тяжёлых боёв вернула Хорремшехр; деморализованные иракские войска сдавались массово.
+  - UK: Хорремшехр, 1982 р.: іракське вторгнення 1980 р. захопило Хорремшехр, але зупинилося на річці Карун, а з 1981 р. Іран контратакував. Навесні 1982 р. іранська операція «Бейт-оль-Мукаддас» увійшла в окупований Хузестан і 24 травня після двох днів тяжких боїв повернула Хорремшехр; деморалізовані іракські війська масово здавалися.
+  - EN: Khorramshahr, 1982: Iraq’s 1980 invasion took Khorramshahr but was halted at the Karun River, and Iran counterattacked from 1981. In spring 1982 Iran’s Operation Beit ol-Moqaddas drove into occupied Khuzestan and retook Khorramshahr on 24 May after two days of heavy fighting; large numbers of demoralised Iraqi troops surrendered.
+  - Источники: https://countrystudies.us/iraq/102.htm ; https://en.wikipedia.org/wiki/Liberation_of_Khorramshahr
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2026,23 +2488,35 @@
 - UK: Тримайте пакет на базі готовим саме для розвитку успіху.
 - EN: Keep a package ready on the base specifically for exploitation.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **anzio1944** (классика, 1944)
-  - RU: Анцио, 22 января 1944 г.: высадка застала противника врасплох почти без сопротивления, но генерал Лукас занялся укреплением плацдарма вместо продвижения вглубь; немцы успели его блокировать почти на четыре месяца, до прорыва 23 мая.
-  - UK: Анціо, 22 січня 1944 р.: висадка заскочила противника зненацька майже без опору, але генерал Лукас зайнявся укріпленням плацдарму замість просування вглиб; німці встигли його блокувати майже на чотири місяці, до прориву 23 травня.
-  - EN: Anzio, 22 January 1944: the landing achieved complete surprise against almost no opposition, but Major General Lucas consolidated the beachhead instead of pushing inland; the Germans contained it for about four months, until the breakout of 23 May.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Shingle
-- **kharkiv2022** (2022–2026, 2022)
+- **Наступление на Дамаск, 2024** (`hts2024`, 2014–2026, 2024)
+  - Связь с боем, RU: После Алеппо наступление не останавливалось и за дни дошло до Хамы, Хомса и Дамаска — успех развивают без паузы.
+  - Связь с боем, UK: Після Алеппо наступ не зупинявся й за дні дійшов до Хами, Хомса й Дамаска — успіх розвивають без паузи.
+  - Связь с боем, EN: After Aleppo the offensive never paused and within days reached Hama, Homs and Damascus — success is exploited without a pause.
+  - Заголовок: Наступ на Дамаск, 2024 / Offensive to Damascus, 2024
+  - RU: Сирия, ноябрь–декабрь 2024 г.: наступление во главе с «Хайят Тахрир аш-Шам» началось 27 ноября, к 29–30 ноября почти без сопротивления вошло в Алеппо и не останавливалось — 5 декабря взята Хама. 7 декабря правительственные войска оставили Хомс, 8 декабря Асад был свергнут; в сообщениях писали, что армия «растаяла».
+  - UK: Сирія, листопад–грудень 2024 р.: наступ на чолі з «Хаят Тахрір аш-Шам» почався 27 листопада, до 29–30 листопада майже без опору увійшов до Алеппо й не зупинявся — 5 грудня взято Хаму. 7 грудня урядові війська залишили Хомс, 8 грудня Асада було повалено; у повідомленнях писали, що армія «розтанула».
+  - EN: Syria, November–December 2024: an offensive led by Hayat Tahrir al-Sham began on 27 November, entered Aleppo against little resistance by 29–30 November and kept advancing, taking Hama on 5 December. Government forces abandoned Homs on 7 December, and on 8 December Assad was overthrown; reporting described the army as having “melted away”.
+  - Источники: https://www.cp24.com/news/world/2024/12/08/how-it-happened-two-seismic-weeks-that-toppled-syrias-government
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Прорыв быстро дошёл до Балаклеи, Купянска, Изюма и Оскола — противнику не дали закрыть брешь.
+  - Связь с боем, UK: Прорив швидко дійшов до Балаклії, Куп’янська, Ізюма й Осколу — противникові не дали закрити пролом.
+  - Связь с боем, EN: The breakthrough quickly reached Balakliia, Kupiansk, Izium and the Oskil — the enemy was given no time to close the gap.
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
   - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
-- **cambrai1917** (классика, 1917)
-  - RU: Камбре, 20 ноября 1917 г.: около 437 танков и 1003 орудия, стрелявшие без пристрелки, добились внезапности и вклинились в линию Гинденбурга до 8 км; развить успех было нечем, и после немецкого контрудара 30 ноября бо́льшая часть захваченного была оставлена к 7 декабря.
-  - UK: Камбре, 20 листопада 1917 р.: близько 437 танків і 1003 гармати, що стріляли без пристрілки, досягли раптовості й вклинилися в лінію Гінденбурга до 8 км; розвинути успіх не було чим, і після німецького контрудару 30 листопада більшу частину захопленого було залишено до 7 грудня.
-  - EN: Cambrai, 20 November 1917: about 437 tanks and 1,003 guns firing without prior registration achieved surprise and broke up to 8 km into the Hindenburg Line; exploitation faltered, and after the German counterattack of 30 November most gains were given up by 7 December.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Cambrai_(1917)
+- **Анцио, 1944** (`anzio1944`, до 1945, 1944)
+  - Связь с боем, RU: Высадка застала противника врасплох, но вместо броска вглубь войска закрепляли плацдарм — пауза, за которую противник закрыл брешь.
+  - Связь с боем, UK: Висадка заскочила противника зненацька, але замість кидка вглиб війська закріплювали плацдарм — пауза, за яку противник закрив пролом.
+  - Связь с боем, EN: The landing caught the enemy unprepared, but the troops consolidated instead of pushing inland — a pause in which the enemy closed the gap.
+  - Заголовок: Анціо, 1944 / Anzio, 1944
+  - RU: Анцио, 22 января 1944 г.: высадка застала противника врасплох почти без сопротивления, но генерал Лукас занялся укреплением плацдарма вместо продвижения вглубь; немцы успели его блокировать почти на четыре месяца, до прорыва 23 мая.
+  - UK: Анціо, 22 січня 1944 р.: висадка заскочила противника зненацька майже без опору, але генерал Лукас зайнявся укріпленням плацдарму замість просування вглиб; німці встигли його блокувати майже на чотири місяці, до прориву 23 травня.
+  - EN: Anzio, 22 January 1944: the landing achieved complete surprise against almost no opposition, but Major General Lucas consolidated the beachhead instead of pushing inland; the Germans contained it for about four months, until the breakout of 23 May.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Shingle
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2052,7 +2526,7 @@
 - UK: Противник має бачити не те, що є: малі групи приховані, а уявна загроза настільки реальна, що на неї не можна не відповісти.
 - EN: The enemy must see something other than what is there: small groups stay hidden and a feint is real enough that it must be answered.
 - Источник: `suntzu`
-- Примеры: fortitude1944, bagration1944, kharkiv2022
+- Примеры: kharkiv2022, marinefeint1991, fortitude1944
 
 ### P12.1 Малые группы — скрытно / Малі групи — приховано / Small groups stay hidden
 
@@ -2088,18 +2562,35 @@
 - UK: Ставте спостерігачів до 7 бійців на маскувальних клітинках у прихованому режимі.
 - EN: Place observers of up to 7 troops on masking cells in hidden mode.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **alamein1942** (классика, 1942)
-  - RU: Эль-Аламейн, октябрь 1942 г.: в операции «Бертрам» около 500 макетов танков, ложный водопровод и маскировка танков под грузовики убедили противника, что главный удар будет на юге и на два дня позже.
-  - UK: Ель-Аламейн, жовтень 1942 р.: в операції «Бертрам» близько 500 макетів танків, фальшивий водогін і маскування танків під вантажівки переконали противника, що головний удар буде на півдні й на два дні пізніше.
-  - EN: El Alamein, October 1942: Operation Bertram used about 500 dummy tanks, a dummy water pipeline and canopies that made tanks look like lorries to make the Axis expect the main attack in the south and two days later.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Bertram
-- **icds2025** (2022–2026, 2025)
-  - RU: Укрепления эпохи дронов, 2025 г. (Центр безопасности им. Сагайдачного, издание ICDS): вместо опорных пунктов на 30–100 человек предлагается сеть малых скрытых позиций по 3–8 бойцов и рубежи в 400–600 м один от другого.
-  - UK: Укріплення доби дронів, 2025 р. (Центр безпеки ім. Сагайдачного, видання ICDS): замість опорних пунктів на 30–100 осіб пропонується мережа малих прихованих позицій по 3–8 бійців і рубежі за 400–600 м один від одного.
-  - EN: Fortification for drone warfare, 2025 (Sahaidachnyi Security Center, published by ICDS): instead of strongpoints for 30–100 people, a network of small concealed positions for three to eight soldiers, with defensive lines 400–600 m apart.
-  - Источники: https://icds.ee/en/russias-war-in-ukraine-fortification-for-drone-warfare/
+- **Просачивание малыми группами, 2025** (`infiltration2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Группы по два–пять человек прятались от тепловизоров под термоплёнкой — малая группа на маскирующей клетке не видна.
+  - Связь с боем, UK: Групи по два–п’ять осіб ховалися від тепловізорів під термоплівкою — мала група на маскувальній клітинці невидима.
+  - Связь с боем, EN: Groups of two to five hid from thermal cameras under thermal sheeting — a small group on a masking cell stays unseen.
+  - Заголовок: Просочування малими групами, 2025 / Infiltration by small groups, 2025
+  - RU: Российская инфильтрация, 2025 г.: по данным RUSI, к середине 2025 г. российские подразделения обычно проникали в украинскую оборону группами по два–пять человек, укрываясь от тепловизоров дронов под термоплёнкой и окапываясь на позициях, выбранных командным пунктом по данным дронов. Быстрые группы на мотоциклах, багги или броне шли по стыкам частей в основном тогда, когда украинское наблюдение ослабевало, часто в непогоду.
+  - UK: Російська інфільтрація, 2025 р.: за даними RUSI, до середини 2025 р. російські підрозділи зазвичай проникали в українську оборону групами по два–п’ять осіб, ховаючись від тепловізорів дронів під термоплівкою й окопуючись на позиціях, обраних командним пунктом за даними дронів. Швидкі групи на мотоциклах, баггі чи броні йшли стиками частин здебільшого тоді, коли українське спостереження слабшало, часто в негоду.
+  - EN: Russian infiltration, 2025: according to RUSI, by mid-2025 Russian units usually entered Ukrainian lines in groups of two to five soldiers, hiding from drone thermal cameras under thermal sheeting and digging in at positions chosen by a drone-guided command post. Faster groups on bikes, buggies or armour pushed along unit seams mainly when Ukrainian surveillance was degraded, often in bad weather.
+  - Источники: https://static.rusi.org/emergent-approaches-combined-arms-manoeuvre-ukraine-oct-25.pdf ; https://www.aljazeera.com/news/2025/11/6/russia-infiltrates-pokrovsk-with-new-tactics-that-test-ukraines-drones
+- **Зеленополье, 2014** (`zelenopillia2014`, 2014–2026, 2014)
+  - Связь с боем, RU: Батальоны в открытом поле заметили и накрыли — силы на открытой клетке обнаруживают.
+  - Связь с боем, UK: Батальйони в чистому полі помітили й накрили — сили на відкритій клітинці виявляють.
+  - Связь с боем, EN: Battalions in the open were spotted and hit — forces on open cells get detected.
+  - Заголовок: Зеленопілля, 2014 / Zelenopillia, 2014
+  - RU: Зеленополье, 11 июля 2014 г.: батальоны трёх украинских бригад, собранные в открытом поле у Зеленополья (Луганская обл.), накрыл ракетный залп длительностью около трёх минут; перед этим над ними замечали беспилотники. Украина заявила, что пуск был с территории России, позднейший анализ открытых источников это подтвердил.
+  - UK: Зеленопілля, 11 липня 2014 р.: батальйони трьох українських бригад, зібрані в чистому полі біля Зеленопілля (Луганська обл.), накрив ракетний залп тривалістю близько трьох хвилин; перед цим над ними помічали безпілотники. Україна заявила, що пуск здійснено з території Росії, пізніший аналіз відкритих джерел це підтвердив.
+  - EN: Zelenopillia, 11 July 2014: battalions of three Ukrainian brigades assembled in an open field near Zelenopillia (Luhansk oblast) were hit by a rocket barrage lasting about three minutes; drones had been reported overhead beforehand. Ukraine said the rockets were fired from Russian territory, and later open-source analysis supported this.
+  - Источники: https://mwi.westpoint.edu/return-king-battle-russia-breaks-big-guns/ ; https://dupuyinstitute.org/2017/03/29/the-russian-artillery-strike-that-spooked-the-u-s-army/ ; https://en.wikipedia.org/wiki/Zelenopillia_rocket_attack
+- **Китайские войска в Корее, 1950** (`chinese1950`, 1945–2013, 1950)
+  - Связь с боем, RU: Марши ночью и укрытие днём скрыли целые армии от воздушной разведки — скрытность решает, где начнётся бой.
+  - Связь с боем, UK: Марші вночі й укриття вдень сховали цілі армії від повітряної розвідки — прихованість вирішує, де почнеться бій.
+  - Связь с боем, EN: Marching by night and hiding by day kept whole armies from air reconnaissance — concealment decides where the fight begins.
+  - Заголовок: Китайські війська в Кореї, 1950 / Chinese forces in Korea, 1950
+  - RU: Корея, октябрь 1950 г.: китайские войска перешли Ялу и двигались по горам, совершая марши ночью и укрываясь днём от воздушного наблюдения; по официальной истории Корпуса морской пехоты США, их численность и намерения оставались для командования ООН загадкой, и удары конца октября и ноября оказались внезапными.
+  - UK: Корея, жовтень 1950 р.: китайські війська перейшли Ялу й рухалися горами, здійснюючи марші вночі й ховаючись удень від повітряного спостереження; за офіційною історією Корпусу морської піхоти США, їхня чисельність і наміри лишалися для командування ООН загадкою, і удари кінця жовтня та листопада виявилися раптовими.
+  - EN: Korea, October 1950: Chinese forces crossed the Yalu and moved through the mountains marching by night and hiding by day from air observation; according to the official US Marine Corps history, their numbers and intentions remained a mystery to UN commands, and the attacks of late October and November came as a surprise.
+  - Источники: https://gutenberg.org/cache/epub/65009/pg65009-images.html
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2137,23 +2628,35 @@
 - UK: Почніть відволікальний удар на одному фланзі за 20–30 с до головного на іншому.
 - EN: Start the feint on one flank 20–30 s before the main blow on the other.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **fortitude1944** (классика, 1944)
-  - RU: Операция «Фортитьюд», 1944 г.: вымышленная 1-я группа армий США «под командованием Паттона» убеждала немцев, что главная высадка будет в Па-де-Кале; вера во вторую высадку держалась неделями после дня «Д», удерживая 15-ю армию вдали от Нормандии.
-  - UK: Операція «Фортітьюд», 1944 р.: вигадана 1-ша група армій США «під командуванням Паттона» переконувала німців, що головна висадка буде в Па-де-Кале; віра в другу висадку трималася тижнями після дня «Д», утримуючи 15-ту армію далеко від Нормандії.
-  - EN: Operation Fortitude, 1944: the fictitious First US Army Group “under Patton” persuaded the Germans that the main landing would come in the Pas-de-Calais; belief in a second landing lasted for weeks after D-Day, keeping the Fifteenth Army away from Normandy.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Fortitude ; https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/d-day-deception/
-- **austerlitz1805** (классика, 1805)
-  - RU: Аустерлиц, 2 декабря 1805 г.: Наполеон намеренно ослабил правый фланг и оставил союзникам Праценские высоты, чтобы втянуть их в атаку на свой правый фланг; затем корпус Сульта ударом в центр взял высоты и рассёк союзную армию.
-  - UK: Аустерліц, 2 грудня 1805 р.: Наполеон навмисно послабив правий фланг і залишив союзникам Праценські висоти, щоб втягнути їх в атаку на свій правий фланг; потім корпус Сульта ударом у центр узяв висоти й розсік союзну армію.
-  - EN: Austerlitz, 2 December 1805: Napoleon deliberately weakened his right flank and left the Pratzen Heights to the Allies to draw them into attacking it; Soult’s corps then struck the centre, took the heights and split the Allied army.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Austerlitz
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Южное наступление было реальным и широко обсуждалось, и Россия перебросила тысячи солдат к Херсону — отвлекающее направление, на которое пришлось ответить.
+  - Связь с боем, UK: Південний наступ був реальним і широко обговорювався, і Росія перекинула тисячі солдатів до Херсона — відволікальний напрямок, на який довелося відповісти.
+  - Связь с боем, EN: The southern offensive was real and widely talked up, and Russia moved thousands of troops to Kherson — a feint the enemy had to answer.
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
   - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
+- **Угроза морского десанта в Кувейте, 1991** (`marinefeint1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Десантная группировка была реальной и заметной, поэтому Ирак держал против неё до четырёх дивизий — ложный удар должен быть настоящим по силе.
+  - Связь с боем, UK: Десантне угруповання було реальним і помітним, тому Ірак тримав проти нього до чотирьох дивізій — хибний удар має бути справжнім за силою.
+  - Связь с боем, EN: The amphibious force was real and visible, so Iraq kept up to four divisions against it — a feint must be real in strength.
+  - Заголовок: Загроза морського десанту в Кувейті, 1991 / Amphibious threat off Kuwait, 1991
+  - RU: Побережье Кувейта, 1991 г.: крупная десантная группировка морской пехоты США у берега убедила иракское командование, что высадка с моря неизбежна; по официальной истории армии США, Ирак держал на обороне побережья до четырёх дивизий против десанта, который так и не состоялся, а главный удар пришёлся в другом месте.
+  - UK: Узбережжя Кувейту, 1991 р.: велике десантне угруповання морської піхоти США біля берега переконало іракське командування, що висадка з моря неминуча; за офіційною історією армії США, Ірак тримав на обороні узбережжя до чотирьох дивізій проти десанту, який так і не відбувся, а головний удар припав в іншому місці.
+  - EN: Kuwait coast, 1991: a large US Marine amphibious force offshore convinced Iraqi commanders that a landing from the sea was coming; according to the US Army’s official history, Iraq kept as many as four divisions on coastal defence against an amphibious assault that never materialised, while the main blow came elsewhere.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm
+- **Операция «Фортитьюд», 1944** (`fortitude1944`, до 1945, 1944)
+  - Связь с боем, RU: Вымышленная группа армий выглядела настолько убедительно, что 15-я армия неделями ждала второго десанта — отвлечение, в которое поверили.
+  - Связь с боем, UK: Вигадана група армій виглядала настільки переконливо, що 15-та армія тижнями чекала другого десанту — відволікання, у яке повірили.
+  - Связь с боем, EN: The fictitious army group looked so convincing that the Fifteenth Army waited weeks for a second landing — a feint that was believed.
+  - Заголовок: Операція «Фортітьюд», 1944 / Operation Fortitude, 1944
+  - RU: Операция «Фортитьюд», 1944 г.: вымышленная 1-я группа армий США «под командованием Паттона» убеждала немцев, что главная высадка будет в Па-де-Кале; вера во вторую высадку держалась неделями после дня «Д», удерживая 15-ю армию вдали от Нормандии.
+  - UK: Операція «Фортітьюд», 1944 р.: вигадана 1-ша група армій США «під командуванням Паттона» переконувала німців, що головна висадка буде в Па-де-Кале; віра в другу висадку трималася тижнями після дня «Д», утримуючи 15-ту армію далеко від Нормандії.
+  - EN: Operation Fortitude, 1944: the fictitious First US Army Group “under Patton” persuaded the Germans that the main landing would come in the Pas-de-Calais; belief in a second landing lasted for weeks after D-Day, keeping the Fifteenth Army away from Normandy.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Fortitude ; https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/d-day-deception/
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2191,23 +2694,35 @@
 - UK: Перш ніж рухати резерв, дочекайтеся другої ознаки загрози — контакту чи втрат.
 - EN: Before moving the reserve, wait for a second sign of threat — contact or losses.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **fortitude1944** (классика, 1944)
-  - RU: Операция «Фортитьюд», 1944 г.: вымышленная 1-я группа армий США «под командованием Паттона» убеждала немцев, что главная высадка будет в Па-де-Кале; вера во вторую высадку держалась неделями после дня «Д», удерживая 15-ю армию вдали от Нормандии.
-  - UK: Операція «Фортітьюд», 1944 р.: вигадана 1-ша група армій США «під командуванням Паттона» переконувала німців, що головна висадка буде в Па-де-Кале; віра в другу висадку трималася тижнями після дня «Д», утримуючи 15-ту армію далеко від Нормандії.
-  - EN: Operation Fortitude, 1944: the fictitious First US Army Group “under Patton” persuaded the Germans that the main landing would come in the Pas-de-Calais; belief in a second landing lasted for weeks after D-Day, keeping the Fifteenth Army away from Normandy.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Fortitude ; https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/d-day-deception/
-- **bagration1944** (классика, 1944)
-  - RU: Операция «Багратион», июнь 1944 г.: советская маскировка укрепила немецкое командование в ожидании главного летнего удара на юге, по группе армий «Северная Украина»; удар 22 июня пришёлся по группе армий «Центр» в Белоруссии, и 28 её дивизий были уничтожены.
-  - UK: Операція «Багратіон», червень 1944 р.: радянське маскування утвердило німецьке командування в очікуванні головного літнього удару на півдні, по групі армій «Північна Україна»; удар 22 червня припав на групу армій «Центр» у Білорусі, і 28 її дивізій було знищено.
-  - EN: Operation Bagration, June 1944: Soviet deception reinforced the German expectation that the main summer blow would fall on Army Group North Ukraine; instead the attack of 22 June hit Army Group Centre in Belorussia and destroyed 28 of its divisions.
-  - Источники: https://en.wikipedia.org/wiki/Operation_Bagration
-- **kharkiv2022** (2022–2026, 2022)
+- **Харьковское контрнаступление, 2022** (`kharkiv2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Россия перебросила войска к Херсону под влиянием разговоров о южном наступлении, а главный удар пришёлся под Харьковом — резерв ушёл за одним признаком.
+  - Связь с боем, UK: Росія перекинула війська до Херсона під впливом розмов про південний наступ, а головний удар припав під Харковом — резерв пішов за однією ознакою.
+  - Связь с боем, EN: Russia moved troops to Kherson on talk of a southern offensive, and the main blow came at Kharkiv — the reserve followed a single sign.
+  - Заголовок: Харківський контрнаступ, 2022 / Kharkiv counteroffensive, 2022
   - RU: Харьковское контрнаступление, сентябрь 2022 г.: неделями открыто говорилось о готовящемся наступлении на юге, и Россия перебросила тысячи военных на Херсонщину; 6 сентября ВСУ ударили по ослабленному участку, взяли Балаклею, Купянск, Изюм и вышли к Осколу.
   - UK: Харківський контрнаступ, вересень 2022 р.: тижнями відкрито говорилося про підготовку наступу на півдні, і Росія перекинула тисячі військових на Херсонщину; 6 вересня ЗСУ вдарили по ослабленій ділянці, взяли Балаклію, Куп’янськ, Ізюм і вийшли до Осколу.
   - EN: Kharkiv counteroffensive, September 2022: for weeks a coming southern offensive was openly talked up and Russia moved thousands of troops to Kherson Oblast; on 6 September Ukraine struck the thinned sector, took Balakliia, Kupiansk and Izium and reached the Oskil.
   - Источники: https://en.wikipedia.org/wiki/2022_Kharkiv_counteroffensive
+- **Угроза морского десанта в Кувейте, 1991** (`marinefeint1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Ирак держал дивизии против десанта, который так и не состоялся, — силы, привязанные к угрозе без второго подтверждения.
+  - Связь с боем, UK: Ірак тримав дивізії проти десанту, який так і не відбувся, — сили, прив’язані до загрози без другого підтвердження.
+  - Связь с боем, EN: Iraq kept divisions waiting for a landing that never came — forces tied to a threat without a second confirmation.
+  - Заголовок: Загроза морського десанту в Кувейті, 1991 / Amphibious threat off Kuwait, 1991
+  - RU: Побережье Кувейта, 1991 г.: крупная десантная группировка морской пехоты США у берега убедила иракское командование, что высадка с моря неизбежна; по официальной истории армии США, Ирак держал на обороне побережья до четырёх дивизий против десанта, который так и не состоялся, а главный удар пришёлся в другом месте.
+  - UK: Узбережжя Кувейту, 1991 р.: велике десантне угруповання морської піхоти США біля берега переконало іракське командування, що висадка з моря неминуча; за офіційною історією армії США, Ірак тримав на обороні узбережжя до чотирьох дивізій проти десанту, який так і не відбувся, а головний удар припав в іншому місці.
+  - EN: Kuwait coast, 1991: a large US Marine amphibious force offshore convinced Iraqi commanders that a landing from the sea was coming; according to the US Army’s official history, Iraq kept as many as four divisions on coastal defence against an amphibious assault that never materialised, while the main blow came elsewhere.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm
+- **Операция «Фортитьюд», 1944** (`fortitude1944`, до 1945, 1944)
+  - Связь с боем, RU: Немцы держали армию у Па-де-Кале из-за ложных признаков высадки — реакция на признак, а не на подтверждённую угрозу.
+  - Связь с боем, UK: Німці тримали армію біля Па-де-Кале через хибні ознаки висадки — реакція на ознаку, а не на підтверджену загрозу.
+  - Связь с боем, EN: The Germans kept an army at the Pas-de-Calais on false signs of a landing — reacting to a sign, not a confirmed threat.
+  - Заголовок: Операція «Фортітьюд», 1944 / Operation Fortitude, 1944
+  - RU: Операция «Фортитьюд», 1944 г.: вымышленная 1-я группа армий США «под командованием Паттона» убеждала немцев, что главная высадка будет в Па-де-Кале; вера во вторую высадку держалась неделями после дня «Д», удерживая 15-ю армию вдали от Нормандии.
+  - UK: Операція «Фортітьюд», 1944 р.: вигадана 1-ша група армій США «під командуванням Паттона» переконувала німців, що головна висадка буде в Па-де-Кале; віра в другу висадку трималася тижнями після дня «Д», утримуючи 15-ту армію далеко від Нормандії.
+  - EN: Operation Fortitude, 1944: the fictitious First US Army Group “under Patton” persuaded the Germans that the main landing would come in the Pas-de-Calais; belief in a second landing lasted for weeks after D-Day, keeping the Fifteenth Army away from Normandy.
+  - Источники: https://en.wikipedia.org/wiki/Operation_Fortitude ; https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/d-day-deception/
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2217,7 +2732,7 @@
 - UK: Задум задається заздалегідь і зрозумілий виконавцям; накази не смикають, а зв’язок захищають, бо його втрата чи перехоплення коштують дорого.
 - EN: Intent is set in advance and understood by subordinates; orders are not jerked around, and communications are protected because losing them or having them intercepted is costly.
 - Источник: `adp6-0`
-- Примеры: trafalgar1805, tannenberg1914, commsLeaks2022
+- Примеры: starlink2022, commsLeaks2022, tannenberg1914
 
 ### P13.1 Не тратить приказы впустую / Не витрачати накази марно / Do not waste orders
 
@@ -2253,22 +2768,31 @@
 - UK: Перед наказом групі в контакті перевірте, чи може вона відійти: частковий відхід дозволено один раз.
 - EN: Before ordering a group in contact, check whether it may withdraw: a partial withdrawal is allowed once.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **trafalgar1805** (классика, 1805)
-  - RU: Трафальгар, 1805 г.: в меморандуме от 9 октября Нельсон заранее изложил капитанам свой замысел и добавил: если сигналы не видны, капитан не ошибётся, поставив свой корабль борт о борт с вражеским.
-  - UK: Трафальгар, 1805 р.: у меморандумі від 9 жовтня Нельсон заздалегідь виклав капітанам свій задум і додав: якщо сигнали не видно, капітан не помилиться, поставивши свій корабель борт до борту з ворожим.
-  - EN: Trafalgar, 1805: in his memorandum of 9 October Nelson set out his intent to his captains in advance and added that if signals could not be seen, no captain could do very wrong by placing his ship alongside an enemy.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Trafalgar ; https://www.rmg.co.uk/collections/archive/rmgc-object-514427
-- **dobropillia2025** (2022–2026, 2025)
-  - RU: Доброполье, август 2025 г.: малые российские пехотные группы просочились через слабо прикрытый участок и продвинулись на 10–15 км, но закрепить и развить успех не смогли; украинские резервы отрезали выступ и к концу октября почти очистили его.
-  - UK: Добропілля, серпень 2025 р.: малі російські піхотні групи просочилися крізь слабо прикриту ділянку й просунулися на 10–15 км, але закріпити й розвинути успіх не змогли; українські резерви відрізали виступ і до кінця жовтня майже очистили його.
-  - EN: Dobropillia, August 2025: small Russian infantry groups infiltrated a weakly held sector and pushed 10–15 km, but could not consolidate or exploit it; Ukrainian reserves cut off the salient and had almost cleared it by late October.
-  - Источники: https://kyivindependent.com/analysis-clean-up-of-dobropillia-breakthrough-nears-final-phase-but-larger-concerns-remain
+- **Начало вторжения, 2022** (`axes2022`, 2014–2026, 2022)
+  - Связь с боем, RU: План рассчитывал на десять дней и не имел запасных вариантов — когда события пошли иначе, заранее продуманного замысла не оказалось.
+  - Связь с боем, UK: План розраховував на десять днів і не мав запасних варіантів — коли події пішли інакше, заздалегідь продуманого задуму не виявилося.
+  - Связь с боем, EN: The plan assumed ten days and had no fallback — when events went differently there was no prepared intent to fall back on.
+  - Заголовок: Початок вторгнення, 2022 / Opening of the invasion, 2022
+  - RU: Вторжение в Украину, февраль 2022 г.: Россия наступала сразу по нескольким направлениям — на Киев с севера, на Харьков, в Донбассе и из Крыма. Аналитики указывали, что это распылило её боевую мощь и несколько ударов застряли; RUSI отметил, что план рассчитывал на десятидневную кампанию и не имел запасных вариантов.
+  - UK: Вторгнення в Україну, лютий 2022 р.: Росія наступала одразу кількома напрямками — на Київ із півночі, на Харків, на Донбасі та з Криму. Аналітики вказували, що це розпорошило її бойову міць і кілька ударів застрягли; RUSI зазначив, що план розраховував на десятиденну кампанію й не мав запасних варіантів.
+  - EN: Invasion of Ukraine, February 2022: Russia attacked along several axes at once — on Kyiv from the north, on Kharkiv, in the Donbas and from Crimea. Analysts argued this diluted its combat power and left several thrusts stalled; RUSI found the plan assumed a ten-day campaign and lacked fallback options.
+  - Источники: https://newlinesmag.com/argument/how-russias-conquest-of-ukraine-went-sideways/ ; https://rusi.org/explore-our-research/publications/special-resources/preliminary-lessons-conventional-warfighting-russias-invasion-ukraine-february-july-2022
+- **Багдад, «Громовой рейд», 2003** (`thunderrun2003`, 1945–2013, 2003)
+  - Связь с боем, RU: Замысел «войти в город и остаться» командир поставил заранее, и под него заранее определили, кто держит развязки.
+  - Связь с боем, UK: Задум «увійти в місто й залишитися» командир поставив заздалегідь, і під нього заздалегідь визначили, хто тримає розв’язки.
+  - Связь с боем, EN: The commander set the intent — attack into the city and stay — in advance, with units assigned beforehand to hold the interchanges.
+  - Заголовок: Багдад, «Громовий рейд», 2003 / Baghdad, Thunder Run, 2003
+  - RU: Багдад, 7 апреля 2003 г.: 2-я бригада 3-й пехотной дивизии ввела танковые батальоны в центр Багдада и осталась там, а не отошла. Пехота 3-го батальона 15-го полка захватила три укреплённые развязки — объекты «Мо», «Ларри» и «Кёрли», — чтобы держать путь снабжения открытым; под сильными атаками колонна снабжения, попавшая в засаду у «Кёрли», всё же прошла.
+  - UK: Багдад, 7 квітня 2003 р.: 2-га бригада 3-ї піхотної дивізії ввела танкові батальйони в центр Багдада й залишилася там, а не відійшла. Піхота 3-го батальйону 15-го полку захопила три укріплені розв’язки — об’єкти «Мо», «Ларрі» і «Керлі», — щоб тримати шлях постачання відкритим; під сильними атаками колона постачання, що потрапила в засідку біля «Керлі», все ж пройшла.
+  - EN: Baghdad, 7 April 2003: 2nd Brigade, 3rd Infantry Division drove its tank battalions into central Baghdad and stayed instead of pulling out. Infantry of the 3rd Battalion, 15th Infantry seized three fortified highway interchanges — Objectives Moe, Larry and Curly — to keep the supply route open; under heavy attack, a resupply convoy ambushed at Curly still got through.
+  - Источники: https://www.dvidshub.net/news/printable/534049
 
 **Удачное отступление от правила**
 
-- **copenhagen1801** (классика, 1801)
+- **Копенгаген, 1801** (`copenhagen1801`, до 1945, 1801)
+  - Заголовок: Копенгаген, 1801 / Copenhagen, 1801
   - RU: Копенгаген, 2 апреля 1801 г.: Паркер поднял сигнал, разрешавший прекратить бой; Нельсон, по преданию приложив подзорную трубу к слепому глазу, не стал его репетовать и продолжил бой, закончившийся британским успехом и перемирием.
   - UK: Копенгаген, 2 квітня 1801 р.: Паркер підняв сигнал, що дозволяв припинити бій; Нельсон, за переказом приклавши підзорну трубу до сліпого ока, не став його репетувати й продовжив бій, що завершився британським успіхом і перемир’ям.
   - EN: Copenhagen, 2 April 1801: Parker hoisted a signal permitting Nelson to break off; Nelson, reportedly putting his telescope to his blind eye, did not repeat it and fought on to a British success and an armistice.
@@ -2311,29 +2835,46 @@
 - UK: Ставте проміжний пост так, щоб передові пости не випадали з ланцюжка до бази.
 - EN: Place a relay post so forward posts stay in the chain to the base.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **tannenberg1914** (классика, 1914)
-  - RU: Танненберг, август 1914 г.: русская 2-я армия передавала приказы по радио незашифрованными; перехваты вместе с захваченной картой помогли немцам сосредоточиться против армии Самсонова и окружить её к 29 августа.
-  - UK: Танненберг, серпень 1914 р.: російська 2-га армія передавала накази радіо незашифрованими; перехоплення разом із захопленою мапою допомогли німцям зосередитися проти армії Самсонова й оточити її до 29 серпня.
-  - EN: Tannenberg, August 1914: the Russian Second Army sent its orders by radio unencrypted; the intercepts, together with a captured map, helped the Germans concentrate against Samsonov’s army and encircle it by 29 August.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Tannenberg
-- **commsLeaks2022** (2022–2026, 2022)
+- **Связь Starlink в наступлении, 2022** (`starlink2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Передовые части, ушедшие вперёд, теряли связь Starlink — посты, оторвавшиеся от цепочки связи.
+  - Связь с боем, UK: Передові частини, що пішли вперед, втрачали зв’язок Starlink — пости, що відірвалися від ланцюжка зв’язку.
+  - Связь с боем, EN: Forward units that pushed ahead lost their Starlink links — posts that broke away from the communications chain.
+  - Заголовок: Зв’язок Starlink у наступі, 2022 / Starlink in the advance, 2022
+  - RU: Сбои Starlink, октябрь 2022 г.: по данным Financial Times со ссылкой на украинских чиновников, наступавшие на освобождённые районы востока и юга передовые части столкнулись с «катастрофическими» перебоями связи Starlink; причину тогда не установили.
+  - UK: Збої Starlink, жовтень 2022 р.: за даними Financial Times з посиланням на українських посадовців, передові частини, що наступали на звільнені райони сходу й півдня, зіткнулися з «катастрофічними» перебоями зв’язку Starlink; причину тоді не встановили.
+  - EN: Starlink outages, October 2022: according to the Financial Times, citing Ukrainian officials, front-line units advancing into recaptured areas in the east and south suffered “catastrophic” losses of Starlink communications; the cause was not established at the time.
+  - Источники: https://kyivindependent.com/financial-times-ukrainian-troops-report-starlink-outages-hindering-counteroffensive/amp
+- **Граница Газы, 2023** (`gazaBorder2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Первыми удары пришлись по вышкам наблюдения и связи, и посты остались без картины боя — пост без связи реагирует поздно.
+  - Связь с боем, UK: Першими удари припали по вежах спостереження й зв’язку, і пости лишилися без картини бою — пост без зв’язку реагує пізно.
+  - Связь с боем, EN: The first strikes hit observation and communication towers, leaving posts without a picture of the fight — a post without links reacts late.
+  - Заголовок: Кордон Гази, 2023 / Gaza border, 2023
+  - RU: Граница Газы, 7 октября 2023 г.: нападение ХАМАС началось с того, что дроны сбрасывали взрывчатку на израильские наблюдательные вышки, а стрелки били по наблюдательным постам и камерам вдоль заграждения; израильские военные говорили, что потеряли возможность наблюдать за границей. Затем боевики подорвали проходы в заборе и проломили его бульдозерами в нескольких местах.
+  - UK: Кордон Гази, 7 жовтня 2023 р.: напад ХАМАС почався з того, що дрони скидали вибухівку на ізраїльські спостережні вежі, а стрільці били по спостережних постах і камерах уздовж загородження; ізраїльські військові казали, що втратили змогу спостерігати за кордоном. Потім бойовики підірвали проходи в паркані й проломили його бульдозерами в кількох місцях.
+  - EN: Gaza border, 7 October 2023: the Hamas attack began with drones dropping explosives on Israeli observation towers and gunmen firing at observation posts and cameras along the barrier; Israeli soldiers said they lost the ability to watch the border. Militants then blew gaps in the fence and broke through with bulldozers at multiple locations.
+  - Источники: https://www.al-monitor.com/originals/2023/10/snipers-drones-bulldozers-gaza-border-guards-recount-hamas-attack
+- **Открытая связь, 2022** (`commsLeaks2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Без защищённой связи войска говорили по открытым каналам, и их засекали — связь, на которую нельзя положиться.
+  - Связь с боем, UK: Без захищеного зв’язку війська говорили відкритими каналами, і їх засікали — зв’язок, на який не можна покластися.
+  - Связь с боем, EN: Without secure radios troops talked on open channels and were located — communications that could not be relied on.
+  - Заголовок: Відкритий зв’язок, 2022 / Open communications, 2022
   - RU: Связь, 2022 г.: из-за нехватки защищённых радиостанций многие российские военные пользовались открытыми рациями и обычными телефонами; украинская сторона перехватывала и пеленговала эти переговоры, и, по словам американских официальных лиц (NYT), это как минимум однажды привело к удару, убившему генерала.
   - UK: Зв’язок, 2022 р.: через брак захищених радіостанцій багато російських військових користувалися відкритими радіостанціями й звичайними телефонами; українська сторона перехоплювала й пеленгувала ці розмови, і, за словами американських посадовців (NYT), це щонайменше раз призвело до удару, що вбив генерала.
   - EN: Communications, 2022: short of secure radios, many Russian troops used open radios and ordinary phones; Ukraine intercepted and located these calls and, according to US officials quoted by the NYT, at least once this led to a strike that killed a general.
   - Источники: https://www.rferl.org/amp/communication-lapses-russia-invasion-failures/31761259.html
+- **Танненберг, 1914** (`tannenberg1914`, до 1945, 1914)
+  - Связь с боем, RU: Приказы шли по радио открытым текстом, и противник их читал — связь как уязвимость.
+  - Связь с боем, UK: Накази йшли радіо відкритим текстом, і противник їх читав — зв’язок як вразливість.
+  - Связь с боем, EN: Orders went by radio in clear and the enemy read them — communications as a vulnerability.
+  - Заголовок: Танненберг, 1914 / Tannenberg, 1914
+  - RU: Танненберг, август 1914 г.: русская 2-я армия передавала приказы по радио незашифрованными; перехваты вместе с захваченной картой помогли немцам сосредоточиться против армии Самсонова и окружить её к 29 августа.
+  - UK: Танненберг, серпень 1914 р.: російська 2-га армія передавала накази радіо незашифрованими; перехоплення разом із захопленою мапою допомогли німцям зосередитися проти армії Самсонова й оточити її до 29 серпня.
+  - EN: Tannenberg, August 1914: the Russian Second Army sent its orders by radio unencrypted; the intercepts, together with a captured map, helped the Germans concentrate against Samsonov’s army and encircle it by 29 August.
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Tannenberg
 
-**Удачное отступление от правила**
-
-- **copenhagen1801** (классика, 1801)
-  - RU: Копенгаген, 2 апреля 1801 г.: Паркер поднял сигнал, разрешавший прекратить бой; Нельсон, по преданию приложив подзорную трубу к слепому глазу, не стал его репетовать и продолжил бой, закончившийся британским успехом и перемирием.
-  - UK: Копенгаген, 2 квітня 1801 р.: Паркер підняв сигнал, що дозволяв припинити бій; Нельсон, за переказом приклавши підзорну трубу до сліпого ока, не став його репетувати й продовжив бій, що завершився британським успіхом і перемир’ям.
-  - EN: Copenhagen, 2 April 1801: Parker hoisted a signal permitting Nelson to break off; Nelson, reportedly putting his telescope to his blind eye, did not repeat it and fought on to a British success and an armistice.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Copenhagen_(1801)
-  - Почему сработало, RU: Нельсон действовал без связи с командующим по ясному собственному замыслу — и выиграл.
-  - Почему сработало, UK: Нельсон діяв без зв’язку з командувачем за ясним власним задумом — і виграв.
-  - Почему сработало, EN: Nelson acted without contact with his commander on a clear intent of his own — and won.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P13.3 Под РЭБ не полагаться на связь через зону / Під РЕБ не покладатися на зв’язок через зону / Do not rely on links through a jamming zone
 
@@ -2369,18 +2910,44 @@
 - UK: Виявивши зону придушення, виб’йте глушний пост вогнем гармати або побудуйте ланцюжок в обхід.
 - EN: Once you find a jamming zone, knock out the jamming post with your gun or build the chain around it.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **excalibur2024** (2022–2026, 2024)
+- **Оптоволоконные дроны, 2024–2025** (`fiberdrones2025`, 2014–2026, 2025)
+  - Связь с боем, RU: Оптоволокно сделало дроны неуязвимыми для подавления — связь, проложенная так, чтобы зона РЭБ её не рвала.
+  - Связь с боем, UK: Оптоволокно зробило дрони невразливими для придушення — зв’язок, прокладений так, щоб зона РЕБ його не рвала.
+  - Связь с боем, EN: Fibre optics made drones immune to jamming — a link routed so the EW zone cannot cut it.
+  - Заголовок: Оптоволоконні дрони, 2024–2025 / Fibre-optic drones, 2024–2025
+  - RU: Оптоволоконные дроны, 2024–2025 гг.: такими FPV-дронами управляют по тонкому кабелю, разматываемому в полёте, поэтому радиоподавление их не останавливает. Россия впервые массово применила их в Курской области с августа 2024 г., в том числе против украинских путей снабжения; позже Украина начала выпускать свои.
+  - UK: Оптоволоконні дрони, 2024–2025 рр.: такими FPV-дронами керують тонким кабелем, що розмотується в польоті, тож радіоподавлення їх не зупиняє. Росія вперше масово застосувала їх у Курській області з серпня 2024 р., зокрема проти українських шляхів постачання; згодом Україна почала випускати власні.
+  - EN: Fibre-optic drones, 2024–2025: these FPV drones are steered through a thin cable unspooled in flight, so radio jamming cannot stop them. Russia first used them at scale in the Kursk region from August 2024, including against Ukrainian supply routes; Ukraine later began producing its own.
+  - Источники: https://kyivindependent.com/as-russias-fiber-optic-drones-flood-the-battlefield-ukraine-is-racing-to-catch-up
+- **Дроны и РЭБ, 2023** (`ewdrones2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Российская РЭБ была нацелена на дроны, а потери Украины RUSI оценивал в 10 тыс. дронов в месяц — связь через зону подавления рвётся.
+  - Связь с боем, UK: Російська РЕБ була націлена на дрони, а втрати України RUSI оцінював у 10 тис. дронів на місяць — зв’язок через зону придушення рветься.
+  - Связь с боем, EN: Russian EW was geared to defeat drones, and RUSI put Ukraine’s losses at 10,000 drones a month — links through a jamming zone break.
+  - Заголовок: Дрони й РЕБ, 2023 / Drones and EW, 2023
+  - RU: Дроны и РЭБ, 2023 г.: исследование RUSI (Джек Уотлинг и Ник Рейнольдс, май 2023 г.) оценило потери Украины примерно в 10 тыс. дронов в месяц и описало российскую РЭБ как в значительной мере нацеленную на подавление дронов.
+  - UK: Дрони й РЕБ, 2023 р.: дослідження RUSI (Джек Вотлінг і Нік Рейнольдс, травень 2023 р.) оцінило втрати України приблизно в 10 тис. дронів на місяць і описало російську РЕБ як значною мірою націлену на придушення дронів.
+  - EN: Drones and electronic warfare, 2023: a May 2023 RUSI study by Jack Watling and Nick Reynolds estimated that Ukraine was losing about 10,000 drones a month and described Russian electronic warfare as heavily weighted towards defeating drones.
+  - Источники: https://rusi.org/explore-our-research/publications/special-resources/meatgrinder-russian-tactics-second-year-its-invasion-ukraine
+- **Снаряды Excalibur и РЭБ, 2023–2024** (`excalibur2024`, 2014–2026, 2024)
+  - Связь с боем, RU: Глушение GPS снизило долю попаданий Excalibur с более чем 50% до менее 10% — система, зависящая от сигнала в зоне РЭБ.
+  - Связь с боем, UK: Глушіння GPS знизило частку влучань Excalibur з понад 50% до менш ніж 10% — система, що залежить від сигналу в зоні РЕБ.
+  - Связь с боем, EN: GPS jamming cut Excalibur hits from over 50% to under 10% — a system that depends on a signal inside an EW zone.
+  - Заголовок: Снаряди Excalibur і РЕБ, 2023–2024 / Excalibur shells and EW, 2023–2024
   - RU: Радиоэлектронная борьба, 2023–2024 гг.: по закрытым украинским оценкам, на которые ссылалась Washington Post в мае 2024 г., доля попаданий снарядов Excalibur с GPS-наведением упала с более чем 50% в начале 2023 г. до менее 10% за несколько месяцев из-за российского подавления GPS.
   - UK: Радіоелектронна боротьба, 2023–2024 рр.: за закритими українськими оцінками, на які посилалася Washington Post у травні 2024 р., частка влучань снарядів Excalibur з GPS-наведенням упала з понад 50% на початку 2023 р. до менш ніж 10% за кілька місяців через російське придушення GPS.
   - EN: Electronic warfare, 2023–2024: according to confidential Ukrainian assessments reported by the Washington Post in May 2024, the share of GPS-guided Excalibur shells hitting their targets fell from over 50% in early 2023 to under 10% within months because of Russian GPS jamming.
   - Источники: https://en.wikipedia.org/wiki/M982_Excalibur ; https://www.stripes.com/theaters/europe/2024-05-24/russian-jamming-high-tech-weapons-ukraine-13964032.html
-- **tannenberg1914** (классика, 1914)
-  - RU: Танненберг, август 1914 г.: русская 2-я армия передавала приказы по радио незашифрованными; перехваты вместе с захваченной картой помогли немцам сосредоточиться против армии Самсонова и окружить её к 29 августа.
-  - UK: Танненберг, серпень 1914 р.: російська 2-га армія передавала накази радіо незашифрованими; перехоплення разом із захопленою мапою допомогли німцям зосередитися проти армії Самсонова й оточити її до 29 серпня.
-  - EN: Tannenberg, August 1914: the Russian Second Army sent its orders by radio unencrypted; the intercepts, together with a captured map, helped the Germans concentrate against Samsonov’s army and encircle it by 29 August.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Tannenberg
+- **Идлиб, «Весенний щит», 2020** (`springshield2020`, 2014–2026, 2020)
+  - Связь с боем, RU: Комплексы РЭБ ослепили сирийскую ПВО, и дроны смогли работать — сторона, лишённая связи и обзора в зоне подавления, проигрывает.
+  - Связь с боем, UK: Комплекси РЕБ осліпили сирійську ППО, і дрони змогли працювати — сторона, позбавлена зв’язку й огляду в зоні придушення, програє.
+  - Связь с боем, EN: EW systems blinded Syrian air defences and the drones could operate — the side without links and sight inside a jamming zone loses.
+  - Заголовок: Ідліб, «Весняний щит», 2020 / Idlib, Spring Shield, 2020
+  - RU: Идлиб, операция «Весенний щит», 2020 г.: после удара сирийских правительственных сил, убившего 27 февраля 34 турецких военных, Турция сделала главным ударным средством дроны TB2 и Anka, а комплексами РЭБ KORAL ослепляла сирийскую ПВО. Турецкие официальные лица заявляли о больших потерях сирийской бронетехники, артиллерии и ПВО; независимо это не подтверждено.
+  - UK: Ідліб, операція «Весняний щит», 2020 р.: після удару сирійських урядових сил, який 27 лютого вбив 34 турецьких військових, Туреччина зробила головним ударним засобом дрони TB2 і Anka, а комплексами РЕБ KORAL осліплювала сирійську ППО. Турецькі посадовці заявляли про великі втрати сирійської бронетехніки, артилерії та ППО; незалежно це не підтверджено.
+  - EN: Idlib, Operation Spring Shield, 2020: after Syrian government strikes killed 34 Turkish soldiers on 27 February, Turkey used TB2 and Anka drones as its main strike tool and KORAL electronic-warfare systems to blind Syrian air defences. Turkish officials claimed heavy losses among Syrian armour, artillery and air defence; the claims were not independently confirmed.
+  - Источники: https://www.aljazeera.com/news/2020/3/1/turkey-shoots-down-two-syrian-fighter-jets-over-idlib ; https://jamestown.org/program/turkeys-drone-blitz-over-idlib/
 
 **Удачное отступление от правила:** проверенного примера пока нет.
 
@@ -2390,7 +2957,7 @@
 - UK: Гармату прикривають на підступах, а не на її клітинці, і виводять з позиції, яку противник міг засікти.
 - EN: The gun is guarded on its approaches rather than on its own cell, and moved off any position the enemy may have located.
 - Источник: `fm3-90`
-- Примеры: midway1942, himars2022, kherson2022
+- Примеры: himars2022, lancet2023, maryann1971
 
 ### P14.1 Охрана на подступах к орудию / Охорона на підступах до гармати / Guard the approaches to the gun
 
@@ -2426,29 +2993,37 @@
 - UK: Поставте 2 малі пости за 1–2 клітинки від своєї гармати на напрямках до противника.
 - EN: Place 2 small posts 1–2 cells from your gun on the sides facing the enemy.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **midway1942** (классика, 1942)
-  - RU: Мидуэй, июнь 1942 г.: американцы первыми обнаружили японское авианосное соединение и нанесли удар раньше, чем японцы нашли американские авианосцы; все четыре японских ударных авианосца были потоплены ценой «Йорктауна».
-  - UK: Мідвей, червень 1942 р.: американці першими виявили японське авіаносне з’єднання й ударили раніше, ніж японці знайшли американські авіаносці; усі чотири японські ударні авіаносці було потоплено ціною «Йорктауна».
-  - EN: Midway, June 1942: US forces located the Japanese carrier force first and struck before the Japanese had found the US carriers; all four Japanese fleet carriers were sunk for the loss of USS Yorktown.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Midway
-- **kherson2022** (2022–2026, 2022)
-  - RU: Херсон, 2022 г.: удары HIMARS по Антоновскому и Дарьевскому мостам, переправе у Каховской ГЭС, складам боеприпасов и пунктам управления к осени почти отрезали российские войска на правом берегу Днепра от снабжения; 9 ноября Россия объявила об отходе, 11 ноября ВСУ вошли в город.
-  - UK: Херсон, 2022 р.: удари HIMARS по Антонівському й Дар’ївському мостах, переправі біля Каховської ГЕС, складах боєприпасів і пунктах управління до осені майже відрізали російські війська на правому березі Дніпра від постачання; 9 листопада Росія оголосила про відхід, 11 листопада ЗСУ увійшли в місто.
-  - EN: Kherson, 2022: HIMARS strikes on the Antonivskyi and Daryivka bridges, the Kakhovka dam crossing, ammunition depots and command posts had by autumn largely cut Russian forces on the right bank of the Dnipro off from supply; Russia announced its withdrawal on 9 November and Ukrainian troops entered the city on 11 November.
-  - Источники: https://en.wikipedia.org/wiki/2022_Kherson_counteroffensive
+- **«Ланцеты» против артиллерии, 2023** (`lancet2023`, 2014–2026, 2023)
+  - Связь с боем, RU: Против барражирующих боеприпасов расчёты ставили вокруг гаубиц сетки — прикрытие подступов к орудию от главной угрозы.
+  - Связь с боем, UK: Проти баражувальних боєприпасів обслуги ставили довкола гаубиць сітки — прикриття підступів до гармати від головної загрози.
+  - Связь с боем, EN: Against loitering munitions crews put netting around their howitzers — covering the gun’s approaches against the main threat.
+  - Заголовок: «Ланцети» проти артилерії, 2023 / Lancets against artillery, 2023
+  - RU: Барражирующие боеприпасы «Ланцет», 2023 г.: Россия широко применяла «Ланцеты» против украинской артиллерии и других ценных целей, часто в паре с разведывательными дронами «Орлан-10», находившими цели. RUSI отмечал, что российская артиллерия всё больше полагалась на барражирующие боеприпасы в контрбатарейной борьбе; украинские расчёты в ответ окружали гаубицы металлическими сетками.
+  - UK: Баражувальні боєприпаси «Ланцет», 2023 р.: Росія широко застосовувала «Ланцети» проти української артилерії та інших цінних цілей, часто в парі з розвідувальними дронами «Орлан-10», що знаходили цілі. RUSI зазначав, що російська артилерія дедалі більше покладалася на баражувальні боєприпаси в контрбатарейній боротьбі; українські обслуги у відповідь оточували гаубиці металевими сітками.
+  - EN: Lancet loitering munitions, 2023: Russia made wide use of Lancets against Ukrainian artillery and other high-value targets, often paired with Orlan-10 reconnaissance drones that found the targets. RUSI noted Russian artillery increasingly relied on loitering munitions for counter-battery fire; Ukrainian crews responded by putting metal netting around their howitzers.
+  - Источники: https://www.kyivpost.com/analysis/23923 ; https://www.rferl.org/a/lancet-drones-russia-invasion-counteroffensive-kamikaze/32493513.html ; https://rusi.org/explore-our-research/publications/special-resources/meatgrinder-russian-tactics-second-year-its-invasion-ukraine
+- **Огневая база «Мэри Энн», 1971** (`maryann1971`, 1945–2013, 1971)
+  - Связь с боем, RU: У базы не было постов подслушивания, растяжки не восстановили, и сапёры прошли проволоку — орудие без постов на подступах.
+  - Связь с боем, UK: У бази не було постів підслуховування, розтяжки не відновили, і сапери пройшли дріт — гармата без постів на підступах.
+  - Связь с боем, EN: The base had no listening posts, its trip flares were not reset and sappers got through the wire — a gun with no posts on its approaches.
+  - Заголовок: Вогнева база «Мері Енн», 1971 / Fire Support Base Mary Ann, 1971
+  - RU: Огневая база «Мэри Энн», 28 марта 1971 г.: около пятидесяти сапёров Вьетконга ночью прорезали проволоку; у базы не было постов подслушивания, а сигнальные растяжки не восстановили. Потери американцев были тяжёлыми; по итогам расследований командира дивизии сняли, несколько офицеров получили взыскания.
+  - UK: Вогнева база «Мері Енн», 28 березня 1971 р.: близько п’ятдесяти саперів В’єтконгу вночі прорізали дріт; у бази не було постів підслуховування, а сигнальні розтяжки не відновили. Втрати американців були тяжкими; за підсумками розслідувань командира дивізії зняли, кілька офіцерів отримали стягнення.
+  - EN: Fire Support Base Mary Ann, 28 March 1971: about fifty Viet Cong sappers cut through the wire at night; the base had no listening posts and its trip flares had not been reset. US losses were heavy, and the Army’s inquiries led to the division commander’s relief and reprimands for several officers.
+  - Источники: https://www.historynet.com/deadly-sapper-attack-on-fire-support-base-mary-ann-during-the-vietnam-war/ ; https://en.wikipedia.org/wiki/Battle_of_FSB_Mary_Ann
+- **Абу-Агейла, 1967** (`abuageila1967`, 1945–2013, 1967)
+  - Связь с боем, RU: Парашютисты дошли до египетской артиллерии в тылу позиции — без прикрытия подступов охрана орудий не держит удар.
+  - Связь с боем, UK: Парашутисти дійшли до єгипетської артилерії в тилу позиції — без прикриття підступів охорона гармат не тримає удару.
+  - Связь с боем, EN: Paratroopers reached the Egyptian artillery behind the position — without cover on the approaches the guns’ own guard cannot hold.
+  - Заголовок: Абу-Агейла, 1967 / Abu-Ageila, 1967
+  - RU: Абу-Агейла / Ум-Катеф, 5–6 июня 1967 г.: дивизия Шарона сначала сковала египетскую позицию с фронта; после мощного ночного артналёта пехотная бригада атаковала через дюны во фланг, высаженные с вертолётов парашютисты ударили по египетской артиллерии в тылу позиции, а затем прорвались танки.
+  - UK: Абу-Агейла / Ум-Катеф, 5–6 червня 1967 р.: дивізія Шарона спершу скувала єгипетську позицію з фронту; після потужного нічного артнальоту піхотна бригада атакувала через дюни у фланг, висаджені з гелікоптерів парашутисти вдарили по єгипетській артилерії в тилу позиції, а потім прорвалися танки.
+  - EN: Abu-Ageila / Um Katef, 5–6 June 1967: Sharon’s division first pinned the Egyptian position from the front; after a heavy night artillery bombardment an infantry brigade attacked through dunes on the flank, helicopter-landed paratroopers raided the Egyptian artillery behind the position, and tanks then broke through.
+  - Источники: https://warfarehistorynetwork.com/article/outfoxed-in-the-sinai/ ; https://en.wikipedia.org/wiki/Battle_of_Abu-Ageila_(1967)
 
-**Удачное отступление от правила**
-
-- **friedland1807** (классика, 1807)
-  - RU: Фридланд, 14 июня 1807 г.: генерал Сенармон выдвинул массу орудий на дистанцию картечного огня к русской линии; их огонь за считаные минуты сломил оборону и стал решающим для победы французов.
-  - UK: Фрідланд, 14 червня 1807 р.: генерал Сенармон висунув масу гармат на дистанцію картечного вогню до російської лінії; їхній вогонь за лічені хвилини зламав оборону й став вирішальним для перемоги французів.
-  - EN: Friedland, 14 June 1807: General Sénarmont pushed a mass of guns forward to canister range of the Russian line; their fire broke the defence within minutes and was decisive for the French victory.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Friedland
-  - Почему сработало, RU: Под Фридландом Сенармон вывел орудия вперёд без пехотного прикрытия, и их огонь решил бой.
-  - Почему сработало, UK: Під Фрідландом Сенармон вивів гармати вперед без піхотного прикриття, і їхній вогонь вирішив бій.
-  - Почему сработало, EN: At Friedland Sénarmont took his guns forward without infantry cover and their fire decided the battle.
+**Удачное отступление от правила:** проверенного примера пока нет.
 
 ### P14.2 Сменить позицию после обстрела / Змінити позицію після обстрілу / Relocate after being bracketed
 
@@ -2484,24 +3059,67 @@
 - UK: Після першого розриву поруч із гарматою перемістіть її на 2–3 клітинки вздовж тилу.
 - EN: After the first near miss move your gun 2–3 cells along the rear.
 
-**Исторические примеры**
+**Исторические примеры** (в порядке показа)
 
-- **himars2022** (2022–2026, 2022)
+- **Пусковые HIMARS, 2022** (`himars2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Пусковая стреляет и уходит за минуты, и, по словам американских официальных лиц, до конца 2022 г. ни одна не была уничтожена — смена позиции после выстрела.
+  - Связь с боем, UK: Пускова стріляє й відходить за хвилини, і, за словами американських посадовців, до кінця 2022 р. жодну не було знищено — зміна позиції після пострілу.
+  - Связь с боем, EN: The launcher fires and moves within minutes, and US officials said none had been destroyed by late 2022 — changing position after firing.
+  - Заголовок: Пускові HIMARS, 2022 / HIMARS launchers, 2022
   - RU: HIMARS в Украине, 2022 г.: установка может выстрелить и за минуты сменить позицию, а украинская сторона прикрывала пусковые ложными целями; до конца 2022 г. американские официальные лица говорили, что ни одна установка не уничтожена, первая подтверждённая потеря — март 2024 г.
   - UK: HIMARS в Україні, 2022 р.: установка може вистрілити й за хвилини змінити позицію, а українська сторона прикривала пускові хибними цілями; до кінця 2022 р. американські посадовці казали, що жодної установки не знищено, перша підтверджена втрата — березень 2024 р.
   - EN: HIMARS in Ukraine, 2022: the launcher can fire and relocate within minutes, and Ukraine also protected launchers with decoys; through late 2022 US officials stated that none had been destroyed, and the first confirmed loss came in March 2024.
   - Источники: https://en.wikipedia.org/wiki/M142_HIMARS ; https://taskandpurpose.com/news/himars-ukraine-russia-undefeated/
+- **Чернобаевка, 2022** (`chornobaivka2022`, 2014–2026, 2022)
+  - Связь с боем, RU: Удар за ударом приходился по одному и тому же аэродрому, а наземные части оставались там — позиция, не сменённая после накрытий.
+  - Связь с боем, UK: Удар за ударом припадав по тому самому аеродрому, а наземні частини лишалися там — позиція, не змінена після накриттів.
+  - Связь с боем, EN: Strike after strike hit the same airfield while ground units stayed there — a position not changed after being bracketed.
+  - Заголовок: Чорнобаївка, 2022 / Chornobaivka, 2022
+  - RU: Чернобаевка, 2022 г.: с конца февраля российские войска использовали аэродром под Херсоном для вертолётов, складов и пунктов управления. Украинские официальные лица объявляли удары по нему с порядковыми номерами весь год — 11-й к 27 марта, 25-й к июлю (данные украинской стороны). Большую часть вертолётов Россия вывела в марте, но наземные части держала там до ухода с правого берега в ноябре.
+  - UK: Чорнобаївка, 2022 р.: з кінця лютого російські війська використовували аеродром під Херсоном для гелікоптерів, складів і пунктів управління. Українські посадовці оголошували удари по ньому з порядковими номерами впродовж року — 11-й до 27 березня, 25-й до липня (дані української сторони). Більшість гелікоптерів Росія вивела в березні, але наземні частини тримала там до відходу з правого берега в листопаді.
+  - EN: Chornobaivka, 2022: from late February Russian forces used the airfield near Kherson for helicopters, depots and command posts. Ukrainian officials announced numbered strikes on it through the year — the 11th by 27 March, the 25th by July (Ukrainian claims). Russia moved most helicopters out in March but kept ground units there until it left the right bank in November.
+  - Источники: https://www.ukrinform.net/rubric-ato/3441288-ukrainian-army-launches-11th-attack-on-russian-forces-in-chornobaivka.html ; https://en.wikipedia.org/wiki/2022_Chornobaivka_attacks
+- **Нагорный Карабах, 2020** (`karabakh2020`, 2014–2026, 2020)
+  - Связь с боем, RU: Неподвижные, плохо замаскированные орудия и ПВО находили и поражали дроны — оставшееся на месте орудие обречено.
+  - Связь с боем, UK: Нерухомі, погано замасковані гармати й ППО знаходили й уражали дрони — гармата, що лишилася на місці, приречена.
+  - Связь с боем, EN: Static, poorly concealed guns and air defences were found and struck by drones — a gun that stays put is doomed.
+  - Заголовок: Нагірний Карабах, 2020 / Nagorno-Karabakh, 2020
+  - RU: Нагорный Карабах, 2020 г.: Азербайджан с помощью дронов TB2 и барражирующих боеприпасов находил и поражал цели далеко за линией фронта; по оценкам аналитиков, дроны помогли вывести из строя много армянских танков, орудий и средств ПВО. CSIS отмечал, что части обеих сторон часто стояли неподвижно, плохо маскировались и скучивались.
+  - UK: Нагірний Карабах, 2020 р.: Азербайджан за допомогою дронів TB2 і баражувальних боєприпасів знаходив і уражав цілі далеко за лінією фронту; за оцінками аналітиків, дрони допомогли вивести з ладу багато вірменських танків, гармат і засобів ППО. CSIS зазначав, що частини обох сторін часто стояли нерухомо, погано маскувалися й скупчувалися.
+  - EN: Nagorno-Karabakh, 2020: Azerbaijan used TB2 drones and loitering munitions to find and strike targets well behind the front; analysts reported that drones helped disable many Armenian tanks, artillery pieces and air-defence systems. CSIS noted that units on both sides were often static, poorly concealed and clustered.
+  - Источники: https://missilethreat.csis.org/?p=7434 ; https://ecfr.eu/article/military-lessons-from-nagorno-karabakh-reason-for-europe-to-worry/
+- **Контрбатарейная борьба в Персидском заливе, 1991** (`counterbattery1991`, 1945–2013, 1991)
+  - Связь с боем, RU: Иракские батареи, выдавшие себя стрельбой, быстро накрывал ответный огонь — после засечки позицию надо менять.
+  - Связь с боем, UK: Іракські батареї, що видали себе стрільбою, швидко накривав вогонь у відповідь — після засічки позицію треба міняти.
+  - Связь с боем, EN: Iraqi batteries that gave themselves away by firing were quickly hit by return fire — once located, a gun must move.
+  - Заголовок: Контрбатарейна боротьба в Перській затоці, 1991 / Gulf War counter-battery fire, 1991
+  - RU: Контрбатарейная борьба, 1991 г.: американские радары Firefinder по траектории иракских снарядов определяли стрелявшие орудия, и реактивная и ствольная артиллерия быстро накрывала эти позиции. По официальной истории армии США, это быстро и надолго подавило иракскую артиллерию; в полосе XVIII воздушно-десантного корпуса вражеские батареи почти не давали о себе знать.
+  - UK: Контрбатарейна боротьба, 1991 р.: американські радари Firefinder за траєкторією іракських снарядів визначали гармати, що стріляли, і реактивна та ствольна артилерія швидко накривала ці позиції. За офіційною історією армії США, це швидко й надовго придушило іракську артилерію; у смузі XVIII повітрянодесантного корпусу ворожі батареї майже не давали про себе знати.
+  - EN: Counter-battery fire, 1991: US Firefinder radars tracked incoming Iraqi rounds back to the guns that fired them, and rocket launchers and cannon artillery quickly hit those positions. According to the US Army’s official history this suppressed Iraqi artillery quickly and permanently; in XVIII Airborne Corps’ sector enemy batteries were rarely heard from.
+  - Источники: https://webdoc.gwdg.de/ebook/p/2005/CMH_2/www.army.mil/cmh-pg/books/www/www8.htm
 
 **Удачное отступление от правила**
 
-- **friedland1807** (классика, 1807)
-  - RU: Фридланд, 14 июня 1807 г.: генерал Сенармон выдвинул массу орудий на дистанцию картечного огня к русской линии; их огонь за считаные минуты сломил оборону и стал решающим для победы французов.
-  - UK: Фрідланд, 14 червня 1807 р.: генерал Сенармон висунув масу гармат на дистанцію картечного вогню до російської лінії; їхній вогонь за лічені хвилини зламав оборону й став вирішальним для перемоги французів.
-  - EN: Friedland, 14 June 1807: General Sénarmont pushed a mass of guns forward to canister range of the Russian line; their fire broke the defence within minutes and was decisive for the French victory.
-  - Источники: https://en.wikipedia.org/wiki/Battle_of_Friedland
-  - Почему сработало, RU: Орудия Сенармона не меняли позицию, а сближались с противником, потому что его артиллерия не могла им ответить.
-  - Почему сработало, UK: Гармати Сенармона не змінювали позицію, а зближалися з противником, бо його артилерія не могла їм відповісти.
-  - Почему сработало, EN: Sénarmont’s guns did not relocate but closed in, because the enemy artillery could not answer them.
+- **Дьенбьенфу, 1954** (`dienbienphu1954`, 1945–2013, 1954)
+  - Заголовок: Дьєнб’єнфу, 1954 / Dien Bien Phu, 1954
+  - RU: Дьенбьенфу, 1954 г.: Вьетминь затащил артиллерию на высоты вокруг французской базы в долине и укрыл её в замаскированных казематах. Французский контрбатарейный огонь не смог подавить эти орудия, ускользавшие и от воздушной разведки; командующий французской артиллерией полковник Шарль Пиро, обещавший их подавить, 15 марта покончил с собой.
+  - UK: Дьєнб’єнфу, 1954 р.: В’єтмінь затягнув артилерію на висоти довкола французької бази в долині й сховав її в замаскованих казематах. Французький контрбатарейний вогонь не зміг придушити ці гармати, які вислизали й від повітряної розвідки; командувач французької артилерії полковник Шарль Піро, що обіцяв їх придушити, 15 березня наклав на себе руки.
+  - EN: Dien Bien Phu, 1954: the Viet Minh hauled artillery onto the heights around the French valley base and dug it into camouflaged casemates. French counter-battery fire could not silence these guns, which also escaped aerial observation; the French artillery commander, Colonel Charles Piroth, who had promised to neutralise them, killed himself on 15 March.
+  - Источники: https://historynet.com/what-the-french-lost-at-dien-bien-phu/ ; https://encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/dien-bien-phu-battle ; https://en.wikipedia.org/wiki/Battle_of_Dien_Bien_Phu
+  - Почему сработало, RU: Под Дьенбьенфу орудия Вьетминя защищала не смена позиций, а замаскированные казематы на высотах: французский контрбатарейный огонь не смог их подавить.
+  - Почему сработало, UK: Під Дьєнб’єнфу гармати В’єтміню захищала не зміна позицій, а замасковані каземати на висотах: французький контрбатарейний вогонь не зміг їх придушити.
+  - Почему сработало, EN: At Dien Bien Phu the Viet Minh guns were protected not by moving but by camouflaged casemates on the heights: French counter-battery fire could not silence them.
+
+## Примеры вне правил
+
+В разборы не попадают; хранятся для вычитки.
+
+- **Сталинград, 1942** (`stalingradCity1942`, до 1945, 1942) — **НЕ ПОДТВЕРЖДЁН**: Interpretive: the “limited reinforcement as bait” framing is not stated by Wikipedia; kept for proofreading only.
+  - Заголовок: Сталінград, 1942 / Stalingrad, 1942
+  - RU: Сталинград, осень 1942 г.: 62-я армия получала через Волгу ровно столько подкреплений, сколько требовалось, чтобы удержать город, пока для «Урана» копились свежие силы (трактовка, не подтверждённая основным источником).
+  - UK: Сталінград, осінь 1942 р.: 62-га армія отримувала через Волгу рівно стільки підкріплень, скільки потрібно було, щоб утримати місто, поки для «Урана» накопичувалися свіжі сили (трактування, не підтверджене основним джерелом).
+  - EN: Stalingrad, autumn 1942: the 62nd Army received across the Volga just enough reinforcement to hold the city while fresh forces were massed for Uranus (an interpretation not confirmed by the main source).
+  - Источники: https://en.wikipedia.org/wiki/Battle_of_Stalingrad ; https://www.historyofwar.org/articles/battles_stalingrad_4_soviet_offensive.html
 
 ## Пояснения разбора (детекторы, ревизия 2)
 

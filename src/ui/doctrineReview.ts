@@ -8,8 +8,12 @@ export interface DoctrineLibrary {
   revision: number
   sources: Record<string, { title: string; author: string; year: number; url: string }>
   principles: { id: string; name: string; formulation: string; source: string; examples: string[] }[]
-  rules: { id: string; principle: string; title: string; formulation: string; comply: string; violate: string; counter: string; task: string; source: { key: string; note?: string }; examples: string[]; deviation: { example: string; text: string } | null }[]
-  examples: Record<string, { era: 'classic' | 'modern'; year: number; text: string; sources: string[] }>
+  rules: { id: string; principle: string; title: string; formulation: string; comply: string; violate: string; counter: string; task: string; source: { key: string; note?: string }; examples: string[]
+    /** One line per example: how it relates to a battle moment (library of 17 December 2026). */
+    links?: Record<string, string>
+    deviation: { example: string; text: string } | null }[]
+  /** era: modern 2014–2026, postwar 1945–2013, classic before 1945; title: «place, year» for the collapsed toggle. */
+  examples: Record<string, { era: 'classic' | 'postwar' | 'modern'; year: number; title?: string; text: string; sources: string[] }>
   /** Why/should templates of detectors revision 2. */
   explain?: Record<string, string>
 }
@@ -77,12 +81,23 @@ export function loadDoctrineLibrary(): Promise<DoctrineLibrary> {
     .catch(error => { pending = null; throw error })
 }
 
-const exampleFor = (library: DoctrineLibrary, ids: string[], index: number) => {
+const ERA_RANK: Record<string, number> = { modern: 0, postwar: 1, classic: 2 }
+/** Example for a point: the most recent era available (owner feedback of 17 December 2026),
+ * rotating among that era's examples by the point index so neighbouring points differ. */
+export const exampleFor = (library: DoctrineLibrary, ids: string[], index: number): string | undefined => {
   const known = ids.filter(id => library.examples[id])
-  const era = index % 2 ? 'modern' : 'classic'
-  return known.find(id => library.examples[id].era === era) ?? known[0]
+  const best = Math.min(...known.map(id => ERA_RANK[library.examples[id].era] ?? 3))
+  const top = known.filter(id => (ERA_RANK[library.examples[id].era] ?? 3) === best)
+  return top.length ? top[Math.abs(index) % top.length] : undefined
 }
 const paragraph = (cls: string, label: string, text: string) => `<p class="${cls}"><strong>${esc(label)}</strong> <span>${esc(text)}</span></p>`
+/** Collapsed example: the summary shows «place, year» and the one-line link to the battle; the full text opens on demand.
+ * Libraries without titles or links (before 17 December 2026) fall back to the plain paragraph. */
+export const exampleHtml = (library: DoctrineLibrary, id: string, label: string, link?: string): string => {
+  const example = library.examples[id]
+  if (!example.title || !link) return paragraph('doctrine-history', label, example.text) + (link ? paragraph('doctrine-example-link', 'Связь с этим боем:', link) : '')
+  return `<details class="doctrine-history doctrine-example" data-doctrine-example="${esc(id)}"><summary><strong>${esc(label)}</strong> <span>${esc(example.title)}</span> — <span>${esc(link)}</span></summary><p><span>${esc(example.text)}</span></p></details>`
+}
 /** A why/should line: the library template with the values measured in the battle. */
 export const doctrineText = (library: DoctrineLibrary, [key, ...values]: DoctrineLine): string | null => {
   const template = library.explain?.[key]
@@ -109,8 +124,8 @@ export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): 
     const id = deviation ? rule.deviation!.example : exampleFor(library, rule.examples, Number(el.dataset.doctrineIndex) || 0)
     if (!id) return
     // The parallel is the library's own sign of compliance or violation, never an invented comparison.
-    el.innerHTML = deviation ? paragraph('doctrine-history', 'Похожее отступление в истории:', rule.deviation!.text)
-      : paragraph('doctrine-history', 'Исторический пример:', library.examples[id].text) + paragraph('doctrine-parallel', 'Связь с этим боем:', mark === 'complies' ? rule.comply : rule.violate)
+    el.innerHTML = deviation ? (library.examples[id].title ? exampleHtml(library, id, 'Похожее отступление в истории:', rule.deviation!.text) : paragraph('doctrine-history', 'Похожее отступление в истории:', rule.deviation!.text))
+      : exampleHtml(library, id, 'Исторический пример:', rule.links?.[id]) + paragraph('doctrine-parallel', 'Связь с этим боем:', mark === 'complies' ? rule.comply : rule.violate)
     el.hidden = false
   })
   each('[data-doctrine-title]', el => { const rule = rules.get(el.dataset.doctrineTitle ?? ''); if (rule) el.textContent = rule.title })
@@ -120,10 +135,10 @@ export function fillDoctrineReview(root: ParentNode, library: DoctrineLibrary): 
     const rule = rules.get(el.dataset.doctrineLesson ?? '')
     const principle = library.principles.find(p => p.id === rule?.principle)
     if (!rule || !principle) return
-    const ids = [...new Set([...rule.examples, ...principle.examples])].filter(id => library.examples[id])
-    const example = ids.find(id => library.examples[id].era === 'modern') ?? ids[0]
+    // The rule's own examples come first: they carry the link to the battle.
+    const example = exampleFor(library, rule.examples, 0) ?? exampleFor(library, principle.examples, 0)
     const source = library.sources[rule.source.key]
-    el.innerHTML = [`<p>${esc(rule.formulation)}</p>`, ...(example ? [paragraph('doctrine-history', 'Исторический пример:', library.examples[example].text)] : []),
+    el.innerHTML = [`<p>${esc(rule.formulation)}</p>`, ...(example ? [exampleHtml(library, example, 'Исторический пример:', rule.links?.[example])] : []),
       ...(source ? [`<p class="doctrine-source"><span>Источник:</span> <cite data-no-translate>${esc(`${source.author}. ${source.title}, ${source.year < 0 ? '≈500 BC' : source.year}`)}</cite></p>`] : [])].join('')
   })
 }

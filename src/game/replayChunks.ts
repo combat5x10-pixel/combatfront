@@ -178,6 +178,7 @@ export function replayContentChecksum(recording: ReplayRecording): string {
     terrainRules: recording.terrainRules,
     logisticsRules: recording.logisticsRules,
     fieldRules: recording.fieldRules,
+    forces: recording.forces,
     academyCommanderId: recording.academyCommanderId,
     behaviorProvenance: recording.behaviorProvenance,
     academySkillChecks: recording.academySkillChecks,

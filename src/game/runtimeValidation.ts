@@ -1,6 +1,6 @@
 import {normalizeBehaviorProvenance,normalizeCareerSkillChecks} from '../../shared/academy-provenance.mjs'
 import { normalizeArtilleryMetric, normalizeArtilleryMetrics } from '../core/artilleryMetrics'
-import { PROTOCOL_REVISION, RULES_REVISION, isFieldRulesMode } from '../core/types'
+import { PROTOCOL_REVISION, RULES_REVISION, isFieldRulesMode, isMatchForces } from '../core/types'
 import { getMapDefinition, isMapId } from '../core/maps/catalog'
 import type { MapDefinition } from '../core/maps/types'
 import type {
@@ -594,6 +594,8 @@ export function normalizeReplayRecording(value: unknown): ReplayRecording | null
   if (frames.some(f => f.terrainRules !== undefined && recording.terrainRules !== undefined && f.terrainRules !== recording.terrainRules)) return null
   if (isFieldRulesMode(source.fieldRules)) recording.fieldRules = source.fieldRules
   else if (source.fieldRules !== undefined) return null
+  if (isMatchForces(source.forces)) recording.forces = {revision: 1, baseTroops: source.forces.baseTroops, reserve: source.forces.reserve}
+  else if (source.forces !== undefined) return null
   // Sparse doctrinal field evidence: [col,row,side,stage] quadruples and stealth ids; bad samples are dropped.
   const evidence = recordValue(source.fieldEvidence), workLimits = [map.cols - 1, map.rows - 1, 1, 3]
   const samples = evidence?.revision === 1 && Array.isArray(evidence.samples) ? evidence.samples.slice(0, RUNTIME_VALIDATION_LIMITS.replayFrames).flatMap(raw => {
