@@ -493,7 +493,7 @@
             "fieldWorks": {
               ".validate": "newData.hasChildren(['revision']) && root.child('rooms').child($roomId).child('config/fieldRules').exists()",
               "revision": {
-                ".validate": "newData.val() == 1"
+                ".validate": "newData.val() == 1 || newData.val() == 2"
               },
               "cells": {
                 "$cell": {

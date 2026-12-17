@@ -357,7 +357,7 @@ const DELAYED_ORDER_KEYS=new Set(['due','side','fromX','fromY','toX','toY','perc
 /** Realtime Database may drop empty arrays; absence of cells/orders means empty. */
 export function isValidFieldWorks(value:unknown,map:MapDefinition):boolean{
   const col=(v:unknown)=>isBoundedInteger(v,0,map.cols-1),row=(v:unknown)=>isBoundedInteger(v,0,map.rows-1)
-  return isRecord(value)&&hasOnlyKeys(value,FIELD_WORKS_KEYS)&&value.revision===1
+  return isRecord(value)&&hasOnlyKeys(value,FIELD_WORKS_KEYS)&&(value.revision===1||value.revision===2)
     &&isOptionalArray(value.cells,map.cols*map.rows,c=>isRecord(c)&&hasOnlyKeys(c,FORTIFIED_CELL_KEYS)&&col(c.col)&&row(c.row)&&isSide(c.side)&&isBoundedNumber(c.value,0,FIELD_WORKS_CONFIG.max)&&(c.value as number)>0)
     &&isOptionalArray(value.orders,1024,o=>isRecord(o)&&hasOnlyKeys(o,DELAYED_ORDER_KEYS)&&isBoundedNumber(o.due,0,SNAPSHOT_LIMITS.seconds+60)&&isSide(o.side)
       &&col(o.fromX)&&row(o.fromY)&&col(o.toX)&&row(o.toY)&&isBoundedNumber(o.percentage,0,100)&&isIdentifier(o.columnId)

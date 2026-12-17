@@ -177,6 +177,7 @@
  "entry-language.test.ts": 0,
  "executable-operations.test.ts": 15.1,
  "exhaustion-draw.test.ts": 0.4,
+ "field-visibility.test.ts": 40,
  "finite-training-reserves.test.ts": 0.8,
  "firebase-join-sdk.test.ts": 0.1,
  "firebase-terrain-rules.test.ts": 0.2,
