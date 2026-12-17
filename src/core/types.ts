@@ -30,6 +30,31 @@ export type FieldRulesChoice = 'classic' | FieldRulesMode
 export const FIELD_RULES_MODES: readonly FieldRulesChoice[] = ['classic', 'entrench', 'entrench-links']
 export const isFieldRulesMode = (value: unknown): value is FieldRulesMode => value === 'entrench' || value === 'entrench-links'
 
+/** Starting forces chosen on the «Условия боя» screen (17.12.2026). Both sides
+ * get the same forces. Absent in the match config = 4 bases × 25 troops and 300
+ * replacements per side: every earlier battle keeps its state and hashes. */
+export interface MatchForces {
+  revision: 1
+  /** Troops on each of the four bases at the start (base capacity is 50). */
+  baseTroops: number
+  /** Replacements per side for the whole battle (counted when battleLimits is on). */
+  reserve: number
+}
+export const DEFAULT_BASE_TROOPS = 25
+export const DEFAULT_RESERVE = 300
+export const BASE_TROOP_CHOICES = [15, 25, 35, 50] as const
+export const RESERVE_CHOICES = [150, 300, 450, 600] as const
+export function isMatchForces(value: unknown): value is MatchForces {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const forces = value as Partial<MatchForces>
+  return Object.keys(forces).every(key => key === 'revision' || key === 'baseTroops' || key === 'reserve')
+    && forces.revision === 1
+    && (BASE_TROOP_CHOICES as readonly unknown[]).includes(forces.baseTroops)
+    && (RESERVE_CHOICES as readonly unknown[]).includes(forces.reserve)
+    // The default pair is never written: such a config would differ from a classic one.
+    && !(forces.baseTroops === DEFAULT_BASE_TROOPS && forces.reserve === DEFAULT_RESERVE)
+}
+
 export interface MatchConfig {
   scenario?: BattleScenario
   protocolRevision: typeof PROTOCOL_REVISION
@@ -44,9 +69,11 @@ export interface MatchConfig {
   logisticsRules?: 1
   /** Field fortification (and, in 'entrench-links', command links and EW). Absent = classic. */
   fieldRules?: FieldRulesMode
+  /** Starting forces of a training battle; absent = 4 × 25 on bases + 300 replacements. */
+  forces?: MatchForces
   /** Brigade rear-corridor mobility; absent in historical battles. */
   artilleryMobility?: 1
-  /** Finite training/championship: 100 initial + 300 replacements; no time limit. */
+  /** Finite training/championship: 100 initial + 300 replacements (or `forces`); no time limit. */
   battleLimits?: 1
   academyCommanderId?: string
   behaviorProvenance?: BehaviorProvenance

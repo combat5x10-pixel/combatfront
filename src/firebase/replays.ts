@@ -391,6 +391,7 @@ export async function saveReplay(
   // Preserve full local data above; adapt only the network representation.
   cleanRecording = artilleryFirebasePayload(cleanRecording, await firebaseArtilleryReady())
   if (cleanRecording.fieldRules) { const { fieldRules: _fieldRules, ...rest } = cleanRecording; cleanRecording = rest }
+  if (cleanRecording.forces) { const { forces: _forces, ...rest } = cleanRecording; cleanRecording = rest }
   if (cleanRecording.aiIntent) { const { aiIntent: _aiIntent, ...rest } = cleanRecording; cleanRecording = rest }
   // Doctrinal field evidence stays in the local and server archives; the Firebase replay schema has no place for it.
   if (cleanRecording.fieldEvidence) { const { fieldEvidence: _fieldEvidence, ...rest } = cleanRecording; cleanRecording = rest }

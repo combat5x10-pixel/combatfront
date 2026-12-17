@@ -7,7 +7,9 @@ const integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 const idValid=id=>typeof id==='string'&&/^TRAIN-[A-Za-z0-9-]{1,100}$/.test(id);
 const generationValid=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{8,96}$/.test(id);
 const checksumValid=id=>typeof id==='string'&&/^[0-9a-f]{8}$/.test(id);
-const metaKeys=['revision','authoritative','mapId','tickMs','durationSeconds','blueNickname','redNickname','protocolRevision','rulesRevision','mapRevision','terrainRules','logisticsRules','fieldRules','academyCommanderId','behaviorProvenance','academySkillChecks','tacticalExecution','seed','startedAt','finishedAt','recoveredFromSeconds','artillery'];
+// Same contract as isMatchForces (src/core/types.ts): chosen starting forces, never the default pair.
+const validForces=f=>!!f&&typeof f==='object'&&Object.keys(f).every(k=>['revision','baseTroops','reserve'].includes(k))&&f.revision===1&&[15,25,35,50].includes(f.baseTroops)&&[150,300,450,600].includes(f.reserve)&&!(f.baseTroops===25&&f.reserve===300);
+const metaKeys=['revision','authoritative','mapId','tickMs','durationSeconds','blueNickname','redNickname','protocolRevision','rulesRevision','mapRevision','terrainRules','logisticsRules','fieldRules','forces','academyCommanderId','behaviorProvenance','academySkillChecks','tacticalExecution','seed','startedAt','finishedAt','recoveredFromSeconds','artillery'];
 /** Same quality ordering as the earlier replay store: an uninterrupted history
  * wins over crash recovery, then longer observation, then complete frame/event counts. */
 export function shouldPromoteTrainingReplay(current,incoming){
@@ -55,7 +57,7 @@ export async function handleTrainingReplayArchive({request,env,uid,body,url}){
  }
  if(body.kind!=='manifest')fail(400,'Неверная операция архива');
  const m=body.manifest;
- if(m?.academyCommanderId!==undefined&&!/^(friendly|enemy):[0-8]$/.test(m.academyCommanderId)||m?.logisticsRules!==undefined&&m.logisticsRules!==1||m?.fieldRules!==undefined&&m.fieldRules!=='entrench'&&m.fieldRules!=='entrench-links')fail(400,'Неверная версия правил или командир повтора');
+ if(m?.academyCommanderId!==undefined&&!/^(friendly|enemy):[0-8]$/.test(m.academyCommanderId)||m?.logisticsRules!==undefined&&m.logisticsRules!==1||m?.fieldRules!==undefined&&m.fieldRules!=='entrench'&&m.fieldRules!=='entrench-links'||m?.forces!==undefined&&!validForces(m.forces))fail(400,'Неверная версия правил или командир повтора');
  if(!m||!integer(m.chunkCount,512)||m.chunkCount<1||!integer(m.frameCount,50000)||m.frameCount<1||!integer(m.eventCount,100000)||!checksumValid(m.checksum)||m.terrainRules!==2||m.revision!==2||!Number.isFinite(m.durationSeconds)||m.durationSeconds<0||m.durationSeconds>21600||!['flat-v1','valley-v1','highlands-v1','ravines-v1','mining-v1','floodplain-v1'].includes(m.mapId)||!integer(m.tickMs,1000)||m.tickMs<1)fail(400,'Неверный манифест повтора','manifest');
  let frames=0,events=0;
  for(let offset=0;offset<m.chunkCount;offset+=20){

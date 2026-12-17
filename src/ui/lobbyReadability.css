@@ -172,6 +172,11 @@
 }
 
 #command-ui #command-scenario[aria-pressed="true"] { background:#91cbd4; color:#092228; border-color:#91cbd4; }
+/* «Комбриг» is a mode toggle: grey until pressed, blue when on. These rules lived
+   in brigade.css, which since the screen-group split loads only with the brigade
+   screen, so the lobby showed the toggle in the active map-picker colours. */
+#command-brigade { color:#8c9998; border-color:#405654; background:transparent; }
+#command-brigade[aria-pressed="true"] { color:#051213; background:#87c9d5; border-color:#b7edf5; box-shadow:0 0 12px #87c9d544; }
 
 /* Keep the English role inside its existing 70px control. */
 html:lang(en) #command-ui[data-active="lobby"] #command-brigade { min-width: 0; width: 100%; padding: 3px; white-space: normal; font-size: 12px; line-height: 1.2; }

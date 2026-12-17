@@ -119,6 +119,8 @@ export function parseOnlineMatchConfig(value: unknown): MatchConfig | null {
     ...((value.terrainRules===1||value.terrainRules===2)?{terrainRules:value.terrainRules}:{}),
     ...(value.logisticsRules===1?{logisticsRules:1 as const}:{}),
     ...(isFieldRulesMode(value.fieldRules)?{fieldRules:value.fieldRules}:{}),
+    // Not writable under the deployed room rules; kept so a verdict re-simulates what was played.
+    ...(value.forces?{forces:{revision:1 as const,baseTroops:value.forces.baseTroops,reserve:value.forces.reserve}}:{}),
     ...(value.battleLimits===1?{battleLimits:1 as const}:{}),
     ...(value.academyCommanderId?{academyCommanderId:value.academyCommanderId}:{}),
     ...(normalizeBehaviorProvenance(value.behaviorProvenance)?{behaviorProvenance:normalizeBehaviorProvenance(value.behaviorProvenance)}:{}),
