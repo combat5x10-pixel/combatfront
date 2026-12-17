@@ -6,7 +6,7 @@ import type { GameState, Base, Outpost, Column, Artillery } from './game-types'
 import {troopsToTier} from './unit-tier'
 import {getMapDefinition} from '../../maps/catalog'
 import type {MapDefinition} from '../../maps/types'
-import {FIELD_WORKS_CONFIG,cellConcealment,commandLinked,fieldWorksActive,inJammedZone,jammers,linksActive} from './fortification'
+import {FIELD_WORKS_CONFIG,cellDetection,commandLinked,detectionRange,engagementRevealed,fieldRevision2,fieldWorksActive,inJammedZone,jammers,linksActive} from './fortification'
 
 /** Opt-in, versioned rules: old recordings, online and other maps keep their rules. */
 export type Posture = 'normal' | 'stealth' | 'observe'
@@ -163,17 +163,20 @@ function calculateFieldObservation(s:GameState,side:Side,x:number,y:number):bool
 }
 /** Field rules: dug-in enemy posts are seen only from closer, observers inside
  * an enemy EW zone lose range, and with links the commander's map receives
- * only what linked observers report. The unit itself still sees and fights. */
+ * only what linked observers report. The unit itself still sees and fights.
+ * Revision 2: never closer than the concealed post's own fire range, and an
+ * enemy engaging a unit of `side` is reported whatever the link. */
 function calculateFieldWorksObservation(s:GameState,side:Side,x:number,y:number):boolean{
   const col=Math.round(x),row=Math.round(y),links=linksActive(s)
-  const conceal=cellConcealment(s,side,col,row),zones=jammers(s,side==='blue'?'red':'blue')
+  if(engagementRevealed(s,side,col,row))return true
+  const {concealment:conceal,floor}=cellDetection(s,side,col,row),zones=jammers(s,side==='blue'?'red':'blue')
   const sees=(o:FieldForce):boolean=>{
     if(o.side!==side||(links&&!commandLinked(o))||!observerSeesCell(s,o,x,y))return false
     const penalty=conceal+(zones.length&&inJammedZone(zones,o.x,o.y)?FIELD_WORKS_CONFIG.jamObservationPenalty:0)
     if(penalty<=0)return true
     if(fieldGroup(o)&&Math.max(Math.abs(Math.round(o.x)-col),Math.abs(Math.round(o.y)-row))<=1)return true
     const baseRange='lastRegen'in o?3:'range'in o?o.range+1:2
-    return Math.hypot(o.x-col,o.y-row)<=baseRange-penalty+getObservationRangeBonus(s.match.mapId,o.x,o.y,col,row)
+    return Math.hypot(o.x-col,o.y-row)<=detectionRange(baseRange+getObservationRangeBonus(s.match.mapId,o.x,o.y,col,row),penalty,floor)
   }
   for(const group of [side==='blue'?s.blueBases:s.redBases,s.outposts,s.columns])for(const o of group)if(sees(o))return true
   if(sees(side==='blue'?s.blueArt:s.redArt))return true
@@ -248,7 +251,27 @@ export function updateFieldIntel(s:GameState):void{
     const old=intel.contacts.find(c=>c.side===side&&c.key===report.key)
     if(old)Object.assign(old,report);else intel.contacts.push(report)
   }
-  intel.contacts=intel.contacts.filter(c=>s.time-c.observedAt<=CONTACT_LIFETIME).slice(-1024)
+  intel.contacts=intel.contacts.filter(c=>s.time-c.observedAt<=CONTACT_LIFETIME||(fieldRevision2(s)&&!reportDisproved(s,c,forces))).slice(-1024)
+}
+/** Field rules revision 2: a last report stays on the commander's map until a
+ * reporting observer of that side sees the reported cell and the reported unit
+ * is no longer there. A concealed enemy that is still there is never cleared:
+ * not detecting it does not prove the place empty. */
+function reportDisproved(s:GameState,c:Contact,forces:FieldForce[]):boolean{
+  if(forces.some(f=>f.side!==c.side&&forceKey(f)===c.key&&Math.round(f.x)===c.x&&Math.round(f.y)===c.y))return false
+  const links=linksActive(s)
+  return forces.some(o=>o.side===c.side&&(!links||commandLinked(o))&&observerSeesCell(s,o,c.x,c.y))
+}
+/** Age in seconds of the last report of enemy `key` shown to `side` as a
+ * stale marker, or undefined when there is none. Classic and revision-1 field
+ * states keep the 16 s report life (revision 1 drew it only with links). */
+export function staleReportAge(s:GameState,side:Side,key:string):number|undefined{
+  if(!fieldWorksActive(s)||!s.fieldIntel)return undefined
+  if(!fieldRevision2(s)&&!linksActive(s))return undefined
+  let age:number|undefined
+  for(const c of s.fieldIntel.contacts)if(c.side===side&&c.key===key){const a=s.time-c.observedAt;if(a>0.05&&(age===undefined||a<age))age=a}
+  if(age!==undefined&&!fieldRevision2(s)&&age>CONTACT_LIFETIME)return undefined
+  return age
 }
 export function currentContacts(s:GameState,side:Side):Contact[]{
   return withFieldObservation(s,()=>readCurrentContacts(s,side))

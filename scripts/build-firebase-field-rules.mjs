@@ -40,7 +40,7 @@ export function addFieldRules(source){
   const side={'.validate':"newData.val() == 'blue' || newData.val() == 'red'"}
   state.fieldWorks={
    '.validate':`newData.hasChildren(['revision']) && ${r}.child('config/fieldRules').exists()`,
-   revision:{'.validate':'newData.val() == 1'},
+   revision:{'.validate':'newData.val() == 1 || newData.val() == 2'},
    cells:{$cell:{'.validate':"newData.hasChildren(['col','row','side','value'])",col:integer(0,9),row:integer(0,19),side,value:number(0,100),$other:closed}},
    orders:{$order:{'.validate':"newData.hasChildren(['due','side','fromX','fromY','toX','toY','percentage','columnId'])",
     due:number(0,86460),side,fromX:integer(0,9),fromY:integer(0,19),toX:integer(0,9),toY:integer(0,19),percentage:number(0,100),

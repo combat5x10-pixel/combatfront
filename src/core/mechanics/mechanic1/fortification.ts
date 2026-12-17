@@ -1,5 +1,5 @@
 import type { GridCell, MatchConfig, Side } from '../../types'
-import { getConstructionTimeMultiplier } from '../../maps/terrain'
+import { getConstructionTimeMultiplier, hasLineOfSight } from '../../maps/terrain'
 import type { GameState, Outpost } from './game-types'
 import type { Posture } from './terrain-experiment'
 
@@ -37,16 +37,37 @@ export const FIELD_WORKS_CONFIG = {
   jamObservationPenalty: 1,
   /** Deploy orders from/to a post without a command link execute after this delay. */
   linkDelaySeconds: 2,
+  /** Revision 2 (17.12.2026, owner report «blind in the field modes»). Robotic,
+   * sensor-rich units: concealment shortens detection moderately and never hides
+   * a post from where it can hit; whoever engages a unit is reported; links of
+   * every post reach 3 cells; EW cuts only links of units inside its zone; the
+   * last report of an enemy stays on the commander's map until own observers
+   * see that the place is empty. Revision 1 numbers above stay for old states. */
+  revision2: {
+    /** Cells closer per stage (stage 1, stage 2). */
+    concealment: [0.5, 1],
+    /** A concealed post is still seen from max(this, its own fire range). */
+    detectionFloor: 1.5,
+    /** Minimum link range of a post relaying the chain. */
+    relayRange: 3,
+  },
 } as const
+
+/** Rule revision of the field modes. New battles get the latest; a state keeps
+ * the revision it was created with (snapshots, checkpoints, re-simulation). */
+export const FIELD_WORKS_REVISION = 2
+export type FieldWorksRevision = 1 | 2
 
 export interface FortifiedCell { col: number; row: number; side: Side; value: number }
 export interface DelayedDeploy {
   due: number; side: Side; fromX: number; fromY: number; toX: number; toY: number
   percentage: number; columnId: string; exactTroops?: number; forbidden?: string[]; posture?: Posture
 }
-export interface FieldWorks { revision: 1; cells: FortifiedCell[]; orders: DelayedDeploy[] }
+export interface FieldWorks { revision: FieldWorksRevision; cells: FortifiedCell[]; orders: DelayedDeploy[] }
 
-export const emptyFieldWorks = (): FieldWorks => ({ revision: 1, cells: [], orders: [] })
+export const emptyFieldWorks = (): FieldWorks => ({ revision: FIELD_WORKS_REVISION, cells: [], orders: [] })
+/** Revision 2 rules (see FIELD_WORKS_CONFIG.revision2) are active. */
+export const fieldRevision2 = (s: Pick<GameState, 'match' | 'fieldWorks'>): boolean => fieldWorksActive(s) && s.fieldWorks!.revision >= 2
 export const fieldWorksEnabled = (match: Pick<MatchConfig, 'fieldRules'>): boolean => match.fieldRules === 'entrench' || match.fieldRules === 'entrench-links'
 export const linksEnabled = (match: Pick<MatchConfig, 'fieldRules'>): boolean => match.fieldRules === 'entrench-links'
 /** Active only with the recorded mode AND its state: classic never enters these paths. */
@@ -74,6 +95,7 @@ export function fortificationProtection(s: Pick<GameState, 'match' | 'fieldWorks
   if (!cell || stage === 0) return { directDamage: 1, concealment: 0 }
   const full = FIELD_WORKS_CONFIG.stages[stage - 1]
   const share = cell.side === side ? 1 : FIELD_WORKS_CONFIG.occupierShare
+  if (s.fieldWorks!.revision >= 2) return { directDamage: 1 - (1 - full.directDamage) * share, concealment: FIELD_WORKS_CONFIG.revision2.concealment[stage - 1] * share }
   return { directDamage: 1 - (1 - full.directDamage) * share, concealment: Math.floor(full.concealment * share) }
 }
 
@@ -88,13 +110,65 @@ export function fortifiedCover(s: Pick<GameState, 'match' | 'fieldWorks'>, targe
 /** Concealment against observers of `observerSide`: an enemy post on the works
  * is seen only from this many cells closer. Empty works conceal nothing. */
 export function cellConcealment(s: GameState, observerSide: Side, col: number, row: number): number {
-  if (!fieldWorksActive(s)) return 0
-  let best = 0
+  return cellDetection(s, observerSide, col, row).concealment
+}
+/** Concealment of the cell against observers of `observerSide` and, from
+ * revision 2, the detection floor: a concealed post is still seen from its own
+ * fire range (and from adjacent cells). Revision 1 has no floor. */
+export function cellDetection(s: GameState, observerSide: Side, col: number, row: number): { concealment: number; floor: number } {
+  if (!fieldWorksActive(s)) return { concealment: 0, floor: 0 }
+  let best = 0, reach = 0
   for (const op of s.outposts) {
     if (op.side === observerSide || op.troops <= 0 || op.x !== col || op.y !== row) continue
     best = Math.max(best, fortificationProtection(s, op.side, col, row).concealment)
+    reach = Math.max(reach, op.range)
   }
-  return best
+  if (best <= 0 || s.fieldWorks!.revision < 2) return { concealment: best, floor: 0 }
+  return { concealment: best, floor: Math.max(FIELD_WORKS_CONFIG.revision2.detectionFloor, reach) }
+}
+/** Observation range after a penalty (concealment, EW), never below the floor
+ * nor above the unpenalised range. */
+export function detectionRange(range: number, penalty: number, floor: number): number {
+  if (penalty <= 0) return range
+  return floor > 0 ? Math.max(range - penalty, Math.min(range, floor)) : range - penalty
+}
+
+/** Revision 2: an enemy force on the cell that is engaging a unit of `side` —
+ * in contact (adjacent) with it, or a ready post able to fire on it (the fire
+ * geometry of updateCombat) — or an enemy gun in contact, is reported
+ * to `side` whatever its concealment, EW or the link of the unit it engages. Sensor-rich units always detect who
+ * hits them, and "under fire from there" reaches command by any means. */
+export function engagementRevealed(s: GameState, side: Side, col: number, row: number): boolean {
+  if (!fieldRevision2(s)) return false
+  const enemyGun = side === 'blue' ? s.redArt : s.blueArt
+  const here = (f: { x: number; y: number }) => Math.round(f.x) === col && Math.round(f.y) === row
+  // Most cells hold no enemy: answer them before collecting own units.
+  if (!s.outposts.some(e => e.side !== side && e.troops > 0 && e.x === col && e.y === row)
+    && !s.columns.some(c => c.side !== side && c.troops > 0 && !c.arrived && here(c))
+    && !(enemyGun.hp > 0 && here(enemyGun))) return false
+  const at = (f: { x: number; y: number }) => ({ col: Math.round(f.x), row: Math.round(f.y) })
+  const own: Array<{ x: number; y: number; target: boolean }> = []
+  for (const op of s.outposts) if (op.side === side && op.troops > 0) own.push({ x: op.x, y: op.y, target: op.ready })
+  for (const c of s.columns) if (c.side === side && c.troops > 0 && !c.arrived) own.push({ x: c.x, y: c.y, target: true })
+  for (const b of side === 'blue' ? s.blueBases : s.redBases) if (b.troops > 0) own.push({ x: b.x, y: b.y, target: false })
+  const gun = side === 'blue' ? s.blueArt : s.redArt
+  if (gun.hp > 0) own.push({ x: gun.x, y: gun.y, target: false })
+  if (!own.length) return false
+  const contact = (e: { x: number; y: number }) => own.some(o => Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) <= 1.05)
+  for (const e of s.outposts) {
+    if (e.side === side || e.troops <= 0 || e.x !== col || e.y !== row) continue
+    if (contact(e)) return true
+    if (e.ready && own.some(o => o.target && Math.hypot(o.x - e.x, o.y - e.y) <= e.range
+      && hasLineOfSight(s.match.mapId, { col: e.x, row: e.y }, at(o), s.match.terrainRules))) return true
+  }
+  for (const c of s.columns) {
+    if (c.side === side || c.troops <= 0 || c.arrived || !here(c)) continue
+    if (contact(c)) return true
+  }
+  // An enemy gun is found by an own unit in contact with it. Its fire does not
+  // reveal it: a measured counter-battery variant ended every battle in an
+  // artillery duel within 100 s (17.12.2026), not a contest of potentials.
+  return enemyGun.hp > 0 && here(enemyGun) && contact(enemyGun)
 }
 
 export function fortificationRate(mapId: MatchConfig['mapId'], col: number, row: number, troops: number): number {
@@ -165,9 +239,12 @@ export function inJammedZone(zones: readonly GridCell[], x: number, y: number): 
   for (const z of zones) if (Math.abs(z.col - col) <= r && Math.abs(z.row - row) <= r) return true
   return false
 }
-/** A link hop is broken when any point of its straight segment is in the zone. */
-export function linkThroughJam(zones: readonly GridCell[], a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+/** A link hop is broken when any point of its straight segment is in the zone
+ * (revision 1) or, from revision 2 (`local`), when either end is in the zone:
+ * jamming acts on receivers near the jammer, not on a link passing by. */
+export function linkThroughJam(zones: readonly GridCell[], a: { x: number; y: number }, b: { x: number; y: number }, local = false): boolean {
   if (!zones.length) return false
+  if (local) return inJammedZone(zones, a.x, a.y) || inJammedZone(zones, b.x, b.y)
   const length = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.max(1, Math.ceil(length / 0.25))
   for (let i = 0; i <= steps; i++) {
     const t = i / steps

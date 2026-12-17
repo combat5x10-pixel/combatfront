@@ -7,7 +7,7 @@ import { advanceBaseSupply, hasSupplyRules } from './base-supply'
 import { artilleryCounters } from '../../artilleryMetrics'
 import { markAttacked, markEncounter, transferObserver, experimental, fieldTraversal, fieldPath, FIELD_SPEED, GUN_FIELD_SPEED, updateFieldIntel, concealedSmallGroup, knownForce, canEngage, engagementRadius, fieldForces, markFiring, shotEvidence, isPosture, type Posture } from './terrain-experiment'
 import { emitTroopEvent } from './troop-events'
-import { FIELD_WORKS_CONFIG, cellConcealment, deployNeedsDelay, fieldWorksActive, fortifiedCover, inJammedZone, jammers, linkThroughJam, linksActive, shellHitsFortification, updateFortification } from './fortification'
+import { FIELD_WORKS_CONFIG, cellDetection, detectionRange, engagementRevealed, fieldRevision2, deployNeedsDelay, fieldWorksActive, fortifiedCover, inJammedZone, jammers, linkThroughJam, linksActive, shellHitsFortification, updateFortification } from './fortification'
 import { getMapCell } from '../../maps/terrain'
 import { getMapDefinition } from '../../maps/catalog'
 import type { MapId } from '../../maps/types'
@@ -141,7 +141,12 @@ export function deployTroops(
   // Field links: an order from/to a post without a command link reaches it late.
   // Both humans and the AI pass here; the queue lives in the simulated state.
   if (!fromQueue && linksActive(state) && deployNeedsDelay(state, side, outpost, targetCol, targetRow)) {
-    state.fieldWorks!.orders.push({
+    // Revision 2: the same order repeated while the first is still on its way
+    // is one order (the sender cannot see it arrive; it must not run twice).
+    const pending = fieldRevision2(state) && state.fieldWorks!.orders.some(order => order.side === side
+      && order.fromX === sourceX && order.fromY === sourceY && order.toX === targetCol && order.toY === targetRow
+      && order.percentage === safePercentage && order.exactTroops === exactTroops)
+    if (!pending) state.fieldWorks!.orders.push({
       due: state.time + FIELD_WORKS_CONFIG.linkDelaySeconds, side, fromX: sourceX, fromY: sourceY, toX: targetCol, toY: targetRow,
       percentage: safePercentage, columnId: columnId ?? nextEntityId(state, side, 'column'),
       ...(exactTroops !== undefined ? { exactTroops } : {}),
@@ -1918,12 +1923,28 @@ function releaseDelayedDeploys(state: GameState): void {
 
 const opposing = (side: Side): Side => side === 'blue' ? 'red' : 'blue'
 
+/** Relay range of a linked post: revision 1 the classic max(2, range+1),
+ * revision 2 at least FIELD_WORKS_CONFIG.revision2.relayRange. */
+const fieldRelayRange = (state: GameState, outpost: Outpost): number =>
+  Math.max(fieldRevision2(state) ? FIELD_WORKS_CONFIG.revision2.relayRange : 2, outpost.range + 1)
+/** Roots of the command network: living bases and, from revision 2, the own
+ * gun — the command post itself (commandLinked). Without it a side whose bases
+ * fell lost every link and fought the rest of the battle blind. */
+const commandRoots = (state: GameState, side: Side): Array<{ x: number; y: number }> => {
+  const roots: Array<{ x: number; y: number }> = (side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
+  const gun = side === 'blue' ? state.blueArt : state.redArt
+  if (fieldRevision2(state) && gun.hp > 0) roots.push(gun)
+  return roots
+}
+
 /** The classic link chain plus EW: a hop whose segment crosses a zone jammed by
- * the enemy is broken. Posts still building are linked as leaves (no relay). */
+ * the enemy is broken (revision 2: a hop with an end inside the zone). Posts
+ * still building are linked as leaves (no relay). */
 function updateFieldOutpostLinks(state: GameState): void {
+  const local = fieldRevision2(state)
   for (const side of ['blue', 'red'] as const) {
     const zones = jammers(state, opposing(side))
-    const bases = (side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
+    const bases = commandRoots(state, side)
     const own = state.outposts.filter(item => item.side === side)
     const relays = own
       .filter(outpost => outpost.ready && outpost.troops > 0)
@@ -1931,12 +1952,12 @@ function updateFieldOutpostLinks(state: GameState): void {
     for (const outpost of own) outpost.connected = false
     const linked = (outpost: Outpost): boolean => bases.some(base => {
       const range = 3 + getCommunicationRangeModifier(state.match.mapId, outpost.x, outpost.y, base.x, base.y)
-      return Math.hypot(outpost.x - base.x, outpost.y - base.y) <= range && !linkThroughJam(zones, outpost, base)
+      return Math.hypot(outpost.x - base.x, outpost.y - base.y) <= range && !linkThroughJam(zones, outpost, base, local)
     }) || relays.some(other => {
       if (other === outpost || !other.connected) return false
-      const range = Math.max(2, other.range + 1)
+      const range = fieldRelayRange(state, other)
         + getCommunicationRangeModifier(state.match.mapId, other.x, other.y, outpost.x, outpost.y)
-      return Math.hypot(outpost.x - other.x, outpost.y - other.y) <= range && !linkThroughJam(zones, other, outpost)
+      return Math.hypot(outpost.x - other.x, outpost.y - other.y) <= range && !linkThroughJam(zones, other, outpost, local)
     })
     let changed = true
     while (changed) {
@@ -1952,37 +1973,40 @@ function updateFieldOutpostLinks(state: GameState): void {
 }
 
 function updateFieldColumnLinks(state: GameState): void {
-  const zones = { blue: jammers(state, 'red'), red: jammers(state, 'blue') }
+  const zones = { blue: jammers(state, 'red'), red: jammers(state, 'blue') }, local = fieldRevision2(state)
   for (const column of state.columns) {
     if (column.troops <= 0 || column.arrived) {
       column.connected = false
       continue
     }
     const jam = zones[column.side]
-    const bases = (column.side === 'blue' ? state.blueBases : state.redBases).filter(base => base.troops > 0)
+    const bases = commandRoots(state, column.side)
     column.connected = bases.some(base => {
       const range = 3 + getCommunicationRangeModifier(state.match.mapId, column.x, column.y, base.x, base.y)
-      return Math.hypot(column.x - base.x, column.y - base.y) <= range && !linkThroughJam(jam, column, base)
+      return Math.hypot(column.x - base.x, column.y - base.y) <= range && !linkThroughJam(jam, column, base, local)
     }) || state.outposts.some(outpost => {
       if (outpost.side !== column.side || !outpost.ready || !outpost.connected || outpost.troops <= 0) return false
-      const range = Math.max(2, outpost.range + 1)
+      const range = fieldRelayRange(state, outpost)
         + getCommunicationRangeModifier(state.match.mapId, outpost.x, outpost.y, column.x, column.y)
-      return Math.hypot(outpost.x - column.x, outpost.y - column.y) <= range && !linkThroughJam(jam, outpost, column)
+      return Math.hypot(outpost.x - column.x, outpost.y - column.y) <= range && !linkThroughJam(jam, outpost, column, local)
     })
   }
 }
 
 /** canSideObserveCell under field rules: concealment of dug-in enemy posts,
- * EW observation penalty and, with links, only observers linked to command. */
+ * EW observation penalty and, with links, only observers linked to command.
+ * Revision 2: concealment never hides a post from its own fire range, and an
+ * enemy engaging a unit of `side` is reported whatever the link. */
 function fieldWorksSideObservation(state: GameState, side: Side, col: number, row: number): boolean {
   const target = { col, row }, links = linksActive(state)
-  const conceal = cellConcealment(state, side, col, row)
+  if (engagementRevealed(state, side, col, row)) return true
+  const { concealment: conceal, floor } = cellDetection(state, side, col, row)
   const zones = jammers(state, opposing(side))
   const sees = (observer: { x: number; y: number }, baseRange: number, adjacency: boolean): boolean => {
     const at = { col: Math.round(observer.x), row: Math.round(observer.y) }
     if (adjacency && Math.max(Math.abs(at.col - col), Math.abs(at.row - row)) <= 1) return true
     const penalty = conceal + (zones.length && inJammedZone(zones, observer.x, observer.y) ? FIELD_WORKS_CONFIG.jamObservationPenalty : 0)
-    const range = baseRange - penalty + getObservationRangeBonus(state.match.mapId, observer.x, observer.y, col, row)
+    const range = detectionRange(baseRange + getObservationRangeBonus(state.match.mapId, observer.x, observer.y, col, row), penalty, floor)
     return Math.hypot(observer.x - col, observer.y - row) <= range
       && hasLineOfSight(state.match.mapId, at, target, state.match.terrainRules)
   }

@@ -10,8 +10,8 @@ import { flipWorkshopView } from '../../maps/workshopOrientation'
 import { getMapSurfaceRevision, drawMapSurface, drawMapGrid } from '../../maps/render'
 import { getTraversalInfo } from '../../maps/terrain'
 import { canSideObserveCell } from './update'
-import { FIELD_WORKS_CONFIG, fieldWorksActive, fortificationStage, linksActive } from './fortification'
-import { CONTACT_LIFETIME } from './terrain-experiment'
+import { FIELD_WORKS_CONFIG, fieldRevision2, fieldWorksActive, fortificationStage, linksActive } from './fortification'
+import { CONTACT_LIFETIME, staleReportAge } from './terrain-experiment'
 import { TIER_VISUALS, troopsToTier, type UnitTier } from './unit-tier'
 
 const REPLAY_VISIBLE_CELLS=new Set(Array.from({length:200},(_,i)=>`${i%10},${Math.floor(i/10)}`))
@@ -923,6 +923,16 @@ function drawColumns(
     ctx.fillStyle = '#fff'
     ctx.fillText(label, colX, colY - markerH * 0.14)
     drawColumnGlyph(ctx, colX, colY + markerH * 0.29, markerH * 0.17, '#dcecff')
+    // Field links revision 2: an own column out of the command network carries
+    // the same mark as an unlinked post, so the player sees whose reports stop.
+    if (col.side === state.mySide && !col.connected && fieldRevision2(state) && linksActive(state)) {
+      ctx.fillStyle = '#ffca55'
+      ctx.strokeStyle = 'rgba(0,0,0,0.9)'
+      ctx.lineWidth = 3
+      ctx.font = 'bold 15px sans-serif'
+      ctx.strokeText('⌁', colX + markerW / 2 + 4, colY - markerH / 2 - 2)
+      ctx.fillText('⌁', colX + markerW / 2 + 4, colY - markerH / 2 - 2)
+    }
 
     ctx.restore()
   }
@@ -1140,21 +1150,24 @@ function drawFortification(ctx: CanvasRenderingContext2D, state: GameState, cw: 
   ctx.restore()
 }
 
-/** Field links: the last report of an enemy that only an unlinked post saw stays
- * where it was reported, fading with its age; a sweep shows how old it is. */
+/** Field rules: the last report of an enemy no longer seen stays where it was
+ * reported, fading with its age; a sweep shows how old it is. Revision 1: links
+ * mode only, for 16 s. Revision 2: both field modes, until own observers find
+ * the place empty; it fades over a minute to a faint, never invisible mark. */
+const STALE_FADE_SECONDS = 60
 function drawStaleReports(ctx: CanvasRenderingContext2D, state: GameState, cw: number, ch: number, flip: boolean): void {
-  if (!linksActive(state) || !state.fieldIntel) return
+  if (!state.fieldIntel || (!linksActive(state) && !fieldRevision2(state))) return
   const enemy: Side = state.mySide === 'blue' ? 'red' : 'blue'
   const current = new Set(fieldForces(state).filter(f => f.side === enemy && knownForce(state, state.mySide, f)).map(f => f.id.replace(/:outpost$/, '')))
-  const palette = teamPalette(enemy)
+  const palette = teamPalette(enemy), fade = fieldRevision2(state) ? STALE_FADE_SECONDS : CONTACT_LIFETIME
   ctx.save()
   for (const report of state.fieldIntel.contacts) {
     if (report.side !== state.mySide || current.has(report.key)) continue
-    const age = state.time - report.observedAt
-    if (age <= 0.05 || age > CONTACT_LIFETIME) continue
-    const share = Math.min(1, age / CONTACT_LIFETIME)
+    const age = staleReportAge(state, state.mySide, report.key)
+    if (age === undefined || Math.abs(age - (state.time - report.observedAt)) > 1e-9) continue
+    const share = Math.min(1, age / fade)
     const x = report.x * cw + cw / 2, y = cy(report.y, ch, flip), radius = Math.min(cw, ch) * 0.3
-    ctx.globalAlpha = 0.65 * (1 - share) + 0.15
+    ctx.globalAlpha = 0.65 * (1 - share) + (fieldRevision2(state) ? 0.25 : 0.15)
     ctx.strokeStyle = palette.line
     ctx.lineWidth = 1.5
     ctx.setLineDash([3, 3])
