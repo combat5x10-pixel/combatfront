@@ -8,7 +8,9 @@ import {startAcademyScenario,advanceAcademyScenario,type AcademyScenarioCheckpoi
 import {startTournamentBout,tournamentBoutResult,checkpointIntegrity,validateTournamentCheckpoint,type TournamentBoutCheckpoint,type TournamentFixture,type TournamentBout,type TournamentParticipantId} from './benchmarks'
 import {enemyDefaults,type EnemyTuning} from '../../core/enemy-ai'
 import {updateGameState,deployTroops,fireArtillery,moveArtillery} from '../../core/mechanics/mechanic1/update'
-import {updateBot} from '../../core/mechanics/mechanic1/bot'
+import {updateBot,createBotCtx} from '../../core/mechanics/mechanic1/bot'
+import {AI_SCHOOL_MATCH_RULES,aiControllerSeed,applyMatchLessons,commanderDoctrine} from '../../core/mechanics/mechanic1/ai-match-rules'
+import type {LessonSnapshot} from '../../../shared/ai-lessons.mjs'
 import {updateDuelBrigadier} from './duel-brigadier'
 import {observeCommandTransfers,verifyCommandActions,commandExerciseControl} from './command-exercise'
 import {observeSkill,observeSkillTransfers,skillAchievement} from './skill-evidence'
@@ -17,7 +19,10 @@ import type {PlayerAction,Side} from '../../core/types'
 export interface AcademyPlayerCommand {seq:number;tick:number;action:PlayerAction}
 export interface AcademyPlayerResult {title:string;reason:string;at:number;checks?:Array<{label:string;met:boolean}>;metric?:TrialMetric;bout?:TournamentBout;visual?:AcademyVisualTrace}
 export interface AcademyPlayerGame {
- edition?:LessonEdition; id:string;rulesVersion:string;mode:'lesson'|'championship';kind?:LessonKind;opponent:TournamentParticipantId;opponentLabel:string;side:Side;at:number;seasonId?:string;fixtureIndex?:number;
+ edition?:LessonEdition;
+ /** `ai-school:1` — the AI commander's controller carries doctrine markers and its lesson snapshot (school + personal). */
+ aiRules?:string;
+ id:string;rulesVersion:string;mode:'lesson'|'championship';kind?:LessonKind;opponent:TournamentParticipantId;opponentLabel:string;side:Side;at:number;seasonId?:string;fixtureIndex?:number;
  status:'active'|'done'|'abandoned';ackSeq:number;receipts:AcademyPlayerCommand[];
  runtime?:{scenario?:AcademyScenarioCheckpoint;battle?:TournamentBoutCheckpoint};result?:AcademyPlayerResult
 }
@@ -27,15 +32,17 @@ export function strongestAcademyCommander(state:AcademyState):{id:CommanderId;la
  for(const season of seasons){const row=championshipTable(season).standings.find(r=>validCommander(r.commander)&&r.played>0);if(row&&validCommander(row.commander))return {id:row.commander,label:`${commanderName(row.commander)} · ${season.status==='done'?'лидер чемпионата':'предварительный лидер'} · побед: ${row.wins}, боёв: ${row.played}`}}
  return {id:validCommander(state.selected)?state.selected:'enemy:4',label:'Сильнейший пока не установлен: нет завершённых матчей. Выбран доступный комбат.'}
 }
-export function createPlayerLesson(id:string,kind:LessonKind,seed:number,opponent:CommanderId,policy:EnemyTuning,at:number):AcademyPlayerGame{
+/** `aiLessons` (ai-school:1): the AI commander's lesson snapshot; without it the historical controller. */
+export function createPlayerLesson(id:string,kind:LessonKind,seed:number,opponent:CommanderId,policy:EnemyTuning,at:number,aiLessons?:LessonSnapshot):AcademyPlayerGame{
  const scenario=startAcademyScenario(enemyDefaults('exam'),seed,kind,false,policy,60,'battalion');scenario.game.mySide='red'
- return {id,rulesVersion:ACADEMY_RULES,mode:'lesson',kind,opponent,opponentLabel:commanderName(opponent),side:'red',at,status:'active',ackSeq:0,receipts:[],runtime:{scenario}}
+ if(aiLessons){scenario.opponent=applyMatchLessons(createBotCtx('exam',aiControllerSeed('academy-lesson',scenario.defenseRules??2,commanderDoctrine(opponent))),aiLessons,'academy-lesson');scenario.opponent.tuning={...policy}}
+ return {...(aiLessons?{aiRules:AI_SCHOOL_MATCH_RULES}:{}),id,rulesVersion:ACADEMY_RULES,mode:'lesson',kind,opponent,opponentLabel:commanderName(opponent),side:'red',at,status:'active',ackSeq:0,receipts:[],runtime:{scenario}}
 }
-export function createPlayerChampionship(id:string,seasonId:string,fixture:TournamentFixture,policy:EnemyTuning,at:number,defenseRules:0|1|2=2):AcademyPlayerGame{
+export function createPlayerChampionship(id:string,seasonId:string,fixture:TournamentFixture,policy:EnemyTuning,at:number,defenseRules:0|1|2=2,aiLessons?:LessonSnapshot):AcademyPlayerGame{
  if(fixture.blue!=='player'&&fixture.red!=='player')throw Error('Этот матч не принадлежит игроку')
  const side=fixture.blue==='player'?'blue':'red',opponent=fixture[side==='blue'?'red':'blue']
- const battle=startTournamentBout(fixture,{[opponent]:policy,player:enemyDefaults('exam')},'exam',defenseRules);battle.game.mySide=side;battle.integrity=checkpointIntegrity(battle)
- return {id,rulesVersion:ACADEMY_RULES,mode:'championship',opponent,opponentLabel:commanderName(opponent),side,seasonId,fixtureIndex:fixture.index,at,status:'active',ackSeq:0,receipts:[],runtime:{battle}}
+ const battle=startTournamentBout(fixture,{[opponent]:policy,player:enemyDefaults('exam')},'exam',defenseRules,aiLessons?{ai:{kind:'championship',lessons:{[opponent]:aiLessons}}}:{});battle.game.mySide=side;battle.integrity=checkpointIntegrity(battle)
+ return {...(aiLessons?{aiRules:AI_SCHOOL_MATCH_RULES}:{}),id,rulesVersion:ACADEMY_RULES,mode:'championship',opponent,opponentLabel:commanderName(opponent),side,seasonId,fixtureIndex:fixture.index,at,status:'active',ackSeq:0,receipts:[],runtime:{battle}}
 }
 export function playerGameState(run:AcademyPlayerGame){const game=run.runtime?.scenario?.game??run.runtime?.battle?.game;if(!game)throw Error('Сохранённое поле отсутствует');return game}
 export function validPlayerAction(action:unknown):action is PlayerAction{

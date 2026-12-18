@@ -38,6 +38,8 @@ import {visibleInstitutionMessages,recordInstitutionMessage} from '../src/game/a
 import {readInstitutionMessage} from './institution-reply'
 import {institutionReply} from '../src/game/academy/replies'
 import {handleAcademyPlayer} from './academy-player'
+import {academyLessonsFor,runSchoolStep,readSchool} from './ai-school'
+import {publicSchool} from '../shared/ai-school.mjs'
 import {ALL_LESSON_KINDS,CURRICULUM,curriculumSkill} from '../src/game/academy/curriculum'
 import {readAcademyVisual} from './academy-visual'
 import {presentInstitutionMessages,readInstitutionBattle,appendInstitutionMessage,verificationMessage,lessonName} from './institution-messages'
@@ -152,7 +154,9 @@ async function presentedState(db:Db,uid:string,state:AcademyState,currentBase?:R
  for(const legacy of LEGACY_INSTITUTIONS){const saved=state.chats[legacy];if(saved)projected.chats[legacy]=(await presentInstitutionMessages(db,uid,projected,legacy,visibleInstitutionMessages(state,legacy,saved))).sort((a,b)=>a.at-b.at)}
  return projected
 }
-async function view(db:Db,uid:string,state:AcademyState){const base=await baselines(db,uid,state),operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans);operational.lessonsEnabled=LESSONS_ENABLED;operational.internalLearningEnabled=INTERNAL_LEARNING_ENABLED;operational.tacticalPlans=base.tacticalPlans;return {state:await presentedState(db,uid,state,base.values,base.locked,base.tacticalPlans),operational,rulesVersion:ACADEMY_RULES,tacticalPending:await tacticalPendingCounts(db,uid)}}
+async function view(db:Db,uid:string,state:AcademyState){const base=await baselines(db,uid,state),operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans);operational.lessonsEnabled=LESSONS_ENABLED;operational.internalLearningEnabled=INTERNAL_LEARNING_ENABLED;operational.tacticalPlans=base.tacticalPlans;return {state:await presentedState(db,uid,state,base.values,base.locked,base.tacticalPlans),operational,rulesVersion:ACADEMY_RULES,tacticalPending:await tacticalPendingCounts(db,uid),aiSchool:await schoolView(db,uid)}}
+/** The school of AI lessons for the Academy screen; null while storage is unavailable. */
+async function schoolView(db:Db,uid:string){try{const s=await readSchool(db,uid);return s?publicSchool(s.school):null}catch{return null}}
 export async function readOperationalAcademy(db:Db,uid:string){const state={...emptyAcademy(),...await readAcademyOperationalFields(db,uid)},base=await baselines(db,uid,state);const operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans);operational.lessonsEnabled=LESSONS_ENABLED;operational.internalLearningEnabled=INTERNAL_LEARNING_ENABLED;operational.tacticalPlans=base.tacticalPlans;return operational}
 export async function readAcademyEnemyProfile(db:Db,uid:string){const row=await db.prepare('SELECT payload FROM enemy_profiles WHERE uid=?').bind(uid).first();return {...(row?JSON.parse(row.payload):defaultEnemyProfile()),academy:await readOperationalAcademy(db,uid)}}
 function operationalAcademayWithBaselines(state:AcademyState,base:Record<string,Record<string,EnemyTuning>>,locked:Record<string,Record<string,string[]>>,plans?:import('../src/game/tactics/domain').TacticalPlan[]){const operational=operationalAcademy(withCurrentBaselines(state,base,locked,plans));operational.tacticalPlans=plans;operational.trainingAuthority=academyTrainingAuthority(state);operational.trainingBaselines=base;operational.protectedFields=locked;operational.friendlyBaselines=Object.fromEntries(difficulties.map(d=>[d,Object.fromEntries(COMMANDERS.filter(c=>c.faction==='friendly').map(c=>[c.officer,base[c.id][d]]))]));return operational}
@@ -524,7 +528,9 @@ export async function runAcademyEvaluation(db:Db,uid:string,now=Date.now(),budge
  try{
   const base=await baselines(db,uid),operational=operationalAcademayWithBaselines(state,base.values,base.locked,base.tacticalPlans)
   const tacticalPlans=await readTacticalPlans(db,uid)
-  const advanced=benchmark?advanceBenchmark(benchmark,academyTuning(base.values[benchmark.commander][benchmark.difficulty],operational,benchmark.commander,benchmark.difficulty),1,{budgetMs:Math.max(1,Math.min(1500,budgetMs))}):advanceTournament(tournament!,{...Object.fromEntries(COMMANDERS.map(c=>[c.id,tacticTuning(academyTuning(base.values[c.id][tournament!.difficulty],operational,c.id,tournament!.difficulty),tacticalPlans,c.id,'battalion')])),'brigadier-ai':tacticTuning(base.brigadier,tacticalPlans,'brigadier-ai','battalion')} as Record<CommanderId,EnemyTuning>,1,Math.max(1,Math.min(2000,budgetMs)),1200*Math.max(1,Math.min(10,Math.floor(workScale))))
+  // ai-school:1 — a new bout gets every Academy commander's lessons (school + personal).
+  const lessonsOf=tournament&&!tournament.checkpoint?await academyLessonsFor(db,uid):undefined
+  const advanced=benchmark?advanceBenchmark(benchmark,academyTuning(base.values[benchmark.commander][benchmark.difficulty],operational,benchmark.commander,benchmark.difficulty),1,{budgetMs:Math.max(1,Math.min(1500,budgetMs))}):advanceTournament(tournament!,{...Object.fromEntries(COMMANDERS.map(c=>[c.id,tacticTuning(academyTuning(base.values[c.id][tournament!.difficulty],operational,c.id,tournament!.difficulty),tacticalPlans,c.id,'battalion')])),'brigadier-ai':tacticTuning(base.brigadier,tacticalPlans,'brigadier-ai','battalion')} as Record<CommanderId,EnemyTuning>,1,Math.max(1,Math.min(2000,budgetMs)),1200*Math.max(1,Math.min(10,Math.floor(workScale))),lessonsOf?Object.fromEntries(COMMANDERS.map(c=>[c.id,lessonsOf(c.id)])):undefined)
   for(let attempt=0;attempt<3;attempt++){
    state=await read(db,uid);const original=benchmark??tournament!,list=benchmark?state.benchmarks:state.tournaments,index=list?.findIndex(j=>j.id===original.id)??-1
    if(state.evaluationLeaseToken!==token||index<0||list![index].completed!==original.completed)return
@@ -809,6 +815,9 @@ async function runClaimedAcademyWork(db:Db,uid:string,now:number,options:Academy
  if(remaining()>100)await stage('tactical-reviews',()=>processTacticalReviews(db,uid,tacticalOnly?{...options.env,OPENAI_API_KEY:undefined}:options.env,deadline,{requireBackground:options.nativeScheduler}))
  if(remaining()>100)await ingestAcademyReports(db,uid,now,2,deadline)
  if(remaining()>100)await prepareAcademyAssignments(db,uid,now,false)
+ // The school of AI lessons: one check or survey battle per scheduled invocation
+ // (server/ai-school.ts). It runs last, so it never takes time from the stages above.
+ if((options.scheduled||options.nativeScheduler)&&remaining()>15000){const latest=await read(db,uid);if(latest.background&&institutionEnabled(latest,'academy'))await stage('ai-school',async()=>{try{await runSchoolStep(db,uid,now)}catch(error){console.warn('[academy] School step deferred.',error)}})}
  for(let attempt=0;attempt<3;attempt++){
   state=await read(db,uid)
   state.workStatus=academyWorkStatus(state,now,remaining()<=100)
@@ -1036,7 +1045,7 @@ export async function handleAcademy(context:Context){
    }
   }
  }
- if(request.method==='POST'&&['player-start','player-step','player-abandon','player-resume'].includes(body.action)){await migrateAcademyRules(db,uid,now);return handleAcademyPlayer(context,{read,save,base:baselines,completed:(state,season,bout,at)=>{recordTournamentCareer(state,season,bout);learnFromChampionshipBout(state,season,bout,at)}})}
+ if(request.method==='POST'&&['player-start','player-step','player-abandon','player-resume'].includes(body.action)){await migrateAcademyRules(db,uid,now);return handleAcademyPlayer(context,{read,save,base:baselines,lessons:academyLessonsFor,completed:(state,season,bout,at)=>{recordTournamentCareer(state,season,bout);learnFromChampionshipBout(state,season,bout,at)}})}
  if(request.method==='GET'&&new URL(request.url).searchParams.get('battleArchive')==='1'){
   return listAcademyBattles(db,uid,Object.fromEntries(new URL(request.url).searchParams))
  }
@@ -1310,6 +1319,7 @@ export async function syncTacticalChampionships(db:Db,uid:string){
 }
 
 export {handleTactics} from './tactics'
+export {handleAiSchool} from './ai-school'
 
 // The emitted advisor routes reuse the same owner-scoped replay reader.
 export {academyArchiveReader}

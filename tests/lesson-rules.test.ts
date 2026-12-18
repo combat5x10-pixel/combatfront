@@ -74,6 +74,9 @@ test('P5.1 hard: no new post within 3 cells of a visible group — a deeper cell
   // Enemy bases are not field groups (as in the detector); a merge is not a new post.
   assert.equal(postThreats(v2(g, L(1, 'P5.1'), seen(force('base', g.blueBases[0].x, g.blueBases[0].y, 30))), { x: g.blueBases[0].x, y: g.blueBases[0].y - 2 }).length, 0)
   assert.deepEqual(hardViolations(m, ctx, { ...c, merge: true }), [])
+  // Striking a remnant on the cell next to a group is still a new post next to that group.
+  const remnant = v2(g, L(1, 'P5.1'), seen(enemy, force('rest', 4, 8, 1)))
+  assert.deepEqual(hardViolations(m, remnant, c), ['P5.1'])
   // No compliant alternative: vetoed.
   const boxed = v2(g, L(1, 'P5.1'), seen(...Array.from({ length: 10 }, (_, x) => force(`w${x}`, x, 5, 10))))
   assert.equal(lessonGate(m, boxed, deploy({ x: b.x, y: b.y }, { x: 4, y: 6 }, 6), 'routine').allow, false)

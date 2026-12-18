@@ -20,6 +20,7 @@ import {isWorkshopMapId,type WorkshopMapId,type MapId} from '../core/maps/types'
 import {openInstitutionMessenger} from '../ui/institutionMessenger'
 import {tacticalLearningMarkup} from '../ui/tacticalLearning'
 import {savedReportRequest} from '../game/savedReportNavigation'
+import {aiSchoolMarkup} from '../ui/aiSchool'
 import {commandersMarkup,playerDevelopmentMarkup,developmentTasksMarkup,tacticalCandidatesMarkup,candidateVisualChoices,type CandidateEvidence,type TacticalCandidateView,type DevelopmentPage} from '../ui/academyDevelopment'
 import '../ui/academy.css'
 import '../ui/tactics.css'
@@ -98,7 +99,7 @@ export class AcademyScene implements Scene {
   const personal=this.tab==='plan'||this.tab==='dossier'
   const context=this.tab==='championship'?'':`<details class="tc-context" data-disclosure="context-${this.tab}"><summary>${this.mode==='brigade'?'Комбриг':'Комбат'}${personal?' · '+esc(this.mapOptions().find(m=>m.id===this.map)?.label??this.map):''} <span>Изменить</span></summary><div><label>Режим<select data-mode><option value="battalion" ${this.mode==='battalion'?'selected':''}>Академия · Комбат и чемпионат</option><option value="brigade" ${this.mode==='brigade'?'selected':''}>Академия · режим Комбрига</option></select></label>${personal?`<label>Карта<select data-map>${this.mapOptions().map(({id,label})=>`<option value="${id}" ${id===this.map?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`:''}</div></details>`
   const commander=personal?`<label class="tc-commander-choice">Командир<select data-commander>${[...COMMANDERS.map(c=>({id:c.id,name:(c.faction==='friendly'?'Свои · ':'Соперники · ')+c.name})),{id:'brigadier-ai',name:'ИИ-комбриг · Маршал'},{id:'brigadier-friendly',name:'ИИ-комбриг · своя бригада'}].map(c=>`<option value="${c.id}" ${this.commander===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`:''
-  const content=this.tab==='commanders'&&this.academy?commandersMarkup(this.academy,this.mode):this.tab==='championship'&&this.academy?this.championshipMarkup():this.data&&this.tab==='plan'?this.planMarkup():this.data&&this.tab==='dossier'?this.historyMarkup():this.status?'':'<p role="status">Загружаем данные…</p>'
+  const content=this.tab==='commanders'&&this.academy?commandersMarkup(this.academy,this.mode)+aiSchoolMarkup(this.academy.aiSchool):this.tab==='championship'&&this.academy?this.championshipMarkup():this.data&&this.tab==='plan'?this.planMarkup():this.data&&this.tab==='dossier'?this.historyMarkup():this.status?'':'<p role="status">Загружаем данные…</p>'
   const shell=showCommandScreen(`<div class="academy-page tc-page">
     <header class="ac-header"><button class="ac-back" data-back>‹ Профиль</button><h1>Академия</h1></header>
     <nav class="ac-section-tabs tc-academy-nav" aria-label="Разделы Академии">${[['championship','Чемпионат'],['commanders','Командиры'],['plan','Тактики'],['dossier','Результаты']].map(([v,n])=>`<button data-tab="${v}" aria-pressed="${v===this.tab}">${n}</button>`).join('')}</nav>

@@ -2,7 +2,7 @@ import {auth} from '../../firebase/config'
 import {brigadeApi} from '../brigade/network'
 import type {AcademyState,AcademyOperational,Institution,StoredInstitution,CommanderId} from './domain'
 import type {TrainingDifficulty} from '../../core/training'
-export interface AcademyResponse {state:AcademyState;operational:AcademyOperational;rulesVersion:string;tacticalPending?:Array<{commander:string;mode:import('../tactics/domain').TacticalMode;count:number}>}
+export interface AcademyResponse {aiSchool?:import('../../../shared/ai-school.mjs').PublicSchool|null;state:AcademyState;operational:AcademyOperational;rulesVersion:string;tacticalPending?:Array<{commander:string;mode:import('../tactics/domain').TacticalMode;count:number}>}
 const key=(uid=auth.currentUser?.uid)=>`combat-academy:${uid??'local'}`
 export function cachedAcademy():AcademyOperational|undefined{try{return JSON.parse(localStorage.getItem(key())??'null')??undefined}catch{return undefined}}
 function sameOwner<T>(result:T,uid:string|undefined):T{if(!uid||auth.currentUser?.uid!==uid)throw Object.assign(new Error('Аккаунт изменился. Откройте Академию заново.'),{status:401});return result}

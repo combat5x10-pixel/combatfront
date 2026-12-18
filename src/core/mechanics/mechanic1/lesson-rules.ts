@@ -138,7 +138,8 @@ export function hardViolations(memory:DoctrineMemory,ctx:DoctrineContext,c:Order
   const source=c.from&&ownPosts(ctx).find(o=>o.x===c.from!.x&&o.y===c.from!.y)
   const newPost=!c.merge&&!enemyAt(ctx,to)
   // П5.1: no new post where a visible enemy group stands within 3 cells — it would enter combat undeployed.
-  if(H('P5.1')&&newPost&&postThreats(ctx,to).length)out.push('P5.1')
+  // Striking a remnant on the cell is still a new post; only an outnumbered group on the cell itself is an attack.
+  if(H('P5.1')&&!c.merge&&postThreats(ctx,to).some(e=>!(cheb(e,to)<.5&&count>=e.troops*1.2)))out.push('P5.1')
   // П4.1: no third post outside every neighbour's fire range.
   if(H('P4.1')&&newPost&&dTo>=3&&isolatedAfter(ctx,to,count))out.push('P4.1')
   // П6.2: no launch at the enemy gun that the strike estimate says will fail.

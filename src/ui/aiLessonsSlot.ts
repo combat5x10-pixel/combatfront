@@ -14,11 +14,11 @@ export function fillReportAiLessons(root: ParentNode, record: Pick<BattleRecord,
   const aiSide = recording?.aiLessons?.side
   const exceptions = aiExceptionsForReport(aiSide ? recording?.aiIntent?.[aiSide] : undefined, record.outcome === 'victory' ? true : record.outcome === 'defeat' ? false : undefined)
   const stored = storedAiLessons(record.id)
-  if (stored) { fillAiLessons(root, stored.items, stored.before, exceptions); return }
+  if (stored) { fillAiLessons(root, stored.items, stored.before, stored.school, exceptions); return }
   const before = recording?.aiLessons?.before
   if (!recording || !before || !record.side) return
   const review = fullDoctrineReview(recording, record as BattleRecord)
   if (!review) return
   const after = updateLessonStrengths(before, worstMarks(aiFindings(review)))
-  fillAiLessons(root, aiLessonsForReport(review, before, after), before, exceptions)
+  fillAiLessons(root, aiLessonsForReport(review, before, after), before, recording.aiLessons?.school, exceptions)
 }
