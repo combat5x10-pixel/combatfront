@@ -7,7 +7,7 @@
 //     [--rules=classic|entrench|entrench-links] [--doctrine=depth|active|offensive|deceptive] [--endgame=0|1]
 //     [--ablate=screen,reserve,fire,trickle,depthlimit,...]
 //   node scripts/doctrine-bench.mjs --experiment=learn [--series=20] [--opponent=fixed,scripted]
-//     [--maps=...] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--rules=...]
+//     [--maps=...] [--seed-base=101] [--max-seconds=600] [--jobs=4] [--rules=...] [--lesson-rules=1|2]
 //
 // learn (lessonRules:1): a learning series. One AI commander (exam with
 //   tempo+doctrine) plays --series battles in a row on one map and side (new
@@ -102,20 +102,20 @@ async function buildRunner(tmp){
   banner:{js:"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"}})
 }
 if(arg('experiment','all')==='learn'){
- const battles=Number(arg('series','20')),opponents=arg('opponent','fixed,scripted').split(',')
+ const battles=Number(arg('series','20')),opponents=arg('opponent','fixed,scripted').split(','),lessonRules=Number(arg('lesson-rules','2'))
  const learner={label:'exam+tempo+doctrine+lessons',difficulty:'exam',tempoRules:true,doctrineRules:true}
  const OPP={fixed:{label:'exam+tempo+doctrine',difficulty:'exam',tempoRules:true,doctrineRules:true},scripted:{label:'exam+tempo+flank-raid',difficulty:'exam',tempoRules:true,script:'flank-raid'}}
  const field=rules==='classic'?{}:{fieldRules:rules}
  const list=[]
  for(const o of opponents)for(const learn of [true,false])for(const map of maps)for(const side of ['blue','red'])
-  list.push({id:`${o}:${learn?'learn':'control'}:${map}:${side}`,series:true,map,seedBase,battles,learnerSide:side,learner,opponent:OPP[o],learn,maxSeconds,...field})
+  list.push({id:`${o}:${learn?'learn':'control'}:${map}:${side}`,series:true,map,seedBase,battles,learnerSide:side,learner,opponent:OPP[o],learn,maxSeconds,lessonRules,...field})
  const tmp=mkdtempSync(join(tmpdir(),'doctrine-bench-'))
  const started=performance.now()
  try{
   await buildRunner(tmp)
   // Longest first: every worker gets whole series.
   const results=await runWorkers(tmp,list)
-  const head=Math.min(10,Math.floor(battles/2)),report={generatedAt:new Date().toISOString(),experiment:'learn',rules,maps,battlesPerSeries:battles,window:head,seedBase,maxSeconds,opponents:{}}
+  const head=Math.min(10,Math.floor(battles/2)),report={generatedAt:new Date().toISOString(),experiment:'learn',lessonRules,rules,maps,battlesPerSeries:battles,window:head,seedBase,maxSeconds,opponents:{}}
   const score=rows=>{const n=rows.length,k=rows.reduce((t,r)=>t+r.score,0),[lo,hi]=wilson(k,n);return {battles:n,score:round(k/Math.max(1,n),3),ci95:[round(lo,3),round(hi,3)]}}
   for(const o of opponents){
    const out=report.opponents[o]={opponent:OPP[o].label}
@@ -124,13 +124,17 @@ if(arg('experiment','all')==='learn'){
     const first=series.flatMap(s=>s.rows.slice(0,head)),last=series.flatMap(s=>s.rows.slice(-head))
     const rulesSeen=[...new Set(series.flatMap(s=>s.rows.flatMap(r=>Object.keys(r.marks))))].sort((a,b)=>Number(a.slice(1).split('.')[0])-Number(b.slice(1).split('.')[0])||a.localeCompare(b))
     const rate=(rows,rule)=>round(rows.filter(r=>String(r.marks[rule]??'').startsWith('violated')).length/Math.max(1,rows.length),3)
+    const costly=(rows,rule)=>round(rows.filter(r=>r.marks[rule]==='violated-costly').length/Math.max(1,rows.length),3)
+    const exc=rows=>({perBattle:round(rows.reduce((t,r)=>t+(r.exceptions??0),0)/Math.max(1,rows.length),2),battles:rows.filter(r=>r.exceptions>0).length,
+     rules:rows.flatMap(r=>r.exceptionRules??[]).reduce((m,k)=>(m[k]=(m[k]??0)+1,m),{})})
     // A repeated violation: the rule was violated earlier in the same series.
     const repeated=rows=>rows.filter(r=>r.repeat).length
     for(const s of series){const seen=new Set();for(const r of s.rows){const v=Object.entries(r.marks).filter(([,m])=>String(m).startsWith('violated')).map(([k])=>k);r.repeat=v.filter(k=>seen.has(k)).length;r.violations=v.length;v.forEach(k=>seen.add(k))}}
     const per=rows=>round(rows.reduce((t,r)=>t+r.repeat,0)/Math.max(1,rows.length),2),all=rows=>round(rows.reduce((t,r)=>t+r.violations,0)/Math.max(1,rows.length),2)
     out[cond]={series:series.length,scoreFirst:score(first),scoreLast:score(last),scoreAll:score(series.flatMap(s=>s.rows)),
      violationsPerBattle:{first:all(first),last:all(last)},repeatedViolationsPerBattle:{first:per(first),last:per(last)},
-     rules:Object.fromEntries(rulesSeen.map(rule=>[rule,{first:rate(first,rule),last:rate(last,rule)}])),
+     rules:Object.fromEntries(rulesSeen.map(rule=>[rule,{first:rate(first,rule),last:rate(last,rule),costlyFirst:costly(first,rule),costlyLast:costly(last,rule)}])),
+     exceptions:{first:exc(first),last:exc(last)},
      ...(cond==='learn'?{finalLessons:Object.fromEntries(series.map(s=>[s.id.split(':').slice(2).join(':'),s.final]))}:{})}
     void repeated
    }

@@ -104,14 +104,17 @@ function play(g: GameState, bots: Record<Side, BotCtx>, seconds: number) {
   return log
 }
 
-test('controller config: lessonRules:1 + snapshot are recorded, restored, and only on doctrine controllers', () => {
+test('controller config: lessonRules + snapshot are recorded, restored, and only on doctrine controllers', () => {
   const lessons: LessonSnapshot = { 'P4.1': .5, 'P14.1': 1 }
   const bot = applyLessons(createDefenseBotCtx('exam'), lessons)
   assert.equal(bot.lessonRules, LESSON_RULES)
   assert.deepEqual(bot.lessons, lessons)
   const restored = createBotCtx('exam', JSON.parse(JSON.stringify(bot)))
-  assert.equal(restored.lessonRules, 1)
+  assert.equal(restored.lessonRules, 2)
   assert.deepEqual(restored.lessons, lessons)
+  // A lessonRules:1 controller (battles saved before 18 December) restores as 1.
+  const v1 = createBotCtx('exam', JSON.parse(JSON.stringify(applyLessons(createDefenseBotCtx('exam'), lessons, { rules: 1 }))))
+  assert.deepEqual([v1.lessonRules, v1.lessonHard], [1, undefined])
   // Without the marker a stray snapshot is not adopted; old controllers never get lessons.
   assert.equal(createBotCtx('exam', { doctrineRules: 1, lessons } as never).lessons, undefined)
   const legacy = applyLessons(createBotCtx('exam', { defenseRules: 2, finaleRules: 1, tempoRules: 1 }), lessons)

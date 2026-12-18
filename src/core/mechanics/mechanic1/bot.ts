@@ -17,10 +17,11 @@ import { getTrainingLevel, type TrainingDifficulty } from '../../training'
 import { findPath } from '../../maps/pathfinding'
 import { brigadeGunPath } from './artillery-mobility'
 import { currentContacts, experimental, knownForce, reportedTroops, reportedGun, fieldPath } from './terrain-experiment'
-import { TEMPO_RULES, admitOrder, beginTempoDecision, finishTempoDecision, isMergeTarget, noteTempoEvent, restoreTempoMemory, tempoExhausted, tempoHold, tempoLimit, type OrderValueHook, type TempoDecision, type TempoMemory, type TempoStage } from './tempo'
+import { TEMPO_RULES, admitOrder, beginTempoDecision, finishTempoDecision, isMergeTarget, noteTempoEvent, restoreTempoMemory, tempoExhausted, tempoHold, tempoLimit, type OrderCandidate, type OrderValueHook, type TempoDecision, type TempoMemory, type TempoStage } from './tempo'
 import { FINALE_RULES, FINALE_DWELL_SECONDS, chooseFinaleMode, evaluateFinaleRace, restoreFinaleMemory, type FinaleMemory, type FinaleSource } from './finale'
 import { DOCTRINE_RULES, DOCTRINE_PROFILES, advanceDoctrine, chooseDoctrine, createDoctrineMemory, doctrineFireTargets, doctrineKeep, doctrineOrderHook, doctrineOrders, isDoctrineId, lessonActive, coverSnap, noteLessonOrder, restoreDoctrineMemory, type DoctrineContext, type DoctrineId, type DoctrineMemory, type DoctrineOrder } from './doctrine'
-import { LESSON_RULES, restoreLessons, type LessonSnapshot } from './lessons'
+import { restoreLessonHard, restoreLessons, type LessonSnapshot } from './lessons'
+import { lessonGate, needsLessonGate, updateExceptionOutcomes, type LessonGateVerdict } from './lesson-rules'
 import type { Posture } from './terrain-experiment'
 
 type Strategy = 'defensive' | 'balanced' | 'aggressive'
@@ -84,6 +85,8 @@ export interface BotControl {
   stopOnReject?: true
   /** Internal (П12.1 lesson): small new forward posts (≤7) go out concealed. */
   concealSmall?: true
+  /** Internal (lessonRules:2): hard lessons checked, repaired or vetoed for every order. */
+  lessonGate?: (candidate:OrderCandidate,stage:TempoStage)=>LessonGateVerdict
 }
 export interface BotArtilleryDecision {
   decision:'move'|'blocked'|'cover';reason:'evacuate_exposed'|'already_moving'|'suppressed'|'redeploying'|'no_observed_route'|'engine_rejected'|'relieve_contact'|'no_available_cover';
@@ -132,9 +135,12 @@ export interface BotCtx {
   /** Learned lessons (see lessons.ts): the snapshot of the AI commander's
    * lesson strengths this controller was created with. Recorded with the
    * controller, so a restored or re-simulated battle plays the same lessons.
-   * Acts only through the doctrine layer (doctrineRules:1). */
-  lessonRules?:1
+   * Acts only through the doctrine layer (doctrineRules:1). lessonRules:1 —
+   * a lesson acts with probability = strength; lessonRules:2 — every lesson acts,
+   * from `lessonHard` on as a hard constraint on every order (lesson-rules.ts). */
+  lessonRules?:1|2
   lessons?:LessonSnapshot
+  lessonHard?:number
   /** endgameRules:1 — remnants without bases or replacements consolidate and hunt the
    * enemy gun: they keep its last report, never "search" the cell they stand on, and
    * fall back to the next search cell when one is unreachable. */
@@ -190,7 +196,8 @@ export function createBotCtx(difficulty: TrainingDifficulty = 'basic', restored?
     ...(saved.finaleRules===FINALE_RULES&&restoreFinaleMemory(saved.finale)?{finale:restoreFinaleMemory(saved.finale)}:{}),
     ...(saved.tempoRules===TEMPO_RULES?{tempoRules:TEMPO_RULES,tempo:restoreTempoMemory(saved.tempo)}:{}),
     ...(saved.doctrineRules===DOCTRINE_RULES?{doctrineRules:DOCTRINE_RULES,...(isDoctrineId(saved.doctrineId)?{doctrineId:saved.doctrineId}:{}),...(restoreDoctrineMemory(saved.doctrine)?{doctrine:restoreDoctrineMemory(saved.doctrine)}:{})}:{}),
-    ...(saved.lessonRules===LESSON_RULES?{lessonRules:LESSON_RULES,lessons:restoreLessons(saved.lessons)}:{}),
+    ...(saved.lessonRules===1?{lessonRules:1 as const,lessons:restoreLessons(saved.lessons)}:{}),
+    ...(saved.lessonRules===2?{lessonRules:2 as const,lessons:restoreLessons(saved.lessons),lessonHard:restoreLessonHard(saved.lessonHard)}:{}),
     ...(saved.endgameRules===ENDGAME_RULES?{endgameRules:ENDGAME_RULES}:{}),
     ...(saved.endgameRecovery&&typeof saved.endgameRecovery.signature==='string'&&saved.endgameRecovery.signature.length<=16000
       &&typeof saved.endgameRecovery.positions==='string'&&saved.endgameRecovery.positions.length<=32000
@@ -752,7 +759,7 @@ function doctrineStep(state:GameState,bot:BotCtx,control:BotControl,enemies:Enem
  const side=botSide(control),gun=observedGun(state,control)
  const ctx:DoctrineContext={state,side,difficulty:bot.difficulty,enemies,sightings,...(gun?{enemyGun:{x:Math.round(gun.x),y:Math.round(gun.y)}}:{}),
   race:bot.finale?.mode==='press'&&state.time-bot.finale.at<=FINALE_DWELL_SECONDS,reservesLeft:reinforcementRemaining(state,side),
-  ...(bot.lessonRules===LESSON_RULES&&bot.lessons&&Object.keys(bot.lessons).length?{lessons:bot.lessons}:{})}
+  ...(bot.lessonRules&&bot.lessons&&Object.keys(bot.lessons).length?{lessons:bot.lessons,lessonRules:bot.lessonRules,...(bot.lessonRules===2?{lessonHard:restoreLessonHard(bot.lessonHard)}:{})}:{})}
  if(!bot.doctrine||bot.doctrine.intent.side!==side)bot.doctrine=createDoctrineMemory(bot.doctrineId??chooseDoctrine(state.match.seed,side),side,state.time)
  advanceDoctrine(bot.doctrine,ctx)
  // П14.2 lesson: a shell bursting next to the own gun compromises its position;
@@ -761,7 +768,11 @@ function doctrineStep(state:GameState,bot:BotCtx,control:BotControl,enemies:Enem
  if(ctx.lessons&&own.hp>0&&!own.moving&&lessonActive(ctx,'P14.2')&&(state.damageNumbers.some(d=>d.visibleTo.includes(side)&&d.alpha>.5&&Math.max(Math.abs(d.originX-own.x),Math.abs(d.originY-own.y))<=1.05)
   ||state.projectiles.some(p=>p.side!==side&&!p.arrived&&Math.hypot(p.x-own.x,p.y-own.y)<=1.5&&canSideObserveCell(state,side,p.x,p.y))))rememberGunPosition(bot,own,state.time)
  const hook=doctrineOrderHook(bot.doctrine,side,reservesExhausted(state,control)&&smallFiniteArmy(state,control),ctx),outer=control.orderValue
- return {...control,doctrine:ctx,sourceKeep:mergeSourceKeep(control.sourceKeep,doctrineKeep(bot.doctrine,ctx)),
+ // lessonRules:2 — hard lessons constrain every order of every branch below.
+ const memory=bot.doctrine
+ if(ctx.lessonRules===2)updateExceptionOutcomes(memory,ctx)
+ const gate=ctx.lessonRules===2&&needsLessonGate(memory,ctx)?{lessonGate:(c:OrderCandidate,stage:TempoStage)=>lessonGate(memory,ctx,c,stage)}:{}
+ return {...control,doctrine:ctx,...gate,sourceKeep:mergeSourceKeep(control.sourceKeep,doctrineKeep(bot.doctrine,ctx)),
   ...(ctx.lessons&&lessonActive(ctx,'P13.1')?{stopOnReject:true as const}:{}),
   ...(ctx.lessons&&experimental(state)&&lessonActive(ctx,'P12.1')?{concealSmall:true as const}:{}),
   orderValue:outer?(c,v,s,stage)=>outer(c,hook(c,v,s,stage),s,stage):hook}
@@ -1254,10 +1265,18 @@ function deployFrom(state: GameState, source: Position, toX: number, toY: number
   let merge=isMergeTarget(state,botSide(control),toX,toY)
   // П2.1 lesson: a new post in the open on the own half takes the adjacent cover.
   if(control.doctrine?.lessons&&!merge&&count<=40){const c=coverSnap(control.doctrine,{x:toX,y:toY});if(c&&(c.x!==source.x||c.y!==source.y)){toX=c.x;toY=c.y;merge=isMergeTarget(state,botSide(control),toX,toY)}}
+  // lessonRules:2 — a hard lesson: the order passes, takes a compliant target, or is not given.
+  let verdict:LessonGateVerdict|undefined
+  if(control.lessonGate){
+    verdict=control.lessonGate({type:'deploy',side:botSide(control),from:{x:source.x,y:source.y},to:{x:toX,y:toY},count,merge},control.tempo?.stage??'routine')
+    if(!verdict.allow){if(control.tempo)control.tempo.declined++;return null}
+    if(verdict.to){toX=verdict.to.x;toY=verdict.to.y;merge=isMergeTarget(state,botSide(control),toX,toY)}
+  }
   if(control.concealSmall&&posture===undefined&&count<=7&&!merge&&(source.x!==toX||source.y!==toY))posture='stealth'
   if(control.tempo&&!admitOrder(state,control.tempo,{type:'deploy',side:botSide(control),from:{x:source.x,y:source.y},to:{x:toX,y:toY},count,merge}))return null
   const result = deployTroops(state, source.x, source.y, toX, toY, botSide(control), percentage, undefined, undefined, control.forbiddenCells, posture)
   tempoResult(control,!!result)
+  if(result)verdict?.commit?.()
   return result ? { type: 'deploy', payload: { fromX: source.x, fromY: source.y, toX, toY, percentage, ...(posture ? { posture } : {}) } } : null
 }
 
@@ -1267,9 +1286,12 @@ function botFire(state: GameState, toX: number, toY: number, control: BotControl
   toY = Math.round(toY)
   const fromX = Math.round(ownArt(state, control).x)
   const fromY = Math.round(ownArt(state, control).y)
+  const verdict=control.lessonGate?.({type:'artillery',side:botSide(control),from:{x:fromX,y:fromY},to:{x:toX,y:toY}},control.tempo?.stage??'fire')
+  if(verdict&&!verdict.allow){if(control.tempo)control.tempo.declined++;return null}
   if(control.tempo&&!admitOrder(state,control.tempo,{type:'artillery',side:botSide(control),from:{x:fromX,y:fromY},to:{x:toX,y:toY}}))return null
   const fired=fireArtillery(state, botSide(control), toX, toY)
   tempoResult(control,fired)
+  if(fired)verdict?.commit?.()
   return fired ? {
     type: 'artillery', payload: { fromX, fromY, toX, toY },
   } : null

@@ -1,12 +1,12 @@
 import { escapeHtml as esc, formatDuration as time } from './commandUi'
 import { hydrateDoctrineReview } from './doctrineReview'
 import { DOCTRINE_PRINCIPLES } from '../game/doctrine/catalog'
-import { AI_LESSON_TEXT, aiLessonsForReport, type AiLessonItem } from '../game/doctrine/lessons'
+import { AI_EXCEPTION_TEXT, AI_LESSON_TEXT, aiExceptionsForReport, aiLessonsForReport, type AiExceptionItem, type AiLessonItem } from '../game/doctrine/lessons'
 import type { LessonSnapshot } from '../../shared/ai-lessons.mjs'
 
 /** «Выводы ИИ-комбата» (lessonRules:1). The report screens place
  * `<div data-ai-lessons>`; `fillAiLessons` writes this section into it. */
-export { aiLessonsForReport, type AiLessonItem }
+export { aiLessonsForReport, aiExceptionsForReport, type AiLessonItem, type AiExceptionItem }
 
 const KIND_LABEL: Record<AiLessonItem['kind'], string> = {
   repeated: 'Повторная ошибка — урок усилен',
@@ -27,6 +27,18 @@ export function aiLessonsHtml(items: readonly AiLessonItem[]): string {
   return `<section class="ai-lessons" data-i18n-system data-i18n-report><h2 class="report-heading">Выводы ИИ-комбата</h2>${items.map(item).join('')}</section>`
 }
 
+/** lessonRules:2 — lessons broken in an emergency, candidates for a new doctrinal principle. */
+export function aiExceptionsHtml(items: readonly AiExceptionItem[]): string {
+  if (!items.length) return ''
+  const T = AI_EXCEPTION_TEXT
+  const item = (x: AiExceptionItem) => `<article class="ai-lesson ai-lesson-exception" data-ai-exception="${esc(x.rule)}">
+  <p class="ai-lesson-head"><strong>${esc(T.broken)}</strong> <span>${esc(AI_LESSON_TEXT[x.rule].short)}</span> · <span data-doctrine-title="${esc(x.rule)}"></span> · <span class="ai-lesson-time">${time(x.seconds)}</span>${x.cells.map(c => ` <span class="ai-lesson-cell">${esc(c)}</span>`).join('')}</p>
+  <p class="ai-lesson-fact"><span>${esc(T.situation[x.situation])}</span></p>
+  <p class="ai-lesson-next"><span>${esc(T.outcome[x.outcome])}</span></p>
+</article>`
+  return `<section class="ai-lessons ai-exceptions" data-i18n-system data-i18n-report><h3 class="report-heading">${esc(T.heading)}</h3>${items.map(item).join('')}<p class="ai-lessons-applied">${esc(T.candidate)}</p></section>`
+}
+
 /** Lessons the AI applied at the start of this battle (for the same report). */
 export function aiLessonsAppliedHtml(before: LessonSnapshot | undefined): string {
   const list = Object.entries(before ?? {}).filter(([rule, s]) => (s ?? 0) >= .3 && rule in AI_LESSON_TEXT).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 4)
@@ -35,8 +47,8 @@ export function aiLessonsAppliedHtml(before: LessonSnapshot | undefined): string
 }
 
 /** Fill every `[data-ai-lessons]` slot below `root`; an empty result leaves the slot empty. */
-export function fillAiLessons(root: ParentNode, items: readonly AiLessonItem[], before?: LessonSnapshot): void {
-  const html = aiLessonsAppliedHtml(before) + aiLessonsHtml(items)
+export function fillAiLessons(root: ParentNode, items: readonly AiLessonItem[], before?: LessonSnapshot, exceptions: readonly AiExceptionItem[] = []): void {
+  const html = aiLessonsAppliedHtml(before) + aiLessonsHtml(items) + aiExceptionsHtml(exceptions)
   const slots = Array.from(root.querySelectorAll<HTMLElement>('[data-ai-lessons]'))
   for (const slot of slots) { slot.innerHTML = html; slot.hidden = !html }
   if (html && slots.length) void hydrateDoctrineReview(root)

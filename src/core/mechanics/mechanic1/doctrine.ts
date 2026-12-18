@@ -7,7 +7,7 @@
  *
  * Every number lives in DOCTRINE_PROFILES / DOCTRINE_CONFIG; changing them is
  * a new revision of the controller rules, saved battles keep their revision. */
-import {GRID} from './config'
+import {GRID,CONFIG} from './config'
 import type {GameState,Outpost,Base} from './game-types'
 import type {Side} from '../../types'
 import type {TrainingDifficulty} from '../../training'
@@ -19,6 +19,7 @@ import {experimental,type Posture} from './terrain-experiment'
 import type {LessonRule,LessonSnapshot} from '../../../../shared/ai-lessons.mjs'
 import {troopsToTier} from './unit-tier'
 import type {OrderCandidate,OrderValueHook,TempoStage} from './tempo'
+import {estimateGunStrike,type StrikeEstimate} from './finale'
 
 import {matchForces} from '../../match'
 import {DEFAULT_BASE_TROOPS} from '../../types'
@@ -39,6 +40,23 @@ export interface AiIntent {
   phases:Array<{t:number;phase:DoctrinePhase;focus?:IntentCell}>
   /** Reserve commitments with their trigger. */
   reserve?:Array<{t:number;trigger:ReserveTrigger;cell:IntentCell}>
+  /** lessonRules:2 — orders that broke a learned lesson in an emergency outside
+   * doctrinal events (candidates for a future doctrinal principle). */
+  exceptions?:AiException[]
+}
+/** Sudden situations in which a learned lesson may be broken (lessonRules:2):
+ * `gun-capture` — a visible enemy group stands within 2 cells of the own gun,
+ * is not held by an equal own force and would capture it within 15 s. */
+export const AI_EXCEPTION_SITUATIONS=['gun-capture'] as const
+export type AiExceptionSituation=typeof AI_EXCEPTION_SITUATIONS[number]
+export interface AiException {
+  t:number
+  rule:LessonRule
+  situation:AiExceptionSituation
+  /** Target of the order, then the threatening group. */
+  cells:IntentCell[]
+  /** 20 s later: the own gun still stands (held) or not (lost). */
+  outcome?:'held'|'lost'
 }
 
 export interface DoctrineProfile {
@@ -79,7 +97,7 @@ export const DOCTRINE_CONFIG={
   screenTroops:5,screenDepth:6,
   reconTroops:5,reconInterval:30,
   feintTroops:12,feintInterval:60,feintLimit:3,
-  maxIntent:48,
+  maxIntent:48,maxExceptions:32,
 } as const
 /** Bench-only ablation switches (ТЗ раздел 10: every principle is a flag). The
  * game never sets them; scripts/doctrine-bench.mjs --ablate=a,b fills the set in
@@ -107,6 +125,16 @@ export interface DoctrineMemory {
   intent:AiIntent
   /** lessonRules:1 only: sector observations the corrective behaviours need. */
   lesson?:LessonTrack
+  /** lessonRules:2: bookkeeping of the hard lesson constraints (lesson-rules.ts). */
+  gate?:LessonGateTrack
+}
+export interface LessonGateTrack {
+  /** Small packets from bases: [time, lane] (П10.2). */
+  packets:Array<[number,number]>
+  /** Merges and moves since `phaseAt` (П7.2). */
+  merges:number;moves:number;phaseAt:number
+  /** Last shot at the enemy gun (П8.1). */
+  gunFireAt?:number
 }
 /** Per sector (0 left, 1 centre, 2 right); -1 = never. */
 export interface LessonTrack {
@@ -131,6 +159,10 @@ export interface DoctrineContext {
   reservesLeft:number
   /** lessonRules:1 — strengths of the lessons this controller was created with. */
   lessons?:LessonSnapshot
+  /** Lesson rules revision: 1 acts with probability = strength; 2 acts always and
+   * from `lessonHard` on is a hard constraint on every order (lesson-rules.ts). */
+  lessonRules?:1|2
+  lessonHard?:number
 }
 export interface DoctrineOrder {
   kind:'screen'|'recon'|'assembly'|'reserve'|'feint'|'fix'|'strike'|'raid'|'follow'
@@ -160,9 +192,17 @@ export const lessonStrength=(ctx:Pick<DoctrineContext,'lessons'>,rule:LessonRule
  * per battle and seat (deterministic by the seed); strength 1 always acts.
  * Without a lesson every corrective behaviour is skipped, so controllers
  * without lessons keep their decisions exactly. */
-export function lessonActive(ctx:Pick<DoctrineContext,'lessons'|'state'|'side'>,rule:LessonRule):boolean {
+export function lessonActive(ctx:Pick<DoctrineContext,'lessons'|'state'|'side'|'lessonRules'>,rule:LessonRule):boolean {
   const s=lessonStrength(ctx,rule)
+  // lessonRules:2 — every learned lesson acts; its strength decides soft or hard.
+  if(ctx.lessonRules===2)return s>0
   return s>0&&(s>=1||roll(ctx.state,ctx.side,`lesson:${rule}`,0)<s)
+}
+/** lessonRules:2: strength from which a lesson is a hard constraint (recorded in the controller). */
+export const LESSON_HARD_THRESHOLD=.5
+/** A hard lesson (lessonRules:2): no order of any branch may break it, except in an emergency. */
+export function lessonHard(ctx:Pick<DoctrineContext,'lessons'|'lessonRules'|'lessonHard'>,rule:LessonRule):boolean {
+  return ctx.lessonRules===2&&lessonStrength(ctx,rule)>=(ctx.lessonHard??LESSON_HARD_THRESHOLD)
 }
 const LESSON_CONFIG_DOCTRINE={
   /** Rows the early-warning screens move toward the enemy (П3.2). */
@@ -240,6 +280,9 @@ export function restoreDoctrineMemory(value:unknown):DoctrineMemory|undefined {
   for(const k of ['strikeAtEntry','progressAt','progressDepth','reserveAt','reconAt','feintAt','feints'] as const)if(num(v[k]))(out as unknown as Record<string,number>)[k]=v[k] as number
   if(v.reconFlank===0||v.reconFlank===1)out.reconFlank=v.reconFlank
   const track=restoreLessonTrack(v.lesson);if(track)out.lesson=track
+  const g=v.gate as Partial<LessonGateTrack>|undefined
+  if(g&&typeof g==='object'&&Array.isArray(g.packets)&&num(g.merges)&&num(g.moves)&&num(g.phaseAt))out.gate={packets:g.packets.filter(x=>Array.isArray(x)&&x.length===2&&num(x[0])&&[0,1,2].includes(x[1])).slice(-16).map(x=>[x[0],x[1]] as [number,number]),
+    merges:g.merges!,moves:g.moves!,phaseAt:g.phaseAt!,...(num(g.gunFireAt)?{gunFireAt:g.gunFireAt}:{})}
   return out
 }
 
@@ -251,6 +294,14 @@ export function validAiIntent(v:unknown):v is AiIntent {
     &&Array.isArray(i.phases)&&i.phases.length>=1&&i.phases.length<=DOCTRINE_CONFIG.maxIntent
     &&i.phases.every(p=>!!p&&Number.isFinite(p.t)&&p.t>=0&&['start','engagement','finale'].includes(p.phase)&&okCell(p.focus))
     &&(i.reserve===undefined||Array.isArray(i.reserve)&&i.reserve.length<=DOCTRINE_CONFIG.maxIntent&&i.reserve.every(r=>!!r&&Number.isFinite(r.t)&&r.t>=0&&['penetration','exploit','gun'].includes(r.trigger)&&okCell(r.cell)&&!!r.cell))
+    &&(i.exceptions===undefined||Array.isArray(i.exceptions)&&i.exceptions.length<=DOCTRINE_CONFIG.maxExceptions&&i.exceptions.every(validAiException))
+}
+const LESSON_RULE_SET=new Set(['P2.1','P3.1','P3.2','P4.1','P4.2','P5.1','P5.3','P6.1','P6.2','P7.1','P7.2','P8.1','P8.2','P9.1','P9.2','P10.1','P10.2','P11.1','P11.2','P12.1','P13.1','P13.2','P14.1','P14.2'])
+export function validAiException(v:unknown):v is AiException {
+  const e=v as AiException
+  return !!e&&typeof e==='object'&&Number.isFinite(e.t)&&e.t>=0&&LESSON_RULE_SET.has(e.rule)&&(AI_EXCEPTION_SITUATIONS as readonly string[]).includes(e.situation)
+    &&Array.isArray(e.cells)&&e.cells.length<=4&&e.cells.every(c=>!!c&&Number.isInteger(c.col)&&Number.isInteger(c.row)&&c.col>=0&&c.col<GRID.cols&&c.row>=0&&c.row<GRID.rows)
+    &&(e.outcome===undefined||e.outcome==='held'||e.outcome==='lost')
 }
 
 function profileOf(memory:DoctrineMemory):DoctrineProfile { return DOCTRINE_PROFILES[memory.id] }
@@ -426,13 +477,48 @@ export function raidConditions(ctx:DoctrineContext,raider:Force,minTroops=20):{r
 /** Standing positions the routine logic must not march away while the plan needs them. */
 export function doctrineKeep(memory:DoctrineMemory,ctx:DoctrineContext):Map<string,number> {
   const keep=new Map<string,number>()
+  // lessonRules:2 — the guard of the own gun by the commander's guard policy, even without replacements.
+  if(ctx.lessonRules===2){const g=guardKeep(memory,ctx);if(g)keep.set(g.id,g.count)}
   if(ctx.reservesLeft===0)return keep
   // П14.1 lesson: the gun guard stays where it is in every phase.
-  if(lessonActive(ctx,'P14.1')){const gun=ownGun(ctx);if(gun.hp>0)for(const p of ownPosts(ctx))if(p.troops<=LESSON_CONFIG_DOCTRINE.guardTroops+4&&cheb(p,gun)<=2)keep.set(p.id,p.troops)}
+  if(ctx.lessonRules!==2&&lessonActive(ctx,'P14.1')){const gun=ownGun(ctx);if(gun.hp>0)for(const p of ownPosts(ctx))if(p.troops<=LESSON_CONFIG_DOCTRINE.guardTroops+4&&cheb(p,gun)<=2)keep.set(p.id,p.troops)}
   if(memory.phase==='finale')return keep
   const depth=screenDepthOf(ctx)
   for(const p of ownPosts(ctx))if(p.ready&&p.troops<=8&&Math.abs(depthOf(ctx.side,p.y)-depth)<=1)keep.set(p.id,p.troops)
   return keep
+}
+
+/** Guard policy of the own gun (lessonRules:2, П14.1). Not a global rule: a
+ * learned (hard) П14.1 lesson makes the guard inviolable for any commander; a
+ * weak lesson keeps it inviolable under the defensive doctrines, while the
+ * offensive and deceptive doctrines may take it into the finale strike. */
+export type GuardPolicy='inviolable'|'flexible'
+export function guardPolicy(memory:Pick<DoctrineMemory,'id'>,ctx:DoctrineContext):GuardPolicy|undefined {
+  if(ctx.lessonRules!==2||lessonStrength(ctx,'P14.1')<=0)return undefined
+  return lessonHard(ctx,'P14.1')||memory.id==='defense-in-depth'||memory.id==='active-defense'?'inviolable':'flexible'
+}
+/** The own post guarding the gun: within 2 cells (detector radius), ≥3 troops; nearest, then largest. */
+export function guardPost(ctx:DoctrineContext):Outpost|undefined {
+  const gun=ownGun(ctx);if(gun.hp<=0)return undefined
+  return ownPosts(ctx).filter(p=>p.troops>=3&&cheb(p,gun)<=2).sort((a,b)=>cheb(a,gun)-cheb(b,gun)||b.troops-a.troops||a.id.localeCompare(b.id))[0]
+}
+/** Troops of the guard that no branch may move (sourceKeep). */
+export function guardKeep(memory:DoctrineMemory,ctx:DoctrineContext):{id:string;count:number}|undefined {
+  const policy=guardPolicy(memory,ctx)
+  if(!policy||policy==='flexible'&&(memory.phase==='finale'||ctx.race))return undefined
+  const p=guardPost(ctx)
+  return p&&{id:p.id,count:Math.min(p.troops,LESSON_CONFIG_DOCTRINE.guardTroops)}
+}
+/** Strike estimate of a launch at the known enemy gun from this seat's map (П6.2, lessonRules:2). */
+export function strikeEstimate(ctx:DoctrineContext,from:Cell,count:number):StrikeEstimate|undefined {
+  const gun=ctx.enemyGun;if(!gun)return undefined
+  const speed=CONFIG.troopSpeed,eta=(c:Cell)=>Math.max(0,cheb(c,gun)-1)/speed
+  const same=(c:Cell)=>Math.round(c.x)===Math.round(from.x)&&Math.round(c.y)===Math.round(from.y)
+  const joining=[...ownPosts(ctx).filter(p=>cheb(p,gun)<=1.05&&!same(p)).map(p=>({troops:p.troops,eta:0})),
+    ...ctx.state.columns.filter(k=>k.side===ctx.side&&!k.arrived&&k.troops>0&&cheb({x:k.tx,y:k.ty},gun)<=1.05).map(k=>({troops:k.troops,eta:eta(k)}))]
+  const defenders=ctx.enemies.filter(e=>cheb(e,gun)<=1.5).reduce((n,e)=>n+e.troops,0)
+  const rescuers=ctx.enemies.filter(e=>e.troops>=4&&cheb(e,gun)>1.5&&cheb(e,gun)<=8&&!pinned(ctx,e)).map(e=>({troops:e.troops,eta:eta(e)+.5}))
+  return estimateGunStrike({gun,launch:{from,count},joining,defenders,rescuers,speed})
 }
 
 const free=(p:Outpost|Base)=>Math.floor(p.troops)
@@ -455,6 +541,8 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
   // П10.1 lesson: bases keep a reserve share of all own troops until contact.
   const reserveFloor=L('P10.1')?reserveFloorOf(ctx):0,baseTotal=bases.reduce((n,b)=>n+b.troops,0)
   const screenDepth=screenDepthOf(ctx)
+  // lessonRules:2 — a missing guard of the own gun is placed first, in every phase.
+  if(ctx.lessonRules===2&&guardKeepNeeded(memory,ctx)){const g=guardOrder(ctx,{posts,bases,idle,inbound,fromBase:(to,count,keep=0)=>bases.filter(b=>idle(b)&&b.troops-keep>=count+2).sort((a,b)=>cheb(a,to)-cheb(b,to)||b.troops-a.troops||a.id.localeCompare(b.id))[0]});if(g)out.push(g)}
   // Screens on the approaches (start; restored later if lost).
   const screenCells=([0,1,2] as const).map(s=>{
     let best:Cell&{score:number}|undefined
@@ -550,7 +638,18 @@ function planOrders(memory:DoctrineMemory,ctx:DoctrineContext):DoctrineOrder[] {
       for(const e of loose){const f=fixers(e).filter(o=>o.troops>=Math.min(e.troops*.6,p.minGroup))[0];if(f){out.push({kind:'fix',from:f.id,to:{x:Math.round(e.x),y:Math.round(e.y)},count:Infinity});break}}
     }
   }
-  if(lead&&ctx.enemyGun&&!holdRaid){
+  if(lead&&ctx.enemyGun&&!holdRaid&&ctx.lessonRules===2&&L('P6.2')){
+    // lessonRules:2 — no fixed minimum: the lead goes when the estimate says it
+    // wins the race; otherwise the plan improvises: pin the rescuers, bring a
+    // second group onto the lead, keep the follow-on echelon coming.
+    if(strikeEstimate(ctx,lead,lead.troops)?.wins)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
+    else{
+      for(const e of raidConditions(ctx,{id:lead.id,x:lead.x,y:lead.y,troops:lead.troops},1).unpinned){const f=fixers(e)[0];if(f){out.push({kind:'fix',from:f.id,to:{x:Math.round(e.x),y:Math.round(e.y)},count:Infinity});break}}
+      const partner=posts.filter(o=>o.id!==lead.id&&o.troops>=p.minGroup&&idle(o)&&cheb(o,lead)<=5&&cheb(o,ctx.enemyGun!)>1.05)
+        .sort((a,b)=>cheb(a,lead)-cheb(b,lead)||b.troops-a.troops||a.id.localeCompare(b.id))[0]
+      if(partner)out.push({kind:'follow',from:partner.id,to:{x:lead.x,y:lead.y},count:Infinity})
+    }
+  }else if(lead&&ctx.enemyGun&&!holdRaid){
     const raid=raidConditions(ctx,{id:lead.id,x:lead.x,y:lead.y,troops:lead.troops},minRaid)
     if(raid.ready||q<.6&&lead.troops>=minRaid)out.push({kind:'raid',from:lead.id,to:objective,count:Infinity})
     else for(const e of raid.unpinned){const f=fixers(e)[0];if(f){out.push({kind:'fix',from:f.id,to:{x:Math.round(e.x),y:Math.round(e.y)},count:Infinity});break}}
@@ -588,7 +687,7 @@ export function reserveFloorOf(ctx:DoctrineContext):number {
 }
 const memoryContact=(ctx:DoctrineContext)=>ctx.sightings.some(e=>depthOf(ctx.side,e.y)<=10)
 /** Own fortification of a cell (fortification modes only). */
-function ownWorks(ctx:DoctrineContext,x:number,y:number):number {
+export function ownWorks(ctx:Pick<DoctrineContext,'state'|'side'>,x:number,y:number):number {
   if(!fieldWorksActive(ctx.state))return 0
   const c=fortificationAt(ctx.state,Math.round(x),Math.round(y))
   return c&&c.side===ctx.side?c.value:0
@@ -607,6 +706,23 @@ interface LessonHelpers {
   inbound:(c:Cell)=>boolean
   fromBase:(to:Cell,count:number,keep?:number)=>Base|undefined
 }
+const guardKeepNeeded=(memory:DoctrineMemory,ctx:DoctrineContext)=>{const p=guardPolicy(memory,ctx);return !!p&&!(p==='flexible'&&(memory.phase==='finale'||ctx.race))}
+/** lessonRules:2 — a guard post next to the own gun when none stands there: from
+ * a base, else troops taken from the nearest field group that can spare them. */
+function guardOrder(ctx:DoctrineContext,h:LessonHelpers):DoctrineOrder|undefined {
+  const gun=ownGun(ctx),side=ctx.side,C=LESSON_CONFIG_DOCTRINE
+  if(gun.hp<=0||guardPost(ctx)||ctx.state.columns.some(k=>k.side===side&&!k.arrived&&k.troops>=3&&cheb({x:k.tx,y:k.ty},gun)<=2))return undefined
+  const g={x:Math.round(gun.x),y:Math.round(gun.y)},options:Cell[]=[]
+  for(const dy of [1,0,-1])for(const dx of [0,-1,1]){
+    const c={x:g.x+dx,y:rowAt(side,depthOf(side,g.y)+dy)}
+    if((dx||dy)&&passable(ctx,c.x,c.y)&&!ownPosts(ctx).some(o=>o.x===c.x&&o.y===c.y)&&!ctx.sightings.some(e=>cheb(e,c)<=1))options.push(c)
+  }
+  const to=options[0];if(!to)return undefined
+  const b=h.fromBase(to,C.guardTroops,4);if(b)return {kind:'guard',from:b.id,to,count:C.guardTroops}
+  const p=h.posts.filter(o=>h.idle(o)&&o.troops>=C.guardTroops+3&&cheb(o,gun)<=8&&!(ctx.enemyGun&&cheb(o,ctx.enemyGun)<=2))
+    .sort((a,b)=>cheb(a,to)-cheb(b,to)||b.troops-a.troops||a.id.localeCompare(b.id))[0]
+  return p&&{kind:'guard',from:p.id,to,count:C.guardTroops}
+}
 /** Orders of the corrective behaviours, in priority order. Each acts only with
  * its lesson; the caller gives at most one order per decision. */
 function lessonOrders(memory:DoctrineMemory,ctx:DoctrineContext,h:LessonHelpers):DoctrineOrder[] {
@@ -616,8 +732,8 @@ function lessonOrders(memory:DoctrineMemory,ctx:DoctrineContext,h:LessonHelpers)
   const safe=(c:Cell,r=2)=>!ctx.sightings.some(e=>cheb(e,c)<=r)
   const C=LESSON_CONFIG_DOCTRINE
   const gun=ownGun(ctx)
-  // П14.1: a guard post next to the own gun, toward the enemy.
-  if(L('P14.1')&&gun.hp>0&&!ctx.state.outposts.some(o=>o.side===side&&o.troops>=3&&cheb(o,gun)<=2)&&!h.inbound(gun)){
+  // П14.1: a guard post next to the own gun, toward the enemy (lessonRules:2: guardOrder).
+  if(ctx.lessonRules!==2&&L('P14.1')&&gun.hp>0&&!ctx.state.outposts.some(o=>o.side===side&&o.troops>=3&&cheb(o,gun)<=2)&&!h.inbound(gun)){
     const g={x:Math.round(gun.x),y:Math.round(gun.y)},options:Cell[]=[]
     for(const dy of [1,0,-1])for(const dx of [0,-1,1]){const c={x:g.x+dx,y:rowAt(side,depthOf(side,g.y)+dy)};if((dx||dy)&&free(c))options.push(c)}
     const to=options[0],b=to&&h.fromBase(to,C.guardTroops,4)
@@ -699,10 +815,13 @@ export function lessonOrderFactor(memory:DoctrineMemory,ctx:DoctrineContext,c:Or
   const bases=ownBases(ctx),base=c.from&&bases.find(b=>b.x===c.from!.x&&b.y===c.from!.y)
   const source=c.from&&state.outposts.find(o=>o.side===side&&o.troops>0&&o.x===c.from!.x&&o.y===c.from!.y)
   const gun=ownGun(ctx),keyPoint=(cc:Cell)=>gun.hp>0&&cheb(cc,gun)<=2||bases.some(b=>cheb(cc,b)<=2)
-  // П6.2: no small group to a defended enemy gun.
-  if(L('P6.2')&&ctx.enemyGun&&cheb(c.to,ctx.enemyGun)<=1.05&&count<20){
-    const defenders=ctx.enemies.filter(e=>cheb(e,ctx.enemyGun!)<=2).reduce((n,e)=>n+e.troops,0)
-    if(defenders>=Math.max(5,count*.5))k*=1-S('P6.2')
+  // П6.2: no small group to a defended enemy gun (lessonRules:2: no launch the estimate says will fail).
+  if(L('P6.2')&&ctx.enemyGun&&cheb(c.to,ctx.enemyGun)<=1.05){
+    if(ctx.lessonRules===2){if(c.from&&!strikeEstimate(ctx,c.from,count)?.wins)k*=1-S('P6.2')}
+    else if(count<20){
+      const defenders=ctx.enemies.filter(e=>cheb(e,ctx.enemyGun!)<=2).reduce((n,e)=>n+e.troops,0)
+      if(defenders>=Math.max(5,count*.5))k*=1-S('P6.2')
+    }
   }
   if(stage==='finale'||stage==='doctrine')return k
   // П5.1: no new post next to a seen enemy group it cannot beat.
@@ -769,12 +888,22 @@ export function doctrineOrderHook(memory:DoctrineMemory,side:Side,exhausted:bool
   const base=planHook(memory,side,exhausted)
   // lessonRules:1 — corrective lessons scale the plan's value; without lessons the hook is unchanged.
   if(!ctx?.lessons||!Object.keys(ctx.lessons).length)return base
+  // lessonRules:2 — hard lessons are enforced by the order gate (lesson-rules.ts);
+  // the hook scales orders by the soft lessons only.
+  const soft=ctx.lessonRules===2?softLessons(ctx):undefined
+  if(soft&&!Object.keys(soft).length)return base
+  const lctx=soft?{...ctx,lessons:soft}:ctx
   return (c,value,state,stage)=>{
-    const k=lessonOrderFactor(memory,ctx,c,state,stage)
+    const k=lessonOrderFactor(memory,lctx,c,state,stage)
     if(k<=0)return 0
     const v=base(c,value,state,stage)
     return k===1?v:v*k
   }
+}
+/** Lessons below the hard threshold (lessonRules:2). */
+export function softLessons(ctx:Pick<DoctrineContext,'lessons'|'lessonHard'>):LessonSnapshot {
+  const limit=ctx.lessonHard??LESSON_HARD_THRESHOLD
+  return Object.fromEntries(Object.entries(ctx.lessons??{}).filter(([,s])=>(s??0)>0&&(s??0)<limit)) as LessonSnapshot
 }
 function planHook(memory:DoctrineMemory,side:Side,exhausted:boolean):OrderValueHook {
   const p=profileOf(memory)

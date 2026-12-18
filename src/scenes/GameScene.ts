@@ -378,7 +378,7 @@ export class GameScene implements Scene {
         if(this.abort!==activation||activation.signal.aborted)return
         if(legacyOpponent)this.botCtx=this.mechanic.createBotCtx(this.trainingDifficulty)
         this.botCtx.tuning=trainingOpponentTuning(enemyProfile,this.trainingDifficulty)
-        // lessonRules:1 — a new battle gets the commander's learned lessons, recorded in its controller.
+        // lessonRules:2 — a new battle gets the commander's learned lessons, recorded in its controller.
         if(!this.restoredBotCtx||legacyOpponent)applyLessons(this.botCtx,aiLessonSnapshot(enemyProfile.lessons))
       }
       this.opponentNickname=TRAINING_COMMANDER_NAME
@@ -2269,7 +2269,7 @@ export class GameScene implements Scene {
       ...(this.config.forces ? {forces: this.config.forces} : {}),
       ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.doctrine?{aiIntent:{[this.botCtx.doctrine.intent.side]:structuredClone(this.botCtx.doctrine.intent)}}:{}),
       ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
-      ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.lessonRules===1?{aiLessons:{revision:1 as const,side:this.mySide==='blue'?'red' as const:'blue' as const,commander:'training',before:structuredClone(this.botCtx.lessons??{})}}:{}),
+      ...(this.isOffline&&!this.campaign&&!this.academyPlay&&!!this.botCtx?.lessonRules?{aiLessons:{revision:1 as const,side:this.mySide==='blue'?'red' as const:'blue' as const,commander:'training',before:structuredClone(this.botCtx.lessons??{})}}:{}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

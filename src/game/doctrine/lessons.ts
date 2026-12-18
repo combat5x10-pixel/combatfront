@@ -83,10 +83,10 @@ export const AI_LESSON_TEXT: Readonly<Record<LessonRule, { short: string; next: 
   'P3.2': { short: 'раннее обнаружение', next: 'В следующем бою учебный комбат выдвинет посты охранения ближе к середине поля, чтобы заметить колонны раньше.' },
   'P4.1': { short: 'взаимная поддержка постов', next: 'В следующем бою учебный комбат будет ставить рядом с одиночным передовым постом второй пост в пределах огня соседа.' },
   'P4.2': { short: 'оборона в глубину', next: 'В следующем бою учебный комбат поставит пост в глубине, если все его посты на своей половине стоят в одну линию.' },
-  'P5.1': { short: 'не ставить пост рядом с противником', next: 'В следующем бою учебный комбат не будет ставить новый пост рядом с замеченной группой противника, которую не превосходит в полтора раза.' },
+  'P5.1': { short: 'не ставить пост рядом с противником', next: 'В следующем бою учебный комбат не будет ставить новый пост в пределах трёх клеток от замеченной группы противника: пост встанет дальше от неё, вольётся в готовый пост или атакует саму группу.' },
   'P5.3': { short: 'посты на укреплениях', next: 'В следующем бою учебный комбат будет держать посты на окопанных клетках до контакта и не снимать их без угрозы.' },
   'P6.1': { short: 'базы не простаивают', next: 'В следующем бою учебный комбат будет выводить избыток полной базы в поле, а не держать её на 40 бойцах.' },
-  'P6.2': { short: 'к орудию — крупной группой', next: 'В следующем бою учебный комбат пойдёт к орудию противника только крупной группой, а не малым отрядом.' },
+  'P6.2': { short: 'к орудию — по расчёту гонки', next: 'В следующем бою учебный комбат пойдёт к орудию противника только тогда, когда расчёт покажет, что группа захватит его раньше, чем подойдут спасатели; иначе сначала скуёт их или соберёт группу сильнее.' },
   'P7.1': { short: 'не больше двух направлений', next: 'В следующем бою учебный комбат будет наступать не больше чем на двух направлениях.' },
   'P7.2': { short: 'меньше слияний', next: 'В следующем бою учебный комбат будет реже сливать группы и сохранит больше огневых позиций.' },
   'P8.1': { short: 'сначала по орудию', next: 'В следующем бою учебный комбат первым выстрелом ударит по замеченному орудию противника.' },
@@ -145,6 +145,38 @@ export function aiLessonsFromMemory(memory: LessonMemory | undefined, battleId: 
   if (!m || !battle) return null
   const findings = m.history.filter(e => e.battle === battleId).map(e => ({ rule: e.rule, principle: e.rule.split('.')[0], side: 'enemy', mark: e.mark, seconds: e.seconds, impact: 0, text: e.text, ...(e.why ? { why: e.why as DoctrineLine } : {}), ...(e.cells ? { cells: e.cells } : {}), phase: 'start' } as DoctrineFinding))
   return aiLessonsForReport({ findings }, battle.before, battle.after)
+}
+
+// ---- Exceptions (lessonRules:2) -------------------------------------------------------
+/** An order that broke a learned lesson in a sudden situation outside doctrinal
+ * events (aiIntent.exceptions): a candidate for a future doctrinal principle. */
+export interface AiExceptionItem {
+  seconds: number
+  rule: LessonRule
+  situation: AiExceptionRecord['situation']
+  cells: string[]
+  outcome: 'held' | 'lost' | 'unknown'
+}
+export interface AiExceptionRecord { t: number; rule: LessonRule; situation: 'gun-capture'; cells: Array<{ col: number; row: number }>; outcome?: 'held' | 'lost' }
+/** Russian source texts; translations are rows of src/i18n/catalogs/ai-lessons.json. */
+export const AI_EXCEPTION_TEXT = {
+  heading: 'Исключения из уроков',
+  situation: { 'gun-capture': 'Внезапная ситуация: противник у своего орудия, захват ожидался в считанные секунды.' },
+  broken: 'Нарушен урок:',
+  outcome: { held: 'Исход: орудие удержано.', lost: 'Исход: орудие потеряно.', unknown: 'Исход: бой закончился раньше, чем стал ясен.' },
+  candidate: 'Кандидат в новый доктринальный принцип: как действовать, когда противник уже у орудия.',
+} as const
+const exceptionCell = (c: { col: number; row: number }) => `${String.fromCharCode(65 + Math.max(0, Math.min(9, c.col)))}${Math.max(0, Math.min(19, c.row)) + 1}`
+/**
+ * Items of the exceptions block of «Выводы ИИ-комбата»: every lesson the AI side
+ * broke in an emergency, oldest first, one per rule and moment. `gunLost` (the
+ * AI side lost its gun) settles exceptions recorded too late for their 20 s outcome.
+ */
+export function aiExceptionsForReport(intent: { exceptions?: ReadonlyArray<AiExceptionRecord> } | null | undefined, gunLost?: boolean): AiExceptionItem[] {
+  return (intent?.exceptions ?? []).filter(e => isLessonRule(e.rule) && e.situation === 'gun-capture' && Number.isFinite(e.t))
+    .map(e => ({ seconds: e.t, rule: e.rule, situation: e.situation, cells: (e.cells ?? []).slice(0, 2).map(exceptionCell),
+      outcome: e.outcome ?? (gunLost === undefined ? 'unknown' as const : gunLost ? 'lost' as const : 'held' as const) }))
+    .sort((a, b) => a.seconds - b.seconds || a.rule.localeCompare(b.rule))
 }
 
 /** Concise pre-battle line: «Учебный комбат учёл уроки: …» (strongest first, at most four). */
