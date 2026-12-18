@@ -108,8 +108,12 @@ export function playBenchBattle(task:BenchTask):BenchResult {
  * the learner's gun every 45 s along the flank the learner holds weaker (as far
  * as the raider can see) — it exploits missing screens and an unguarded gun. */
 export type BenchScript='flank-raid'
-export interface SeriesTask {id:string;series:true;map:MapId;seedBase:number;battles:number;learnerSide:Side;learner:BenchController;opponent:BenchController&{script?:BenchScript};learn:boolean;maxSeconds:number;fieldRules?:FieldRulesMode}
-export interface SeriesBattle {i:number;seed:number;score:number;seconds:number;endReason:string|null;marks:Record<string,string>;before:LessonSnapshot}
+export interface SeriesTask {id:string;series:true;map:MapId;seedBase:number;battles:number;learnerSide:Side;learner:BenchController;opponent:BenchController&{script?:BenchScript};learn:boolean;maxSeconds:number;fieldRules?:FieldRulesMode
+  /** Lesson rules of the learner's controller (default: the current rules, 2). */
+  lessonRules?:1|2}
+export interface SeriesBattle {i:number;seed:number;score:number;seconds:number;endReason:string|null;marks:Record<string,string>;before:LessonSnapshot
+  /** lessonRules:2 — lessons broken in an emergency (aiIntent.exceptions). */
+  exceptions:number;exceptionRules:string[]}
 export interface SeriesResult {id:string;series:true;rows:SeriesBattle[];final:LessonSnapshot}
 const other=(s:Side):Side=>s==='blue'?'red':'blue'
 function flankRaid(g:GameState,side:Side,memory:{nextAt:number}):void {
@@ -126,11 +130,11 @@ function flankRaid(g:GameState,side:Side,memory:{nextAt:number}):void {
   deployTroops(g,bases[0].x,bases[0].y,to.x,to.y,side,50)
 }
 /** One recorded battle of a series; the review is the opponent's («player's») report. */
-export function playRecordedBattle(task:SeriesTask,seed:number,lessons:LessonSnapshot,index:number):{score:number;seconds:number;endReason:string|null;review:ReturnType<typeof fullDoctrineReview>} {
+export function playRecordedBattle(task:SeriesTask,seed:number,lessons:LessonSnapshot,index:number):{score:number;seconds:number;endReason:string|null;review:ReturnType<typeof fullDoctrineReview>;exceptions:Array<{rule:string}>} {
   const g=initGameState('blue',{match:{...createMatchConfig(task.map,'blue',seed),battleLimits:1,...(task.fieldRules?{fieldRules:task.fieldRules}:{})}})
   const create=(c:BenchController)=>createBotCtx(c.difficulty,{defenseRules:2,finaleRules:FINALE_RULES,...(c.tempoRules?{tempoRules:TEMPO_RULES}:{}),...(c.doctrineRules?{doctrineRules:DOCTRINE_RULES,...(c.doctrine?{doctrineId:c.doctrine}:{})}:{})})
   const learner=task.learnerSide,opp=other(learner)
-  const bots={[learner]:applyLessons(create(task.learner),lessons),[opp]:create(task.opponent)} as Record<Side,ReturnType<typeof createBotCtx>>
+  const bots={[learner]:applyLessons(create(task.learner),lessons,{rules:task.lessonRules??2}),[opp]:create(task.opponent)} as Record<Side,ReturnType<typeof createBotCtx>>
   const tracker=createReplayTracker(),frames:ReplayFrame[]=[],script={nextAt:20}
   storeReplayFrame(frames,observeReplayState(tracker,g),true)
   const limit=Math.round(task.maxSeconds/DT)
@@ -152,7 +156,7 @@ export function playRecordedBattle(task:SeriesTask,seed:number,lessons:LessonSna
   const recording:ReplayRecording={revision:2,authoritative:true,mapId:task.map,tickMs:50,durationSeconds:g.time,blueNickname:'B',redNickname:'R',frames,events:tracker.events,
     ...(task.fieldRules?{fieldRules:task.fieldRules}:{}),...(g.match.terrainRules?{terrainRules:g.match.terrainRules}:{}),...(tracker.fieldEvidence?{fieldEvidence:tracker.fieldEvidence}:{}),
     ...(bots[learner].doctrine?{aiIntent:{[learner]:bots[learner].doctrine!.intent}}:{})} as ReplayRecording
-  return {score,seconds:Math.round(g.time*10)/10,endReason:g.endReason??null,review:fullDoctrineReview(recording,record)}
+  return {score,seconds:Math.round(g.time*10)/10,endReason:g.endReason??null,review:fullDoctrineReview(recording,record),exceptions:bots[learner].doctrine?.intent.exceptions??[]}
 }
 /** A series of battles of one AI commander: with `learn` it takes its lessons
  * into the next battle, without it every battle starts with no lessons. */
@@ -164,7 +168,7 @@ export function playLearningSeries(task:SeriesTask):SeriesResult {
     const r=playRecordedBattle(task,seed,before,i)
     const marks=worstMarks(aiFindings(r.review)) as Record<string,string>
     if(task.learn&&r.review)memory=learnFromReview(memory,{id:`${task.id}:${i}`,at:i,review:r.review,before}).memory
-    rows.push({i,seed,score:r.score,seconds:r.seconds,endReason:r.endReason,marks,before})
+    rows.push({i,seed,score:r.score,seconds:r.seconds,endReason:r.endReason,marks,before,exceptions:r.exceptions.length,exceptionRules:[...new Set(r.exceptions.map(e=>e.rule))]})
   }
   return {id:task.id,series:true,rows,final:memory?.strengths??{}}
 }

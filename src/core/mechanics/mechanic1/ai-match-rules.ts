@@ -1,8 +1,8 @@
 /** Controller markers of battles with AI commanders under the school rules
  * (`ai-school:1`, owner decision of 18 December 2026: lessons work in all
- * battles). One place decides which markers a new match records, so a later
- * revision of the lesson behaviour (e.g. `lessonRules:2`) is switched in with
- * one line here. Matches created before this version keep the controllers in
+ * battles). One place decides which markers a new match records: since 18
+ * December 2026 new matches record `lessonRules:2` (lessons are hard
+ * constraints on every order, see lesson-rules.ts) with its threshold `lessonHard`. Matches created before this version keep the controllers in
  * their checkpoints and re-simulate exactly as before. */
 import {AI_SCHOOL_MATCH_RULES} from '../../../../shared/ai-school.mjs'
 import {normalizeLessonSnapshot,type LessonSnapshot} from '../../../../shared/ai-lessons.mjs'
@@ -10,6 +10,7 @@ import {TEMPO_RULES} from './tempo'
 import {FINALE_RULES} from './finale'
 import {DOCTRINES,DOCTRINE_RULES,type DoctrineId} from './doctrine'
 import {LESSON_RULES} from './lessons'
+import {LESSON_HARD_THRESHOLD} from './doctrine'
 import type {BotCtx} from './bot'
 
 export {AI_SCHOOL_MATCH_RULES}
@@ -43,6 +44,7 @@ export function aiControllerSeed(kind:AiMatchKind,defenseRules:0|1|2,doctrineId?
 export function applyMatchLessons(bot:BotCtx,lessons:LessonSnapshot|undefined,kind:AiMatchKind):BotCtx {
   if(bot.doctrineRules!==DOCTRINE_RULES)return bot
   bot.lessonRules=aiControllerRulesForMatch(kind).lessonRules
+  bot.lessonHard=LESSON_HARD_THRESHOLD
   bot.lessons=normalizeLessonSnapshot(lessons)
   return bot
 }

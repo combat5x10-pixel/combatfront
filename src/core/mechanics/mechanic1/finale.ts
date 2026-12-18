@@ -134,6 +134,57 @@ export function evaluateFinaleRace(input: FinaleInput): FinaleRace {
   return { active, win, loss, threat, attackers, interceptors, pressExecuting, interceptExecuting }
 }
 
+// ---- Strike estimate (lessonRules:2, П6.2) ---------------------------------------
+/** A launch at the enemy gun must finish its capture this many seconds before
+ * rescuers could break it, and within this horizon at all (beyond it unseen
+ * reinforcements decide). */
+export const STRIKE_MARGIN_SECONDS = 2
+export const STRIKE_HORIZON_SECONDS = 45
+export interface StrikeEstimateInput {
+  gun: Cell
+  hp?: number
+  launch: { from: Cell; count: number }
+  /** Own troops already capturing (eta 0) or marching to the gun. */
+  joining: ReadonlyArray<{ troops: number; eta: number }>
+  /** Known enemy troops at the gun (within 1.5 cells). */
+  defenders: number
+  /** Known enemy groups that can reach the gun and are not pinned, with their arrival time. */
+  rescuers: ReadonlyArray<{ troops: number; eta: number }>
+  speed?: number
+}
+export interface StrikeEstimate {
+  wins: boolean
+  /** Seconds from now until the capture ends (march + capture + delay by defenders + margin). */
+  finish: number
+  /** Arrival of the rescue that breaks the group (Infinity: none known). */
+  failAt: number
+  /** Troops capturing after the defenders' share. */
+  strength: number
+  travel: number
+}
+/** Will a launch of `count` troops capture the enemy gun before known rescuers
+ * break it? March (Chebyshev cells to contact), capture by troops tier
+ * (27/15/11/9 s at 9 hp, `captureSeconds`), the defenders' delay of the race
+ * model, then the rescuers earliest first: they break the group when their
+ * combined strength reaches INTERCEPT_STRENGTH of it and they are in contact
+ * long enough to kill half of it at FINALE_KILL_RATE before the capture ends. */
+export function estimateGunStrike(input: StrikeEstimateInput): StrikeEstimate {
+  const hp = input.hp ?? GUN_HP, speed = input.speed ?? CONFIG.troopSpeed
+  const travel = Math.max(0, chebyshev(input.launch.from, input.gun) - 1) / speed
+  const joint = input.launch.count + input.joining.filter(j => j.eta <= travel + 3).reduce((n, j) => n + j.troops, 0)
+  const strength = joint - input.defenders * .5
+  if (strength < 1) return { wins: false, finish: Infinity, failAt: 0, strength, travel }
+  const delay = input.defenders > 0 ? 3 + 8 * input.defenders / joint : 0
+  const finish = travel + captureSeconds(strength, hp) + delay + STRIKE_MARGIN_SECONDS
+  let arrived = 0, failAt = Infinity
+  for (const r of [...input.rescuers].sort((a, b) => a.eta - b.eta || b.troops - a.troops)) {
+    if (r.eta >= finish) break
+    arrived += r.troops
+    if (arrived >= Math.max(4, strength * INTERCEPT_STRENGTH) && (finish - r.eta) * FINALE_KILL_RATE >= strength * .5) { failAt = r.eta; break }
+  }
+  return { wins: failAt === Infinity && finish <= STRIKE_HORIZON_SECONDS, finish, failAt, strength, travel }
+}
+
 /** Mode with hysteresis: a clear lead to start pressing, a clear deficit to stop,
  * and a minimum dwell, so a group is not turned around by small estimate noise. */
 export function chooseFinaleMode(previous: FinaleMemory | undefined, time: number, race: FinaleRace): FinaleMode {
