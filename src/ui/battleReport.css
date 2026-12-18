@@ -306,3 +306,8 @@ body.replay-fullscreen .command-nav { display: none; }
 .ai-lesson p:not(.ai-lesson-head) { margin: 6px 0 0; color: var(--rp-soft); font-size: 16px; line-height: 1.5; }
 .ai-lesson p > strong:first-child { margin-right: 4px; color: #8fa3a6; font: 700 12px/1 var(--command-font); letter-spacing: .14em; text-transform: uppercase; }
 .ai-lesson .ai-lesson-strength { color: var(--rp-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* ai-school:1 — origin of a lesson: the Academy's school, personal, under check. */
+.ai-lesson .ai-lesson-origin { color: var(--rp-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ai-lesson .ai-lesson-origin-school > strong:first-child { color: var(--command-cyan); }
+.ai-lesson .ai-lesson-origin-check > strong:first-child { color: var(--mk-minor); }
+.ai-lesson-badge { color: var(--command-cyan); font: 700 11px/1 var(--command-font); letter-spacing: .1em; text-transform: uppercase; }

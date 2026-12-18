@@ -195,6 +195,14 @@ export interface ReplayFrame {
 export interface FieldEvidenceSample { t: number; works?: number[]; stealth?: string[] }
 export interface FieldEvidence { revision: 1; samples: FieldEvidenceSample[] }
 
+/** ai-school:1 — the Academy school part of an AI controller's lesson snapshot,
+ * recorded with the battle so the report can tell school lessons (adopted on a
+ * date after an Academy check) from personal ones and lessons under check. */
+export interface AiLessonsSchool {
+  version: number
+  lessons: Partial<Record<import('../shared/ai-lessons.mjs').LessonRule, { strength: number; adoptedAt: number; pairs?: number; violationsOn?: number; violationsOff?: number }>>
+  checking?: import('../shared/ai-lessons.mjs').LessonRule[]
+}
 export interface ReplayRecording {
   tacticalExecution?:Record<string,import('./game/tactics/domain').TacticalMemory>
   academySkillChecks?:CareerSkillCheck[]
@@ -213,7 +221,7 @@ export interface ReplayRecording {
   aiIntent?: Partial<Record<Side, import('./core/mechanics/mechanic1/doctrine').AiIntent>>
   /** lessonRules:1 — the AI commander's lesson snapshot its controller was
    * created with (`before`), for «Выводы ИИ-комбата». Local only: stripped from Firebase replays. */
-  aiLessons?: { revision: 1; side: Side; commander: string; before: import('../shared/ai-lessons.mjs').LessonSnapshot }
+  aiLessons?: { revision: 1; side: Side; commander: string; before: import('../shared/ai-lessons.mjs').LessonSnapshot; school?: AiLessonsSchool }
   /** Sparse field evidence for the doctrinal review (see FieldEvidence). Local
    * and server archives only: never part of the Firebase replay representation. */
   fieldEvidence?: FieldEvidence

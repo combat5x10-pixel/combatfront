@@ -14,7 +14,7 @@ import {playerGameState} from '../game/academy/player-runtime'
 import { summarizeArtillery } from '../core/artilleryMetrics'
 import {buildEnemyBattleReport} from '../game/enemy/battle-report'
 import {recordExperience} from '../game/enemy/experience-sync'
-import {aiLessonSnapshot,learnAiLessons} from '../game/enemy/lessonStore'
+import {aiLessonSnapshot,learnAiLessons,loadAiSchool,schoolPart} from '../game/enemy/lessonStore'
 import {applyLessons} from '@core/mechanics/mechanic1/lessons'
 import {aiLessonsBriefing} from '../game/doctrine/lessons'
 import {EnemyPlanner} from '../game/enemy/planner'
@@ -158,6 +158,8 @@ function settleWithin<T>(promise: Promise<T>, milliseconds: number): Promise<T |
 
 export class GameScene implements Scene {
   private academyPlay:AcademyPlayerClient|null=null
+  /** ai-school:1 — the school part of the training commander's lesson snapshot, for the report. */
+  private aiSchoolPart:import('../types').AiLessonsSchool|undefined
   private academyNoticeError=''
   private academyWaiting=false
   private academyFatalShown=false
@@ -371,15 +373,18 @@ export class GameScene implements Scene {
     this.botCtx = this.isOffline && !this.campaign && !this.academyPlay
       ? this.mechanic.createBotCtx(this.trainingDifficulty, this.restoredBotCtx)
       : null
+    this.aiSchoolPart=undefined
     if (this.botCtx) {
       const legacyOpponent=!!(this.config.academyCommanderId||this.gameState.match.academyCommanderId)
       if (!this.restoredBotCtx || legacyOpponent || !this.botCtx.tuning) {
-        const enemyProfile=await trainingEnemyProfile()
+        const fresh=!this.restoredBotCtx||legacyOpponent
+        const [enemyProfile,school]=await Promise.all([trainingEnemyProfile(),fresh?loadAiSchool():Promise.resolve(undefined)])
         if(this.abort!==activation||activation.signal.aborted)return
         if(legacyOpponent)this.botCtx=this.mechanic.createBotCtx(this.trainingDifficulty)
         this.botCtx.tuning=trainingOpponentTuning(enemyProfile,this.trainingDifficulty)
         // lessonRules:1 — a new battle gets the commander's learned lessons, recorded in its controller.
-        if(!this.restoredBotCtx||legacyOpponent)applyLessons(this.botCtx,aiLessonSnapshot(enemyProfile.lessons))
+        // ai-school:1 — the Academy's school is the floor: max(school, personal) per rule.
+        if(fresh){applyLessons(this.botCtx,aiLessonSnapshot(enemyProfile.lessons,school));this.aiSchoolPart=schoolPart(school)}
       }
       this.opponentNickname=TRAINING_COMMANDER_NAME
       if(legacyOpponent){
@@ -2269,7 +2274,7 @@ export class GameScene implements Scene {
       ...(this.config.forces ? {forces: this.config.forces} : {}),
       ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.doctrine?{aiIntent:{[this.botCtx.doctrine.intent.side]:structuredClone(this.botCtx.doctrine.intent)}}:{}),
       ...(this.replayTracker.fieldEvidence?.samples.length ? {fieldEvidence: structuredClone(this.replayTracker.fieldEvidence)} : {}),
-      ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.lessonRules===1?{aiLessons:{revision:1 as const,side:this.mySide==='blue'?'red' as const:'blue' as const,commander:'training',before:structuredClone(this.botCtx.lessons??{})}}:{}),
+      ...(this.isOffline&&!this.campaign&&!this.academyPlay&&this.botCtx?.lessonRules===1?{aiLessons:{revision:1 as const,side:this.mySide==='blue'?'red' as const:'blue' as const,commander:'training',before:structuredClone(this.botCtx.lessons??{}),...(this.aiSchoolPart?{school:structuredClone(this.aiSchoolPart)}:{})}}:{}),
       ...(this.isOffline&&!this.campaign&&validCommander(this.config.academyCommanderId)?{academyCommanderId:this.config.academyCommanderId,...(this.config.behaviorProvenance?{behaviorProvenance:this.config.behaviorProvenance,academySkillChecks:this.botCtx?.academyFieldObservation?.checks??[]}:{})}:{}),
       mapRevision: this.config.mapRevision,
       seed: this.config.seed,

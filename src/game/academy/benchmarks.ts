@@ -19,6 +19,8 @@ import { armyStrength } from '../../core/mechanics/mechanic1/army-strength'
 import { ACADEMY_RULES, ACADEMY_DIFFICULTY, COMMANDERS, activeBehavior, tuningFingerprint, tuningFingerprintMatches, validCommander,
   type AcademyState, type CommanderId, type LessonKind, type TrialMetric } from './domain'
 import { ACADEMY_TASK_HORIZON_SECONDS, startAcademyScenario, advanceAcademyScenario, type AcademyScenarioCheckpoint } from './training'
+import {AI_SCHOOL_MATCH_RULES,aiControllerSeed,applyMatchLessons,commanderDoctrine,type AiMatchKind} from '../../core/mechanics/mechanic1/ai-match-rules'
+import type {LessonSnapshot} from '../../../shared/ai-lessons.mjs'
 import {legacyTournamentContinuation,tournamentRulesCompatible,tournamentCheckpointRulesCompatible,type TournamentContinuation} from './tournament-compatibility'
 
 export type TournamentParticipantId=CommanderId|'player'|'brigadier-ai'
@@ -77,6 +79,9 @@ export interface TournamentBoutCheckpoint {
   game: GameState; bots: Record<Side, BotCtx>; initial: Record<Side, number>; actions: Record<Side, number>
   policies: Record<Side, EnemyTuning>; policyFingerprints: Record<Side, string>; ticks: number
   integrity: number
+  /** `ai-school:1` — AI commanders of this bout carry doctrine markers and the
+   * lesson snapshot (school + personal) in `bots`; absent on earlier bouts. */
+  aiRules?: string
 }
 export interface AcademyTournament {
   defenseRules?:1|2
@@ -241,7 +246,11 @@ export const checkpointIntegrity = (checkpoint: Omit<TournamentBoutCheckpoint, '
  * `rules.doctrineRules` (commander intent, mechanic1/doctrine.ts) are opt-in:
  * ladders, seasons and admission evidence keep the historical controller until
  * a new verification version records the marker. Both bots carry it in the checkpoint. */
-export function startTournamentBout(fixture: TournamentFixture, policies: Partial<Record<TournamentParticipantId, EnemyTuning>>, difficulty: TrainingDifficulty, defenseRules:0|1|2=2, rules:{tempoRules?:1;doctrineRules?:1}={}): TournamentBoutCheckpoint {
+export interface TournamentAiRules {kind:AiMatchKind;lessons?:Partial<Record<TournamentParticipantId,LessonSnapshot>>}
+/** Ticks of one persisted quantum of an `ai-school:1` bout: doctrine controllers
+ * cost several times more CPU per tick than the historical controller. */
+export const AI_SCHOOL_QUANTUM_TICKS=300
+export function startTournamentBout(fixture: TournamentFixture, policies: Partial<Record<TournamentParticipantId, EnemyTuning>>, difficulty: TrainingDifficulty, defenseRules:0|1|2=2, rules:{tempoRules?:1;doctrineRules?:1;ai?:TournamentAiRules}={}): TournamentBoutCheckpoint {
   difficulty=ACADEMY_DIFFICULTY
   const game = initGameState('blue', { match: withFieldRules(createMatchConfig(fixture.mapId, 'blue', fixture.seed), fixture.fieldRules) })
   // This is metadata, not a source of engine randomness; stable values make
@@ -249,7 +258,14 @@ export function startTournamentBout(fixture: TournamentFixture, policies: Partia
   enableTrainingLimits(game)
   game.stats.gameStartTime = 0
   const create = (difficulty:TrainingDifficulty)=>createBotCtx(difficulty,defenseRules||rules.tempoRules||rules.doctrineRules?{...(defenseRules?{defenseRules}:{}),...(rules.tempoRules?{tempoRules:rules.tempoRules}:{}),...(rules.doctrineRules?{doctrineRules:rules.doctrineRules}:{})}:undefined)
-  const blue = create(difficulty), red = create(difficulty)
+  // ai-school:1 — every Academy commander seat gets the doctrine markers, its
+  // doctrine style and its lessons; player and brigadier seats stay historical.
+  const seat=(side:Side)=>{
+    const id=fixture[side]
+    if(!rules.ai||!validCommander(id))return create(difficulty)
+    return applyMatchLessons(createBotCtx(difficulty,aiControllerSeed(rules.ai.kind,defenseRules,commanderDoctrine(id))),rules.ai.lessons?.[id],rules.ai.kind)
+  }
+  const blue = seat('blue'), red = seat('red')
   const frozen = { blue: freezePolicy(policies[fixture.blue]??enemyDefaults(difficulty)), red: freezePolicy(policies[fixture.red]??enemyDefaults(difficulty)) }
   blue.tuning = {...frozen.blue}; red.tuning = {...frozen.red}
   const checkpoint: TournamentBoutCheckpoint = {
@@ -257,6 +273,7 @@ export function startTournamentBout(fixture: TournamentFixture, policies: Partia
     initial: { blue: armyStrength(game, 'blue').total, red: armyStrength(game, 'red').total },
     actions: {blue: 0, red: 0}, policies: frozen,
     policyFingerprints: {blue: tuningFingerprint(frozen.blue), red: tuningFingerprint(frozen.red)}, ticks: 0, integrity: 0,
+    ...(rules.ai?{aiRules:AI_SCHOOL_MATCH_RULES}:{}),
   }
   checkpoint.visual=createVisualTrace(game)
   checkpoint.integrity = checkpointIntegrity(checkpoint)
@@ -404,7 +421,9 @@ export function continueUnlearnedTournament(run:AcademyTournament):boolean{
   return true
 }
 
-export function advanceTournament(job: AcademyTournament, profiles: Partial<Record<TournamentParticipantId, EnemyTuning>>, _batch = 1, maxRuntimeMs=2000, maxTicks=TOURNAMENT_QUANTUM_TICKS): AcademyTournament {
+/** `aiLessons` (ai-school:1): when given, a new bout of the season is created with the AI commanders' lesson snapshots; bouts already started
+ * keep the controllers in their checkpoints. */
+export function advanceTournament(job: AcademyTournament, profiles: Partial<Record<TournamentParticipantId, EnemyTuning>>, _batch = 1, maxRuntimeMs=2000, maxTicks=TOURNAMENT_QUANTUM_TICKS, aiLessons?: Partial<Record<TournamentParticipantId, LessonSnapshot>>): AcademyTournament {
   const next = structuredClone(job)
   if (next.status === 'failed' || next.status === 'archived') return next
   try {
@@ -420,10 +439,10 @@ export function advanceTournament(job: AcademyTournament, profiles: Partial<Reco
       // decision memories remain frozen in its durable checkpoint.
       next.policies = Object.fromEntries(tournamentRoster(next.suiteVersion).map(id => [id, freezePolicy(profiles[id]??enemyDefaults('exam'))])) as Record<TournamentParticipantId, EnemyTuning>
       next.policyFingerprints = Object.fromEntries(tournamentRoster(next.suiteVersion).map(id => [id, tuningFingerprint(next.policies![id])])) as Record<TournamentParticipantId, string>
-      next.checkpoint = startTournamentBout(fixtures[next.completed], next.policies, next.difficulty,next.defenseRules??0)
+      next.checkpoint = startTournamentBout(fixtures[next.completed], next.policies, next.difficulty,next.defenseRules??0,aiLessons?{ai:{kind:'tournament',lessons:aiLessons}}:{})
     }
     if (Object.values(next.checkpoint.bots).some(b=>b.defenseRules!==next.defenseRules)||JSON.stringify(next.checkpoint.fixture) !== JSON.stringify(fixtures[next.completed]) || next.checkpoint.difficulty !== next.difficulty) throw new Error('Checkpoint belongs to another match')
-    const {checkpoint, result} = advanceTournamentBout(next.checkpoint, Math.max(1,Math.min(2*TOURNAMENT_QUANTUM_TICKS,Math.floor(maxTicks))), maxRuntimeMs)
+    const {checkpoint, result} = advanceTournamentBout(next.checkpoint, Math.max(1,Math.min(next.checkpoint.aiRules?AI_SCHOOL_QUANTUM_TICKS:2*TOURNAMENT_QUANTUM_TICKS,Math.floor(maxTicks))), maxRuntimeMs)
     next.checkpoint = checkpoint
     if (result) {
       if (!validBout(result, fixtures[next.completed])) throw new Error(`Invalid tournament result: ${next.completed}`)

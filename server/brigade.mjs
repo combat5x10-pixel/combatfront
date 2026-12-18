@@ -161,6 +161,7 @@ async function handleBrigadeRequestInner(request,env,dependencies={}) {
     if(code==='development'){if(request.method!=='GET')brFail(405,'Метод не поддерживается');if(!dependencies.development)brFail(503,'Задачи временно недоступны');return brJson(await dependencies.development(db,uid,request));}
     if(code==='tactics')return brJson(await dependencies.tactics({db,uid,body,request,env,fetcher:dependencies.fetcher,waitUntil:dependencies.waitUntil}));
     if(code==='academy'){if(!dependencies.academy)brFail(503,'Академия временно недоступна');return brJson(await dependencies.academy({env,fetcher:dependencies.fetcher,request,db,uid,body,now,waitUntil:dependencies.waitUntil}));}
+    if(code==='ai-school'){if(!dependencies.aiSchool)brFail(503,'Школа Академии временно недоступна');return brJson(await dependencies.aiSchool({db,uid,body,request,now}));}
     if(code==='enemy-reports'){if(!dependencies.enemyReports)brFail(503,'Отчёты временно недоступны');const result=await dependencies.enemyReports({request,db,uid,body,url});if(request.method==='POST'&&dependencies.academyAfterBattle)dependencies.waitUntil?.(dependencies.academyAfterBattle(db,uid,env).catch(error=>console.error('[academy] Report training deferred',error)));return brJson(result);}
     if(code==='chat-archive'){
       if(request.method!=='GET'&&!(request.method==='POST'&&url.searchParams.get('readReceipts')==='1'))brFail(405,'Метод не поддерживается');
