@@ -11,7 +11,7 @@ import {nextChampionshipAt} from '../src/game/academy/championship'
 function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status})}
 /** Re-applying a verified slice costs a read and a write, not a simulation. */
 export const PLAYER_STEP_SAVE_ATTEMPTS=8
-type Dependencies={read:(db:any,uid:string)=>Promise<AcademyState>;save:(db:any,uid:string,state:AcademyState,now:number)=>Promise<void>;base:(db:any,uid:string)=>Promise<any>;completed:(state:AcademyState,season:any,bout:any,now:number)=>void;archived?:(db:any,uid:string,id:string)=>Promise<AcademyPlayerGame|undefined>}
+type Dependencies={read:(db:any,uid:string)=>Promise<AcademyState>;save:(db:any,uid:string,state:AcademyState,now:number)=>Promise<void>;base:(db:any,uid:string)=>Promise<any>;completed:(state:AcademyState,season:any,bout:any,now:number)=>void;lessons?:(db:any,uid:string)=>Promise<((id:string)=>import('../shared/ai-lessons.mjs').LessonSnapshot)|undefined>;archived?:(db:any,uid:string,id:string)=>Promise<AcademyPlayerGame|undefined>}
 async function archivedPlayerGame(db:any,uid:string,id:string):Promise<AcademyPlayerGame|undefined>{
  const row=await db.prepare("SELECT payload FROM academy_history WHERE uid=? AND kind='player-game' AND id=?").bind(uid,id).first()
  if(!row)return undefined
@@ -46,7 +46,7 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
      if(body.opponent!==undefined&&body.opponent!=='strongest'&&!validCommander(body.opponent))fail(400,'Выберите соперника')
      state.playerOpponent=body.opponent??state.playerOpponent??'strongest'
      const opponent=state.playerOpponent==='strongest'?strongestAcademyCommander(state).id:state.playerOpponent!
-     run=createPlayerLesson(id,body.kind,(now+state.playerGames.length*97)>>>0,opponent,policy(opponent),now);run.edition=state.lessonEditions?.[body.kind]?structuredClone(state.lessonEditions[body.kind]):undefined
+     run=createPlayerLesson(id,body.kind,(now+state.playerGames.length*97)>>>0,opponent,policy(opponent),now,(await deps.lessons?.(db,uid))?.(opponent));run.edition=state.lessonEditions?.[body.kind]?structuredClone(state.lessonEditions[body.kind]):undefined
     }else{
      const season=state.tournaments?.find(t=>t.suiteVersion===4&&['queued','running'].includes(t.status))
      if(!season)fail(409,'Активный чемпионат на 20 участников ещё не создан')
@@ -54,7 +54,9 @@ export async function handleAcademyPlayer({db,uid,body,now}:any,deps:Dependencie
      if(!playerFixture(fixture))fail(409,'Сейчас очередь другого матча')
      if((season!.nextMatchAt??0)>now)fail(409,'Перерыв между матчами ещё не закончился')
      const opponent=fixture.blue==='player'?fixture.red:fixture.blue
-     run=createPlayerChampionship(id,season!.id,fixture,policy(opponent),now,season!.defenseRules??0);season!.playerSessionId=id;season!.status='running'
+     // ai-school:1 — an Academy commander plays with its lessons (school + personal).
+     const lessonsOf=validCommander(opponent)?await deps.lessons?.(db,uid):undefined
+     run=createPlayerChampionship(id,season!.id,fixture,policy(opponent),now,season!.defenseRules??0,lessonsOf?.(opponent));season!.playerSessionId=id;season!.status='running'
     }
     state.playerGames.push(run!)
    }

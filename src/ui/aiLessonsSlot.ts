@@ -11,11 +11,11 @@ import type { BattleRecord, ReplayRecording } from '../types'
 export function fillReportAiLessons(root: ParentNode, record: Pick<BattleRecord, 'id'> & Partial<BattleRecord>, recording?: ReplayRecording | null): void {
   if (!root.querySelector('[data-ai-lessons]')) return
   const stored = storedAiLessons(record.id)
-  if (stored) { fillAiLessons(root, stored.items, stored.before); return }
+  if (stored) { fillAiLessons(root, stored.items, stored.before, stored.school); return }
   const before = recording?.aiLessons?.before
   if (!recording || !before || !record.side) return
   const review = fullDoctrineReview(recording, record as BattleRecord)
   if (!review) return
   const after = updateLessonStrengths(before, worstMarks(aiFindings(review)))
-  fillAiLessons(root, aiLessonsForReport(review, before, after), before)
+  fillAiLessons(root, aiLessonsForReport(review, before, after), before, recording.aiLessons?.school)
 }

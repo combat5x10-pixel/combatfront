@@ -1,6 +1,6 @@
 import { summarizeArtillery } from '../core/artilleryMetrics'
 import type { GameState } from '@core/mechanics/mechanic1/game-types'
-import { calcVisibleCells } from '@core/mechanics/mechanic1/render'
+import { calcVisibleCells } from '@core/mechanics/mechanic1/visible-cells'
 import type { ReplayFrame } from '../types'
 import { experimental, currentContacts } from '@core/mechanics/mechanic1/terrain-experiment'
 import { baseSupplyStatus, hasSupplyRules } from '@core/mechanics/mechanic1/base-supply'

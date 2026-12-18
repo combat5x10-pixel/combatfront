@@ -21,7 +21,19 @@ import type { ActionType, MatchEndReason, Side } from '../core/types'
 import { compareReplayEvents, replayFrameStateHash } from './replayChunks'
 import {isPosture, type Contact} from '../core/mechanics/mechanic1/terrain-experiment'
 import {validAiIntent} from '../core/mechanics/mechanic1/doctrine'
-import {normalizeLessonSnapshot} from '../../shared/ai-lessons.mjs'
+import {normalizeLessonSnapshot,isLessonRule} from '../../shared/ai-lessons.mjs'
+import type {AiLessonsSchool} from '../types'
+/** ai-school:1 school part of a recorded lesson snapshot; anything malformed drops the part, not the replay. */
+function validLessonsSchool(v: unknown): boolean {
+  const s = v as AiLessonsSchool | undefined
+  return !!s && typeof s === 'object' && Number.isSafeInteger(s.version) && s.version >= 0 && !!s.lessons && typeof s.lessons === 'object'
+    && Object.entries(s.lessons).length <= 24 && Object.entries(s.lessons).every(([rule, l]) => isLessonRule(rule) && !!l && Number.isFinite(l.strength) && l.strength > 0 && l.strength <= 1 && Number.isFinite(l.adoptedAt) && l.adoptedAt >= 0)
+    && (s.checking === undefined || Array.isArray(s.checking) && s.checking.length <= 24 && s.checking.every(isLessonRule))
+}
+function normalizeLessonsSchool(v: unknown): AiLessonsSchool {
+  const s = v as AiLessonsSchool, n = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x : undefined
+  return { version: s.version, lessons: Object.fromEntries(Object.entries(s.lessons).map(([rule, l]) => [rule, { strength: l!.strength, adoptedAt: l!.adoptedAt, ...(Number.isSafeInteger(l!.pairs) ? { pairs: l!.pairs } : {}), ...(n(l!.violationsOn) !== undefined ? { violationsOn: n(l!.violationsOn) } : {}), ...(n(l!.violationsOff) !== undefined ? { violationsOff: n(l!.violationsOff) } : {}) }])), ...(s.checking?.length ? { checking: [...s.checking] } : {}) }
+}
 
 /**
  * Hard limits for data that crosses a persistence or network boundary.
@@ -611,7 +623,7 @@ export function normalizeReplayRecording(value: unknown): ReplayRecording | null
   // lessonRules:1 snapshot of the AI side; an invalid entry is dropped, not the replay.
   const lessons = recordValue(source.aiLessons)
   if (lessons && lessons.revision === 1 && (lessons.side === 'blue' || lessons.side === 'red') && typeof lessons.commander === 'string' && lessons.commander.length >= 1 && lessons.commander.length <= 120 && recordValue(lessons.before))
-    recording.aiLessons = { revision: 1, side: lessons.side, commander: lessons.commander, before: normalizeLessonSnapshot(lessons.before) }
+    recording.aiLessons = { revision: 1, side: lessons.side, commander: lessons.commander, before: normalizeLessonSnapshot(lessons.before), ...(validLessonsSchool(lessons.school) ? { school: normalizeLessonsSchool(lessons.school) } : {}) }
   if (mapRevision != null) recording.mapRevision = mapRevision
 
   const seed = boundedInteger(source.seed, 0, 0xffff_ffff)

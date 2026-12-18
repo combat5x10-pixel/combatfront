@@ -230,3 +230,7 @@ export const commanderRating=sqliteTable('commander_rating',{
  uid:text('uid').notNull(),commander:text('commander').notNull(),version:integer('version').notNull(),rulesVersion:text('rules_version').notNull(),
  rating:real('rating').notNull().default(1500),played:integer('played').notNull().default(0),frozen:integer('frozen').notNull().default(0),updatedAt:integer('updated_at').notNull(),
 },t=>[primaryKey({columns:[t.uid,t.commander,t.version,t.rulesVersion]}),index('commander_rating_board').on(t.uid,t.rulesVersion,t.rating)]);
+// The Academy's shared school of AI commander lessons (0035_ai_school).
+export const aiSchool=sqliteTable('ai_school',{uid:text('uid').primaryKey(),version:integer('version').notNull(),payload:text('payload').notNull(),updatedAt:integer('updated_at').notNull()});
+export const aiSchoolRevisions=sqliteTable('ai_school_revisions',{uid:text('uid').notNull(),revision:integer('revision').notNull(),payload:text('payload').notNull(),createdAt:integer('created_at').notNull()},t=>[primaryKey({columns:[t.uid,t.revision]})]);
+export const aiSchoolEvidence=sqliteTable('ai_school_evidence',{uid:text('uid').notNull(),battleId:text('battle_id').notNull(),source:text('source').notNull(),commander:text('commander').notNull(),day:integer('day').notNull(),marks:text('marks').notNull(),createdAt:integer('created_at').notNull()},t=>[primaryKey({columns:[t.uid,t.battleId]}),index('ai_school_evidence_day').on(t.uid,t.source,t.day)]);

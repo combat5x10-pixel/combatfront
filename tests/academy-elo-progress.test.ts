@@ -182,7 +182,8 @@ test('migration 0034 creates commander_rating only, append-only and journaled',(
  const sql=readFileSync('drizzle/0034_commander_rating.sql','utf8')
  assert.match(sql,/CREATE TABLE IF NOT EXISTS commander_rating/);assert.doesNotMatch(sql,/\b(DROP|DELETE|UPDATE|REPLACE|ALTER)\b/i)
  const journal=JSON.parse(readFileSync('drizzle/meta/_journal.json','utf8'))
- assert.equal(journal.entries.at(-1).tag,'0034_commander_rating')
+ // Later additive migrations (0035_ai_school) follow it in the journal.
+ assert.ok(journal.entries.some((e:{tag:string})=>e.tag==='0034_commander_rating'))
 })
 test('commander_rating round trip on the real migration; player rating never moves a commander',async t=>{
  const {DatabaseSync}=await import('node:sqlite'),{readCommanderRatings,writeCommanderRatings}=await import('../server/commander-rating')
